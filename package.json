@@ -1,0 +1,26 @@
+{
+  "name": "wimpelbucht",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A cosy 3D game about gathering, building and trading between islands, for one household on its own server.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @wimpelbucht/rules",
+    "typecheck": "npm run typecheck -w @wimpelbucht/rules",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "npm run test -w @wimpelbucht/rules"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "^22.13.0",
+    "typescript": "~7.1.2"
+  }
+}
