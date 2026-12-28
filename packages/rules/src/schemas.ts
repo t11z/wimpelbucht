@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { COVERS, ROOFINGS, WALLS, WINDOWS } from './house/looks.ts';
 import { FURNITURE_IDS } from './house/things.ts';
+import { SEASONS, WEATHERS } from './year.ts';
 
 /*
  * The shape of everything the game ships as data instead of code. A quest or an island from
@@ -17,15 +18,6 @@ export const ANSWER_MAX = 48;
 export const MOODS = ['happy', 'thinking', 'caring', 'amazed'] as const;
 /** The timbres of the babble voices. */
 export const TIMBRES = ['bright', 'warm', 'soft', 'round', 'gruff', 'reedy', 'bubble', 'beep'] as const;
-
-/** The seasons in their order. Day one is the first day of the first of them. */
-export const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
-export type Season = (typeof SEASONS)[number];
-export const WEATHERS = ['sun', 'cloud', 'rain', 'wind', 'fog', 'snow'] as const;
-export type Weather = (typeof WEATHERS)[number];
-/** What the hands of the clock are good for: nobody counts minutes, but everybody knows when it gets dark. */
-export const PHASES = ['day', 'evening', 'night'] as const;
-export type Phase = (typeof PHASES)[number];
 
 /** Names of things. Words that every object in JavaScript answers to, such as "constructor", are none. */
 export const idSchema = z

@@ -6,9 +6,9 @@
 import type { Action, ActionOf } from './actions.ts';
 import type { Catalogue } from './catalogue.ts';
 import { chance, seedOf } from './chance.ts';
-import { PHASES, type Phase, SEASONS, type Season, WEATHERS, type Weather } from './schemas.ts';
 import { ashore, demand, type Turn } from './turn.ts';
 import type { World } from './world.ts';
+import { PHASES, type Phase, SEASONS, type Season, WEATHERS, type Weather } from './year.ts';
 
 export interface Sky {
   season: Season;

@@ -25,3 +25,4 @@ export * from './stock.ts';
 export { after, type Heard, hear, longest, nextOf } from './talk.ts';
 export { cratesOf, type News, REASONS, type Reason, roomFor } from './turn.ts';
 export * from './world.ts';
+export * from './year.ts';

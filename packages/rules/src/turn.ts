@@ -1,9 +1,10 @@
 import type { Catalogue } from './catalogue.ts';
 import type { Plan } from './house/plan.ts';
 import { unpack } from './house/share.ts';
-import type { Good, IslandContent, Phase } from './schemas.ts';
+import type { Good, IslandContent } from './schemas.ts';
 import { amount, isEmpty, lacking, minus, plus, type Stock } from './stock.ts';
 import type { Island, Player, Plot, World } from './world.ts';
+import type { Phase } from './year.ts';
 
 /** Why something does not work. The game has a sentence for each of them and shows it before the click. */
 // biome-ignore format: one list

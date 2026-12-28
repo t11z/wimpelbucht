@@ -1,7 +1,7 @@
 import { morning } from './calendar.ts';
 import type { Catalogue } from './catalogue.ts';
-import type { Phase } from './schemas.ts';
 import type { Stock } from './stock.ts';
+import type { Phase } from './year.ts';
 
 /*
  * The state of one world. It is plain data: what is saved, sent and compared is always the whole of it.
