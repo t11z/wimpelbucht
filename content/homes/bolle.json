@@ -1,0 +1,158 @@
+{
+  "id": "bolle",
+  "house": "AGAyp.AAAABAAACAADHAABGAAEIAADJAABKAEAKAFFLAFDKANB.EEAAEECBFEEGBEOGHEXeDDSLNDEGKDDDAMDAOMTDGMSJ",
+  "loves": ["coconut", "blanket"],
+  "talks": {
+    "inside": {
+      "dough": {
+        "begin": {
+          "who": "bolle",
+          "mood": "caring",
+          "ask": ["bed", "rest"]
+        },
+        "bed": {
+          "who": "bolle",
+          "mood": "caring",
+          "go": "sofa"
+        },
+        "rest": {
+          "who": "bolle",
+          "go": "sofa"
+        },
+        "sofa": {
+          "who": "bolle",
+          "ask": ["second", "dream"]
+        },
+        "second": {
+          "who": "bolle",
+          "mood": "thinking",
+          "go": "end"
+        },
+        "dream": {
+          "who": "bolle",
+          "go": "end"
+        },
+        "end": {
+          "who": "bolle",
+          "mood": "happy"
+        }
+      },
+      "cake": {
+        "begin": {
+          "who": "bolle",
+          "mood": "thinking",
+          "ask": ["all", "never"]
+        },
+        "all": {
+          "who": "bolle",
+          "go": "socks"
+        },
+        "never": {
+          "who": "bolle",
+          "go": "socks"
+        },
+        "socks": {
+          "who": "bolle",
+          "ask": ["bake", "which"]
+        },
+        "bake": {
+          "who": "bolle",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "which": {
+          "who": "bolle",
+          "go": "end"
+        },
+        "end": {
+          "who": "bolle",
+          "mood": "caring"
+        }
+      }
+    },
+    "outside": {
+      "nose": {
+        "begin": {
+          "who": "bolle",
+          "mood": "happy",
+          "ask": ["bread", "sea"]
+        },
+        "bread": {
+          "who": "bolle",
+          "go": "clock"
+        },
+        "sea": {
+          "who": "bolle",
+          "go": "clock"
+        },
+        "clock": {
+          "who": "bolle",
+          "ask": ["where", "gone"]
+        },
+        "where": {
+          "who": "bolle",
+          "mood": "caring",
+          "go": "end"
+        },
+        "gone": {
+          "who": "bolle",
+          "go": "end"
+        },
+        "end": {
+          "who": "bolle",
+          "mood": "happy"
+        }
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "out": "Bin draußen am Ofen. Immer dem Geruch nach.",
+      "away": "Bin Mehl holen. Bis morgen. Bitte nicht klopfen, der Teig schläft.",
+      "loved": {
+        "coconut": "Eine Kokosnuss! Daraus mache ich Makronen. Da passt keine einzige Rosine hinein.",
+        "blanket": "Eine Decke! Für den Teig. Er hat schon gefragt, wann mal jemand an ihn denkt."
+      },
+      "thanks": [
+        "Für mich? Das stelle ich dahin, wo der Dampf nicht hinkommt.",
+        "Danke. Nimm ein Brötchen. Nimm zwei, eins ist so allein."
+      ],
+      "later": "Wir haben heute schon geredet. Jetzt lassen wir es ein bisschen ruhen. Wie Teig.",
+      "lines": {
+        "dough.begin": "Pst. Nicht so laut. Der Teig schläft.",
+        "dough.begin.1": "Wo denn?",
+        "dough.begin.2": "Teig schläft?",
+        "dough.bed": "Oben in meinem Bett, unter der guten Decke. Er hat es gern warm.",
+        "dough.rest": "Muss er. Unausgeschlafen wird er Zwieback, und dann ist er hart zu allen.",
+        "dough.sofa": "Ich liege so lange auf dem Sofa. Es ist auch nur ganz wenig zu kurz.",
+        "dough.sofa.1": "Stell dir ein zweites Bett hin.",
+        "dough.sofa.2": "Wovon träumt denn ein Teig?",
+        "dough.second": "Hatte ich. Da liegt jetzt der Hefezopf.",
+        "dough.dream": "Von ganz oben, glaube ich. Man sieht es morgens. Da ist er richtig aufgegangen.",
+        "dough.end": "Wenn du leise rausgehst, darfst du morgen das erste Brötchen wecken.",
+        "cake.begin": "Weißt du, was mir noch nie jemand geschenkt hat? Einen Kuchen.",
+        "cake.begin.1": "Du hast doch selber welche.",
+        "cake.begin.2": "Noch nie?",
+        "cake.all": "Siehst du. Das sagen alle. Und dann schenken sie mir Socken.",
+        "cake.never": "Alle denken, davon habe ich genug. Also bekomme ich Socken.",
+        "cake.socks": "Elf Paar. Schöne Socken. Sie riechen bloß nach gar nichts.",
+        "cake.socks.1": "Ich backe dir einen.",
+        "cake.socks.2": "Was für einer sollte es sein?",
+        "cake.bake": "Du? Mir? … Warte, ich muss mich setzen. Ach, ich sitze ja schon.",
+        "cake.which": "Einer, der ein bisschen schief ist. Gerade kann ich selber.",
+        "cake.end": "Und wenn er nichts wird, essen wir ihn eben mit dem Löffel.",
+        "nose.begin": "Riechst du schon was?",
+        "nose.begin.1": "Brot!",
+        "nose.begin.2": "Nur das Meer.",
+        "nose.bread": "Dann hat es noch acht Minuten. Ich backe nach Nase, und deine geht heute vor.",
+        "nose.sea": "Dann ist es noch roh. Ich backe nach Nase, eine Uhr habe ich hier nicht.",
+        "nose.clock": "Früher hatte ich eine. Sie hat immer dann geklingelt, wenn ich gerade so schön geguckt habe.",
+        "nose.clock.1": "Wohin guckst du denn?",
+        "nose.clock.2": "Und wo ist die jetzt?",
+        "nose.where": "Ins Feuer. Da ist jeden Tag etwas anderes. Heute früh war es ein Dackel.",
+        "nose.gone": "In einem Brot. Das war ein Versehen. Theo sagt, es war sehr knusprig.",
+        "nose.end": "Komm wieder, wenn es riecht. Dann müssen wir beide nicht auf die Uhr gucken."
+      }
+    }
+  }
+}

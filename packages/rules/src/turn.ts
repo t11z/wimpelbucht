@@ -10,7 +10,7 @@ import type { Island, Player, Plot, World } from './world.ts';
 export const REASONS = [
   'unknown', 'asleep', 'at-sea', 'on-land', 'elsewhere', 'not-yours', 'taken', 'empty', 'picked', 'climate',
   'missing', 'no-room', 'enough', 'ripe', 'unripe', 'wet', 'fed', 'no-house', 'wish', 'housed', 'stars', 'owned',
-  'not-yet', 'over', 'broken-off', 'nothing-lived', 'hoisted',
+  'not-yet', 'over', 'broken-off', 'nothing-lived', 'hoisted', 'away',
 ] as const;
 export type Reason = (typeof REASONS)[number];
 
@@ -33,7 +33,7 @@ export function demand(condition: unknown, reason: Reason): asserts condition {
 
 /** What happened besides what was asked for. The picture shows it and forgets it. */
 export type News =
-  | { what: 'got'; goods: Stock; where: 'store' | 'hold' | 'jetty' }
+  | { what: 'got'; goods: Stock; where: 'store' | 'hold' | 'jetty' | 'tow' }
   | { what: 'paid'; goods: Stock }
   | { what: 'stars'; who: string; count: number }
   | { what: 'lived'; who: string; island: string; id: string }
@@ -85,10 +85,14 @@ export function houseOf(text: string): Plan {
 /* ------------------------------------------------------------------ goods in and out */
 
 export const cratesOf = (hold: Stock, goods: Catalogue['goods']): number =>
-  Object.entries(hold).reduce((sum, [good, count]) => sum + Math.ceil(count / (goods[good]?.crate ?? 1)), 0);
+  Object.entries(hold).reduce((sum, [good, count]) => {
+    const { crate } = goods[good] ?? {};
+    return crate ? sum + Math.ceil(count / crate) : sum;
+  }, 0);
 
 /** How many more of a good fit into a hold with so many crates. */
 export function roomFor(hold: Stock, crates: number, good: Good, goods: Catalogue['goods']): number {
+  if (!good.crate) return Number.POSITIVE_INFINITY;
   const { [good.id]: there = 0, ...others } = hold;
   return Math.max(0, (crates - cratesOf(others, goods)) * good.crate - there);
 }
@@ -113,22 +117,16 @@ export function pay(turn: Turn, price: Stock): void {
 /** Puts goods where they belong: into the store at home, elsewhere into the hold and what is too much onto the jetty. */
 export function bring(turn: Turn, more: Stock): void {
   if (isEmpty(more)) return;
-  const { content, news } = turn;
   const { id, island } = ashore(turn);
-  if (id === content.start.home) {
+  if (id !== turn.content.start.home) stow(turn, more, island.store, 'jetty');
+  else {
     plus(island.store, more);
-    news.push({ what: 'got', goods: more, where: 'store' });
-    return;
+    turn.news.push({ what: 'got', goods: more, where: 'store' });
   }
-  const rest = stow(turn, more);
-  plus(island.store, rest);
-  const stowed = minus({ ...more }, rest);
-  if (!isEmpty(stowed)) news.push({ what: 'got', goods: stowed, where: 'hold' });
-  if (!isEmpty(rest)) news.push({ what: 'got', goods: rest, where: 'jetty' });
 }
 
-/** Fills the hold with as much as fits and returns the rest. */
-export function stow({ content, player }: Turn, more: Stock): Stock {
+/** Fills the hold with as much as fits. The rest goes elsewhere. */
+export function stow({ content, player, news }: Turn, more: Stock, elsewhere: Stock, where: 'jetty' | 'tow'): void {
   const rest: Stock = {};
   for (const [id, count] of Object.entries(more)) {
     const good = content.goods[id];
@@ -137,7 +135,10 @@ export function stow({ content, player }: Turn, more: Stock): Stock {
     if (fits) plus(player.hold, { [id]: fits });
     if (fits < count) rest[id] = count - fits;
   }
-  return rest;
+  plus(elsewhere, rest);
+  const stowed = minus({ ...more }, rest);
+  if (!isEmpty(stowed)) news.push({ what: 'got', goods: stowed, where: 'hold' });
+  if (!isEmpty(rest)) news.push({ what: 'got', goods: rest, where });
 }
 
 export function earnStars(turn: Turn, who: string, count: number): void {
@@ -145,6 +146,11 @@ export function earnStars(turn: Turn, who: string, count: number): void {
   if (!player || !count) return;
   player.stars += count;
   turn.news.push({ what: 'stars', who, count });
+}
+
+/** Whatever one was told goes to the end of the list, so that it takes longest until it comes again. */
+export function told(player: Player, key: string): void {
+  player.heard = [...player.heard.filter((other) => other !== key), key];
 }
 
 /** Somebody had a hand in something on an island. From now on they may hoist their pennant there. */

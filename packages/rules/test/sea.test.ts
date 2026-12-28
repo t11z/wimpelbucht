@@ -1,9 +1,36 @@
 import { describe, expect, it } from 'vitest';
 import { answersFor } from '../scripts/bots.ts';
-import { cratesOf } from '../src/index.ts';
+import { cratesOf, far, near, seaTalk, whereabouts } from '../src/index.ts';
 import { content, Table } from './world.ts';
 
 const { sea } = content;
+const roaming = sea.encounters.filter(({ place }) => !place).map(({ id }) => id);
+
+/** Says something to somebody at sea and answers whatever leads on. */
+const meet = (table: Table, who: string) =>
+  table.do({ do: 'meet', who, answers: answersFor(seaTalk(content, table.who(), who)?.talk ?? {}) });
+const cast = (table: Table) => table.do({ do: 'sail', crew: null });
+
+describe('the chart', () => {
+  const { world } = sea;
+  const [width, depth] = [world.right - world.left, world.bottom - world.top];
+
+  it('comes in again at the opposite edge', () => {
+    const west = { x: world.left + 10, z: 0 };
+    const east = { x: world.right - 10, z: 0 };
+    expect(far(world, west, east)).toBe(20);
+    expect(near(world, east, west)).toEqual({ x: west.x - 20, z: 0 });
+    expect(far(world, { x: 0, z: world.top + 1 }, { x: 0, z: world.bottom - 1 })).toBe(2);
+  });
+
+  it('is never further than half the world in any direction', () => {
+    for (const x of [-590, -300, 0, 170, 590])
+      for (const z of [-590, -120, 0, 350]) {
+        expect(far(world, { x, z }, { x: 0, z: 0 })).toBeLessThanOrEqual(Math.hypot(width / 2, depth / 2));
+        expect(far(world, { x, z }, { x, z })).toBe(0);
+      }
+  });
+});
 
 describe('the boat', () => {
   it('holds four crates to begin with, each with one kind of goods', () => {
@@ -16,6 +43,13 @@ describe('the boat', () => {
     expect(table.why({ do: 'load', goods: { stone: 1 } })).toBeNull();
   });
 
+  it('has a pocket for what needs no crate', () => {
+    const table = new Table().give({ stone: 16, coconut: 90, boot: 7 });
+    table.do({ do: 'load', goods: { stone: 16 } });
+    table.do({ do: 'load', goods: { coconut: 90, boot: 7 } });
+    expect(cratesOf(table.who().hold, content.goods)).toBe(4);
+  });
+
   it('takes only what is there', () => {
     const table = new Table();
     table.bay.store = { stone: 2 };
@@ -23,25 +57,48 @@ describe('the boat', () => {
     expect(table.why({ do: 'unload', goods: { stone: 1 } })).toBe('missing');
   });
 
-  it('sails to islands on the chart, not to where it is', () => {
+  it('goes wherever it likes and lands on any island on the chart, also where it came from', () => {
     const table = new Table();
-    expect(table.why({ do: 'sail', to: 'bay', crew: null, rest: false })).toBe('unknown');
-    expect(table.why({ do: 'sail', to: 'atlantis', crew: null, rest: false })).toBe('unknown');
-    table.do({ do: 'sail', to: 'norway', crew: null, rest: false });
+    expect(table.why({ do: 'land', at: 'norway' })).toBe('on-land');
+    cast(table);
     expect(table.why({ do: 'gather', source: 'driftwood', spot: 0 })).toBe('at-sea');
     expect(table.why({ do: 'sleep' })).toBe('at-sea');
-    table.do({ do: 'land' });
-    expect(table.who().at).toBe('norway');
-    expect(table.why({ do: 'land' })).toBe('on-land');
+    expect(table.why({ do: 'land', at: 'atlantis' })).toBe('unknown');
+    table.do({ do: 'land', at: 'bay' });
+    expect(table.who()).toMatchObject({ at: 'bay', voyage: null, routes: ['bay'] });
+    table.sail('norway');
+    expect(table.who()).toMatchObject({ at: 'norway', routes: ['bay', 'norway'] });
+  });
+
+  it('lands only where the chart leads', () => {
+    const uncharted = { ...content, start: { ...content.start, charted: [] } };
+    const table = new Table(['mia'], uncharted);
+    cast(table);
+    expect(table.why({ do: 'land', at: 'norway' })).toBe('unknown');
+    expect(table.why({ do: 'land', at: 'bay' })).toBeNull();
   });
 });
 
 describe('a voyage', () => {
-  it('brings along only who gets into boats', () => {
-    const table = new Table();
-    expect(table.why({ do: 'sail', to: 'norway', crew: 'gull', rest: false })).toBe('unknown');
-    table.do({ do: 'sail', to: 'norway', crew: 'fluffi', rest: false });
+  it('brings along only who gets into boats and is there', () => {
+    const table = new Table(['mia', 'ben']);
+    expect(table.why({ do: 'sail', crew: 'gull' })).toBe('unknown');
+    expect(table.why({ do: 'sail', crew: 'bodo' })).toBe('unknown');
+    table.do({ do: 'sail', crew: 'fluffi' });
     expect(table.who().voyage?.crew).toBe('fluffi');
+    expect(table.why({ do: 'sail', crew: 'fluffi' }, 'ben')).toBe('away');
+    expect(whereabouts(content, table.world, 'fluffi')).toMatchObject({ island: 'bay', place: 'away' });
+  });
+
+  it('keeps whoever came along with the boat until it is home again', () => {
+    const table = new Table(['mia', 'ben']);
+    table.sail('norway', 'mia', 'pixel');
+    expect(whereabouts(content, table.world, 'pixel')).toEqual({ island: 'norway', plot: null, place: 'along' });
+    expect(table.why({ do: 'greet', who: 'pixel', answers: [] })).toBe('away');
+    expect(table.why({ do: 'sail', crew: 'bolle' })).toBe('away');
+    expect(table.why({ do: 'sail', crew: 'pixel' }, 'ben')).toBe('away');
+    table.sail('bay', 'mia', 'pixel');
+    expect(whereabouts(content, table.world, 'pixel')?.island).toBe('bay');
   });
 
   it('tells every story before one comes twice, and then the oldest first', () => {
@@ -52,27 +109,35 @@ describe('a voyage', () => {
     const table = new Table(['mia'], { ...content, chats: three });
     const told: (string | null | undefined)[] = [];
     for (let n = 0; n < 7; n += 1) {
-      table.do({ do: 'sail', to: n % 2 ? 'bay' : 'norway', crew: chat.who, rest: false });
+      table.do({ do: 'sail', crew: chat.who });
       told.push(table.who().voyage?.chat);
-      table.do({ do: 'land' });
+      table.do({ do: 'listen' });
+      table.do({ do: 'land', at: n % 2 ? 'bay' : 'norway' });
     }
     expect(told).toEqual(['a', 'b', 'c', 'a', 'b', 'c', 'a']);
   });
 
-  it('can be slept through once the way is known', () => {
-    const table = new Table();
-    expect(table.why({ do: 'sail', to: 'norway', crew: null, rest: true })).toBe('unknown');
-    table.sail('norway');
-    table.sail('bay');
-    table.do({ do: 'sail', to: 'norway', crew: 'bolle', rest: true });
-    expect(table.who().voyage).toEqual({ to: 'norway', crew: 'bolle', chat: null, finds: [], encounter: null });
+  it('goes on with the next new story, and keeps the one that nobody listened to', () => {
+    const [chat] = Object.values(content.chats);
+    if (!chat) throw new Error('Nobody has a story.');
+    const two = Object.fromEntries(['a', 'b'].map((id) => [id, { ...chat, id }]));
+    const table = new Table(['mia'], { ...content, chats: two });
+    table.sail('norway', 'mia', chat.who);
+    expect(table.who().heard).toEqual([]);
+    table.do({ do: 'sail', crew: chat.who });
+    table.do({ do: 'listen' });
+    expect(table.who().voyage?.chat).toBe('b');
+    table.do({ do: 'listen' });
+    expect(table.who().voyage?.chat).toBeNull();
+    expect(table.why({ do: 'listen' })).toBe('over');
+    expect(table.who().heard).toEqual(['a', 'b']);
   });
 
   it('has the same in store however often one looks, and something else the next time', () => {
     const drawn = (seed: number) => {
       const table = new Table();
       table.world.seed = seed;
-      table.do({ do: 'sail', to: 'norway', crew: null, rest: false });
+      cast(table);
       return JSON.stringify(table.who().voyage);
     };
     expect(drawn(3)).toBe(drawn(3));
@@ -83,48 +148,77 @@ describe('a voyage', () => {
     const table = new Table();
     let caught = 0;
     for (let n = 0; n < 6; n += 1) {
-      table.do({ do: 'sail', to: n % 2 ? 'bay' : 'norway', crew: null, rest: false });
-      for (const find of table.who().voyage?.finds ?? []) {
+      cast(table);
+      const [find] = table.who().voyage?.finds ?? [];
+      if (find) {
         table.do({ do: 'catch', find });
         expect(table.why({ do: 'catch', find })).toBe('unknown');
         caught += 1;
       }
-      table.do({ do: 'land' });
+      table.do({ do: 'land', at: 'norway' });
     }
     expect(caught).toBe(sea.perDay);
     table.sleep();
-    table.do({ do: 'sail', to: 'norway', crew: null, rest: false });
-    expect(table.who().voyage?.finds).toHaveLength(sea.perTrip);
+    cast(table);
+    expect(table.who().voyage?.finds).toHaveLength(sea.perDay);
   });
 
   it('tows what does not fit into the boat to the next jetty', () => {
-    const find = sea.finds.find(({ gives }) => gives && !gives.stone);
+    const find = sea.finds.find(({ gives }) => gives?.driftwood);
     if (!find?.gives) throw new Error('Nothing drifts by.');
     const table = new Table().give({ stone: 40 });
     table.do({ do: 'load', goods: { stone: 16 } });
-    table.do({ do: 'sail', to: 'norway', crew: null, rest: false });
+    cast(table);
     const { voyage } = table.who();
     if (voyage) voyage.finds = [find.id];
-    table.do({ do: 'catch', find: find.id });
+    expect(table.do({ do: 'catch', find: find.id })).toContainEqual({ what: 'got', goods: find.gives, where: 'tow' });
     expect(table.who().hold).toEqual({ stone: 16 });
+    const news = table.do({ do: 'land', at: 'norway' });
+    expect(news).toContainEqual({ what: 'got', goods: find.gives, where: 'jetty' });
     expect(table.norway.store).toEqual(find.gives);
   });
 
-  it('lets one meet somebody once a day', () => {
+  it('lets somebody turn up once a day', () => {
     const table = new Table();
-    table.do({ do: 'sail', to: 'norway', crew: null, rest: false });
-    const who = table.who().voyage?.encounter?.who;
-    const encounter = sea.encounters.find(({ id }) => id === who);
-    if (!encounter) throw new Error('Nobody on the horizon.');
-    table.do({ do: 'meet', answers: answersFor(encounter.talk) });
-    expect(table.who().stars).toBe(encounter.stars);
-    expect(table.why({ do: 'meet', answers: [] })).toBe('unknown');
-    table.do({ do: 'land' });
-    table.do({ do: 'sail', to: 'bay', crew: null, rest: false });
+    cast(table);
+    const who = table.who().voyage?.encounter ?? '';
+    expect(roaming).toContain(who);
+    expect(table.why({ do: 'meet', who: roaming.find((other) => other !== who) ?? '', answers: [] })).toBe('unknown');
+    meet(table, who);
+    expect(table.who().stars).toBe(sea.encounters.find(({ id }) => id === who)?.stars);
+    expect(table.why({ do: 'meet', who, answers: [] })).toBe('enough');
+    table.do({ do: 'land', at: 'norway' });
+    cast(table);
     expect(table.who().voyage?.encounter).toBeNull();
-    table.do({ do: 'land' });
+    table.do({ do: 'land', at: 'norway' });
     table.sleep();
-    table.do({ do: 'sail', to: 'norway', crew: null, rest: false });
-    expect(table.who().voyage?.encounter).not.toBeNull();
+    cast(table);
+    expect(roaming).toContain(table.who().voyage?.encounter);
+  });
+
+  it('finds some at their place every time, and pays for what they have not told before', () => {
+    const gull = sea.encounters.find(({ id }) => id === 'gull');
+    if (!gull?.place) throw new Error('Nobody plays the piano.');
+    const talks = Object.keys(gull.talks);
+    const table = new Table();
+    const heard: (string | undefined)[] = [];
+    for (let n = 0; n < talks.length + 2; n += 1) {
+      cast(table);
+      heard.push(seaTalk(content, table.who(), 'gull')?.id);
+      meet(table, 'gull');
+      table.do({ do: 'land', at: 'bay' });
+    }
+    expect(heard).toEqual([...talks, ...talks].slice(0, talks.length + 2));
+    expect(table.who().stars).toBe(talks.length * gull.stars);
+  });
+
+  it('earns stars for going around the world, once', () => {
+    const table = new Table();
+    expect(table.why({ do: 'achieve', feat: 'west' })).toBe('on-land');
+    cast(table);
+    table.do({ do: 'achieve', feat: 'west' });
+    expect(table.why({ do: 'achieve', feat: 'west' })).toBe('over');
+    table.do({ do: 'achieve', feat: 'north' });
+    expect(table.who().stars).toBe(sea.feats.west.stars + sea.feats.north.stars);
   });
 });

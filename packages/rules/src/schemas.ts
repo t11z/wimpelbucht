@@ -30,14 +30,17 @@ const count = z.int().min(1).max(999);
 const goods = z.record(id, count);
 const someGoods = goods.refine((stock) => Object.keys(stock).length > 0, 'names no goods');
 const perDay = z.int().min(1).max(50);
+/** A place on the sea chart, in metres to the east and to the south of home. */
+const place = z.strictObject({ x: z.int().min(-9999).max(9999), z: z.int().min(-9999).max(9999) });
+export type Place = z.infer<typeof place>;
 const perLanguage = <T extends z.ZodType>(texts: T) => z.record(z.enum(LANGUAGES), texts);
 
 /* ------------------------------------------------------------------ goods and what makes them */
 
 export const goodSchema = z.strictObject({
   id,
-  /** How many fit into one crate of a boat. */
-  crate: z.int().min(1).max(99),
+  /** How many fit into one crate of a boat. Left out for what goes into a pocket and takes no room. */
+  crate: z.int().min(1).max(99).optional(),
   /** "from" tells where to look for it. It stands on the shopping list. */
   texts: perLanguage(z.strictObject({ one: name, many: name, from: z.string().trim().min(3).max(60) })),
 });
@@ -135,6 +138,8 @@ export type DeliveryList = z.infer<typeof listSchema>;
 
 export const islandSchema = z.strictObject({
   id,
+  /** It stays there for good. Whoever has found the way once knows it by heart. */
+  place,
   /** Plots that are there from the start and belong to everybody. */
   plots: z.int().min(0).max(12),
   /** Plots that come with a pennant, one for each until the island is full. */
@@ -192,6 +197,35 @@ export const characterSchema = z.strictObject({
   texts: perLanguage(z.strictObject({ name, wish: bubble.optional(), glad: bubble.optional() })),
 });
 export type Character = z.infer<typeof characterSchema>;
+
+/** What it is like to come and see somebody. */
+export const homeSchema = z.strictObject({
+  /** Whose home it is. */
+  id,
+  /**
+   * The house as a short text, furnished to their own taste. Left out for those who move into a house that
+   * was built for them, and for everybody without any: some live in a tent, and an iceberg is its own house.
+   */
+  house: z.string().min(1).max(6000).optional(),
+  /** Presents that make their day. */
+  loves: z.array(id).min(1).max(4),
+  /** What they talk about in their house and what they talk about out of doors. */
+  talks: z.strictObject({ inside: z.record(id, talkSchema).default({}), outside: z.record(id, talkSchema) }),
+  texts: perLanguage(
+    z.strictObject({
+      /** The note on the door while they are somewhere on the island, and while they are gone for the day. */
+      out: bubble.optional(),
+      away: bubble.optional(),
+      /** What they say to a present: a line for each they love, and one after the other for the rest. */
+      loved: z.record(id, bubble),
+      thanks: z.array(bubble).min(1).max(4),
+      /** What they say to whoever has talked to them today already. */
+      later: bubble,
+      lines: linesSchema,
+    }),
+  ),
+});
+export type HomeContent = z.infer<typeof homeSchema>;
 
 /* ------------------------------------------------------------------ quests */
 
@@ -261,19 +295,33 @@ export type Find = z.infer<typeof findSchema>;
 
 const encounterSchema = z.strictObject({
   id,
+  /** Where they are always to be found. Left out for those who turn up somewhere on the way. */
+  place: place.optional(),
+  /** For every talk one has not heard before. */
   stars: z.int().min(0).max(3),
-  talk: talkSchema,
+  talks: z.record(id, talkSchema).refine((talks) => Object.keys(talks).length > 0, 'has nothing to say'),
   texts: perLanguage(z.strictObject({ lines: linesSchema })),
 });
 export type Encounter = z.infer<typeof encounterSchema>;
 
+/** Sailing around the world to the west or the east, to the north or the south, and once along the coast of home. */
+export const FEATS = ['west', 'north', 'coast'] as const;
+
 export const seaSchema = z.strictObject({
-  /** Things that drift by on one voyage, and how many of them one player can pull out on one day. */
-  perTrip: z.int().min(0).max(5),
+  /**
+   * The edges of the chart. Whoever sails out at one of them comes in again at the opposite one. When an
+   * island needs room the chart grows at an edge, and everything that is on it stays where it is.
+   */
+  world: z.strictObject({ left: z.int(), right: z.int(), top: z.int(), bottom: z.int() }),
+  /** Things that one player can pull out of the water on one day. */
   perDay: z.int().min(0).max(9),
   finds: z.array(findSchema).min(1),
-  /** Who can be met on the way. One of them waits on the first voyage of a day. */
   encounters: z.array(encounterSchema).min(1),
+  /** What brings stars when somebody does it for the first time. */
+  feats: z.record(
+    z.enum(FEATS),
+    z.strictObject({ stars: z.int().min(1).max(5), texts: perLanguage(z.strictObject({ name, note: bubble })) }),
+  ),
 });
 export type Sea = z.infer<typeof seaSchema>;
 

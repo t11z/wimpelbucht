@@ -1,0 +1,155 @@
+{
+  "id": "funki",
+  "house": "AIASB.AAAHBAADCAABDAAEHAAAGAAAIAAAFAABKAFALAFDKAOELAOB.FESOEEEAIEQZCEKAANECKNgTHNde",
+  "loves": ["umbrella", "meltwater"],
+  "talks": {
+    "inside": {
+      "dark": {
+        "begin": {
+          "who": "funki",
+          "mood": "amazed",
+          "ask": ["look", "almost"]
+        },
+        "almost": {
+          "who": "funki",
+          "go": "look"
+        },
+        "look": {
+          "who": "funki",
+          "ask": ["what", "bless"]
+        },
+        "bless": {
+          "who": "funki",
+          "go": "what"
+        },
+        "what": {
+          "who": "funki",
+          "mood": "happy",
+          "go": "end"
+        },
+        "end": {
+          "who": "funki",
+          "mood": "caring"
+        }
+      },
+      "stairs": {
+        "begin": {
+          "who": "funki",
+          "mood": "happy",
+          "ask": ["far", "fell"]
+        },
+        "far": {
+          "who": "funki",
+          "go": "wings"
+        },
+        "fell": {
+          "who": "funki",
+          "mood": "thinking",
+          "go": "wings"
+        },
+        "wings": {
+          "who": "funki",
+          "ask": ["third", "catch"]
+        },
+        "third": {
+          "who": "funki",
+          "mood": "thinking",
+          "go": "end"
+        },
+        "catch": {
+          "who": "funki",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "end": {
+          "who": "funki",
+          "mood": "happy"
+        }
+      }
+    },
+    "outside": {
+      "roar": {
+        "begin": {
+          "who": "funki",
+          "ask": ["yes", "no"]
+        },
+        "yes": {
+          "who": "funki",
+          "mood": "amazed",
+          "go": "waves"
+        },
+        "no": {
+          "who": "funki",
+          "go": "waves"
+        },
+        "waves": {
+          "who": "funki",
+          "mood": "thinking",
+          "ask": ["more", "quiet"]
+        },
+        "more": {
+          "who": "funki",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "quiet": {
+          "who": "funki",
+          "go": "end"
+        },
+        "end": {
+          "who": "funki",
+          "mood": "caring"
+        }
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "out": "BIN DRAUSSEN! (Das war gebrüllt.)",
+      "away": "Bin heute was Mutiges machen. Was genau, trau ich mich nicht zu schreiben.",
+      "loved": {
+        "umbrella": "Ein Schirm! Damit springe ich von der DRITTEN Stufe! … Irgendwann!",
+        "meltwater": "Löschwasser! Für die Vorhänge! Also für die nächsten Vorhänge!"
+      },
+      "thanks": [
+        "Für mich? HATSCHI! … Keine Sorge. Es ist nur am Rand ein bisschen knusprig.",
+        "Boah, danke! Das zeige ich gleich dem Dunkel unterm Bett!"
+      ],
+      "later": "Heute haben wir schon! Morgen trau ich mich wieder!",
+      "lines": {
+        "dark.begin": "Pst! Oben unterm Bett ist was! Gestern war ich fast mutig genug, um nachzugucken!",
+        "dark.begin.1": "Wir gucken zusammen.",
+        "dark.begin.2": "Wie mutig ist denn fast?",
+        "dark.almost": "Ein Auge! Das hatte ich zwar zu. Aber die Richtung hat gestimmt!",
+        "dark.look": "Also gut. Auf drei. Eins. Zwei. Zweieinhalb. … HATSCHI! … Da war es kurz hell.",
+        "dark.look.1": "Und? Was war da?",
+        "dark.look.2": "Gesundheit!",
+        "dark.bless": "Hast du gehört? Es hat „Gesundheit“ gesagt! … Ach so. Das warst du.",
+        "dark.what": "Eine Socke! Und ganz viel Dunkel! Das Dunkel hat sich erschrocken! Vor MIR!",
+        "dark.end": "Heute Nacht lasse ich ihm eine Lampe an. Damit es sich nicht so fürchtet.",
+        "stairs.begin": "Ich bin gestern geflogen! Von der Treppe!",
+        "stairs.begin.1": "Wie weit denn?",
+        "stairs.begin.2": "Geflogen oder gefallen?",
+        "stairs.far": "Zwei Stufen! Mit Landung! Die Landung war nur ein bisschen eher da als ich.",
+        "stairs.fell": "Am Anfang geflogen. Das Fallen kam erst später dazu.",
+        "stairs.wings": "Meine Flügel sind noch zu klein. Aber ich habe ihnen schon mal gezeigt, wie es geht!",
+        "stairs.wings.1": "Heute die dritte Stufe?",
+        "stairs.wings.2": "Ich fange dich auf.",
+        "stairs.third": "Die DRITTE? … Die gucke ich mir heute erst mal an. Von unten. Angucken zählt auch.",
+        "stairs.catch": "Echt? Du? Mit beiden Armen? … HATSCHI! Entschuldigung. Das war ein Freudenfunke.",
+        "stairs.end": "Weißt du was? Runter ist leicht. Mutig ist man beim Hochgehen.",
+        "roar.begin": "ROOOAR! … Hast du dich erschreckt?",
+        "roar.begin.1": "Ja, und wie!",
+        "roar.begin.2": "Nein.",
+        "roar.yes": "Oh nein! Das wollte ich nicht! Geht es wieder? Ich kann auch leise brüllen!",
+        "roar.no": "Puh, zum Glück. Ich mich nämlich schon.",
+        "roar.waves": "Ich übe an den Wellen. Die rennen immer weg. Und dann kommen sie wieder!",
+        "roar.waves.1": "Vielleicht wollen sie mehr.",
+        "roar.waves.2": "Zeig mal die leise Fassung.",
+        "roar.more": "Mehr? Dann sind das ja … HATSCHI! Ich habe Fans!",
+        "roar.quiet": "roar. … Die ist für Schnecken und für ganz früh.",
+        "roar.end": "Brüllen ist leicht. Schwer ist, danach Hallo zu sagen. Das übe ich jetzt mal an dir. Hallo!"
+      }
+    }
+  }
+}

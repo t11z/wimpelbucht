@@ -55,5 +55,35 @@
     "texts": {
       "de": { "one": "Tüte Eisblumensamen", "many": "Tüten Eisblumensamen", "from": "gibt es nirgends zu kaufen" }
     }
+  },
+  {
+    "id": "bottle",
+    "texts": {
+      "de": { "one": "Flaschenpost", "many": "Flaschenpost", "from": "treibt im Meer und will gewendet werden" }
+    }
+  },
+  {
+    "id": "boot",
+    "texts": {
+      "de": { "one": "linker Gummistiefel", "many": "linke Gummistiefel", "from": "schwimmt im Meer, immer nur links" }
+    }
+  },
+  {
+    "id": "box",
+    "texts": {
+      "de": {
+        "one": "Kiste mit Kiste darin",
+        "many": "Kisten mit Kisten darin",
+        "from": "treibt im Meer, doppelt verpackt"
+      }
+    }
+  },
+  {
+    "id": "umbrella",
+    "texts": { "de": { "one": "Regenschirm", "many": "Regenschirme", "from": "treibt im Meer und ist innen trocken" } }
+  },
+  {
+    "id": "coconut",
+    "texts": { "de": { "one": "Kokosnuss", "many": "Kokosnüsse", "from": "kommt von sehr weit her geschwommen" } }
   }
 ]

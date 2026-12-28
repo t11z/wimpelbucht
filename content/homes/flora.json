@@ -1,0 +1,110 @@
+{
+  "id": "flora",
+  "loves": ["bottle", "frostseed"],
+  "talks": {
+    "outside": {
+      "tent": {
+        "begin": {
+          "who": "flora",
+          "ask": ["which", "since"]
+        },
+        "which": {
+          "who": "flora",
+          "mood": "thinking",
+          "go": "rain"
+        },
+        "since": {
+          "who": "flora",
+          "go": "rain"
+        },
+        "rain": {
+          "who": "flora",
+          "mood": "happy",
+          "ask": ["storm", "miss"]
+        },
+        "storm": {
+          "who": "flora",
+          "go": "end"
+        },
+        "miss": {
+          "who": "flora",
+          "mood": "caring",
+          "go": "end"
+        },
+        "end": {
+          "who": "flora",
+          "mood": "amazed"
+        }
+      },
+      "hearts": {
+        "begin": {
+          "who": "flora",
+          "ask": ["why", "use"]
+        },
+        "why": {
+          "who": "flora",
+          "mood": "thinking",
+          "go": "mine"
+        },
+        "use": {
+          "who": "flora",
+          "go": "mine"
+        },
+        "mine": {
+          "who": "flora",
+          "ask": ["ran", "counts"]
+        },
+        "ran": {
+          "who": "flora",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "counts": {
+          "who": "flora",
+          "mood": "happy",
+          "go": "end"
+        },
+        "end": {
+          "who": "flora"
+        }
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "loved": {
+        "bottle": "Eine Nachricht! „Bitte wenden.“ Aha! Ich drehe mich sofort um!",
+        "frostseed": "Eine Blume, die im Frost wächst? Davon steht nichts in meinem Buch. Noch nicht!"
+      },
+      "thanks": [
+        "Aha! Das kommt ins Notizbuch. Es passt nur nicht zwischen die Seiten.",
+        "Danke! Ich untersuche es heute Nacht im Zelt. Mit Taschenlampe, das ist wissenschaftlicher."
+      ],
+      "later": "Für heute ist die Seite voll. Morgen fange ich eine neue an!",
+      "lines": {
+        "tent.begin": "Das Zelt ist nur vorläufig. Mein richtiges Haus steht auf meiner Insel.",
+        "tent.begin.1": "Auf welcher Insel denn?",
+        "tent.begin.2": "Seit wann ist es vorläufig?",
+        "tent.which": "Tja. Die Adresse habe ich mir extra aufgeschrieben. Der Zettel liegt im Haus.",
+        "tent.since": "Seit drei Jahren. In der Forschung nennt man das „gerade erst angefangen“.",
+        "tent.rain": "Dafür weiß ich jetzt alles über Zelte. Regen ist innen lauter als außen, zum Beispiel.",
+        "tent.rain.1": "Und wenn es stürmt?",
+        "tent.rain.2": "Fehlt dir dein Haus?",
+        "tent.storm": "Dann fliegt es weg. Einmal bin ich mitgeflogen. Seite 31: Von oben ist alles eine Karte.",
+        "tent.miss": "Am meisten der Briefkasten. Da müsste inzwischen richtig was drin sein.",
+        "tent.end": "Aha! Gerade fällt mir etwas ein! Die Haustür war links. Das schreibe ich sofort auf.",
+        "hearts.begin": "Wusstest du, dass ein Krake drei Herzen hat? Eins davon macht beim Schwimmen Pause.",
+        "hearts.begin.1": "Warum das denn?",
+        "hearts.begin.2": "Wozu braucht er drei?",
+        "hearts.why": "Das steht bei mir noch mit Fragezeichen. Ich glaube, es will in Ruhe rausgucken.",
+        "hearts.use": "Zwei für die Kiemen und eins für alles andere. So eins für alles andere hätte ich auch gern.",
+        "hearts.mine": "Heute früh habe ich meins gezählt. Eins. Beim Rennen klingt es aber nach vier.",
+        "hearts.mine.1": "Wovor bist du gerannt?",
+        "hearts.mine.2": "Vielleicht zählt es mit.",
+        "hearts.ran": "Zu etwas hin! Forscherinnen rennen nie weg. Höchstens rückwärts zu etwas hin.",
+        "hearts.counts": "Aha! Das schreibe ich auf: „Herz zählt mit. Weiter beobachten.“",
+        "hearts.end": "Und wenn du mal einem Kraken begegnest: Grüß ihn dreimal."
+      }
+    }
+  }
+}

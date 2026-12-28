@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { idSchema as id } from './schemas.ts';
+import { FEATS, idSchema as id } from './schemas.ts';
 
 /*
  * Everything a player can do. An action is plain data: the browser sends it, the server checks and
@@ -37,13 +37,18 @@ export const actionSchema = z.discriminatedUnion('do', [
   z.strictObject({ do: z.literal('deliver'), order: id, count: times }),
   z.strictObject({ do: z.literal('step'), quest: id, answers }),
   z.strictObject({ do: z.literal('hoist') }),
+  // with somebody who lives there
+  z.strictObject({ do: z.literal('greet'), who: id, answers }),
+  z.strictObject({ do: z.literal('give'), who: id, good: id }),
   // at sea
   z.strictObject({ do: z.literal('load'), goods }),
   z.strictObject({ do: z.literal('unload'), goods }),
-  z.strictObject({ do: z.literal('sail'), to: id, crew: id.nullable(), rest: z.boolean() }),
+  z.strictObject({ do: z.literal('sail'), crew: id.nullable() }),
+  z.strictObject({ do: z.literal('listen') }),
   z.strictObject({ do: z.literal('catch'), find: id }),
-  z.strictObject({ do: z.literal('meet'), answers }),
-  z.strictObject({ do: z.literal('land') }),
+  z.strictObject({ do: z.literal('meet'), who: id, answers }),
+  z.strictObject({ do: z.literal('achieve'), feat: z.enum(FEATS) }),
+  z.strictObject({ do: z.literal('land'), at: id }),
 ]);
 export type Action = z.infer<typeof actionSchema>;
 export type Deed = Action['do'];

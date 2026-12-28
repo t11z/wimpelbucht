@@ -38,15 +38,26 @@ Every part has a price in goods. The price of a change is the difference between
 
 A house is saved and passed on as a short text such as `AEAd.AAAEBAABCAAHDAABHAABGAADIAADKAFH.AEAAEEED`. The order of every list behind that text is part of saved houses, so those lists only ever grow at the end.
 
+## The people
+
+Everybody has a home of their own, on the island where they live, and it can be visited. On most days somebody is in or somewhere about, now and then they are gone until the next morning and leave a note on the door. Where they are follows from the day, so everybody in the household finds them in the same place.
+
+- There is one talk a day with each of them. In their house people talk about other things than on the beach, and nobody tells anything twice before everything else has been told. What happens in a quest is soon talked about on every island.
+- Each of them takes one present a day. It stands on their shelf from then on, next to the five before it. Something they love earns a star the first time.
+- Whoever comes along in a boat is not at home as long as it is away.
+
 ## The boat and the sea
 
-The boat holds four crates, later up to six, and a crate holds one kind of goods. A voyage may bring
+The sea is open. The boat goes wherever one steers it and lands at any island on the chart, also at the one it came from. Its edges belong together: sail out at the top and you come in again at the bottom, and the same from west to east. Islands never move. When a new one needs room the chart grows at an edge, and only the way around the world gets longer.
 
-- a passenger, who has a story to tell and does not tell it twice before all the others have been told,
-- things that drift by, three a day at most,
-- somebody at the horizon, once a day. Whoever a quest is waiting for turns up on the very next voyage.
+The boat holds four crates, later up to six. A crate holds one kind of goods, and small things go into a pocket and take no room at all. A voyage may bring
 
-All of it is voluntary. Whoever knows the way may sleep through it.
+- a passenger, who goes on to the next story when one is told, and does not tell any twice before all the others have been told,
+- things that drift by, three a day at most. What does not fit into the boat is towed to the next jetty,
+- somebody at the horizon, once a day. Whoever a quest is waiting for turns up on the very next voyage. Some are always at the same place, like the gull at her piano. A talk one has not heard before brings stars,
+- stars for sailing around the world in either direction and around the own island, once each.
+
+All of it is voluntary. The rules do not know where a boat is, only what happened out there and where it lands, so the picture may shorten a way that somebody knows.
 
 ## Another island
 

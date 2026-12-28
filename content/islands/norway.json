@@ -1,5 +1,9 @@
 {
   "id": "norway",
+  "place": {
+    "x": -455,
+    "z": -215
+  },
   "plots": 0,
   "earned": 2,
   "full": {

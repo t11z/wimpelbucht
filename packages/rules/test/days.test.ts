@@ -115,7 +115,7 @@ describe('somebody who presses everything', () => {
       }
       expectSound(game.world);
       // However it looks by now, there is a way to a pennant, and a short one.
-      if (game.me.voyage) game.must({ do: 'land' });
+      if (game.me.voyage) game.must({ do: 'land', at: content.start.home });
       if (!game.isHome) game.sail(content.start.home);
       game.world.players.mia = { ...game.me, pennants: [], lived: {} };
       expect(daysOf(lister, 2, game.world), `seed ${seed}`).toBeLessThanOrEqual(14);

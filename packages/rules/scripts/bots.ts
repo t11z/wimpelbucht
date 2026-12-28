@@ -9,7 +9,9 @@ import {
   bill,
   type Catalogue,
   change,
+  FEATS,
   goesLeft,
+  homeTalk,
   isEmpty,
   isMet,
   isThere,
@@ -26,6 +28,7 @@ import {
   pick,
   plus,
   type Stock,
+  seaTalk,
   stepOf,
   type Talk,
   towards,
@@ -39,6 +42,7 @@ import {
 const SECONDS: Partial<Record<Action['do'], number>> = {
   gather: 3, water: 3, feed: 3, harvest: 3, sow: 4, dig: 8, install: 10, settle: 60, clear: 8, make: 5, load: 6, unload: 4,
   sail: 100, land: 20, catch: 4, meet: 30, trade: 6, deliver: 8, build: 45, invite: 20, hoist: 20, buy: 10, sleep: 6,
+  greet: 12, give: 6,
 };
 const SECONDS_PER_BUBBLE = 4;
 
@@ -169,19 +173,34 @@ export class Game {
     if (!isEmpty(this.me.hold)) this.must({ do: 'unload', goods: this.me.hold });
   }
 
-  sail(to: string, crew: string | null = 'bolle'): void {
-    this.must({ do: 'sail', to, crew, rest: false });
+  sail(to: string, crew = 'bolle'): void {
+    const comes = this.try({ do: 'sail', crew });
+    if (!comes) this.must({ do: 'sail', crew: null });
+    if (comes) this.must({ do: 'listen' });
     for (const find of this.me.voyage?.finds ?? []) this.must({ do: 'catch', find });
-    const met = this.me.voyage?.encounter;
-    if (met) {
-      const need = met.quest === null ? undefined : this.stepIn(met.quest)?.needs.find((n) => 'met' in n);
-      const talk =
-        met.quest !== null && need && 'met' in need
-          ? this.content.quests[met.quest]?.talks[need.talk]
-          : this.content.sea.encounters.find(({ id }) => id === met.who)?.talk;
-      this.must({ do: 'meet', answers: answersFor(talk ?? {}, this.me.quests[met.quest ?? '']?.notes) });
-    }
-    this.must({ do: 'land' });
+    for (const { id, place } of this.content.sea.encounters)
+      if (id === this.me.voyage?.encounter || (place && this.hasNews(id))) this.must(this.meeting(id));
+    this.must({ do: 'land', at: to });
+  }
+  /** Is it worth to sail past somebody who is always there? */
+  hasNews(who: string): boolean {
+    const next = seaTalk(this.content, this.me, who);
+    return Boolean(next && (next.quest || !this.me.heard.includes(`${who}.${next.id}`)));
+  }
+  meeting(who: string): Action {
+    const next = seaTalk(this.content, this.me, who);
+    return { do: 'meet', who, answers: answersFor(next?.talk ?? {}, this.me.quests[next?.quest ?? '']?.notes) };
+  }
+
+  /* -------------------------------------------------------------- the others */
+
+  /** Says hello to somebody, wherever they are. */
+  greeting(who: string): Action {
+    const next = homeTalk(this.content, this.world, this.me, who);
+    return { do: 'greet', who, answers: answersFor(next?.talk ?? {}, this.news) };
+  }
+  get news(): string[] {
+    return Object.values(this.world.islands).flatMap(({ traces }) => traces);
   }
 
   stepIn(quest: string) {
@@ -263,18 +282,11 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
   const { content, me } = game;
   const { about, island } = game.island;
   if (me.voyage) {
-    const { finds, encounter } = me.voyage;
-    if (finds.length && roll() < 0.7) return { do: 'catch', find: pick(roll, finds) };
-    if (encounter && roll() < 0.5) {
-      const need = encounter.quest === null ? undefined : game.stepIn(encounter.quest)?.needs.find((n) => 'met' in n);
-      const quest = encounter.quest === null ? undefined : content.quests[encounter.quest];
-      const talk =
-        need && 'met' in need
-          ? quest?.talks[need.talk]
-          : content.sea.encounters.find((e) => e.id === encounter.who)?.talk;
-      return { do: 'meet', answers: answersFor(talk ?? {}) };
-    }
-    return { do: 'land' };
+    const { finds } = me.voyage;
+    if (finds.length && roll() < 0.6) return { do: 'catch', find: pick(roll, finds) };
+    if (roll() < 0.4) return game.meeting(pick(roll, content.sea.encounters).id);
+    if (roll() < 0.3) return roll() < 0.1 ? { do: 'achieve', feat: pick(roll, FEATS) } : { do: 'listen' };
+    return { do: 'land', at: pick(roll, [content.start.home, ...content.start.charted]) };
   }
   const plot = Math.floor(roll() * (island.plots.length + 1));
   const some = (stock: Stock): Stock => {
@@ -323,12 +335,9 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     () => ({ do: 'hoist' }),
     () => ({ do: 'load', goods: some(island.store) }),
     () => ({ do: 'unload', goods: some(me.hold) }),
-    () => ({
-      do: 'sail',
-      to: me.at === content.start.home ? pick(roll, content.start.charted) : content.start.home,
-      crew: roll() < 0.3 ? null : pick(roll, Object.keys(content.cast)),
-      rest: roll() < 0.2,
-    }),
+    () => ({ do: 'sail', crew: roll() < 0.3 ? null : pick(roll, Object.keys(content.cast)) }),
+    () => game.greeting(pick(roll, Object.keys(content.homes))),
+    () => ({ do: 'give', who: pick(roll, Object.keys(content.homes)), good: pick(roll, Object.keys(content.goods)) }),
     () => ({ do: roll() < 0.3 ? 'sleep' : 'hoist' }),
   ];
   return pick(roll, wishes)();
@@ -360,6 +369,17 @@ function abroad(game: Game, wanted: readonly (readonly [string, number])[], erra
   if (game.try({ do: 'hoist' })) game.read(game.content.islands[ABROAD]?.talks?.hoisted);
   game.sail(game.content.start.home);
   game.unload();
+}
+
+/** Drops in on everybody who is about, with a present if there is one that they would love. */
+export function rounds(game: Game): void {
+  for (const { id, loves } of Object.values(game.content.homes)) {
+    const next = homeTalk(game.content, game.world, game.me, id);
+    if (!game.try(game.greeting(id))) continue;
+    game.read(next?.talk);
+    const good = loves.find((one) => amount(game.have, one) && !game.me.presents[id]?.includes(one));
+    if (good) game.must({ do: 'give', who: id, good });
+  }
 }
 
 /** Works off the list and leaves the quest alone. */

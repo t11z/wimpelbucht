@@ -1,0 +1,158 @@
+{
+  "id": "bodo",
+  "house": "AJEk9r.AAAIBAACCAAHHAAAGAAFIAAFFAACDAICKAFHKAEHKAOGLAEB.HHLeHHXcBEVGEEBEFDAGFDCGHDMOBDUDANUcKNgT",
+  "loves": ["plank", "box"],
+  "talks": {
+    "inside": {
+      "step": {
+        "begin": {
+          "who": "bodo",
+          "ask": ["when", "which"]
+        },
+        "when": {
+          "who": "bodo",
+          "go": "never"
+        },
+        "which": {
+          "who": "bodo",
+          "mood": "happy",
+          "go": "never"
+        },
+        "never": {
+          "who": "bodo",
+          "mood": "thinking",
+          "ask": ["lacks", "mad"]
+        },
+        "lacks": {
+          "who": "bodo",
+          "go": "end"
+        },
+        "mad": {
+          "who": "bodo",
+          "mood": "happy",
+          "go": "end"
+        },
+        "end": {
+          "who": "bodo",
+          "mood": "caring"
+        }
+      },
+      "table": {
+        "begin": {
+          "who": "bodo",
+          "mood": "thinking",
+          "ask": ["slant", "teeth"]
+        },
+        "slant": {
+          "who": "bodo",
+          "go": "height"
+        },
+        "teeth": {
+          "who": "bodo",
+          "go": "height"
+        },
+        "height": {
+          "who": "bodo",
+          "ask": ["sunday", "stone"]
+        },
+        "sunday": {
+          "who": "bodo",
+          "go": "end"
+        },
+        "stone": {
+          "who": "bodo",
+          "go": "end"
+        },
+        "end": {
+          "who": "bodo",
+          "mood": "caring"
+        }
+      }
+    },
+    "outside": {
+      "wood": {
+        "begin": {
+          "who": "bodo",
+          "mood": "happy",
+          "ask": ["lost", "from"]
+        },
+        "lost": {
+          "who": "bodo",
+          "mood": "caring",
+          "go": "ask"
+        },
+        "from": {
+          "who": "bodo",
+          "mood": "thinking",
+          "go": "ask"
+        },
+        "ask": {
+          "who": "bodo",
+          "ask": ["silent", "last"]
+        },
+        "silent": {
+          "who": "bodo",
+          "go": "end"
+        },
+        "last": {
+          "who": "bodo",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "end": {
+          "who": "bodo"
+        }
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "out": "Bin draußen beim Holz. Die Tür klemmt. Das ist Schritt vier.",
+      "away": "Bin einen Damm angucken. Nur angucken. Bis morgen.",
+      "loved": {
+        "plank": "Ein Brett! Gerade, trocken und ohne eigene Meinung. So eins findet man selten.",
+        "box": "Eine Kiste in einer Kiste. Das nenne ich Innenausbau."
+      },
+      "thanks": [
+        "Danke. Ich baue sofort ein Brett darunter.",
+        "Sauber gearbeitet. Das bekommt einen Platz mit Geländer."
+      ],
+      "later": "Reden ist für heute abgehakt. Als Nächstes kommt Nicken.",
+      "lines": {
+        "step.begin": "Komm rein. Nur nicht auf die dritte Stufe treten. Die ist noch eine Idee.",
+        "step.begin.1": "Wann wird sie denn fertig?",
+        "step.begin.2": "Welche dritte Stufe?",
+        "step.when": "Schritt eins: Brett. Schritt zwei: Nagel. Ich bin bei Schritt null, gründlich angucken.",
+        "step.which": "Genau die. Gut aufgepasst. Die meisten merken es erst beim Runtergehen.",
+        "step.never": "Ein Haus wird ja nie fertig. Kaum ist es fertig, fällt einem ein, was fehlt.",
+        "step.never.1": "Was fehlt denn hier?",
+        "step.never.2": "Macht dich das nicht verrückt?",
+        "step.lacks": "Ein Zimmer zum Überlegen, was noch fehlt. Der Plan dafür liegt unter den anderen Plänen.",
+        "step.mad": "Im Gegenteil. Stell dir vor, es wäre fertig. Dann müsste ich ja darin sitzen.",
+        "step.end": "Wenn bei dir mal was wackelt, sag Bescheid. Wackeln heißt nur, dass noch ein Schritt kommt.",
+        "table.begin": "Fällt dir an dem Tisch etwas auf?",
+        "table.begin.1": "Er ist ziemlich schief.",
+        "table.begin.2": "Da sind Zähne dran!",
+        "table.slant": "Links nage ich lieber. Im Schlaf. Nachts bin ich ein ganz anderer Handwerker.",
+        "table.teeth": "Meine. Ich nage im Schlaf. Nachts bin ich ein ganz anderer Handwerker.",
+        "table.height": "Am Montag war das noch ein Esstisch. Jetzt ist es ein Couchtisch.",
+        "table.height.1": "Und am Sonntag?",
+        "table.height.2": "Nimm doch Stein!",
+        "table.sunday": "Ein Tablett. Das habe ich eingeplant. Am Sonntag frühstücke ich im Bett.",
+        "table.stone": "Hatte ich. Da taten mir morgens die Zähne so weh, dass ich nur noch Suppe planen konnte.",
+        "table.end": "Ein guter Plan rechnet auch mit einem selber. Das ist der schwerste Schritt.",
+        "wood.begin": "Treibholz ist mir das liebste Holz. Es hat sich selber ausgesucht, wo es hinwill.",
+        "wood.begin.1": "Oder es hat sich verirrt.",
+        "wood.begin.2": "Woher kommt es denn?",
+        "wood.lost": "Dann bekommt es hier eine Aufgabe. Das hilft beim Verirrtsein. Mir hat es geholfen.",
+        "wood.from": "Das hier von weit weg. Guck, da hat jemand „Links!“ hineingeritzt. Mit Ausrufezeichen.",
+        "wood.ask": "Schritt eins: aufheben. Schritt zwei: fragen, was es werden will.",
+        "wood.ask.1": "Und wenn es nichts sagt?",
+        "wood.ask.2": "Was wollte das letzte werden?",
+        "wood.silent": "Dann wird es ein Regal. Regale reden auch nicht viel.",
+        "wood.last": "Ein Löffel. Der Stamm war vier Meter lang. Es ist ein sehr guter Löffel.",
+        "wood.end": "Nimm dir ruhig welches mit. Morgen liegt neues da. Das Meer hat auch einen Plan."
+      }
+    }
+  }
+}

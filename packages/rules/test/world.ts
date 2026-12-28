@@ -57,7 +57,7 @@ export class Table {
     return (names.length ? names : ['mia']).flatMap((name) => this.do({ do: 'sleep' }, name));
   }
   sail(to: string, by = 'mia', crew: string | null = null): void {
-    this.do({ do: 'sail', to, crew, rest: false }, by);
-    this.do({ do: 'land' }, by);
+    this.do({ do: 'sail', crew }, by);
+    this.do({ do: 'land', at: to }, by);
   }
 }

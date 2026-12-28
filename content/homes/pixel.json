@@ -1,0 +1,168 @@
+{
+  "id": "pixel",
+  "house": "AMA10E.AAAEBAAACAACDAADHAACGAADIAACFAADKAFCLAFEKAOFKAXELAXB.FEEGBEPBCEUDNNDGNNEGNNFGHNRaMWReKWEDHWiR",
+  "loves": ["glass", "bottle"],
+  "talks": {
+    "inside": {
+      "guest": {
+        "begin": {
+          "who": "pixel",
+          "mood": "amazed",
+          "ask": ["topics", "sit"]
+        },
+        "topics": {
+          "who": "pixel",
+          "go": "how"
+        },
+        "sit": {
+          "who": "pixel",
+          "go": "how"
+        },
+        "how": {
+          "who": "pixel",
+          "mood": "caring",
+          "ask": ["good", "soso", "you"]
+        },
+        "good": {
+          "who": "pixel",
+          "mood": "happy",
+          "go": "end"
+        },
+        "soso": {
+          "who": "pixel",
+          "mood": "caring",
+          "go": "end"
+        },
+        "you": {
+          "who": "pixel",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "end": {
+          "who": "pixel",
+          "mood": "happy"
+        }
+      },
+      "clocks": {
+        "begin": {
+          "who": "pixel",
+          "ask": ["right", "fix"]
+        },
+        "right": {
+          "who": "pixel",
+          "go": "visit"
+        },
+        "fix": {
+          "who": "pixel",
+          "mood": "thinking",
+          "go": "visit"
+        },
+        "visit": {
+          "who": "pixel",
+          "mood": "caring",
+          "ask": ["night", "sign"]
+        },
+        "night": {
+          "who": "pixel",
+          "go": "end"
+        },
+        "sign": {
+          "who": "pixel",
+          "go": "end"
+        },
+        "end": {
+          "who": "pixel",
+          "mood": "happy"
+        }
+      }
+    },
+    "outside": {
+      "beach": {
+        "begin": {
+          "who": "pixel",
+          "mood": "thinking",
+          "ask": ["sea", "help"]
+        },
+        "sea": {
+          "who": "pixel",
+          "mood": "amazed",
+          "go": "measure"
+        },
+        "help": {
+          "who": "pixel",
+          "mood": "happy",
+          "go": "measure"
+        },
+        "measure": {
+          "who": "pixel",
+          "ask": ["has", "me"]
+        },
+        "has": {
+          "who": "pixel",
+          "mood": "happy",
+          "go": "end"
+        },
+        "me": {
+          "who": "pixel",
+          "mood": "caring",
+          "go": "end"
+        },
+        "end": {
+          "who": "pixel"
+        }
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "out": "Ich bin draußen. Entfernung zur Tür: zwischen 1 und 90 Metern.",
+      "away": "Abwesend. Rückkehr: morgen. Bitte in der Zwischenzeit nicht umfallen. Gemeint ist das Haus.",
+      "loved": {
+        "glass": "Eine Scheibe. Fast unsichtbar. Ich habe sie trotzdem gezählt. Ergebnis: 1.",
+        "bottle": "Vorne steht „Bitte wenden“. Hinten auch. Ich fange sofort an. Warte bitte nicht auf mich."
+      },
+      "thanks": [
+        "Danke. Zweck: unbekannt. Platz: im Regal. Gefühl: vorhanden.",
+        "Piep! Ich besitze jetzt 1 Ding mehr als vorhin."
+      ],
+      "later": "Unser Gespräch von heute ist vollständig. Fortsetzung: morgen. Die Überschrift habe ich schon.",
+      "lines": {
+        "guest.begin": "Piep. Besuch. Ich bin vorbereitet. Es gibt 1 Stuhl und 3 Gesprächsthemen.",
+        "guest.begin.1": "Welche Themen?",
+        "guest.begin.2": "Und wo sitzt du?",
+        "guest.topics": "Thema 1: das Wetter. Thema 2: Schrauben. Thema 3: wie es dir geht. Thema 3 habe ich geübt.",
+        "guest.sit": "Ich sitze nicht. Mir fehlt dafür der Knick. Aber ich stehe sehr gemütlich.",
+        "guest.how": "Wie geht es dir?",
+        "guest.how.1": "Gut!",
+        "guest.how.2": "Geht so.",
+        "guest.how.3": "Und dir?",
+        "guest.good": "Das freut mich. Ich habe es aufgeschrieben. Es ist der erste Eintrag in dieser Spalte.",
+        "guest.soso": "Danke, dass du es genau sagst. Möchtest du ein Öl? … Kakao. Ich meinte Kakao.",
+        "guest.you": "Diese Frage war nicht vorgesehen. … 21 Grad, trocken, und jemand ist da. Gut. Es geht mir gut.",
+        "guest.end": "Das lief besser als bei der Probe. Da hat der Stuhl nicht geantwortet.",
+        "clocks.begin": "Oben stehen 3 Uhren. Eine geht vor, eine geht nach, eine steht.",
+        "clocks.begin.1": "Welche stimmt denn?",
+        "clocks.begin.2": "Reparier sie doch.",
+        "clocks.right": "Die stehende. 2-mal am Tag, ganz genau. Das hat noch keine von den anderen geschafft.",
+        "clocks.fix": "Das wollte ich. Dann habe ich gerechnet: Die stehende stimmt 2-mal am Tag. Die anderen nie.",
+        "clocks.visit": "Ich besuche sie immer, wenn sie recht hat. Um 4 Uhr 12. Ich glaube, das freut sie.",
+        "clocks.visit.1": "Nachts auch?",
+        "clocks.visit.2": "Woran merkst du das?",
+        "clocks.night": "Ja. Dann stehen wir da, und es ist 4 Uhr 12. So einig ist man sich selten.",
+        "clocks.sign": "Sie tickt dann nicht. Sonst tickt sie auch nicht. Aber dann meint sie es so.",
+        "clocks.end": "Möchtest du einmal mitkommen? Bitte pünktlich. Sie ist es auch.",
+        "beach.begin": "Der Strand ist heute 3 Zentimeter kürzer als gestern. Ich suche sie.",
+        "beach.begin.1": "Die hat das Meer genommen.",
+        "beach.begin.2": "Ich helfe dir suchen.",
+        "beach.sea": "Das ist Diebstahl! … Moment. Gestern hat es 4 gebracht. Es hat sogar noch 1 gut.",
+        "beach.help": "Danke. Sie sind so breit wie der Strand und 3 Zentimeter lang. Man übersieht sie leicht.",
+        "beach.measure": "Ich messe jeden Morgen alles nach. Es könnte sich ja etwas verändert haben.",
+        "beach.measure.1": "Und? Hat es?",
+        "beach.measure.2": "Mich auch?",
+        "beach.has": "Ja. Jedes Mal alles. Ich komme kaum hinterher. Es ist wunderbar.",
+        "beach.me": "Ja. Du bist seit gestern 1 Tag älter geworden. Herzlichen Glückwunsch.",
+        "beach.end": "Ich muss weiter. Der Nachmittag ist noch völlig ungemessen."
+      }
+    }
+  }
+}

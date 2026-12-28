@@ -47,6 +47,24 @@ describe('the content', () => {
       ['is never said', at('quests/aunt/texts/de/lines/letter.nonsense', 'Unsinn.')],
       ['belongs to no talk', at('quests/aunt/texts/de/lines/speech.begin', 'Liebe Gäste.')],
       ['nothing notes "sunday"', at('quests/aunt/talks/visit/begin/noted', { sunday: 'begin' })],
+      ['lies too close to the edge', at('islands/norway/place', { x: -590, z: 0 })],
+      ['lie too close together', at('islands/norway/place', { x: 90, z: 90 })],
+      ['is in the way of "norway"', at('sea/encounters/0/place', { x: -455, z: -200 })],
+      ['is too small to sail on', at('sea/world', { left: -60, right: 60, top: -60, bottom: 60 })],
+      ['nobody turns up on the way', at('sea/encounters', content.sea.encounters.slice(0, 1))],
+      ['has no home where one could go to see them', at('homes/bodo')],
+      ['nobody called "gull" lives anywhere', at('homes/gull', { ...content.homes.bodo, id: 'gull' })],
+      ['has one already', at('homes/mimi/house', content.homes.bodo?.house)],
+      ['this house cannot stand', at('homes/bodo/house', 'AAAA')],
+      ['has no shelf for presents', at('homes/bodo/house', content.start.house)],
+      ['says nothing in the house', at('homes/bodo/talks/inside', {})],
+      ['says nothing out of doors', at('homes/bodo/talks/outside', {})],
+      ['talks in a house and has none', at('homes/bodo/house')],
+      ['talk "wood" is there twice', at('homes/bodo/talks/inside/wood', content.homes.bodo?.talks.outside.wood)],
+      ['leaves no note on the door', at('homes/bodo/texts/de/out')],
+      ['says nothing about "box"', at('homes/bodo/texts/de/loved', { plank: 'Ein Brett!' })],
+      ['does not love "gold"', at('homes/bodo/texts/de/loved/gold', 'Gold!')],
+      ['home bodo: nobody can get hold of "box"', at('sea/finds', content.sea.finds.slice(0, 1))],
     ];
     for (const [problem, ...changes] of cases) expect(broken(...changes).join('\n'), problem).toContain(problem);
   });
@@ -54,8 +72,10 @@ describe('the content', () => {
   it('has no talk that goes round in circles, forgets a line or never ends', () => {
     const talk = (nodes: Talk, lines: Record<string, string>) =>
       broken((d) => {
-        d.sea.encounters[0].talk = nodes;
-        d.sea.encounters[0].texts.de.lines = lines;
+        d.sea.encounters[0].talks = { one: nodes };
+        d.sea.encounters[0].texts.de.lines = Object.fromEntries(
+          Object.entries(lines).map(([id, line]) => [`one.${id}`, line]),
+        );
       }).join('\n');
     expect(
       talk({ begin: { who: 'gull', go: 'a' }, a: { who: 'gull', go: 'begin' } }, { begin: '1', a: '2' }),
@@ -95,10 +115,12 @@ describe('an action from outside', () => {
       { do: 'come' },
       { do: 'gather', source: 'driftwood', spot: 3 },
       { do: 'load', goods: { stone: 4 } },
-      { do: 'sail', to: 'norway', crew: null, rest: false },
+      { do: 'sail', crew: null },
+      { do: 'achieve', feat: 'west' },
     ];
     const bad: unknown[] = [
       { do: 'fly' },
+      { do: 'achieve', feat: 'moon' },
       { do: 'come', by: 'ben' },
       { do: 'gather', source: 'driftwood', spot: -1 },
       { do: 'gather', source: 'driftwood', spot: 0.5 },

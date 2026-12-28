@@ -1,10 +1,18 @@
 {
-  "perTrip": 2,
+  "world": {
+    "left": -600,
+    "right": 600,
+    "top": -600,
+    "bottom": 360
+  },
   "perDay": 3,
   "finds": [
     {
       "id": "bottle",
       "stars": 1,
+      "gives": {
+        "bottle": 1
+      },
       "texts": {
         "de": {
           "name": "Flaschenpost",
@@ -15,6 +23,9 @@
     {
       "id": "boot",
       "stars": 1,
+      "gives": {
+        "boot": 1
+      },
       "texts": {
         "de": {
           "name": "Gummistiefel, links",
@@ -25,6 +36,9 @@
     {
       "id": "box",
       "stars": 2,
+      "gives": {
+        "box": 1
+      },
       "texts": {
         "de": {
           "name": "Kiste",
@@ -47,6 +61,9 @@
     {
       "id": "umbrella",
       "stars": 1,
+      "gives": {
+        "umbrella": 1
+      },
       "texts": {
         "de": {
           "name": "Regenschirm",
@@ -57,6 +74,9 @@
     {
       "id": "coconut",
       "stars": 1,
+      "gives": {
+        "coconut": 1
+      },
       "texts": {
         "de": {
           "name": "Kokosnuss",
@@ -68,69 +88,120 @@
   "encounters": [
     {
       "id": "gull",
+      "place": {
+        "x": -232,
+        "z": -84
+      },
       "stars": 2,
-      "talk": {
-        "begin": {
-          "who": "gull",
-          "ask": ["a", "b", "c"],
-          "cue": "plink"
+      "talks": {
+        "middle": {
+          "begin": {
+            "who": "gull",
+            "ask": ["a", "b", "c"],
+            "cue": "plink"
+          },
+          "a": {
+            "who": "gull",
+            "go": "d"
+          },
+          "b": {
+            "who": "gull",
+            "go": "d"
+          },
+          "c": {
+            "who": "gull",
+            "go": "d"
+          },
+          "d": {
+            "who": "gull",
+            "ask": ["left", "right", "all"],
+            "cue": "plink"
+          },
+          "left": {
+            "who": "gull",
+            "mood": "amazed",
+            "go": "e",
+            "cue": "low"
+          },
+          "right": {
+            "who": "gull",
+            "go": "e",
+            "cue": "high"
+          },
+          "all": {
+            "who": "gull",
+            "go": "e",
+            "cue": "cluster"
+          },
+          "e": {
+            "who": "gull",
+            "cue": "stars"
+          }
         },
-        "a": {
-          "who": "gull",
-          "go": "d"
-        },
-        "b": {
-          "who": "gull",
-          "go": "d"
-        },
-        "c": {
-          "who": "gull",
-          "go": "d"
-        },
-        "d": {
-          "who": "gull",
-          "ask": ["left", "right", "all"],
-          "cue": "plink"
-        },
-        "left": {
-          "who": "gull",
-          "mood": "amazed",
-          "go": "e",
-          "cue": "low"
-        },
-        "right": {
-          "who": "gull",
-          "go": "e",
-          "cue": "high"
-        },
-        "all": {
-          "who": "gull",
-          "go": "e",
-          "cue": "cluster"
-        },
-        "e": {
-          "who": "gull",
-          "cue": "stars"
+        "hands": {
+          "begin": {
+            "who": "gull",
+            "ask": ["how", "who"]
+          },
+          "how": {
+            "who": "gull",
+            "go": "new"
+          },
+          "who": {
+            "who": "gull",
+            "go": "new"
+          },
+          "new": {
+            "who": "gull",
+            "ask": ["none", "with"],
+            "cue": "plink"
+          },
+          "none": {
+            "who": "gull",
+            "mood": "thinking",
+            "go": "end"
+          },
+          "with": {
+            "who": "gull",
+            "mood": "happy",
+            "go": "end",
+            "cue": "high"
+          },
+          "end": {
+            "who": "gull",
+            "cue": "stars"
+          }
         }
       },
       "texts": {
         "de": {
           "lines": {
-            "begin": "Pst! Ich übe.",
-            "begin.1": "Mitten auf dem Meer?",
-            "begin.2": "Was übst du denn?",
-            "begin.3": "Es klingt ein bisschen … nass.",
-            "a": "An Land beschweren sich immer alle. Hier beschwert sich nur die Boje.",
-            "b": "Ein Lied. Es hat schon einen Ton. Die anderen suche ich noch.",
-            "c": "Das ist nur das Klavier. Ich selbst bin wasserdicht.",
-            "d": "Am Samstag spiele ich vor. Ich kann den Anfang und den Schluss. Mir fehlt die Mitte.",
-            "d.1": "Nimm mal die Taste ganz links.",
-            "d.2": "Nimm mal die ganz rechts.",
-            "d.3": "Setz dich einfach drauf.",
-            "left": "Huh. Jetzt hat ein Wal geantwortet. Er sagt, das ist sein Lied.",
-            "right": "Hihi. Jetzt sind alle Heringe wach.",
-            "all": "DAS ist es! Das ist die Mitte! Dass da vorher keiner draufgekommen ist.",
-            "e": "Hier, nehmt die zwei Sterne mit. Die klemmen mir sonst die Tasten ein."
+            "middle.begin": "Pst! Ich übe.",
+            "middle.begin.1": "Mitten auf dem Meer?",
+            "middle.begin.2": "Was übst du denn?",
+            "middle.begin.3": "Es klingt ein bisschen … nass.",
+            "middle.a": "An Land beschweren sich immer alle. Hier beschwert sich nur die Boje.",
+            "middle.b": "Ein Lied. Es hat schon einen Ton. Die anderen suche ich noch.",
+            "middle.c": "Das ist nur das Klavier. Ich selbst bin wasserdicht.",
+            "middle.d": "Am Samstag spiele ich vor. Ich kann den Anfang und den Schluss. Mir fehlt die Mitte.",
+            "middle.d.1": "Nimm mal die Taste ganz links.",
+            "middle.d.2": "Nimm mal die ganz rechts.",
+            "middle.d.3": "Setz dich einfach drauf.",
+            "middle.left": "Huh. Jetzt hat ein Wal geantwortet. Er sagt, das ist sein Lied.",
+            "middle.right": "Hihi. Jetzt sind alle Heringe wach.",
+            "middle.all": "DAS ist es! Das ist die Mitte! Dass da vorher keiner draufgekommen ist.",
+            "middle.e": "Hier, nehmt die zwei Sterne mit. Die klemmen mir sonst die Tasten ein.",
+            "hands.begin": "Das Vorspielen ist vorbei! Willst du hören, wie es war?",
+            "hands.begin.1": "Unbedingt!",
+            "hands.begin.2": "Waren denn welche da?",
+            "hands.how": "Der Anfang war gut. Der Schluss war gut. Dazwischen hat jemand geklatscht. Das war das Wasser.",
+            "hands.who": "Drei Quallen und der Nebel. Der Nebel ist bis zum Schluss geblieben.",
+            "hands.new": "Jetzt übe ich etwas Schweres. Vierhändig!",
+            "hands.new.1": "Du hast doch gar keine Hände.",
+            "hands.new.2": "Wer spielt da mit?",
+            "hands.none": "Eben. Deshalb ist es ja so schwer.",
+            "hands.with": "Du, dachte ich. Drück mal irgendwo. … Perfekt! Genau so steht es da.",
+            "hands.end": "Hier, zwei Sterne. Die Gage. Einer ist noch ein bisschen feucht."
           }
         }
       }
@@ -138,56 +209,105 @@
     {
       "id": "whale",
       "stars": 2,
-      "talk": {
-        "begin": {
-          "who": "whale",
-          "mood": "thinking",
-          "ask": ["which", "nose"],
-          "cue": "surface"
-        },
-        "which": {
-          "who": "whale",
-          "mood": "amazed",
-          "go": "years"
-        },
-        "nose": {
-          "who": "whale",
-          "go": "years"
-        },
-        "years": {
-          "who": "whale",
-          "mood": "caring",
-          "ask": ["why", "again"]
-        },
-        "why": {
-          "who": "whale",
-          "go": "bye"
+      "talks": {
+        "way": {
+          "begin": {
+            "who": "whale",
+            "mood": "thinking",
+            "ask": ["which", "nose"],
+            "cue": "surface"
+          },
+          "which": {
+            "who": "whale",
+            "mood": "amazed",
+            "go": "years"
+          },
+          "nose": {
+            "who": "whale",
+            "go": "years"
+          },
+          "years": {
+            "who": "whale",
+            "mood": "caring",
+            "ask": ["why", "again"]
+          },
+          "why": {
+            "who": "whale",
+            "go": "bye"
+          },
+          "again": {
+            "who": "whale",
+            "mood": "happy",
+            "go": "bye"
+          },
+          "bye": {
+            "who": "whale",
+            "mood": "happy",
+            "cue": "stars"
+          }
         },
         "again": {
-          "who": "whale",
-          "mood": "happy",
-          "go": "bye"
-        },
-        "bye": {
-          "who": "whale",
-          "mood": "happy",
-          "cue": "stars"
+          "begin": {
+            "who": "whale",
+            "ask": ["know", "nose"],
+            "cue": "surface"
+          },
+          "know": {
+            "who": "whale",
+            "mood": "happy",
+            "go": "below"
+          },
+          "nose": {
+            "who": "whale",
+            "mood": "happy",
+            "go": "below"
+          },
+          "below": {
+            "who": "whale",
+            "mood": "thinking",
+            "ask": ["ask", "do"]
+          },
+          "ask": {
+            "who": "whale",
+            "mood": "amazed",
+            "go": "end"
+          },
+          "do": {
+            "who": "whale",
+            "go": "end"
+          },
+          "end": {
+            "who": "whale",
+            "mood": "caring",
+            "cue": "stars"
+          }
         }
       },
       "texts": {
         "de": {
           "lines": {
-            "begin": "Entschuldigung. Geht es hier nach Norwegen?",
-            "begin.1": "Zu welchem?",
-            "begin.2": "Immer der Nase nach.",
-            "which": "Es gibt zwei? Dann habe ich meine Tante vielleicht nur im falschen gesucht.",
-            "nose": "Welcher Nase? Ich habe nur ein Loch, und das zeigt nach oben.",
-            "years": "Ich frage seit elf Jahren alle nach dem Weg. Eigentlich kenne ich ihn längst.",
-            "years.1": "Warum fragst du dann?",
-            "years.2": "Dann frag mich noch mal.",
-            "why": "Man lernt Leute kennen. Wer den Weg weiß, redet mit keinem.",
-            "again": "Entschuldigung. Geht es hier nach Norwegen? … Ach, war das schön.",
-            "bye": "Zwei Sterne für den Weg. Die hingen mir in den Barten."
+            "way.begin": "Entschuldigung. Geht es hier nach Norwegen?",
+            "way.begin.1": "Zu welchem?",
+            "way.begin.2": "Immer der Nase nach.",
+            "way.which": "Es gibt zwei? Dann habe ich meine Tante vielleicht nur im falschen gesucht.",
+            "way.nose": "Welcher Nase? Ich habe nur ein Loch, und das zeigt nach oben.",
+            "way.years": "Ich frage seit elf Jahren alle nach dem Weg. Eigentlich kenne ich ihn längst.",
+            "way.years.1": "Warum fragst du dann?",
+            "way.years.2": "Dann frag mich noch mal.",
+            "way.why": "Man lernt Leute kennen. Wer den Weg weiß, redet mit keinem.",
+            "way.again": "Entschuldigung. Geht es hier nach Norwegen? … Ach, war das schön.",
+            "way.bye": "Zwei Sterne für den Weg. Die hingen mir in den Barten.",
+            "again.begin": "Entschuldigung. Geht es hier nach Norwegen?",
+            "again.begin.1": "Wir kennen uns doch!",
+            "again.begin.2": "Immer noch der Nase nach.",
+            "again.know": "Ja! Ich wollte nur sehen, ob du es auch noch weißt.",
+            "again.nose": "Ach, das habe ich vermisst. Keiner sagt es so wie du.",
+            "again.below": "Unter Wasser fragt mich keiner etwas. Da unten wissen alle immer schon Bescheid.",
+            "again.below.1": "Dann frage ich dich was.",
+            "again.below.2": "Was macht man da unten so?",
+            "again.ask": "Mich? Oh! … Warte, ich hole erst Luft. Das hebe ich mir für den Rückweg auf.",
+            "again.do": "Man hält die Luft an und denkt an etwas Schönes. Meistens denke ich an Fragen.",
+            "again.end": "Zwei Sterne. Und wenn dich mal jemand nach dem Weg fragt: Sag es nicht zu schnell."
           }
         }
       }
@@ -195,59 +315,133 @@
     {
       "id": "buoy",
       "stars": 1,
-      "talk": {
-        "begin": {
-          "who": "buoy",
-          "mood": "thinking",
-          "ask": ["why", "bound"]
+      "talks": {
+        "notice": {
+          "begin": {
+            "who": "buoy",
+            "mood": "thinking",
+            "ask": ["why", "bound"]
+          },
+          "why": {
+            "who": "buoy",
+            "mood": "caring",
+            "go": "view"
+          },
+          "bound": {
+            "who": "buoy",
+            "go": "view"
+          },
+          "view": {
+            "who": "buoy",
+            "ask": ["rock", "needed"]
+          },
+          "rock": {
+            "who": "buoy",
+            "mood": "amazed",
+            "go": "friday"
+          },
+          "needed": {
+            "who": "buoy",
+            "mood": "happy",
+            "go": "friday",
+            "cue": "glow"
+          },
+          "friday": {
+            "who": "buoy",
+            "mood": "happy",
+            "cue": "stars"
+          }
         },
-        "why": {
-          "who": "buoy",
-          "mood": "caring",
-          "go": "view"
-        },
-        "bound": {
-          "who": "buoy",
-          "go": "view"
-        },
-        "view": {
-          "who": "buoy",
-          "ask": ["rock", "needed"]
-        },
-        "rock": {
-          "who": "buoy",
-          "mood": "amazed",
-          "go": "friday"
-        },
-        "needed": {
-          "who": "buoy",
-          "mood": "happy",
-          "go": "friday",
-          "cue": "glow"
-        },
-        "friday": {
-          "who": "buoy",
-          "mood": "happy",
-          "cue": "stars"
+        "night": {
+          "begin": {
+            "who": "buoy",
+            "ask": ["glad", "letter"]
+          },
+          "glad": {
+            "who": "buoy",
+            "mood": "caring",
+            "go": "ship"
+          },
+          "letter": {
+            "who": "buoy",
+            "go": "ship"
+          },
+          "ship": {
+            "who": "buoy",
+            "ask": ["tell", "sign"]
+          },
+          "tell": {
+            "who": "buoy",
+            "go": "end"
+          },
+          "sign": {
+            "who": "buoy",
+            "go": "end"
+          },
+          "end": {
+            "who": "buoy",
+            "mood": "happy",
+            "cue": "stars"
+          }
         }
       },
       "texts": {
         "de": {
           "lines": {
-            "begin": "Gut, dass du kommst. Nimmst du eine Kündigung mit? Ich höre hier auf.",
-            "begin.1": "Was gefällt dir denn nicht?",
-            "begin.2": "Eine Boje kann doch nicht kündigen.",
-            "why": "Alle fahren vorbei. Das ist mein ganzer Beruf: Leute vorbeischicken.",
-            "bound": "Eben. Ich bin angebunden. Das steht sogar im Vertrag.",
-            "view": "In der Anzeige stand „Meerblick“. Ich dachte, nach einer Seite.",
-            "view.1": "Und wenn du weg bist?",
-            "view.2": "Ich finde dich wichtig.",
-            "rock": "Dann fahren alle auf den Felsen da. … Welchen Felsen? Siehst du. So gut bin ich.",
-            "needed": "Sag das noch mal. Langsam. Ich möchte dabei leuchten.",
-            "friday": "Na gut. Ich bleibe bis Freitag. Das sage ich seit neun Jahren."
+            "notice.begin": "Gut, dass du kommst. Nimmst du eine Kündigung mit? Ich höre hier auf.",
+            "notice.begin.1": "Was gefällt dir denn nicht?",
+            "notice.begin.2": "Eine Boje kann doch nicht kündigen.",
+            "notice.why": "Alle fahren vorbei. Das ist mein ganzer Beruf: Leute vorbeischicken.",
+            "notice.bound": "Eben. Ich bin angebunden. Das steht sogar im Vertrag.",
+            "notice.view": "In der Anzeige stand „Meerblick“. Ich dachte, nach einer Seite.",
+            "notice.view.1": "Und wenn du weg bist?",
+            "notice.view.2": "Ich finde dich wichtig.",
+            "notice.rock": "Dann fahren alle auf den Felsen da. … Welchen Felsen? Siehst du. So gut bin ich.",
+            "notice.needed": "Sag das noch mal. Langsam. Ich möchte dabei leuchten.",
+            "notice.friday": "Na gut. Ich bleibe bis Freitag. Das sage ich seit neun Jahren.",
+            "night.begin": "Es ist Freitag, und ich bin noch da. Sag jetzt bitte nichts.",
+            "night.begin.1": "Ich freue mich.",
+            "night.begin.2": "Und deine Kündigung?",
+            "night.glad": "Gut. Sie hätten mir sonst ein Fass hierhergeschickt. Ein Fass!",
+            "night.letter": "Die war fertig. Dann kam eine Welle, und dann war sie sehr kurz.",
+            "night.ship": "Heute Nacht habe ich übrigens ein Schiff gerettet. Es weiß nur nichts davon.",
+            "night.ship.1": "Erzähl!",
+            "night.ship.2": "Woran hast du es gemerkt?",
+            "night.tell": "Ich habe geleuchtet. Es ist vorbeigefahren. Ende. Spannender darf es bei mir nie werden.",
+            "night.sign": "Es ist nichts passiert. Das ist mein bestes Ergebnis. Davon habe ich schon sehr viele.",
+            "night.end": "Hier, ein Stern für die Nachtschicht. Und jetzt fahr bitte vorbei, sonst komme ich aus der Übung."
           }
         }
       }
     }
-  ]
+  ],
+  "feats": {
+    "west": {
+      "stars": 3,
+      "texts": {
+        "de": {
+          "name": "Einmal um die Welt",
+          "note": "Immer geradeaus, und dann steht da wieder das eigene Haus. Es hat auf dich gewartet."
+        }
+      }
+    },
+    "north": {
+      "stars": 3,
+      "texts": {
+        "de": {
+          "name": "Einmal über oben",
+          "note": "Oben hinaus und unten wieder herein. Den Kopf hat sich dabei niemand gestoßen."
+        }
+      }
+    },
+    "coast": {
+      "stars": 2,
+      "texts": {
+        "de": {
+          "name": "Einmal um die Bucht",
+          "note": "Unsere Insel hat eine Rückseite. Sie ist wie vorne, nur dass keiner winkt."
+        }
+      }
+    }
+  }
 }
