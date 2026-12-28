@@ -1,5 +1,6 @@
 /* What is done at the jetty of an island: trading, delivering, quests and the pennant. */
 import type { ActionOf } from './actions.ts';
+import { inSeason, skyOver } from './calendar.ts';
 import { fulfils, type HouseWish } from './house/facts.ts';
 import type { DeliveryList, IslandContent, Need, Order, Quest, Step } from './schemas.ts';
 import { times as multiply } from './stock.ts';
@@ -8,9 +9,10 @@ import { ashore, bring, demand, earnStars, houseOf, pay, remember, type Turn } f
 import type { Island, Player, Run } from './world.ts';
 
 export function trade(turn: Turn, { trade: id, times }: ActionOf<'trade'>): void {
-  const { island, about } = ashore(turn);
+  const { id: at, island, about } = ashore(turn);
   const offer = about.trades.find((t) => t.id === id);
   demand(offer, 'unknown');
+  demand(inSeason(offer.seasons, skyOver(turn.content, turn.world, at).season), 'season');
   const made = island.traded[id] ?? 0;
   demand(made + times <= offer.perDay, 'enough');
   pay(turn, multiply(offer.takes, times));

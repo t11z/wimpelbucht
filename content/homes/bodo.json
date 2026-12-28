@@ -1,7 +1,7 @@
 {
   "id": "bodo",
   "house": "AJEk9r.AAAIBAACCAAHHAAAGAAFIAAFFAACDAICKAFHKAEHKAOGLAEB.HHLeHHXcBEVGEEBEFDAGFDCGHDMOBDUDANUcKNgT",
-  "loves": ["plank", "box"],
+  "loves": ["plank", "box", "rhubarbcake"],
   "talks": {
     "inside": {
       "step": {
@@ -111,7 +111,8 @@
       "away": "Bin einen Damm angucken. Nur angucken. Bis morgen.",
       "loved": {
         "plank": "Ein Brett! Gerade, trocken und ohne eigene Meinung. So eins findet man selten.",
-        "box": "Eine Kiste in einer Kiste. Das nenne ich Innenausbau."
+        "box": "Eine Kiste in einer Kiste. Das nenne ich Innenausbau.",
+        "rhubarbcake": "Rhabarberkuchen. Drei Schichten, sauber verfugt. Bolle kann was."
       },
       "thanks": [
         "Danke. Ich baue sofort ein Brett darunter.",

@@ -1,7 +1,7 @@
 {
   "id": "pixel",
   "house": "AMA10E.AAAEBAAACAACDAADHAACGAADIAACFAADKAFCLAFEKAOFKAXELAXB.FEEGBEPBCEUDNNDGNNEGNNFGHNRaMWReKWEDHWiR",
-  "loves": ["glass", "bottle"],
+  "loves": ["glass", "bottle", "berrytart"],
   "talks": {
     "inside": {
       "guest": {
@@ -119,7 +119,8 @@
       "away": "Abwesend. Rückkehr: morgen. Bitte in der Zwischenzeit nicht umfallen. Gemeint ist das Haus.",
       "loved": {
         "glass": "Eine Scheibe. Fast unsichtbar. Ich habe sie trotzdem gezählt. Ergebnis: 1.",
-        "bottle": "Vorne steht „Bitte wenden“. Hinten auch. Ich fange sofort an. Warte bitte nicht auf mich."
+        "bottle": "Vorne steht „Bitte wenden“. Hinten auch. Ich fange sofort an. Warte bitte nicht auf mich.",
+        "berrytart": "Ergebnis: Meine Zähne sind jetzt blau. Ich habe keine Zähne. Ich bin beeindruckt."
       },
       "thanks": [
         "Danke. Zweck: unbekannt. Platz: im Regal. Gefühl: vorhanden.",

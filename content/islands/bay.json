@@ -14,7 +14,8 @@
         "driftwood": 1
       },
       "spots": 8,
-      "every": 1
+      "every": 1,
+      "more": "wind"
     },
     {
       "id": "stones",
@@ -30,7 +31,8 @@
         "reed": 1
       },
       "spots": 6,
-      "every": 2
+      "every": 2,
+      "more": "rain"
     },
     {
       "id": "bottles",
@@ -38,7 +40,44 @@
         "glass": 1
       },
       "spots": 2,
-      "every": 2
+      "every": 2,
+      "more": "fog"
+    },
+    {
+      "id": "rhubarb",
+      "gives": {
+        "rhubarb": 1
+      },
+      "spots": 5,
+      "every": 2,
+      "seasons": ["spring"]
+    },
+    {
+      "id": "berries",
+      "gives": {
+        "berry": 1
+      },
+      "spots": 5,
+      "every": 2,
+      "seasons": ["summer"]
+    },
+    {
+      "id": "nuts",
+      "gives": {
+        "nut": 1
+      },
+      "spots": 5,
+      "every": 2,
+      "seasons": ["autumn"]
+    },
+    {
+      "id": "rosehips",
+      "gives": {
+        "rosehip": 1
+      },
+      "spots": 5,
+      "every": 2,
+      "seasons": ["winter"]
     }
   ],
   "trades": [
@@ -56,6 +95,70 @@
       "texts": {
         "de": {
           "text": "Zwei Steine, ein Stück Holz, das gibt acht Ziegel. Die backe ich nach dem Brot. Nie davor."
+        }
+      }
+    },
+    {
+      "id": "rhubarbcake",
+      "by": "bolle",
+      "takes": {
+        "rhubarb": 3
+      },
+      "gives": {
+        "rhubarbcake": 1
+      },
+      "perDay": 2,
+      "texts": {
+        "de": {
+          "text": "Drei Stangen Rhabarber, ein Stück Kuchen. Sauer hinein, süß heraus. Das ist mein ganzer Beruf."
+        }
+      }
+    },
+    {
+      "id": "berrytart",
+      "by": "bolle",
+      "takes": {
+        "berry": 3
+      },
+      "gives": {
+        "berrytart": 1
+      },
+      "perDay": 2,
+      "texts": {
+        "de": {
+          "text": "Dreimal Brombeeren, ein Törtchen. Rosinen sind keine drin. Ich habe jede Beere einzeln gefragt."
+        }
+      }
+    },
+    {
+      "id": "nutring",
+      "by": "bolle",
+      "takes": {
+        "nut": 3
+      },
+      "gives": {
+        "nutring": 1
+      },
+      "perDay": 2,
+      "texts": {
+        "de": {
+          "text": "Drei Nüsse, ein Kranz. Das Loch in der Mitte wiegt nichts. Ich habe es gewogen."
+        }
+      }
+    },
+    {
+      "id": "doughnut",
+      "by": "bolle",
+      "takes": {
+        "rosehip": 3
+      },
+      "gives": {
+        "doughnut": 1
+      },
+      "perDay": 2,
+      "texts": {
+        "de": {
+          "text": "Drei Hagebutten, ein Krapfen. Die Füllung spritzt. Immer. Das gehört so."
         }
       }
     }

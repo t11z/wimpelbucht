@@ -1,6 +1,6 @@
 {
   "id": "gigi",
-  "loves": ["frostseed", "meltwater"],
+  "loves": ["frostseed", "meltwater", "rosehip"],
   "talks": {
     "inside": {
       "feet": {
@@ -78,7 +78,8 @@
       "away": "Bin drüben, wo es heute regnet. Morgen erzähle ich, wie es war.",
       "loved": {
         "frostseed": "Eisblumensamen! Die gieße ich mit Geduld. Alles andere friert ja ein.",
-        "meltwater": "Zweihundert Jahre altes Wasser. Meine Bohnen werden gar nicht wissen, was sie sagen sollen."
+        "meltwater": "Zweihundert Jahre altes Wasser. Meine Bohnen werden gar nicht wissen, was sie sagen sollen.",
+        "rosehip": "Hagebutten. Das sind Rosen, die zu Ende gedacht haben."
       },
       "thanks": [
         "Wie schön. Halt es ein bisschen höher, ich bin gleich mit dem Kopf da.",

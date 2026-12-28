@@ -1,0 +1,95 @@
+/*
+ * The seasons, the weather and the time of day. Season and weather follow from the day and are the same
+ * for everybody, so there is nothing about them to save. The clock is: it only moves when somebody does
+ * something, and it stops at night until everybody has gone to sleep.
+ */
+import type { Action, ActionOf } from './actions.ts';
+import type { Catalogue } from './catalogue.ts';
+import { chance, seedOf } from './chance.ts';
+import { PHASES, type Phase, SEASONS, type Season, WEATHERS, type Weather } from './schemas.ts';
+import { ashore, demand, type Turn } from './turn.ts';
+import type { World } from './world.ts';
+
+export interface Sky {
+  season: Season;
+  /** The day of the season, from 1. */
+  date: number;
+  year: number;
+  weather: Weather;
+}
+
+/** What it is like on an island today, or so many days from now. */
+export function skyOver({ calendar, islands }: Catalogue, { seed, day }: World, island: string, ahead = 0): Sky {
+  const n = day - 1 + ahead;
+  const part = Math.floor(n / calendar.season);
+  const date = n % calendar.season;
+  const season = islands[island]?.climate ?? SEASONS[part % SEASONS.length] ?? 'spring';
+  const weather = weatherOf(calendar.weather[season], calendar.season, part, seedOf(seed, 'weather', island, part));
+  return { season, date: date + 1, year: Math.floor(part / SEASONS.length) + 1, weather: weather[date] ?? 'sun' };
+}
+
+/**
+ * The weather of a whole season. It is dealt out like a pack of cards, so every season has as many days
+ * of each kind as it should: whoever waits for rain knows that it will come. The very first day is sunny.
+ */
+function weatherOf(shares: Partial<Record<Weather, number>>, days: number, part: number, seed: number): Weather[] {
+  const all = WEATHERS.reduce((sum, kind) => sum + (shares[kind] ?? 0), 0);
+  const cards: Weather[] = [];
+  let upTo = 0;
+  for (const kind of WEATHERS) {
+    upTo += shares[kind] ?? 0;
+    while (cards.length < Math.round((upTo / all) * days)) cards.push(kind);
+  }
+  const roll = chance(seed);
+  for (let n = cards.length - 1; n > 0; n -= 1) swap(cards, n, Math.floor(roll() * (n + 1)));
+  if (part === 0) swap(cards, 0, cards.indexOf('sun'));
+  return cards;
+}
+
+function swap<T>(list: T[], a: number, b: number): void {
+  const [one, two] = [list[a], list[b]];
+  if (one === undefined || two === undefined) return;
+  list[a] = two;
+  list[b] = one;
+}
+
+/** Is it the season for something? */
+export const inSeason = (seasons: readonly Season[] | undefined, season: Season): boolean =>
+  !seasons || seasons.includes(season);
+
+/* ------------------------------------------------------------------ the clock */
+
+const HOUR = 60;
+
+/** When everybody wakes up, in minutes since midnight. */
+export const morning = ({ calendar }: Catalogue): number => calendar.hours.morning * HOUR;
+
+export function phaseOf({ calendar: { hours } }: Catalogue, { time }: World): Phase {
+  if (time < hours.evening * HOUR) return 'day';
+  return time < hours.night * HOUR ? 'evening' : 'night';
+}
+
+/** What somebody does takes its time, and the less of it the more people are up. At night the clock stops. */
+export function pass({ content: { calendar }, world }: Turn, action: Action): void {
+  const minutes = (calendar.takes[action.do] ?? 0) * ('times' in action ? action.times : 1);
+  world.time = Math.min(
+    world.time + Math.round(minutes / Math.max(1, awake(world).length)),
+    calendar.hours.late * HOUR,
+  );
+}
+
+const awake = ({ players }: World) => Object.values(players).filter((player) => player.present && !player.asleep);
+
+/** Sits down and lets the time go by. It does so once everybody sits who is up. */
+export function rest(turn: Turn, { until }: ActionOf<'rest'>): void {
+  const { content, world, player, news } = turn;
+  ashore(turn);
+  demand(PHASES.indexOf(phaseOf(content, world)) < PHASES.indexOf(until), 'over');
+  player.resting = until;
+  const sitting = awake(world).flatMap(({ resting }) => resting ?? []);
+  if (sitting.length < awake(world).length) return;
+  const { evening, night } = content.calendar.hours;
+  world.time = Math.max(world.time, (sitting.includes('evening') ? evening : night) * HOUR);
+  for (const other of awake(world)) other.resting = null;
+  news.push({ what: 'time', phase: phaseOf(content, world) });
+}

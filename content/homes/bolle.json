@@ -1,7 +1,7 @@
 {
   "id": "bolle",
   "house": "AGAyp.AAAABAAACAADHAABGAAEIAADJAABKAEAKAFFLAFDKANB.EEAAEECBFEEGBEOGHEXeDDSLNDEGKDDDAMDAOMTDGMSJ",
-  "loves": ["coconut", "blanket"],
+  "loves": ["coconut", "blanket", "rhubarb"],
   "talks": {
     "inside": {
       "dough": {
@@ -111,7 +111,8 @@
       "away": "Bin Mehl holen. Bis morgen. Bitte nicht klopfen, der Teig schläft.",
       "loved": {
         "coconut": "Eine Kokosnuss! Daraus mache ich Makronen. Da passt keine einzige Rosine hinein.",
-        "blanket": "Eine Decke! Für den Teig. Er hat schon gefragt, wann mal jemand an ihn denkt."
+        "blanket": "Eine Decke! Für den Teig. Er hat schon gefragt, wann mal jemand an ihn denkt.",
+        "rhubarb": "Rhabarber! So sauer, dass der Zucker weint. Setz dich, das wird was."
       },
       "thanks": [
         "Für mich? Das stelle ich dahin, wo der Dampf nicht hinkommt.",

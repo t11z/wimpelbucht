@@ -45,6 +45,7 @@ export function readContent(folder: string): Catalogue {
     chats: many(schemas.chatSchema, 'chats'),
     building: parse(schemas.buildingSchema, 'building.json'),
     sea: parse(schemas.seaSchema, 'sea.json'),
+    calendar: parse(schemas.calendarSchema, 'calendar.json'),
     start: parse(schemas.startSchema, 'start.json'),
   };
   const problems = check(content);

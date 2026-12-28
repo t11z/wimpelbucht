@@ -16,8 +16,26 @@ Everybody arrives in a crate at the beach. It has no roof, because the lid is th
 | Blanket | the loom, from flax | trading, beds, sofas |
 | Tile | Bolle's oven, for stones and driftwood | roofs, clinker walls |
 | Glass, meltwater, paint | Norwegen, for blankets | windows, fertilizer, walls |
+| Rhubarb, blackberries, hazelnuts, rose hips | grow wild, each in its own season | Bolle bakes something out of each of them |
 
-Nothing spoils. A ripe field waits, a delivery list stays until it is worked off, a quest can be left in the middle and picked up a month later. The day has no clock: it ends when everybody who is present has gone to sleep.
+Nothing spoils. A ripe field waits, a delivery list stays until it is worked off, a quest can be left in the middle and picked up a month later. The day ends when everybody who is present has gone to sleep.
+
+## Seasons, weather and the time of day
+
+A season has 14 days of the game. The number stands once in `content/calendar.json`, and everything else follows from it. Spring, summer, autumn and winter come one after the other, for ever. An island can have a climate of its own instead: on Norwegen it is always winter, so whoever cannot wait for a season sails there.
+
+The weather is dealt out like a pack of cards. Every spring has its three days of rain, and only their order is a matter of luck. The very first day is sunny. What it will be like tomorrow is no secret, so somebody who sees rain coming can go to sea and leave the fields to the sky.
+
+| Weather | What it does |
+| --- | --- |
+| Rain | waters all fields, and the reed grows twice as thick. Whoever has a roof stays under it |
+| Wind | washes up twice as much driftwood |
+| Fog | lets twice as many bottles strand |
+| Snow | gives twice as many icicles on Norwegen |
+
+The clock moves only when somebody does something. Picking something up takes a quarter of an hour, a voyage two hours, and talking, planning and building the own house take no time at all, so nobody reads against the clock. A full day lasts from six in the morning until about eight in the evening. Whoever wants to see the evening sooner sits down on a bench. At midnight the clock stops and waits. The night forbids nothing.
+
+None of this can be missed for good. What grows only in spring grows again next spring, and what lies in the store stays there.
 
 ## Plots
 
@@ -34,7 +52,7 @@ The own house stands on a lot of its own and takes no plot. Its rules are fixed 
 - Every room can be reached on foot, the house has a front door, and whatever is offered keeps it that way. A test builds all 199,260 bodies the lot has room for.
 - Looks never decide whether a house stands: walls, roofs, windows, colours, paper, floors and furniture are taste.
 
-Every part has a price in goods. The price of a change is the difference between two bills, and what is left over comes back. Planning is free, and a plan that cannot be paid yet is a shopping list. `towards()` finds the way from the house that stands to the one on the drawing table, one small house after the other.
+Every part has a price in goods. The price of a change is the difference between two bills, and what is left over comes back. Planning is free, and a plan that cannot be paid yet is a shopping list. `towards()` finds the way from the house that stands to the one on the drawing table, one small house after the other. `partOf()` says how much of the drawing can be had with what is in the store.
 
 A house is saved and passed on as a short text such as `AEAd.AAAEBAABCAAHDAABHAABGAADIAADKAFH.AEAAEEED`. The order of every list behind that text is part of saved houses, so those lists only ever grow at the end.
 
@@ -67,11 +85,13 @@ Everybody who brought a part of an order gets all of its stars, and everybody wh
 
 ## Two at one table
 
-One household shares one world. The store, the plots and the lists belong to everybody. The figure, the boat, the house, the stars, the pennants and the progress in a quest belong to each player.
+One household shares one world. The day, the clock and the weather are the same for everybody, and the more hands there are the more gets done until the evening. The store, the plots and the lists belong to everybody. The figure, the boat, the house, the stars, the pennants and the progress in a quest belong to each player.
 
 ## How the code is put together
 
 The world is plain data. `apply(content, world, by, action)` returns the world after one action, or the reason why nothing happened, and never changes the world it was given. There is no other way to change anything. The browser asks first and shows the answer at once, the server asks again and has the last word.
+
+A world that was saved a while ago goes through `renew()` first, which gives it whatever has been added since.
 
 Chance only ever comes from seeds. The same world and the same actions lead to the same place, so a list of actions is a logbook, and `without()` can take one of them back and say what no longer works without it.
 

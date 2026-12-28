@@ -1,5 +1,6 @@
 import type { Building } from './house/bill.ts';
 import type {
+  Calendar,
   Character,
   Chat,
   Craft,
@@ -28,5 +29,6 @@ export interface Catalogue {
   houses: Readonly<Record<string, Model>>;
   building: Building;
   sea: Sea;
+  calendar: Calendar;
   start: Start;
 }

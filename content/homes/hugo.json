@@ -1,7 +1,7 @@
 {
   "id": "hugo",
   "house": "AKAOYRS.AAACBAAECAAAHAABGAABIAABFAABKAEGKAFAKANDKAOF.FDAGFDCGFDMOHDYIHDgRBDNDFEAGHEXbAMADHMCGHMgVMMYOFNAGHNXZLNfQ",
-  "loves": ["boot", "stone"],
+  "loves": ["boot", "stone", "nutring"],
   "talks": {
     "inside": {
       "words": {
@@ -117,7 +117,8 @@
       "away": "Bin auf Tauschreise. Morgen zurück. Bitte nichts umsortieren. Auch nicht schöner.",
       "loved": {
         "boot": "Ein linker! Rechte habe ich elf. Jetzt kann endlich einer davon loslaufen.",
-        "stone": "Ein Stein! Genau den hatte ich noch nicht. Ich hatte nur alle anderen."
+        "stone": "Ein Stein! Genau den hatte ich noch nicht. Ich hatte nur alle anderen.",
+        "nutring": "Ein Nusskranz! Die Nüsse zähle ich zu den Nüssen, den Kranz zu den Kränzen."
       },
       "thanks": [
         "Das kommt auf die Liste! Erstens schön, zweitens von dir.",

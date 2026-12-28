@@ -1,6 +1,6 @@
 {
   "id": "mimi",
-  "loves": ["blanket", "reed"],
+  "loves": ["blanket", "reed", "rosehip"],
   "talks": {
     "inside": {
       "silence": {
@@ -78,7 +78,8 @@
       "away": "Bin bis morgen weg. Falls du geklopft hast: Ich habe es bestimmt gehört.",
       "loved": {
         "blanket": "Oh … so weich. Darauf hört man sich nicht einmal hinsetzen.",
-        "reed": "Schilf … Wenn man es hinstellt, flüstert es noch eine Weile weiter."
+        "reed": "Schilf … Wenn man es hinstellt, flüstert es noch eine Weile weiter.",
+        "rosehip": "Hagebutten … Die leuchten ganz leise."
       },
       "thanks": [
         "Für mich? … Das stelle ich dahin, wo ich morgens zuerst hingucke.",

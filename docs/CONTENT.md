@@ -14,7 +14,10 @@ Goods, islands, characters, quests and stories are JSON files in `content/`. The
 | `homes/*.json` | how somebody lives, what they talk about, which presents they love |
 | `quests/*.json` | steps, what they need, all talks |
 | `chats/*.json` | what a passenger tells on a voyage |
+| `calendar.json` | the length of a season, the hours of the day, how long things take, the shares of the weather |
 | `sea.json`, `shop.json`, `start.json` | the edges of the chart, finds and encounters, wares, the first day |
+
+A source or a trade can name its `seasons`, and a source the weather that gives `more`. An island with a `climate` has the same season all year round.
 
 ## Talks
 
@@ -36,7 +39,7 @@ The game does not start with content that does not fit together. Besides the sha
 
 - every name leads somewhere and every line is said by somebody,
 - no talk runs in circles, stops halfway or has a bubble nobody can reach,
-- every good that is asked for can be had,
+- every good that is asked for can be had, and nothing waits for a season that never comes to its island,
 - everybody who is looking for a home likes at least one of the houses to copy,
 - every island where a pennant brings a plot has a list or a quest that earns one,
 - every island has enough sea around it, up to the next one and up to the edge of the chart,

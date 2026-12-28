@@ -13,6 +13,9 @@ import { builder, Game, lister, quester, rounds, whim } from './bots.ts';
 const content = readContent(fileURLToPath(new URL('../../../content', import.meta.url)));
 
 const minutes = (seconds: number) => (seconds / 60).toFixed(0);
+/** The hour at which half of the days were over earlier and half of them later. */
+const bedtime = ({ evenings }: Game) =>
+  `${Math.round(evenings.toSorted((a, b) => a - b)[evenings.length >> 1] ?? 0)} o'clock`;
 const show = (stock: Stock) =>
   Object.entries(stock)
     .sort((a, b) => b[1] - a[1])
@@ -35,7 +38,8 @@ for (const [name, play] of [
     const days = game.world.day - 1;
     console.log(
       `  ${name.padEnd(5)} with ${fields} fields: ${String(days).padStart(2)} days, ${game.me.trips / 2} trips,` +
-        ` ${minutes(game.seconds / days)} minutes a day, ${minutes(most)} at most, ${game.me.stars} stars`,
+        ` ${minutes(game.seconds / days)} minutes a day, ${minutes(most)} at most, to bed at ${bedtime(game)},` +
+        ` ${game.me.stars} stars`,
     );
   }
 
@@ -55,7 +59,7 @@ for (const { id, house } of Object.values(content.houses))
     }
     console.log(
       `  ${id.padEnd(12)}${fields} fields: ${days.join(' ') || '-'} | ${game.world.day - 1}, ${game.me.trips / 2} trips,` +
-        ` ${minutes(game.seconds / (game.world.day - 1))} minutes a day; left over: ${show(game.world.islands.bay?.store ?? {})}`,
+        ` ${minutes(game.seconds / (game.world.day - 1))} minutes a day, to bed at ${bedtime(game)}; left over: ${show(game.world.islands.bay?.store ?? {})}`,
     );
   }
 

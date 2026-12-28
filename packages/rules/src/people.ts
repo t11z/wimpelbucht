@@ -1,5 +1,6 @@
 /* The people of the islands: where they are, what they tell, and what stands on their shelves. */
 import type { ActionOf } from './actions.ts';
+import { skyOver } from './calendar.ts';
 import type { Catalogue } from './catalogue.ts';
 import { chance, seedOf } from './chance.ts';
 import type { Talk } from './schemas.ts';
@@ -27,7 +28,11 @@ export function whereabouts(content: Catalogue, world: World, who: string): Wher
   // Whoever came along stays with the boat until it goes back.
   if (host && host.at !== home.island) return { island: host.at, plot: null, place: 'along' };
   const indoors = home.plot !== null || content.homes[who]?.house !== undefined;
-  return { ...home, place: indoors ? today(world, who) : 'outside' };
+  if (!indoors) return { ...home, place: 'outside' };
+  const place = today(world, who);
+  // When it rains, whoever has a roof is under it.
+  const wet = place === 'outside' && skyOver(content, world, home.island).weather === 'rain';
+  return { ...home, place: wet ? 'inside' : place };
 }
 
 function homeOf({ cast }: Catalogue, { islands }: World, who: string): Pick<Whereabouts, 'island' | 'plot'> | null {

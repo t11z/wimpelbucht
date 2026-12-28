@@ -1,4 +1,5 @@
 import type { Action, ActionOf, Deed } from './actions.ts';
+import { pass, rest } from './calendar.ts';
 import type { Catalogue } from './catalogue.ts';
 import { come, leave, sleep } from './day.ts';
 import { deliver, hoist, step, trade } from './jetty.ts';
@@ -13,6 +14,7 @@ const DEEDS: { [D in Deed]: (turn: Turn, action: ActionOf<D>) => void } = {
   come,
   leave,
   sleep,
+  rest,
   gather: land.gather,
   dig: land.dig,
   install: land.install,
@@ -58,7 +60,10 @@ export function apply(content: Catalogue, before: World, by: string, action: Act
   if (!player) return { ok: false, reason: 'unknown' };
   const turn: Turn = { content, world, by, player, news: [] };
   try {
+    // Whoever does something has got up again.
+    player.resting = null;
     (DEEDS[action.do] as (turn: Turn, action: Action) => void)(turn, action);
+    pass(turn, action);
   } catch (error) {
     if (error instanceof Refused) return { ok: false, reason: error.reason, goods: error.goods };
     throw error;

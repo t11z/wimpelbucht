@@ -1,6 +1,6 @@
 {
   "id": "theo",
-  "loves": ["stone", "umbrella"],
+  "loves": ["stone", "umbrella", "nutring"],
   "talks": {
     "inside": {
       "upstairs": {
@@ -78,7 +78,8 @@
       "away": "Bin verreist. Morgen zurück. Weit komme ich ja nicht.",
       "loved": {
         "stone": "Den Stein kenne ich. Wir haben uns vor hundert Jahren schon einmal gesehen.",
-        "umbrella": "Ein zweites Dach. Für den Weg nach Hause zum ersten."
+        "umbrella": "Ein zweites Dach. Für den Weg nach Hause zum ersten.",
+        "nutring": "Ein Nusskranz. Den esse ich langsam. Eine andere Geschwindigkeit habe ich nicht."
       },
       "thanks": ["Danke. Ich freue mich gleich. Einen Moment. … Jetzt.", "Das hebe ich auf. Im Aufheben bin ich gut."],
       "later": "Wir haben doch gerade erst geredet. Oder war das im Frühling?",

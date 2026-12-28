@@ -1,7 +1,7 @@
 {
   "id": "funki",
   "house": "AIASB.AAAHBAADCAABDAAEHAAAGAAAIAAAFAABKAFALAFDKAOELAOB.FESOEEEAIEQZCEKAANECKNgTHNde",
-  "loves": ["umbrella", "meltwater"],
+  "loves": ["umbrella", "meltwater", "doughnut"],
   "talks": {
     "inside": {
       "dark": {
@@ -109,7 +109,8 @@
       "away": "Bin heute was Mutiges machen. Was genau, trau ich mich nicht zu schreiben.",
       "loved": {
         "umbrella": "Ein Schirm! Damit springe ich von der DRITTEN Stufe! … Irgendwann!",
-        "meltwater": "Löschwasser! Für die Vorhänge! Also für die nächsten Vorhänge!"
+        "meltwater": "Löschwasser! Für die Vorhänge! Also für die nächsten Vorhänge!",
+        "doughnut": "Ein Krapfen! Innen heiß und außen lieb! Genau wie ich!"
       },
       "thanks": [
         "Für mich? HATSCHI! … Keine Sorge. Es ist nur am Rand ein bisschen knusprig.",

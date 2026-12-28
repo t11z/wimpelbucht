@@ -18,6 +18,15 @@ export const MOODS = ['happy', 'thinking', 'caring', 'amazed'] as const;
 /** The timbres of the babble voices. */
 export const TIMBRES = ['bright', 'warm', 'soft', 'round', 'gruff', 'reedy', 'bubble', 'beep'] as const;
 
+/** The seasons in their order. Day one is the first day of the first of them. */
+export const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
+export type Season = (typeof SEASONS)[number];
+export const WEATHERS = ['sun', 'cloud', 'rain', 'wind', 'fog', 'snow'] as const;
+export type Weather = (typeof WEATHERS)[number];
+/** What the hands of the clock are good for: nobody counts minutes, but everybody knows when it gets dark. */
+export const PHASES = ['day', 'evening', 'night'] as const;
+export type Phase = (typeof PHASES)[number];
+
 /** Names of things. Words that every object in JavaScript answers to, such as "constructor", are none. */
 export const idSchema = z
   .string()
@@ -34,6 +43,28 @@ const perDay = z.int().min(1).max(50);
 const place = z.strictObject({ x: z.int().min(-9999).max(9999), z: z.int().min(-9999).max(9999) });
 export type Place = z.infer<typeof place>;
 const perLanguage = <T extends z.ZodType>(texts: T) => z.record(z.enum(LANGUAGES), texts);
+/** Seasons in which there is something. Left out if there is all year round. */
+const seasons = z.array(z.enum(SEASONS)).min(1).max(3).optional();
+
+/* ------------------------------------------------------------------ the calendar */
+
+const hour = z.int().min(0).max(24);
+export const calendarSchema = z.strictObject({
+  /** Days in one season. Everything else follows from this number. */
+  season: z.int().min(2).max(90),
+  /** The hour at which everybody wakes up, the hours at which it gets dusk and dark, and the one at which the clock stops. */
+  hours: z
+    .strictObject({ morning: hour, evening: hour, night: hour, late: hour })
+    .refine((h) => h.morning < h.evening && h.evening < h.night && h.night < h.late, 'are not in their order'),
+  /** Minutes that something takes. What is not named takes none: talking, planning and building the own house. */
+  takes: z.record(id, z.int().min(1).max(600)),
+  /** How often each kind of weather comes in a season, as shares. Every season gets its full share of each. */
+  weather: z.record(
+    z.enum(SEASONS),
+    z.partialRecord(z.enum(WEATHERS), z.int().min(1).max(90)).refine((shares) => shares.sun, 'has no sunny day'),
+  ),
+});
+export type Calendar = z.infer<typeof calendarSchema>;
 
 /* ------------------------------------------------------------------ goods and what makes them */
 
@@ -110,6 +141,9 @@ const sourceSchema = z.strictObject({
   spots: z.int().min(1).max(60),
   /** Days until a spot that was picked has something again. */
   every: z.int().min(1).max(9),
+  seasons,
+  /** On a day with this weather every spot gives twice as much. */
+  more: z.enum(WEATHERS).optional(),
 });
 export type Source = z.infer<typeof sourceSchema>;
 
@@ -120,6 +154,7 @@ const tradeSchema = z.strictObject({
   takes: someGoods,
   gives: someGoods,
   perDay,
+  seasons,
   texts: perLanguage(z.strictObject({ text: bubble })),
 });
 export type Trade = z.infer<typeof tradeSchema>;
@@ -140,6 +175,8 @@ export const islandSchema = z.strictObject({
   id,
   /** It stays there for good. Whoever has found the way once knows it by heart. */
   place,
+  /** The season it has all year round. Left out if the seasons come and go there. */
+  climate: z.enum(SEASONS).optional(),
   /** Plots that are there from the start and belong to everybody. */
   plots: z.int().min(0).max(12),
   /** Plots that come with a pennant, one for each until the island is full. */
@@ -150,8 +187,19 @@ export const islandSchema = z.strictObject({
   trades: z.array(tradeSchema).max(12),
   /** Worked off one after the other and then again, so that whoever comes later finds something to deliver. */
   lists: z.array(listSchema).max(12),
-  /** What is said on the first landing and under the new pennant. The home island needs neither. */
-  talks: z.strictObject({ hello: talkSchema, hoisted: talkSchema }).optional(),
+  /**
+   * What is said there: on the first visit, as long as nothing has been lived, once the pennant may go up,
+   * under it, and ever after. The home island needs none of it.
+   */
+  talks: z
+    .strictObject({
+      hello: talkSchema,
+      still: talkSchema,
+      lived: talkSchema,
+      hoisted: talkSchema,
+      again: talkSchema,
+    })
+    .optional(),
   texts: perLanguage(z.strictObject({ name, lines: linesSchema.default({}) })),
 });
 export type IslandContent = z.infer<typeof islandSchema>;

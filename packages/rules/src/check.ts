@@ -1,3 +1,5 @@
+import { DEEDS } from './actions.ts';
+import { inSeason } from './calendar.ts';
 import type { Catalogue } from './catalogue.ts';
 import { far } from './chart.ts';
 import { COUNTABLE, fulfils, type HouseWish } from './house/facts.ts';
@@ -57,7 +59,13 @@ export function check(content: Catalogue): string[] {
     if (island.id !== start.home && island.earned && !ways) say(where)('nothing earns a pennant here');
     if (island.id !== start.home && !island.talks) say(where)('says nothing on the first landing');
     for (const language of LANGUAGES) checkTalks(island.talks ?? {}, island.texts[language].lines, cast, say(where));
+    const { climate } = island;
+    if (climate)
+      for (const { id, seasons } of [...island.sources, ...island.trades])
+        if (!inSeason(seasons, climate)) say(where)(`"${id}" waits for a season that never comes`);
   }
+  for (const deed of Object.keys(content.calendar.takes))
+    if (!(DEEDS as readonly string[]).includes(deed)) say('calendar')(`nobody can do "${deed}"`);
 
   for (const character of Object.values(cast)) checkCharacter(character, content, say(`character ${character.id}`));
   for (const home of Object.values(homes)) checkHome(home, content, say(`home ${home.id}`));

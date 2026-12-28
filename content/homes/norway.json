@@ -1,6 +1,6 @@
 {
   "id": "norway",
-  "loves": ["umbrella", "coconut"],
+  "loves": ["umbrella", "coconut", "rhubarbcake"],
   "talks": {
     "outside": {
       "entry": {
@@ -73,7 +73,8 @@
     "de": {
       "loved": {
         "umbrella": "Ein Schirm! Ab jetzt regnet es nur noch neben mir. So etwas haben sonst nur große Länder.",
-        "coconut": "Die kommt von einer Insel mit Sommer. Sag ihr bitte noch nicht, wo sie hier ist."
+        "coconut": "Die kommt von einer Insel mit Sommer. Sag ihr bitte noch nicht, wo sie hier ist.",
+        "rhubarbcake": "Kuchen! Ab heute bin ich ein Land mit Kaffeezeit."
       },
       "thanks": [
         "Ein Staatsgeschenk! Ich habe leider nur Eis zum Zurückgeben.",

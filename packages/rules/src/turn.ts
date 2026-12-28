@@ -1,14 +1,14 @@
 import type { Catalogue } from './catalogue.ts';
 import type { Plan } from './house/plan.ts';
 import { unpack } from './house/share.ts';
-import type { Good, IslandContent } from './schemas.ts';
+import type { Good, IslandContent, Phase } from './schemas.ts';
 import { amount, isEmpty, lacking, minus, plus, type Stock } from './stock.ts';
 import type { Island, Player, Plot, World } from './world.ts';
 
 /** Why something does not work. The game has a sentence for each of them and shows it before the click. */
 // biome-ignore format: one list
 export const REASONS = [
-  'unknown', 'asleep', 'at-sea', 'on-land', 'elsewhere', 'not-yours', 'taken', 'empty', 'picked', 'climate',
+  'unknown', 'asleep', 'at-sea', 'on-land', 'elsewhere', 'not-yours', 'taken', 'empty', 'picked', 'climate', 'season',
   'missing', 'no-room', 'enough', 'ripe', 'unripe', 'wet', 'fed', 'no-house', 'wish', 'housed', 'stars', 'owned',
   'not-yet', 'over', 'broken-off', 'nothing-lived', 'hoisted', 'away',
 ] as const;
@@ -39,7 +39,8 @@ export type News =
   | { what: 'lived'; who: string; island: string; id: string }
   | { what: 'plot'; island: string; plot: number }
   | { what: 'gift'; who: string; island: string; goods: Stock }
-  | { what: 'night'; day: number };
+  | { what: 'night'; day: number }
+  | { what: 'time'; phase: Phase };
 
 /** One action as it is carried out. The world is a copy that may be changed freely. */
 export interface Turn {

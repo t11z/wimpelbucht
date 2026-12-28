@@ -18,6 +18,7 @@ export const actionSchema = z.discriminatedUnion('do', [
   z.strictObject({ do: z.literal('come') }),
   z.strictObject({ do: z.literal('leave') }),
   z.strictObject({ do: z.literal('sleep') }),
+  z.strictObject({ do: z.literal('rest'), until: z.enum(['evening', 'night']) }),
   // on land
   z.strictObject({ do: z.literal('gather'), source: id, spot: z.int().min(0).max(99) }),
   z.strictObject({ do: z.literal('dig'), plot }),
@@ -53,3 +54,5 @@ export const actionSchema = z.discriminatedUnion('do', [
 export type Action = z.infer<typeof actionSchema>;
 export type Deed = Action['do'];
 export type ActionOf<D extends Deed> = Extract<Action, { do: D }>;
+
+export const DEEDS: readonly Deed[] = actionSchema.options.map((option) => option.shape.do.value);

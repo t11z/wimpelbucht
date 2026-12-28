@@ -54,6 +54,8 @@ export class Game {
   /** What was gained and spent over all days. */
   readonly got: Stock = {};
   readonly paid: Stock = {};
+  /** The hour at which every day ended. */
+  readonly evenings: number[] = [];
 
   constructor(content: Catalogue, by = 'mia', world: World = newWorld(content, 1)) {
     this.content = content;
@@ -84,6 +86,7 @@ export class Game {
   try(action: Action): boolean {
     const outcome = apply(this.content, this.world, this.by, action);
     if (!outcome.ok) return false;
+    if (action.do === 'sleep') this.evenings.push(this.world.time / 60);
     this.world = outcome.world;
     this.seconds += SECONDS[action.do] ?? 0;
     for (const news of outcome.news) {
@@ -105,10 +108,10 @@ export class Game {
   /* -------------------------------------------------------------- chores */
 
   gatherAll(): void {
-    const { island, about } = this.island;
-    for (const source of about.sources)
+    for (const source of this.island.about.sources)
       for (let spot = 0; spot < source.spots; spot += 1)
-        if (isThere(island, source, spot, this.world.day)) this.must({ do: 'gather', source: source.id, spot });
+        if (isThere(this.content, this.world, this.me.at, source, spot))
+          this.must({ do: 'gather', source: source.id, spot });
   }
 
   /** Harvests, waters and feeds everything on the island. */
@@ -157,8 +160,9 @@ export class Game {
   dig(count: number, crop: string): void {
     while (this.fields().length < count) {
       const plot = this.freePlot();
-      if (plot < 0 || !this.try({ do: 'dig', plot }) || !this.try({ do: 'sow', plot, crop })) return;
+      if (plot < 0 || !this.try({ do: 'dig', plot })) break;
     }
+    for (const plot of this.fields()) this.try({ do: 'sow', plot, crop });
   }
 
   /* -------------------------------------------------------------- the sea */
@@ -339,6 +343,7 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     () => game.greeting(pick(roll, Object.keys(content.homes))),
     () => ({ do: 'give', who: pick(roll, Object.keys(content.homes)), good: pick(roll, Object.keys(content.goods)) }),
     () => ({ do: roll() < 0.3 ? 'sleep' : 'hoist' }),
+    () => ({ do: 'rest', until: roll() < 0.5 ? 'evening' : 'night' }),
   ];
   return pick(roll, wishes)();
 }
@@ -373,6 +378,10 @@ function abroad(game: Game, wanted: readonly (readonly [string, number])[], erra
 
 /** Drops in on everybody who is about, with a present if there is one that they would love. */
 export function rounds(game: Game): void {
+  game.gatherAll();
+  // Whatever grows this season goes into the oven first.
+  for (const { id } of game.island.about.trades)
+    while (id !== 'oven' && game.try({ do: 'trade', trade: id, times: 1 }));
   for (const { id, loves } of Object.values(game.content.homes)) {
     const next = homeTalk(game.content, game.world, game.me, id);
     if (!game.try(game.greeting(id))) continue;

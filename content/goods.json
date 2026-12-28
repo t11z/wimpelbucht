@@ -85,5 +85,69 @@
   {
     "id": "coconut",
     "texts": { "de": { "one": "Kokosnuss", "many": "Kokosnüsse", "from": "kommt von sehr weit her geschwommen" } }
+  },
+  {
+    "id": "rhubarb",
+    "texts": {
+      "de": {
+        "one": "Stange Rhabarber",
+        "many": "Stangen Rhabarber",
+        "from": "wächst im Frühling wild, und so schmeckt er auch"
+      }
+    }
+  },
+  {
+    "id": "berry",
+    "texts": {
+      "de": {
+        "one": "Handvoll Brombeeren",
+        "many": "Handvoll Brombeeren",
+        "from": "hängen im Sommer in den Hecken, die reifsten hinten"
+      }
+    }
+  },
+  {
+    "id": "nut",
+    "texts": {
+      "de": {
+        "one": "Haselnuss",
+        "many": "Haselnüsse",
+        "from": "liegen im Herbst unterm Strauch, falls Hugo noch schläft"
+      }
+    }
+  },
+  {
+    "id": "rosehip",
+    "texts": {
+      "de": { "one": "Hagebutte", "many": "Hagebutten", "from": "leuchten im Winter, sonst macht es ja keiner" }
+    }
+  },
+  {
+    "id": "rhubarbcake",
+    "texts": {
+      "de": { "one": "Stück Rhabarberkuchen", "many": "Stücke Rhabarberkuchen", "from": "backt Bolle aus Rhabarber" }
+    }
+  },
+  {
+    "id": "berrytart",
+    "texts": {
+      "de": {
+        "one": "Brombeertörtchen",
+        "many": "Brombeertörtchen",
+        "from": "backt Bolle aus Brombeeren, blaue Zähne gibt es dazu"
+      }
+    }
+  },
+  {
+    "id": "nutring",
+    "texts": {
+      "de": { "one": "Nusskranz", "many": "Nusskränze", "from": "backt Bolle aus Haselnüssen, das Loch ist geschenkt" }
+    }
+  },
+  {
+    "id": "doughnut",
+    "texts": {
+      "de": { "one": "Krapfen", "many": "Krapfen", "from": "backt Bolle aus Hagebutten und heißt überall anders" }
+    }
   }
 ]

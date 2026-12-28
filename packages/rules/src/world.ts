@@ -1,4 +1,6 @@
+import { morning } from './calendar.ts';
 import type { Catalogue } from './catalogue.ts';
+import type { Phase } from './schemas.ts';
 import type { Stock } from './stock.ts';
 
 /*
@@ -37,6 +39,8 @@ export interface Player {
   /** Plays right now. The day ends when everybody who is present has gone to sleep. */
   present: boolean;
   asleep: boolean;
+  /** Sits and waits until it is evening or night. */
+  resting: Phase | null;
   /** The island one stands on. At sea it is the one that was left. */
   at: string;
   voyage: Voyage | null;
@@ -124,17 +128,21 @@ export interface World {
   /** Draws the lots, so that no two worlds are alike. */
   seed: number;
   day: number;
+  /** Minutes since midnight. The clock only moves when somebody does something. */
+  time: number;
   players: Record<string, Player>;
   islands: Record<string, Island>;
   /** By whose shelf it is, the latest present last. */
   shelves: Record<string, Present[]>;
 }
 
-export function newWorld({ islands, start }: Catalogue, seed: number): World {
+export function newWorld(content: Catalogue, seed: number): World {
+  const { islands, start } = content;
   return {
     format: 1,
     seed,
     day: 1,
+    time: morning(content),
     players: {},
     islands: Object.fromEntries(
       Object.values(islands).map(({ id, plots }): [string, Island] => [
@@ -158,6 +166,7 @@ export function newPlayer({ start }: Catalogue): Player {
   return {
     present: true,
     asleep: false,
+    resting: null,
     at: start.home,
     voyage: null,
     crew: null,
@@ -179,5 +188,18 @@ export function newPlayer({ start }: Catalogue): Player {
     met: false,
     greeted: [],
     gave: [],
+  };
+}
+
+/** A world that was saved a while ago gets everything that has come since: new islands, and new things to remember. */
+export function renew(content: Catalogue, saved: World): World {
+  const fresh = newWorld(content, saved.seed);
+  const all = <T extends object>(table: Record<string, T>, blank: (id: string) => T | undefined): Record<string, T> =>
+    Object.fromEntries(Object.entries(table).map(([id, entry]) => [id, { ...blank(id), ...entry }]));
+  return {
+    ...fresh,
+    ...saved,
+    islands: { ...fresh.islands, ...all(saved.islands, (id) => fresh.islands[id]) },
+    players: all(saved.players, () => newPlayer(content)),
   };
 }
