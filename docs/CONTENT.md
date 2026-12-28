@@ -1,0 +1,48 @@
+# The content
+
+Goods, islands, characters, quests and stories are JSON files in `content/`. They are data and can never run anything. `packages/rules/src/schemas.ts` says what each file looks like, with a comment for every field that needs one.
+
+**The formats are provisional.** Quests carry `"format": 0`. As long as it reads 0, it may change without notice.
+
+| File | What is in it |
+| --- | --- |
+| `goods.json`, `crops.json`, `crafts.json` | what there is, what grows, what a workshop makes |
+| `building.json` | the price of every part of a house |
+| `houses.json` | houses to copy, as short texts |
+| `islands/*.json` | what lies around, who trades, the delivery lists |
+| `cast/*.json` | voices, wishes for a house, morning gifts |
+| `quests/*.json` | steps, what they need, all talks |
+| `chats/*.json` | what a passenger tells on a voyage |
+| `sea.json`, `shop.json`, `start.json` | finds and encounters, wares, the first day |
+
+## Talks
+
+A talk is a set of bubbles. It starts at `begin`. A bubble goes on to the next one, asks with two or three answers, or ends the talk. It can leave a note that a later talk picks up.
+
+```json
+{
+  "begin": { "who": "norway", "ask": ["yes", "no"] },
+  "yes": { "who": "norway", "mood": "happy", "note": "kind" },
+  "no": { "who": "norway", "stop": true }
+}
+```
+
+The lines stand apart from it, by language: `"begin"`, and its answers `"begin.1"` and `"begin.2"`. A bubble has at most 110 letters, an answer at most 48.
+
+## What is refused
+
+The game does not start with content that does not fit together. Besides the shape of each file it checks that
+
+- every name leads somewhere and every line is said by somebody,
+- no talk runs in circles, stops halfway or has a bubble nobody can reach,
+- every good that is asked for can be had,
+- everybody who is looking for a home likes at least one of the houses to copy,
+- every island where a pennant brings a plot has a list or a quest that earns one.
+
+## How lines are written
+
+Nobody makes fun of a body, and nobody assumes what the player looks like. Quests are optional, so no line may sound as if something had been missed. German comes first; another language is added once it is complete.
+
+## Whose it is
+
+The formats are free under the MIT License like the rest of the code. What stands in `content/` is not: the figures, dialogues and stories come under [terms of their own](../content/LICENSE.md). You may let the figures appear in a content pack of your own as long as nobody has to pay for it and it says that it is not official. Whatever you invent for it is yours.

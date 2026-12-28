@@ -1,0 +1,61 @@
+{
+  "wall": {
+    "plaster": [{ "plank": 4 }, { "plank": 3 }, { "plank": 2 }],
+    "boards": [{ "plank": 5 }, { "plank": 3 }, { "plank": 2 }],
+    "laths": [{ "plank": 5 }, { "plank": 3 }, { "plank": 2 }],
+    "clinker": [{ "tile": 6 }, { "tile": 4 }, { "tile": 2 }],
+    "shingles": [{ "plank": 5 }, { "plank": 3 }, { "plank": 2 }]
+  },
+  "base": [{ "stone": 1 }, { "stone": 2 }, { "stone": 2 }],
+  "inner": [{ "plank": 2 }, { "plank": 1 }, {}],
+  "ceiling": [{ "plank": 4 }, { "plank": 6 }, {}],
+  "roofing": {
+    "berry": { "tile": 8 },
+    "ink": { "tile": 8 },
+    "petrol": { "tile": 8 },
+    "terracotta": { "tile": 8 },
+    "sun": { "tile": 8 },
+    "leaf": { "tile": 8 },
+    "lavender": { "tile": 8 },
+    "reed": { "reed": 6 }
+  },
+  "cap": { "blanket": 2 },
+  "terrace": { "plank": 4 },
+  "window": {
+    "two": { "glass": 2 },
+    "one": { "glass": 1 },
+    "wide": { "glass": 3 },
+    "round": { "glass": 1 },
+    "bay": { "glass": 3, "plank": 2 },
+    "none": {}
+  },
+  "paint": {
+    "cream": {},
+    "wood": {},
+    "mint": { "paint": 1 },
+    "sun": { "paint": 1 },
+    "rose": { "paint": 1 },
+    "sky": { "paint": 1 },
+    "lavender": { "paint": 1 },
+    "apple": { "paint": 1 },
+    "coral": { "paint": 1 },
+    "ink": { "paint": 1 }
+  },
+  "furniture": {
+    "bed": { "plank": 3, "blanket": 1 },
+    "table": { "plank": 3 },
+    "chair": { "plank": 1 },
+    "sofa": { "plank": 2, "blanket": 2 },
+    "stove": { "stone": 4, "tile": 2 },
+    "shelf": { "plank": 3 },
+    "wardrobe": { "plank": 4 },
+    "chest": { "plank": 3 },
+    "tub": { "tile": 6 },
+    "piano": { "plank": 8 },
+    "lamp": { "plank": 1, "glass": 1 },
+    "plant": { "reed": 2, "stone": 1 },
+    "globe": { "plank": 1, "paint": 1 },
+    "clock": { "plank": 2, "glass": 1 },
+    "rug": { "blanket": 2 }
+  }
+}

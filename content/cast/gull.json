@@ -1,0 +1,13 @@
+{
+  "id": "gull",
+  "voice": {
+    "pitch": 590,
+    "pace": 1.25,
+    "timbre": "reedy"
+  },
+  "texts": {
+    "de": {
+      "name": "Möwe"
+    }
+  }
+}

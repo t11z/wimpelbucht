@@ -1,0 +1,74 @@
+[
+  {
+    "id": "beach",
+    "house": "FJUEMolSMl.AAACCAACIAAAGAABKAIDKAFBLAFCKAJC.EEXZBEVDCEaDCEOBDIKYOIHFFIAOKIFbLHdYNHFeIAAHLAYJHDGOGBLdANBBKNAAMNiW",
+    "texts": {
+      "de": {
+        "name": "Strandhaus"
+      }
+    }
+  },
+  {
+    "id": "booth",
+    "house": "AEAd.AAAEBAABCAAHDAABHAABGAADIAADKAFH.AEAAEEED",
+    "texts": {
+      "de": {
+        "name": "Bude"
+      }
+    }
+  },
+  {
+    "id": "observatory",
+    "house": "EdEi_v6X1R.AAAFDAXDCAABFAADIAADKAXEKAFC.MWDGFWEGJBBCANDFBHDA",
+    "texts": {
+      "de": {
+        "name": "Sternwarte"
+      }
+    }
+  },
+  {
+    "id": "gnome",
+    "house": "AOE9F4lGK.AAAHBAADDAXECAABKAXG.HEAGHDDAGMSNAWADEDYJBDJA",
+    "texts": {
+      "de": {
+        "name": "Wichtelturm"
+      }
+    }
+  },
+  {
+    "id": "courtyard",
+    "house": "ZVVgHSjViqKHL.AAAACAADIAACGAACHAABLAFG.BEADLEEALEYBLEcDJDAKAFIZICCHDGGJ",
+    "texts": {
+      "de": {
+        "name": "Hofhaus"
+      }
+    }
+  },
+  {
+    "id": "boathouse",
+    "house": "AqE4HhXbybB.AAAIBAACCAAHHAAAIAACFAACDAIC.HDDBAOBBNEBGEFBA",
+    "texts": {
+      "de": {
+        "name": "Bootshaus"
+      }
+    }
+  },
+  {
+    "id": "tall",
+    "house": "AIAjC.AAAGBAABCAAHDAABFAABGAADHAAAKAADLAAAFAiFFBDF.AEAELEFALELYFEDG",
+    "texts": {
+      "de": {
+        "name": "Hochhaus für einen"
+      }
+    }
+  },
+  {
+    "id": "long",
+    "house": "AVA4qC.AAABBAAACAAHDAAAFAABGAAEHAABJAAB.EDABBDOGCDNGDEBELEAAAFDGNFAG",
+    "texts": {
+      "de": {
+        "name": "Langhaus"
+      }
+    }
+  }
+]

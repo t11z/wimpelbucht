@@ -1,0 +1,15 @@
+{
+  "id": "pixel",
+  "voice": {
+    "pitch": 720,
+    "pace": 1.1,
+    "timbre": "beep"
+  },
+  "lives": "bay",
+  "sails": true,
+  "texts": {
+    "de": {
+      "name": "Pixel"
+    }
+  }
+}

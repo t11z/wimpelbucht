@@ -1,0 +1,13 @@
+{
+  "id": "buoy",
+  "voice": {
+    "pitch": 262,
+    "pace": 0.95,
+    "timbre": "gruff"
+  },
+  "texts": {
+    "de": {
+      "name": "Boje"
+    }
+  }
+}

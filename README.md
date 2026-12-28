@@ -4,13 +4,18 @@ A cosy 3D game about gathering, building and trading between islands, for one ho
 
 You live in a crate at the beach. The lid of the crate is your boat. You gather what the tide leaves behind, turn the crate into a house of up to 27 rooms, sail to other islands and trade there. Wherever you have lived through something you may hoist your own pennant, build and let others move in. The stories are quests that nobody has to take on, and there is no end one could reach.
 
-**There is nothing to play yet.** This is the scaffold. The rules come first, the picture follows.
+**There is nothing to play yet.** The rules of a first slice are done: a bay, one other island, a field, a workshop, a house to build, a delivery list and a quest. The picture follows.
 
 The look and most of the characters come from [Plauderkiste](https://github.com/t11z/plauderkiste). The two projects share no code and run without each other.
 
+## Documentation
+
+- [The rules](docs/RULES.md): what the game does, and how the code is put together
+- [The content](docs/CONTENT.md): how goods, islands, quests and talks are written
+
 ## Development
 
-Node.js 22.18 or newer. The repository is an npm workspace. `packages/rules` holds the rules of the game, which know no graphics, no clock and no network.
+Node.js 22.18 or newer. The repository is an npm workspace. `packages/rules` holds the rules of the game, which know no graphics, no clock and no network. `content` holds goods, islands, characters and stories as data.
 
 ```sh
 npm ci
@@ -18,8 +23,9 @@ npm run lint
 npm run typecheck
 npm test
 npm run build
+npm run days   # lets a few simple players play and prints how long everything takes
 ```
 
 ## License
 
-[MIT](LICENSE)
+The code is free under the [MIT License](LICENSE). The figures, their dialogues and their stories are not: everything in `content` comes under [terms of its own](content/LICENSE.md). In short, you may play, run your own server, contribute and share free content packs, but nobody sells the figures or uses them elsewhere without asking.

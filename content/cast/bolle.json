@@ -1,0 +1,15 @@
+{
+  "id": "bolle",
+  "voice": {
+    "pitch": 138,
+    "pace": 0.85,
+    "timbre": "warm"
+  },
+  "lives": "bay",
+  "sails": true,
+  "texts": {
+    "de": {
+      "name": "Bolle"
+    }
+  }
+}

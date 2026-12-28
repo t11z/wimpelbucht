@@ -1,0 +1,31 @@
+{
+  "id": "theo",
+  "voice": {
+    "pitch": 131,
+    "pace": 0.7,
+    "timbre": "round"
+  },
+  "moves": {
+    "wish": [
+      {
+        "count": ["rooms"],
+        "least": 3
+      },
+      {
+        "count": ["stairs"],
+        "most": 0
+      }
+    ],
+    "gift": {
+      "picks": "driftwood",
+      "spots": 6
+    }
+  },
+  "texts": {
+    "de": {
+      "name": "Theo",
+      "wish": "Drei Zimmer und keine Treppe. Vor hundert Jahren hatte ich eine. Ich war nie oben.",
+      "glad": "Alles auf einer Höhe. Ich fange heute mit dem Umzug an. Rechne im Frühling mit mir."
+    }
+  }
+}

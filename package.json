@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "A cosy 3D game about gathering, building and trading between islands, for one household on its own server.",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "engines": {
     "node": ">=22.18"
@@ -16,7 +16,8 @@
     "typecheck": "npm run typecheck -w @wimpelbucht/rules",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "test": "npm run test -w @wimpelbucht/rules"
+    "test": "npm run test -w @wimpelbucht/rules",
+    "days": "node packages/rules/scripts/days.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

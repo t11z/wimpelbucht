@@ -1,0 +1,15 @@
+{
+  "id": "fluffi",
+  "voice": {
+    "pitch": 440,
+    "pace": 1.1,
+    "timbre": "bubble"
+  },
+  "lives": "bay",
+  "sails": true,
+  "texts": {
+    "de": {
+      "name": "Fluffi"
+    }
+  }
+}

@@ -1,0 +1,258 @@
+import type { Catalogue } from './catalogue.ts';
+import { COUNTABLE, fulfils, type HouseWish } from './house/facts.ts';
+import { TASTES, unpack } from './house/share.ts';
+import { ANSWER_MAX, type Character, LANGUAGES, type Lines, type Quest, type Talk } from './schemas.ts';
+import { nextOf } from './talk.ts';
+
+/**
+ * Everything that is wrong with the content although its shape is right, one sentence each. The game
+ * does not start with such content, so nobody ever stands in front of a quest that cannot be finished.
+ */
+export function check(content: Catalogue): string[] {
+  const out: string[] = [];
+  const say = (where: string) => (problem: string) => void out.push(`${where}: ${problem}`);
+  const { goods, crops, crafts, islands, cast, quests, chats, houses, building, sea, shop, start } = content;
+
+  const known =
+    (tell: (problem: string) => void, table: Readonly<Record<string, unknown>>, what: string) => (id: string) => {
+      if (!table[id]) tell(`there is no ${what} "${id}"`);
+    };
+  const priced = (where: string, ...stocks: (Record<string, number> | undefined)[]) => {
+    for (const stock of stocks) Object.keys(stock ?? {}).forEach(known(say(where), goods, 'good'));
+  };
+
+  for (const crop of Object.values(crops)) {
+    priced(`crop ${crop.id}`, crop.gives, crop.fed, crop.seed ? { [crop.seed]: 1 } : {});
+    crop.only?.forEach(known(say(`crop ${crop.id}`), islands, 'island'));
+  }
+  for (const craft of Object.values(crafts)) {
+    priced(`craft ${craft.id}`, craft.cost, craft.takes, craft.gives);
+    craft.only?.forEach(known(say(`craft ${craft.id}`), islands, 'island'));
+  }
+
+  for (const island of Object.values(islands)) {
+    const where = `island ${island.id}`;
+    priced(where, island.full, ...island.sources.map((s) => s.gives));
+    for (const { by, takes, gives } of island.trades) {
+      priced(where, takes, gives);
+      known(say(where), cast, 'character')(by);
+    }
+    for (const { orders } of island.lists) priced(where, ...orders.map(({ good, count }) => ({ [good]: count })));
+    twice(say(where), [...island.sources, ...island.trades, ...island.lists]);
+    for (const list of island.lists) twice(say(`${where}, list ${list.id}`), list.orders);
+    const ways = island.lists.length + Object.values(quests).filter((quest) => quest.island === island.id).length;
+    if (island.id !== start.home && island.earned && !ways) say(where)('nothing earns a pennant here');
+    if (island.id !== start.home && !island.talks) say(where)('says nothing on the first landing');
+    for (const language of LANGUAGES) checkTalks(island.talks ?? {}, island.texts[language].lines, cast, say(where));
+  }
+
+  for (const character of Object.values(cast)) checkCharacter(character, content, say(`character ${character.id}`));
+
+  for (const quest of Object.values(quests)) checkQuest(quest, content, say(`quest ${quest.id}`));
+
+  for (const { id, who, talks, texts } of Object.values(chats)) {
+    if (!cast[who]?.sails) say(`chat ${id}`)(`"${who}" does not come along in a boat`);
+    for (const language of LANGUAGES) checkTalks(talks, texts[language].lines, cast, say(`chat ${id}`));
+  }
+  for (const { id, sails } of Object.values(cast))
+    if (sails && !Object.values(chats).some(({ who }) => who === id))
+      say(`character ${id}`)('has nothing to tell at sea');
+
+  for (const { id, gives } of sea.finds) priced(`find ${id}`, gives);
+  for (const { id, talk, texts } of sea.encounters) {
+    known(say(`encounter ${id}`), cast, 'character')(id);
+    for (const language of LANGUAGES) checkTalk(talk, texts[language].lines, '', cast, say(`encounter ${id}`));
+  }
+  twice(say('sea'), sea.finds);
+  twice(say('sea'), sea.encounters);
+
+  const { wall, base, inner, ceiling, roofing, cap, terrace, window, paint, furniture } = building;
+  priced('building', ...Object.values(wall).flat(), ...base, ...inner, ...ceiling, cap, terrace);
+  priced('building', ...[roofing, window, paint, furniture].flatMap((prices) => Object.values(prices)));
+
+  priced('start', start.store, start.field, start.feed);
+  [start.home, ...start.charted].forEach(known(say('start'), islands, 'island'));
+  for (const [where, house] of [
+    ['start', start.house],
+    ...Object.values(houses).map((m) => [`house ${m.id}`, m.house]),
+  ] as const) {
+    const plan = unpack(house ?? '');
+    if (!plan || plan.flaws().length) say(where ?? '')('this house cannot stand');
+  }
+  if (!Object.keys(shop).length) say('shop')('is empty');
+
+  const got = obtainable(content);
+  const wanted = (where: string, ...stocks: Record<string, number>[]) => {
+    for (const good of new Set(stocks.flatMap((stock) => Object.keys(stock))))
+      if (goods[good] && !got.has(good)) say(where)(`nobody can get hold of "${good}"`);
+  };
+  for (const island of Object.values(islands))
+    for (const list of island.lists)
+      wanted(`island ${island.id}, list ${list.id}`, ...list.orders.map(({ good }) => ({ [good]: 1 })));
+  for (const quest of Object.values(quests)) wanted(`quest ${quest.id}`, ...quest.steps.map(({ takes }) => takes));
+  for (const craft of Object.values(crafts)) wanted(`craft ${craft.id}`, craft.cost, craft.takes);
+  wanted('building', ...Object.values(wall).flat(), ...base, ...inner, ...ceiling, cap, terrace);
+  wanted('building', ...[roofing, window, paint, furniture].flatMap((prices) => Object.values(prices)));
+  return out;
+}
+
+/** Every good that can be had in the end, starting with nothing but what lies in the store on the first day. */
+function obtainable({ crops, crafts, islands, quests, sea, start }: Catalogue): Set<string> {
+  const got = new Set([...Object.keys(start.store), ...sea.finds.flatMap(({ gives }) => Object.keys(gives ?? {}))]);
+  const has = (...stocks: Record<string, number>[]) =>
+    stocks.every((s) => Object.keys(s).every((good) => got.has(good)));
+  const near = [start.home, ...start.charted].flatMap((id) => islands[id] ?? []);
+  for (let before = -1; before < got.size; ) {
+    before = got.size;
+    const add = (stock: Record<string, number>) => {
+      for (const good of Object.keys(stock)) got.add(good);
+    };
+    for (const crop of Object.values(crops))
+      if (has(start.field, crop.seed ? { [crop.seed]: 1 } : {})) add({ ...crop.gives, ...crop.fed });
+    for (const craft of Object.values(crafts)) if (has(craft.cost, craft.takes)) add(craft.gives);
+    for (const quest of Object.values(quests))
+      if (has(...quest.steps.map(({ takes }) => takes))) add(quest.reward.goods);
+    for (const { sources, trades, lists, full } of near) {
+      for (const { gives } of sources) add(gives);
+      for (const { takes, gives } of trades) if (has(takes)) add(gives);
+      if (lists.some(({ orders }) => orders.every(({ good }) => got.has(good)))) add(full);
+    }
+  }
+  return got;
+}
+
+function twice(tell: (problem: string) => void, list: readonly { id: string }[]): void {
+  const seen = new Set<string>();
+  for (const { id } of list) {
+    if (seen.has(id)) tell(`"${id}" is there twice`);
+    seen.add(id);
+  }
+}
+
+type Wish = NonNullable<Character['moves']>['wish'];
+function checkWish(wish: Wish, tell: (problem: string) => void): void {
+  for (const part of wish) {
+    if ('count' in part) {
+      for (const id of part.count) if (!(COUNTABLE as readonly string[]).includes(id)) tell(`nobody can count "${id}"`);
+      if (part.least === undefined && part.most === undefined) tell('a wish has neither least nor most');
+    }
+    if ('wears' in part && !TASTES[part.wears]?.includes(part.value))
+      tell(`no house wears ${part.wears} "${part.value}"`);
+  }
+}
+
+function checkCharacter({ lives, moves, texts }: Character, content: Catalogue, tell: (problem: string) => void): void {
+  if (lives !== undefined && !content.islands[lives]) tell(`there is no island "${lives}"`);
+  if (!moves) return;
+  checkWish(moves.wish, tell);
+  for (const language of LANGUAGES)
+    if (!texts[language].wish || !texts[language].glad) tell(`says nothing about moving in (${language})`);
+  const suits = Object.values(content.houses).some(({ house }) => {
+    const plan = unpack(house);
+    return plan && fulfils(plan, moves.wish as HouseWish[]);
+  });
+  if (!suits) tell('likes none of the houses that can be copied');
+  const { gift } = moves;
+  if ('helps' in gift && !content.crafts[gift.helps]) tell(`there is no craft "${gift.helps}"`);
+  const sources = Object.values(content.islands).flatMap((island) => island.sources.map((source) => source.id));
+  if ('picks' in gift && !sources.includes(gift.picks)) tell(`there is no source "${gift.picks}"`);
+}
+
+function checkQuest(quest: Quest, content: Catalogue, tell: (problem: string) => void): void {
+  const { goods, islands, cast, sea, start } = content;
+  if (!islands[quest.island] || quest.island === start.home) tell(`cannot happen on "${quest.island}"`);
+  twice(tell, quest.steps);
+  const used = new Set<string>();
+  const talkOf = (id: string) => {
+    used.add(id);
+    if (!quest.talks[id]) tell(`there is no talk "${id}"`);
+  };
+  for (const [n, { at, takes, talk, wait, needs }] of quest.steps.entries()) {
+    if (at !== undefined && !islands[at]) tell(`there is no island "${at}"`);
+    for (const good of [...Object.keys(takes), ...Object.keys(quest.reward.goods)])
+      if (!goods[good]) tell(`there is no good "${good}"`);
+    talkOf(talk);
+    if (wait !== undefined) talkOf(wait);
+    for (const need of needs) {
+      if (n === 0 && ('met' in need || 'nights' in need))
+        tell('the first step waits for something that starts with it');
+      if ('met' in need) {
+        talkOf(need.talk);
+        if (!sea.encounters.some(({ id }) => id === need.met)) tell(`nobody meets "${need.met}" at sea`);
+      }
+      if ('crew' in need && !cast[need.crew]?.sails) tell(`"${need.crew}" does not come along in a boat`);
+      if ('house' in need) checkWish(need.house, tell);
+    }
+  }
+  const notes = Object.values(quest.talks).flatMap((talk) => Object.values(talk).flatMap(({ note }) => note ?? []));
+  const taken = new Set([...notes, ...Object.values(content.quests).map(({ leaves }) => leaves)]);
+  for (const [id, talk] of Object.entries(quest.talks)) {
+    if (!used.has(id)) tell(`talk "${id}" is never heard`);
+    for (const node of Object.values(talk))
+      for (const note of Object.keys(node.noted ?? {}))
+        if (!taken.has(note)) tell(`talk "${id}": nothing notes "${note}"`);
+  }
+  for (const language of LANGUAGES) checkTalks(quest.talks, quest.texts[language].lines, cast, tell);
+}
+
+/** Several talks that share one table of lines, each under its own name. */
+function checkTalks(
+  talks: Readonly<Record<string, Talk>>,
+  lines: Lines,
+  cast: Catalogue['cast'],
+  tell: (problem: string) => void,
+): void {
+  for (const [id, talk] of Object.entries(talks)) checkTalk(talk, lines, `${id}.`, cast, tell);
+  for (const line of Object.keys(lines))
+    if (!talks[line.split('.')[0] ?? '']) tell(`line "${line}" belongs to no talk`);
+}
+
+/** A talk begins, has a line for everything, leads everywhere it promises and comes to an end. */
+function checkTalk(
+  talk: Talk,
+  lines: Lines,
+  prefix: string,
+  cast: Catalogue['cast'],
+  tell: (problem: string) => void,
+): void {
+  const where = (id: string) => `bubble "${prefix}${id}"`;
+  const expected = new Set<string>();
+  for (const [id, node] of Object.entries(talk)) {
+    if (!cast[node.who]) tell(`${where(id)}: nobody is called "${node.who}"`);
+    for (const to of nextOf(node)) if (!talk[to]) tell(`${where(id)} leads to "${to}", which is not there`);
+    if (node.ask && (node.go || node.noted)) tell(`${where(id)} asks and goes on at the same time`);
+    if (node.stop && nextOf(node).length) tell(`${where(id)} breaks off and goes on at the same time`);
+    expected.add(prefix + id);
+    node.ask?.forEach((_, n) => {
+      const answer = `${prefix}${id}.${n + 1}`;
+      expected.add(answer);
+      if ((lines[answer]?.length ?? 0) > ANSWER_MAX) tell(`answer "${answer}" is longer than ${ANSWER_MAX} letters`);
+    });
+  }
+  for (const line of expected) if (!lines[line]) tell(`line "${line}" is missing`);
+  for (const line of Object.keys(lines))
+    if (line.startsWith(prefix) && !expected.has(line)) tell(`line "${line}" is never said`);
+
+  if (!talk.begin) {
+    tell(`${where('begin')} is missing`);
+    return;
+  }
+  const [open, done] = [new Set<string>(), new Set<string>()];
+  let ends = false;
+  const visit = (id: string): void => {
+    const node = talk[id];
+    if (!node || done.has(id)) return;
+    if (open.has(id)) {
+      tell(`${where(id)} comes round again`);
+      return;
+    }
+    open.add(id);
+    if (!nextOf(node).length && !node.stop) ends = true;
+    nextOf(node).forEach(visit);
+    open.delete(id);
+    done.add(id);
+  };
+  visit('begin');
+  for (const id of Object.keys(talk)) if (!done.has(id)) tell(`${where(id)} is never reached`);
+  if (!ends) tell(`talk "${prefix}begin" only ever breaks off`);
+}

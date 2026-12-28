@@ -1,0 +1,27 @@
+[
+  {
+    "id": "saw",
+    "cost": { "driftwood": 4, "stone": 2 },
+    "takes": { "driftwood": 1 },
+    "gives": { "plank": 2 },
+    "perDay": 5,
+    "texts": { "de": { "name": "Säge" } }
+  },
+  {
+    "id": "loom",
+    "cost": { "plank": 6, "reed": 2 },
+    "takes": { "flax": 2 },
+    "gives": { "blanket": 1 },
+    "perDay": 4,
+    "texts": { "de": { "name": "Webstuhl" } }
+  },
+  {
+    "id": "icesaw",
+    "only": ["norway"],
+    "cost": { "plank": 6, "stone": 4 },
+    "takes": { "driftwood": 1 },
+    "gives": { "glass": 3 },
+    "perDay": 4,
+    "texts": { "de": { "name": "Eissäge" } }
+  }
+]

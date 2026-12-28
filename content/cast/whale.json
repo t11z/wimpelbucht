@@ -1,0 +1,13 @@
+{
+  "id": "whale",
+  "voice": {
+    "pitch": 122,
+    "pace": 0.55,
+    "timbre": "warm"
+  },
+  "texts": {
+    "de": {
+      "name": "Wal"
+    }
+  }
+}

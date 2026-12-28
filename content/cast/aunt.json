@@ -1,0 +1,13 @@
+{
+  "id": "aunt",
+  "voice": {
+    "pitch": 147,
+    "pace": 0.6,
+    "timbre": "warm"
+  },
+  "texts": {
+    "de": {
+      "name": "Die Tante des Wals"
+    }
+  }
+}

@@ -1,0 +1,59 @@
+[
+  {
+    "id": "driftwood",
+    "crate": 4,
+    "texts": { "de": { "one": "Treibholz", "many": "Treibholz", "from": "liegt jeden Morgen am Strand" } }
+  },
+  {
+    "id": "stone",
+    "crate": 4,
+    "texts": { "de": { "one": "Stein", "many": "Steine", "from": "liegen am Strand, und zwar schon länger" } }
+  },
+  {
+    "id": "reed",
+    "crate": 8,
+    "texts": { "de": { "one": "Bündel Schilf", "many": "Bündel Schilf", "from": "wächst im Watt" } }
+  },
+  {
+    "id": "flax",
+    "crate": 8,
+    "texts": { "de": { "one": "Bündel Flachs", "many": "Bündel Flachs", "from": "wächst auf einem Feld" } }
+  },
+  {
+    "id": "plank",
+    "crate": 6,
+    "texts": { "de": { "one": "Brett", "many": "Bretter", "from": "macht die Säge aus Treibholz" } }
+  },
+  {
+    "id": "blanket",
+    "crate": 4,
+    "texts": { "de": { "one": "Decke", "many": "Decken", "from": "macht der Webstuhl aus Flachs" } }
+  },
+  {
+    "id": "glass",
+    "crate": 6,
+    "texts": { "de": { "one": "Scheibe Glas", "many": "Scheiben Glas", "from": "tauscht Norwegen gegen Decken" } }
+  },
+  {
+    "id": "tile",
+    "crate": 8,
+    "texts": { "de": { "one": "Ziegel", "many": "Ziegel", "from": "backt Bolle nach dem Brot" } }
+  },
+  {
+    "id": "meltwater",
+    "crate": 4,
+    "texts": { "de": { "one": "Eimer Schmelzwasser", "many": "Eimer Schmelzwasser", "from": "tropft aus Norwegen" } }
+  },
+  {
+    "id": "paint",
+    "crate": 4,
+    "texts": { "de": { "one": "Eimer Farbe", "many": "Eimer Farbe", "from": "hat Norwegen von seiner Flagge übrig" } }
+  },
+  {
+    "id": "frostseed",
+    "crate": 12,
+    "texts": {
+      "de": { "one": "Tüte Eisblumensamen", "many": "Tüten Eisblumensamen", "from": "gibt es nirgends zu kaufen" }
+    }
+  }
+]

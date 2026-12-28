@@ -1,0 +1,15 @@
+{
+  "id": "flora",
+  "voice": {
+    "pitch": 350,
+    "pace": 1.15,
+    "timbre": "bright"
+  },
+  "lives": "bay",
+  "sails": true,
+  "texts": {
+    "de": {
+      "name": "Flora"
+    }
+  }
+}
