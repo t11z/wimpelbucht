@@ -1,2 +1,23 @@
 /* The rules of Wimpelbucht. They know no graphics, no clock and no network. */
+export { type Action, type ActionOf, actionSchema, type Deed } from './actions.ts';
+export { apply, type Outcome, why } from './apply.ts';
+export type { Catalogue } from './catalogue.ts';
 export { chance, pick, seedOf } from './chance.ts';
+export { check } from './check.ts';
+export { type Building, bill } from './house/bill.ts';
+export { COUNTABLE, type Count, type Facts, facts, fulfils, type HouseWish } from './house/facts.ts';
+export * from './house/looks.ts';
+export * from './house/plan.ts';
+export * from './house/shape.ts';
+export { pack, TASTES, unpack } from './house/share.ts';
+export { surprise } from './house/surprise.ts';
+export * from './house/things.ts';
+export { isSame, towards } from './house/towards.ts';
+export { isMet, isWorkedOff, listAt, missingOf, newRun, stepOf } from './jetty.ts';
+export { goesLeft, isThere, suits, worthOf } from './land.ts';
+export { type Entry, replay, without } from './log.ts';
+export * from './schemas.ts';
+export * from './stock.ts';
+export { after, type Heard, hear, longest, nextOf } from './talk.ts';
+export { cratesOf, type News, REASONS, type Reason, roomFor } from './turn.ts';
+export * from './world.ts';

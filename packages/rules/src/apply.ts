@@ -1,0 +1,68 @@
+import type { Action, ActionOf, Deed } from './actions.ts';
+import type { Catalogue } from './catalogue.ts';
+import { come, leave, sleep } from './day.ts';
+import { deliver, hoist, step, trade } from './jetty.ts';
+import * as land from './land.ts';
+import * as sea from './sea.ts';
+import type { Stock } from './stock.ts';
+import { type News, type Reason, Refused, type Turn } from './turn.ts';
+import { newPlayer, type World } from './world.ts';
+
+const DEEDS: { [D in Deed]: (turn: Turn, action: ActionOf<D>) => void } = {
+  come,
+  leave,
+  sleep,
+  gather: land.gather,
+  dig: land.dig,
+  install: land.install,
+  settle: land.settle,
+  invite: land.invite,
+  clear: land.clear,
+  sow: land.sow,
+  water: land.water,
+  feed: land.feed,
+  harvest: land.harvest,
+  make: land.make,
+  draw: land.draw,
+  build: land.build,
+  buy: land.buy,
+  trade,
+  deliver,
+  step,
+  hoist,
+  load: sea.load,
+  unload: sea.unload,
+  sail: sea.sail,
+  catch: sea.catchFind,
+  meet: sea.meet,
+  land: sea.land,
+};
+
+export type Outcome =
+  { ok: true; world: World; news: News[] } | { ok: false; reason: Reason; goods?: Stock | undefined };
+
+/**
+ * One step of the game: the world as it is after an action, or the reason why nothing happened. The
+ * world that was handed in stays as it is. The browser asks this first and shows the answer at once,
+ * the server asks it again and has the last word.
+ */
+export function apply(content: Catalogue, before: World, by: string, action: Action): Outcome {
+  const world = structuredClone(before);
+  if (action.do === 'come') world.players[by] ??= newPlayer(content);
+  const player = world.players[by];
+  if (!player) return { ok: false, reason: 'unknown' };
+  const turn: Turn = { content, world, by, player, news: [] };
+  try {
+    (DEEDS[action.do] as (turn: Turn, action: Action) => void)(turn, action);
+  } catch (error) {
+    if (error instanceof Refused) return { ok: false, reason: error.reason, goods: error.goods };
+    throw error;
+  }
+  return { ok: true, world, news: turn.news };
+}
+
+/** Would it work? Buttons ask this before they are pressed. */
+export const why = (content: Catalogue, world: World, by: string, action: Action): Reason | null => {
+  const outcome = apply(content, world, by, action);
+  return outcome.ok ? null : outcome.reason;
+};

@@ -1,0 +1,158 @@
+import type { Catalogue } from './catalogue.ts';
+import type { Plan } from './house/plan.ts';
+import { unpack } from './house/share.ts';
+import type { Good, IslandContent } from './schemas.ts';
+import { amount, isEmpty, lacking, minus, plus, type Stock } from './stock.ts';
+import type { Island, Player, Plot, World } from './world.ts';
+
+/** Why something does not work. The game has a sentence for each of them and shows it before the click. */
+// biome-ignore format: one list
+export const REASONS = [
+  'unknown', 'asleep', 'at-sea', 'on-land', 'elsewhere', 'not-yours', 'taken', 'empty', 'picked', 'climate',
+  'missing', 'no-room', 'enough', 'ripe', 'unripe', 'wet', 'fed', 'no-house', 'wish', 'housed', 'stars', 'owned',
+  'not-yet', 'over', 'broken-off', 'nothing-lived', 'hoisted',
+] as const;
+export type Reason = (typeof REASONS)[number];
+
+export class Refused extends Error {
+  readonly reason: Reason;
+  /** The goods that are missing, if that is the reason. */
+  readonly goods: Stock | undefined;
+
+  constructor(reason: Reason, goods?: Stock) {
+    super(reason);
+    this.reason = reason;
+    this.goods = goods;
+  }
+}
+
+/** Refuses unless something is there or true. */
+export function demand(condition: unknown, reason: Reason): asserts condition {
+  if (!condition) throw new Refused(reason);
+}
+
+/** What happened besides what was asked for. The picture shows it and forgets it. */
+export type News =
+  | { what: 'got'; goods: Stock; where: 'store' | 'hold' | 'jetty' }
+  | { what: 'paid'; goods: Stock }
+  | { what: 'stars'; who: string; count: number }
+  | { what: 'lived'; who: string; island: string; id: string }
+  | { what: 'plot'; island: string; plot: number }
+  | { what: 'gift'; who: string; island: string; goods: Stock }
+  | { what: 'night'; day: number };
+
+/** One action as it is carried out. The world is a copy that may be changed freely. */
+export interface Turn {
+  readonly content: Catalogue;
+  readonly world: World;
+  readonly by: string;
+  readonly player: Player;
+  readonly news: News[];
+}
+
+/** The island somebody stands on, awake. */
+export function ashore({ content, world, player }: Turn): { id: string; island: Island; about: IslandContent } {
+  demand(!player.asleep, 'asleep');
+  demand(!player.voyage, 'at-sea');
+  const island = world.islands[player.at];
+  const about = content.islands[player.at];
+  demand(island, 'unknown');
+  demand(about, 'unknown');
+  return { id: player.at, island, about };
+}
+
+export function atHome(turn: Turn): Island {
+  const { id, island } = ashore(turn);
+  demand(id === turn.content.start.home, 'elsewhere');
+  return island;
+}
+
+/** A plot on the island somebody stands on. Everybody may work on it, only some may change what stands there. */
+export function plotAt(turn: Turn, n: number, change = false): Plot {
+  const plot = ashore(turn).island.plots[n];
+  demand(plot, 'unknown');
+  if (change) demand(plot.owner === null || plot.owner === turn.by, 'not-yours');
+  return plot;
+}
+
+/** A house that can stand, from its short text. */
+export function houseOf(text: string): Plan {
+  const plan = unpack(text);
+  demand(plan && !plan.flaws().length, 'no-house');
+  return plan;
+}
+
+/* ------------------------------------------------------------------ goods in and out */
+
+export const cratesOf = (hold: Stock, goods: Catalogue['goods']): number =>
+  Object.entries(hold).reduce((sum, [good, count]) => sum + Math.ceil(count / (goods[good]?.crate ?? 1)), 0);
+
+/** How many more of a good fit into a hold with so many crates. */
+export function roomFor(hold: Stock, crates: number, good: Good, goods: Catalogue['goods']): number {
+  const { [good.id]: there = 0, ...others } = hold;
+  return Math.max(0, (crates - cratesOf(others, goods)) * good.crate - there);
+}
+
+/** Everything at hand: what lies on the island and what is in the hold. */
+export const reach = (turn: Turn): Stock => plus({ ...ashore(turn).island.store }, turn.player.hold);
+
+/** Takes a price from the island first and then from the hold. */
+export function pay(turn: Turn, price: Stock): void {
+  if (isEmpty(price)) return;
+  const { store } = ashore(turn).island;
+  const missing = lacking(reach(turn), price);
+  if (missing) throw new Refused('missing', missing);
+  for (const [good, count] of Object.entries(price)) {
+    const near = Math.min(count, amount(store, good));
+    minus(store, { [good]: near });
+    minus(turn.player.hold, { [good]: count - near });
+  }
+  turn.news.push({ what: 'paid', goods: price });
+}
+
+/** Puts goods where they belong: into the store at home, elsewhere into the hold and what is too much onto the jetty. */
+export function bring(turn: Turn, more: Stock): void {
+  if (isEmpty(more)) return;
+  const { content, news } = turn;
+  const { id, island } = ashore(turn);
+  if (id === content.start.home) {
+    plus(island.store, more);
+    news.push({ what: 'got', goods: more, where: 'store' });
+    return;
+  }
+  const rest = stow(turn, more);
+  plus(island.store, rest);
+  const stowed = minus({ ...more }, rest);
+  if (!isEmpty(stowed)) news.push({ what: 'got', goods: stowed, where: 'hold' });
+  if (!isEmpty(rest)) news.push({ what: 'got', goods: rest, where: 'jetty' });
+}
+
+/** Fills the hold with as much as fits and returns the rest. */
+export function stow({ content, player }: Turn, more: Stock): Stock {
+  const rest: Stock = {};
+  for (const [id, count] of Object.entries(more)) {
+    const good = content.goods[id];
+    demand(good, 'unknown');
+    const fits = Math.min(count, roomFor(player.hold, player.crates, good, content.goods));
+    if (fits) plus(player.hold, { [id]: fits });
+    if (fits < count) rest[id] = count - fits;
+  }
+  return rest;
+}
+
+export function earnStars(turn: Turn, who: string, count: number): void {
+  const player = turn.world.players[who];
+  if (!player || !count) return;
+  player.stars += count;
+  turn.news.push({ what: 'stars', who, count });
+}
+
+/** Somebody had a hand in something on an island. From now on they may hoist their pennant there. */
+export function remember(turn: Turn, who: string, island: string, id: string): void {
+  const player = turn.world.players[who];
+  if (!player) return;
+  const lived = player.lived[island] ?? [];
+  if (lived.includes(id)) return;
+  player.lived[island] = [...lived, id];
+  turn.news.push({ what: 'lived', who, island, id });
+}

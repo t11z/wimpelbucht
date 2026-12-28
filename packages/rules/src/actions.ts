@@ -1,0 +1,50 @@
+import { z } from 'zod';
+import { idSchema as id } from './schemas.ts';
+
+/*
+ * Everything a player can do. An action is plain data: the browser sends it, the server checks and
+ * applies it, and the world is what follows from all of them in their order.
+ */
+
+const plot = z.int().min(0).max(99);
+const times = z.int().min(1).max(99);
+const goods = z.record(id, z.int().min(1).max(9999));
+const house = z.string().min(1).max(6000);
+/** What was answered in a talk, by number from 0. */
+const answers = z.array(z.int().min(0).max(2)).max(60);
+
+export const actionSchema = z.discriminatedUnion('do', [
+  // coming and going; whoever comes for the first time gets a crate at the beach
+  z.strictObject({ do: z.literal('come') }),
+  z.strictObject({ do: z.literal('leave') }),
+  z.strictObject({ do: z.literal('sleep') }),
+  // on land
+  z.strictObject({ do: z.literal('gather'), source: id, spot: z.int().min(0).max(99) }),
+  z.strictObject({ do: z.literal('dig'), plot }),
+  z.strictObject({ do: z.literal('install'), plot, craft: id }),
+  z.strictObject({ do: z.literal('settle'), plot, house }),
+  z.strictObject({ do: z.literal('clear'), plot }),
+  z.strictObject({ do: z.literal('sow'), plot, crop: id }),
+  z.strictObject({ do: z.literal('water'), plot }),
+  z.strictObject({ do: z.literal('feed'), plot }),
+  z.strictObject({ do: z.literal('harvest'), plot }),
+  z.strictObject({ do: z.literal('make'), plot, times }),
+  z.strictObject({ do: z.literal('invite'), plot, who: id }),
+  z.strictObject({ do: z.literal('draw'), house: house.nullable() }),
+  z.strictObject({ do: z.literal('build'), house }),
+  z.strictObject({ do: z.literal('buy'), ware: id }),
+  z.strictObject({ do: z.literal('trade'), trade: id, times }),
+  z.strictObject({ do: z.literal('deliver'), order: id, count: times }),
+  z.strictObject({ do: z.literal('step'), quest: id, answers }),
+  z.strictObject({ do: z.literal('hoist') }),
+  // at sea
+  z.strictObject({ do: z.literal('load'), goods }),
+  z.strictObject({ do: z.literal('unload'), goods }),
+  z.strictObject({ do: z.literal('sail'), to: id, crew: id.nullable(), rest: z.boolean() }),
+  z.strictObject({ do: z.literal('catch'), find: id }),
+  z.strictObject({ do: z.literal('meet'), answers }),
+  z.strictObject({ do: z.literal('land') }),
+]);
+export type Action = z.infer<typeof actionSchema>;
+export type Deed = Action['do'];
+export type ActionOf<D extends Deed> = Extract<Action, { do: D }>;
