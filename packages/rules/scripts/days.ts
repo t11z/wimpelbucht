@@ -1,0 +1,76 @@
+/*
+ * Plays the game without a picture and prints what comes out: npm run days
+ *
+ * It answers three questions before anybody sits down to play. Do the list and the quest take about
+ * the same time? How long does a house take? And what piles up that nobody needs?
+ */
+import { fileURLToPath } from 'node:url';
+import { readContent } from '../src/files.ts';
+import { chance, type Stock, sum, towards, unpack } from '../src/index.ts';
+import { builder, Game, lister, quester, whim } from './bots.ts';
+
+const content = readContent(fileURLToPath(new URL('../../../content', import.meta.url)));
+
+const minutes = (seconds: number) => (seconds / 60).toFixed(0);
+const show = (stock: Stock) =>
+  Object.entries(stock)
+    .sort((a, b) => b[1] - a[1])
+    .map(([good, n]) => `${good} ${n}`)
+    .join(', ') || '-';
+
+console.log('Days until the own pennant hangs over Norwegen');
+for (const [name, play] of [
+  ['list', lister],
+  ['quest', quester],
+] as const)
+  for (const fields of [1, 2, 3]) {
+    const game = new Game(content);
+    let most = 0;
+    while (!game.me.pennants.length && game.world.day < 40) {
+      const before = game.seconds;
+      play(game, fields);
+      most = Math.max(most, game.seconds - before);
+    }
+    const days = game.world.day - 1;
+    console.log(
+      `  ${name.padEnd(5)} with ${fields} fields: ${String(days).padStart(2)} days, ${game.me.trips / 2} trips,` +
+        ` ${minutes(game.seconds / days)} minutes a day, ${minutes(most)} at most, ${game.me.stars} stars`,
+    );
+  }
+
+console.log('\nHouses, one step after the other: the day on which a room was finished, and the last day');
+for (const { id, house } of Object.values(content.houses))
+  for (const fields of [2, 3]) {
+    const game = new Game(content);
+    const days: number[] = [];
+    let rooms = 1;
+    const target = unpack(house);
+    while (game.world.day < 200) {
+      const now = unpack(game.me.house);
+      if (!now || !target || !towards(now, target)) break;
+      builder(game, fields, house);
+      for (const more = unpack(game.me.house)?.rooms().length ?? 0; rooms < more; rooms += 1)
+        days.push(game.world.day - 1);
+    }
+    console.log(
+      `  ${id.padEnd(12)}${fields} fields: ${days.join(' ') || '-'} | ${game.world.day - 1}, ${game.me.trips / 2} trips,` +
+        ` ${minutes(game.seconds / (game.world.day - 1))} minutes a day; left over: ${show(game.world.islands.bay?.store ?? {})}`,
+    );
+  }
+
+console.log('\nSomebody who presses everything, for 1000 days');
+const roll = chance(5);
+const game = new Game(content);
+const worked: Record<string, number> = {};
+let pressed = 0;
+const houses = [content.start.house, ...Object.values(content.houses).map(({ house }) => house)];
+while (game.world.day <= 1000 && pressed < 400_000) {
+  pressed += 1;
+  const action = whim(game, roll, houses);
+  if (game.try(action)) worked[action.do] = (worked[action.do] ?? 0) + 1;
+}
+console.log(`  ${pressed} times pressed, what worked: ${show(worked)}`);
+console.log(
+  `  lying around: ${show(sum(...Object.values(game.world.islands).map(({ store }) => store), game.me.hold))}`,
+);
+console.log(`  ${game.me.stars} stars, the world as text: ${JSON.stringify(game.world).length} letters`);
