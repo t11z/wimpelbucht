@@ -28,4 +28,4 @@ npm run days   # lets a few simple players play and prints how long everything t
 
 ## License
 
-[MIT](LICENSE)
+The code is free under the [MIT License](LICENSE). The figures, their dialogues and their stories are not: everything in `content` comes under [terms of its own](content/LICENSE.md). In short, you may play, run your own server, contribute and share free content packs, but nobody sells the figures or uses them elsewhere without asking.

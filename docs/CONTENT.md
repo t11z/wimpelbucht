@@ -42,3 +42,7 @@ The game does not start with content that does not fit together. Besides the sha
 ## How lines are written
 
 Nobody makes fun of a body, and nobody assumes what the player looks like. Quests are optional, so no line may sound as if something had been missed. German comes first; another language is added once it is complete.
+
+## Whose it is
+
+The formats are free under the MIT License like the rest of the code. What stands in `content/` is not: the figures, dialogues and stories come under [terms of their own](../content/LICENSE.md). You may let the figures appear in a content pack of your own as long as nobody has to pay for it and it says that it is not official. Whatever you invent for it is yours.
