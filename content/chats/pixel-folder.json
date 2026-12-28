@@ -1,0 +1,126 @@
+{
+  "id": "pixel-folder",
+  "who": "pixel",
+  "talks": {
+    "one": {
+      "begin": {
+        "who": "pixel",
+        "ask": ["a", "b"]
+      },
+      "a": {
+        "who": "pixel",
+        "go": "c"
+      },
+      "b": {
+        "who": "pixel",
+        "go": "c"
+      },
+      "c": {
+        "who": "pixel",
+        "ask": ["d", "e"]
+      },
+      "d": {
+        "who": "pixel",
+        "go": "f"
+      },
+      "e": {
+        "who": "pixel",
+        "go": "f"
+      },
+      "f": {
+        "who": "pixel",
+        "mood": "thinking",
+        "ask": ["h", "g"]
+      },
+      "g": {
+        "who": "pixel",
+        "mood": "amazed",
+        "go": "h"
+      },
+      "h": {
+        "who": "pixel",
+        "mood": "caring"
+      }
+    },
+    "two": {
+      "begin": {
+        "who": "pixel",
+        "ask": ["a", "b"]
+      },
+      "a": {
+        "who": "pixel",
+        "mood": "happy",
+        "go": "c"
+      },
+      "b": {
+        "who": "pixel",
+        "go": "c"
+      },
+      "c": {
+        "who": "pixel",
+        "mood": "thinking",
+        "ask": ["d", "e"]
+      },
+      "d": {
+        "who": "pixel",
+        "mood": "caring",
+        "go": "f"
+      },
+      "e": {
+        "who": "pixel",
+        "mood": "amazed",
+        "go": "f"
+      },
+      "f": {
+        "who": "pixel",
+        "go": "g",
+        "cue": "still"
+      },
+      "g": {
+        "who": "pixel",
+        "ask": ["h", "h"],
+        "cue": "flash"
+      },
+      "h": {
+        "who": "pixel",
+        "mood": "happy"
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "lines": {
+        "one.begin": "Wir sind seit dem Steg über 31 Wellen gefahren. Ich nummeriere sie.",
+        "one.begin.1": "Warum das denn?",
+        "one.begin.2": "Wie heißt die da vorn?",
+        "one.a": "Weil es sonst keiner macht. Beschwert hat sich noch keine.",
+        "one.b": "Das ist Welle 32. Sie ist eher schüchtern.",
+        "one.c": "Welle 28 war ein Duplikat von Welle 9. Ich habe es gemeldet.",
+        "one.c.1": "Wem?",
+        "one.c.2": "Das geht doch gar nicht.",
+        "one.d": "Dem Meer. Es hat gerauscht. Das heißt: Der Fall ist in Bearbeitung.",
+        "one.e": "Das habe ich dem Meer auch gesagt. Es hat nur gerauscht.",
+        "one.f": "Darf ich dir etwas sagen, das in keine Tabelle passt?",
+        "one.f.1": "Klar.",
+        "one.f.2": "Hat es eine Nummer?",
+        "one.g": "Nein. Das ist ja das Unheimliche daran.",
+        "one.h": "Ich habe einen geheimen Ordner. Er heißt „Unnötig schön“.",
+        "two.begin": "In dem Ordner sind 14 Pfützen, 1 Sonnenuntergang und Bolles Hinterkopf.",
+        "two.begin.1": "Bolles Hinterkopf?",
+        "two.begin.2": "Warum „unnötig“?",
+        "two.a": "Um 6 Uhr 40, vom Ofen beleuchtet. Man muss dabei gewesen sein.",
+        "two.b": "Man kann damit nichts messen. Ich habe es versucht. Das Ergebnis war: schön.",
+        "two.c": "Leider ist mein Speicher voll. Eigentlich müsste ich den Ordner löschen.",
+        "two.c.1": "Auf keinen Fall!",
+        "two.c.2": "Lösch doch die Wellen.",
+        "two.d": "Das hat ein Bauteil in mir auch gesagt. Ich weiß noch nicht, welches.",
+        "two.e": "Alle 32? … Piep. Das ist die beste Idee seit Welle 1.",
+        "two.f": "Ich habe gerade Platz gemacht. Für genau 1 Bild. Bitte kurz stillhalten.",
+        "two.g": "Danke. Das bist du, mit Meer dahinter.",
+        "two.g.1": "Und? Wie ist es geworden?",
+        "two.g.2": "Kommt es in den Ordner?",
+        "two.h": "Sehr unnötig."
+      }
+    }
+  }
+}

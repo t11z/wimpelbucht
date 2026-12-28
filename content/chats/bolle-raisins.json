@@ -1,0 +1,126 @@
+{
+  "id": "bolle-raisins",
+  "who": "bolle",
+  "talks": {
+    "one": {
+      "begin": {
+        "who": "bolle",
+        "mood": "thinking",
+        "ask": ["a", "b"]
+      },
+      "a": {
+        "who": "bolle",
+        "go": "c"
+      },
+      "b": {
+        "who": "bolle",
+        "go": "c"
+      },
+      "c": {
+        "who": "bolle",
+        "mood": "caring",
+        "ask": ["d", "e"]
+      },
+      "d": {
+        "who": "bolle",
+        "ask": ["f", "g"]
+      },
+      "e": {
+        "who": "bolle",
+        "mood": "happy",
+        "ask": ["f", "g"]
+      },
+      "f": {
+        "who": "bolle",
+        "go": "h"
+      },
+      "g": {
+        "who": "bolle",
+        "go": "i"
+      },
+      "h": {
+        "who": "bolle",
+        "go": "i"
+      },
+      "i": {
+        "who": "bolle",
+        "mood": "thinking"
+      }
+    },
+    "two": {
+      "begin": {
+        "who": "bolle",
+        "mood": "caring",
+        "ask": ["a", "b"]
+      },
+      "a": {
+        "who": "bolle",
+        "go": "c"
+      },
+      "b": {
+        "who": "bolle",
+        "go": "c"
+      },
+      "c": {
+        "who": "bolle",
+        "ask": ["d", "d"]
+      },
+      "d": {
+        "who": "bolle",
+        "mood": "amazed",
+        "ask": ["e", "f", "g"]
+      },
+      "e": {
+        "who": "bolle",
+        "mood": "happy"
+      },
+      "f": {
+        "who": "bolle",
+        "mood": "happy"
+      },
+      "g": {
+        "who": "bolle",
+        "mood": "amazed"
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "lines": {
+        "one.begin": "Hier draußen hört uns keiner, oder?",
+        "one.begin.1": "Nur die Möwe.",
+        "one.begin.2": "Keiner. Erzähl!",
+        "one.a": "Möwen reden viel, aber keiner glaubt ihnen.",
+        "one.b": "Rück ein Stück näher. Nicht so viel, sonst fahren wir im Kreis.",
+        "one.c": "Also gut. Ich mag keine Rosinen.",
+        "one.c.1": "Du backst jeden Tag Rosinenbrötchen!",
+        "one.c.2": "Ich auch nicht.",
+        "one.d": "Ja. Ich lege jede einzeln hinein und entschuldige mich beim Teig.",
+        "one.d.1": "Lass sie doch weg.",
+        "one.d.2": "Und wer isst die alle?",
+        "one.e": "Dann sind wir zwei. Drei mit dem Teig, der wehrt sich jeden Morgen.",
+        "one.e.1": "Lass sie doch weg.",
+        "one.e.2": "Und wer isst die alle?",
+        "one.f": "Dann sind es Brötchen. Brötchen habe ich schon.",
+        "one.g": "Theo. Jeden Tag eins, und sonntags zwei.",
+        "one.h": "Und Theo liebt sie. Jeden Tag eins, und sonntags zwei.",
+        "one.i": "Er sagt, sie schmecken wie früher. Ich finde, genau das ist das Problem.",
+        "two.begin": "Heute früh habe ich etwas Schlimmes getan.",
+        "two.begin.1": "Was denn?",
+        "two.begin.2": "Hast du eine Rosine verhauen?",
+        "two.a": "Ich habe Blaubeeren hineingetan. Statt Rosinen. Heimlich.",
+        "two.b": "Schlimmer. Ich habe Blaubeeren genommen. Heimlich.",
+        "two.c": "Theo hat hineingebissen, die Augen zugemacht und ganz lange nichts gesagt.",
+        "two.c.1": "Und dann?",
+        "two.c.2": "Hat er es gemerkt?",
+        "two.d": "Dann hat er gesagt: „Endlich schmecken sie wieder wie früher.“",
+        "two.d.1": "Sag ihm die Wahrheit.",
+        "two.d.2": "Dann nimm immer Blaubeeren!",
+        "two.d.3": "Du könntest ihn fragen, was früher drin war.",
+        "two.e": "Mache ich. Wenn er satt ist. Satte Leute sind viel netter.",
+        "two.f": "Und die Rosinen? Die stehen im Regal und gucken mich an.",
+        "two.g": "Hm. Darauf bin ich in elf Jahren nicht gekommen. Nimm ein Brötchen."
+      }
+    }
+  }
+}

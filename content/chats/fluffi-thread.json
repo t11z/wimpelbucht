@@ -1,0 +1,124 @@
+{
+  "id": "fluffi-thread",
+  "who": "fluffi",
+  "talks": {
+    "one": {
+      "begin": {
+        "who": "fluffi",
+        "ask": ["a", "b"]
+      },
+      "a": {
+        "who": "fluffi",
+        "go": "c"
+      },
+      "b": {
+        "who": "fluffi",
+        "mood": "amazed",
+        "go": "c"
+      },
+      "c": {
+        "who": "fluffi",
+        "ask": ["d", "e"]
+      },
+      "d": {
+        "who": "fluffi",
+        "go": "f"
+      },
+      "e": {
+        "who": "fluffi",
+        "mood": "happy",
+        "go": "f"
+      },
+      "f": {
+        "who": "fluffi",
+        "ask": ["g", "h"]
+      },
+      "g": {
+        "who": "fluffi",
+        "mood": "happy"
+      },
+      "h": {
+        "who": "fluffi",
+        "mood": "caring"
+      }
+    },
+    "two": {
+      "begin": {
+        "who": "fluffi",
+        "mood": "thinking",
+        "ask": ["a", "b"]
+      },
+      "a": {
+        "who": "fluffi",
+        "go": "c"
+      },
+      "b": {
+        "who": "fluffi",
+        "mood": "happy",
+        "go": "c"
+      },
+      "c": {
+        "who": "fluffi",
+        "ask": ["d", "e"]
+      },
+      "d": {
+        "who": "fluffi",
+        "mood": "caring",
+        "go": "f"
+      },
+      "e": {
+        "who": "fluffi",
+        "mood": "caring",
+        "go": "f"
+      },
+      "f": {
+        "who": "fluffi",
+        "ask": ["g", "h"]
+      },
+      "g": {
+        "who": "fluffi",
+        "mood": "happy"
+      },
+      "h": {
+        "who": "fluffi",
+        "mood": "happy"
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "lines": {
+        "one.begin": "Ich bin ein Wassertier in einem Zuber auf einem Boot auf dem Wasser. Frag nicht.",
+        "one.begin.1": "Doch, ich frage.",
+        "one.begin.2": "Schwimm doch nebenher!",
+        "one.a": "Gut so. Das ist Salzwasser da unten. Für mich ist das Suppe.",
+        "one.b": "In Salzwasser? Für mich ist das Suppe.",
+        "one.c": "Und ich habe nicht vor, die Einlage zu sein.",
+        "one.c.1": "Wie schmeckt das Meer denn?",
+        "one.c.2": "Ich passe auf dich auf.",
+        "one.d": "Nach Fisch. Meistens ist er noch drin.",
+        "one.e": "Danke. Falls ich doch reinfalle: Schöpfkelle, linke Schublade.",
+        "one.f": "Weißt du, dass Axolotl nie erwachsen werden? Bei uns ist das ganz normal.",
+        "one.f.1": "Nie? Du Glückliche!",
+        "one.f.2": "Stört dich das?",
+        "one.g": "Meistens ja. Ich darf bloß nirgends unterschreiben.",
+        "one.h": "Nur an Geburtstagen. Auf meiner Torte steht immer dieselbe Zahl.",
+        "two.begin": "Weißt du, warum ich nähe?",
+        "two.begin.1": "Weil du es kannst?",
+        "two.begin.2": "Wegen der Schleifen!",
+        "two.a": "Das kam erst später. Am Anfang hatte jedes Hemd vier Ärmel.",
+        "two.b": "Auch. Aber die Schleifen sind nur die Belohnung.",
+        "two.c": "Mir wächst alles nach. Ein Arm, ein Bein, kein Problem. Hosen können das nicht.",
+        "two.c.1": "Stimmt. Arme Hosen.",
+        "two.c.2": "Dir wächst ein Arm nach?!",
+        "two.d": "Siehst du. Einer muss sich ja um sie kümmern.",
+        "two.e": "Dauert ein paar Wochen. Ein Loch im Knie dauert für immer. Also nähe ich.",
+        "two.f": "In deine Sachen habe ich übrigens ein Stück von meinem Lieblingsgarn eingenäht.",
+        "two.f.1": "Wo denn?",
+        "two.f.2": "Wofür ist das?",
+        "two.g": "Da, wo du nicht suchst. Und das andere Ende habe ich.",
+        "two.h": "Damit du nicht verloren gehst. Das andere Ende habe ich."
+      }
+    }
+  }
+}

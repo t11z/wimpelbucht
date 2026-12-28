@@ -1,0 +1,27 @@
+{
+  "id": "mimi",
+  "voice": {
+    "pitch": 520,
+    "pace": 0.8,
+    "timbre": "soft"
+  },
+  "moves": {
+    "wish": [
+      {
+        "count": ["rooms"],
+        "most": 1
+      }
+    ],
+    "gift": {
+      "helps": "loom",
+      "more": 2
+    }
+  },
+  "texts": {
+    "de": {
+      "name": "Mimi",
+      "wish": "Ähm ... nur ein Zimmer, wenn es geht. In großen Häusern höre ich immer mich selbst.",
+      "glad": "Ich glaube ... das ist genau richtig. Man hört sogar den Tee."
+    }
+  }
+}

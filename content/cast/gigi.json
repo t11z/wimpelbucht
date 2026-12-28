@@ -1,0 +1,26 @@
+{
+  "id": "gigi",
+  "voice": {
+    "pitch": 300,
+    "pace": 0.85,
+    "timbre": "soft"
+  },
+  "moves": {
+    "wish": [
+      {
+        "count": ["halls"],
+        "least": 1
+      }
+    ],
+    "gift": {
+      "waters": true
+    }
+  },
+  "texts": {
+    "de": {
+      "name": "Gigi",
+      "wish": "Eine Halle über zwei Stockwerke. Sitzen kann ich überall. Aufstehen nirgends.",
+      "glad": "Hier darf der Kopf mit hinein. Ich stelle einen Efeu daneben, dann wachsen wir um die Wette."
+    }
+  }
+}

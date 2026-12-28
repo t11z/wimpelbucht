@@ -1,0 +1,65 @@
+{
+  "id": "bay",
+  "plots": 6,
+  "earned": 0,
+  "full": {},
+  "sources": [
+    {
+      "id": "driftwood",
+      "gives": {
+        "driftwood": 1
+      },
+      "spots": 8,
+      "every": 1
+    },
+    {
+      "id": "stones",
+      "gives": {
+        "stone": 1
+      },
+      "spots": 8,
+      "every": 2
+    },
+    {
+      "id": "reeds",
+      "gives": {
+        "reed": 1
+      },
+      "spots": 6,
+      "every": 2
+    },
+    {
+      "id": "bottles",
+      "gives": {
+        "glass": 1
+      },
+      "spots": 2,
+      "every": 2
+    }
+  ],
+  "trades": [
+    {
+      "id": "oven",
+      "by": "bolle",
+      "takes": {
+        "stone": 2,
+        "driftwood": 1
+      },
+      "gives": {
+        "tile": 8
+      },
+      "perDay": 2,
+      "texts": {
+        "de": {
+          "text": "Zwei Steine, ein Stück Holz, das gibt acht Ziegel. Die backe ich nach dem Brot. Nie davor."
+        }
+      }
+    }
+  ],
+  "lists": [],
+  "texts": {
+    "de": {
+      "name": "Wimpelbucht"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "bodo",
+  "voice": {
+    "pitch": 175,
+    "pace": 0.9,
+    "timbre": "warm"
+  },
+  "lives": "bay",
+  "texts": {
+    "de": {
+      "name": "Bodo"
+    }
+  }
+}

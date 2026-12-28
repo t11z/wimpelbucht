@@ -1,0 +1,14 @@
+{
+  "id": "norway",
+  "voice": {
+    "pitch": 98,
+    "pace": 0.62,
+    "timbre": "round"
+  },
+  "lives": "norway",
+  "texts": {
+    "de": {
+      "name": "Norwegen"
+    }
+  }
+}

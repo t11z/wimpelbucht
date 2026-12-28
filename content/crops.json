@@ -1,0 +1,19 @@
+[
+  {
+    "id": "flax",
+    "only": ["bay"],
+    "days": 2,
+    "gives": { "flax": 4 },
+    "fed": { "flax": 6 },
+    "texts": { "de": { "name": "Flachs" } }
+  },
+  {
+    "id": "frostflower",
+    "only": ["norway"],
+    "days": 3,
+    "gives": { "paint": 2 },
+    "fed": { "paint": 3 },
+    "seed": "frostseed",
+    "texts": { "de": { "name": "Eisblumen" } }
+  }
+]

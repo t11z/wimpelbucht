@@ -1,0 +1,115 @@
+{
+  "id": "flora-island",
+  "who": "flora",
+  "talks": {
+    "one": {
+      "begin": {
+        "who": "flora",
+        "ask": ["a", "b"]
+      },
+      "a": {
+        "who": "flora",
+        "mood": "thinking",
+        "go": "c"
+      },
+      "b": {
+        "who": "flora",
+        "mood": "happy",
+        "go": "c"
+      },
+      "c": {
+        "who": "flora",
+        "mood": "caring",
+        "ask": ["d", "e"]
+      },
+      "d": {
+        "who": "flora",
+        "go": "f"
+      },
+      "e": {
+        "who": "flora",
+        "go": "f"
+      },
+      "f": {
+        "who": "flora",
+        "mood": "caring"
+      }
+    },
+    "two": {
+      "begin": {
+        "who": "flora",
+        "ask": ["a", "b"]
+      },
+      "a": {
+        "who": "flora",
+        "mood": "amazed",
+        "go": "c"
+      },
+      "b": {
+        "who": "flora",
+        "mood": "thinking",
+        "go": "c"
+      },
+      "c": {
+        "who": "flora",
+        "mood": "caring",
+        "ask": ["d", "e"]
+      },
+      "d": {
+        "who": "flora",
+        "mood": "happy",
+        "go": "f"
+      },
+      "e": {
+        "who": "flora",
+        "mood": "happy",
+        "go": "f"
+      },
+      "f": {
+        "who": "flora",
+        "mood": "amazed",
+        "ask": ["g", "h"]
+      },
+      "g": {
+        "who": "flora",
+        "mood": "happy"
+      },
+      "h": {
+        "who": "flora",
+        "mood": "happy"
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "lines": {
+        "one.begin": "Wusstest du, dass Seesterne kein Gehirn haben? Sie kommen trotzdem überall hin.",
+        "one.begin.1": "Wo wollen die denn hin?",
+        "one.begin.2": "Woher weißt du das?",
+        "one.a": "Das habe ich einen gefragt. Er hat sehr lange überlegt. Womit, weiß ich nicht.",
+        "one.b": "Aus meinem Notizbuch, Seite 4. Auf Seite 5 steht, dass Seite 4 stimmt.",
+        "one.c": "Ich muss dir etwas beichten. Ich habe schon einmal eine Insel entdeckt. Ganz allein.",
+        "one.c.1": "Glückwunsch!",
+        "one.c.2": "Welche denn?",
+        "one.d": "Danke. Es gibt da nur eine kleine Schwierigkeit.",
+        "one.e": "Siehst du, das ist genau die kleine Schwierigkeit.",
+        "one.f": "Ich habe vergessen aufzuschreiben, wo sie ist.",
+        "two.begin": "Von der Insel habe ich nur eine Notiz: „Links abbiegen, dann staunen.“",
+        "two.begin.1": "Links wovon?",
+        "two.begin.2": "Dann fahren wir eben links.",
+        "two.a": "Das ist die beste Frage, die mir dazu je gestellt wurde.",
+        "two.b": "Das mache ich seit drei Jahren. Man kommt dabei immer wieder zu Hause an.",
+        "two.c": "Alle sagen, eine Forscherin vergisst so etwas nicht.",
+        "two.c.1": "Ich vergesse auch dauernd was.",
+        "two.c.2": "Vielleicht war sie zu schön zum Schreiben.",
+        "two.d": "Was denn zum Beispiel? … Ach so. Vergessen. Klar.",
+        "two.e": "Das schreibe ich auf. Nein, warte. Diesmal merke ich es mir.",
+        "two.f": "Aha! Weißt du, was das heißt? Ich darf sie noch einmal entdecken. Zum ersten Mal!",
+        "two.f.1": "Nimmst du mich mit?",
+        "two.f.2": "Und dann schreibst du es auf.",
+        "two.g": "Unbedingt. Zu zweit vergisst man so etwas höchstens halb.",
+        "two.h": "Oben links auf die Seite. Und du malst die Karte, ja?"
+      }
+    }
+  }
+}
