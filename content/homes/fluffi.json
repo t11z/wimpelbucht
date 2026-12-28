@@ -1,0 +1,159 @@
+{
+  "id": "fluffi",
+  "house": "AJAIuB.AAADBAAACAAGDAOEHAAAGAAGIAAGFAADKAEBKAFFLAEFKAODLAOC.BDNFCDPAGDAAGDCBHDSOKDGLFEAGHEXYINZVLNCBKNiT",
+  "loves": ["flax", "meltwater"],
+  "talks": {
+    "inside": {
+      "plug": {
+        "begin": {
+          "who": "fluffi",
+          "ask": ["sleep", "bath"]
+        },
+        "sleep": {
+          "who": "fluffi",
+          "mood": "happy",
+          "go": "dream"
+        },
+        "bath": {
+          "who": "fluffi",
+          "go": "dream"
+        },
+        "dream": {
+          "who": "fluffi",
+          "mood": "thinking",
+          "ask": ["water", "then"]
+        },
+        "water": {
+          "who": "fluffi",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "then": {
+          "who": "fluffi",
+          "go": "end"
+        },
+        "end": {
+          "who": "fluffi",
+          "mood": "caring"
+        }
+      },
+      "shirt": {
+        "begin": {
+          "who": "fluffi",
+          "mood": "thinking",
+          "ask": ["why", "me"]
+        },
+        "why": {
+          "who": "fluffi",
+          "go": "sleeves"
+        },
+        "me": {
+          "who": "fluffi",
+          "mood": "amazed",
+          "go": "sleeves"
+        },
+        "sleeves": {
+          "who": "fluffi",
+          "ask": ["who", "come"]
+        },
+        "who": {
+          "who": "fluffi",
+          "go": "end"
+        },
+        "come": {
+          "who": "fluffi",
+          "mood": "happy",
+          "go": "end"
+        },
+        "end": {
+          "who": "fluffi",
+          "mood": "caring"
+        }
+      }
+    },
+    "outside": {
+      "dry": {
+        "begin": {
+          "who": "fluffi",
+          "ask": ["pour", "why"]
+        },
+        "pour": {
+          "who": "fluffi",
+          "mood": "happy",
+          "go": "gull"
+        },
+        "why": {
+          "who": "fluffi",
+          "go": "gull"
+        },
+        "gull": {
+          "who": "fluffi",
+          "mood": "thinking",
+          "ask": ["suits", "sew"]
+        },
+        "suits": {
+          "who": "fluffi",
+          "go": "end"
+        },
+        "sew": {
+          "who": "fluffi",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "end": {
+          "who": "fluffi"
+        }
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "out": "Bin an der Luft. Höchstens zehn Minuten. Falls es länger dauert, bitte gießen.",
+      "away": "Bin Garn holen. Falls jemand meine Nadel findet: Sie heißt Renate.",
+      "loved": {
+        "flax": "Flachs! Das wird erst Garn, dann Hemd, dann Lieblingshemd.",
+        "meltwater": "Süßwasser! Ganz ohne Suppe! Das kommt sofort in mein Bett."
+      },
+      "thanks": [
+        "Oh! Dem nähe ich eine Hülle, dann friert es nicht im Regal.",
+        "Danke! Das sieht aus, als ob es sich heimlich eine Schleife wünscht."
+      ],
+      "later": "Wir haben heute schon geredet. Morgen habe ich wieder frische Geheimnisse.",
+      "lines": {
+        "plug.begin": "Nicht wundern, oben steht mein Bett. Es hat einen Stöpsel.",
+        "plug.begin.1": "Du schläfst in der Wanne?",
+        "plug.begin.2": "Und wo badest du?",
+        "plug.sleep": "Unten auf dem Grund. Nur das Gutenachtbuch wird davon jede Nacht dicker.",
+        "plug.bath": "Auch da. Ich bin die Einzige hier, die beim Schlafen sauber wird.",
+        "plug.dream": "Einmal habe ich im Traum den Stöpsel gezogen. Ich bin aufgewacht und lag im Trockenen.",
+        "plug.dream.1": "Und wo war das Wasser?",
+        "plug.dream.2": "Und dann?",
+        "plug.water": "Hier unten. Zwölf Hosen schwammen darin herum. So glücklich habe ich sie nie gesehen.",
+        "plug.then": "Dann habe ich dem Stöpsel eine Mütze genäht. Seitdem bleibt er gern, wo er ist.",
+        "plug.end": "Und nachts passt ein Knopf auf ihn auf. Zuhalten ist sein Beruf.",
+        "shirt.begin": "Siehst du das Hemd da? Das hat niemand bestellt.",
+        "shirt.begin.1": "Warum nähst du es dann?",
+        "shirt.begin.2": "Vielleicht passt es mir.",
+        "shirt.why": "Es wollte unbedingt genäht werden. Bei manchen Stoffen hält man am besten nur die Nadel.",
+        "shirt.me": "Hast du fünf Arme? … Dachte ich mir. Ich habe extra nachgezählt.",
+        "shirt.sleeves": "Es hat fünf Ärmel, eine Tasche am Rücken und riecht ein bisschen nach Zimt.",
+        "shirt.sleeves.1": "Wer hat denn fünf Arme?",
+        "shirt.sleeves.2": "Der kommt bestimmt noch.",
+        "shirt.who": "Bis jetzt keiner. Aber wenn mal einer kommt, soll er nicht denken, er wäre eine Überraschung.",
+        "shirt.come": "Das sage ich auch immer. Und dann steht jemand da, und ich habe schon was Fertiges.",
+        "shirt.end": "Für dich hing hier übrigens auch eins. Lange bevor du gekommen bist.",
+        "dry.begin": "Ich darf zehn Minuten an die Sonne. Danach bin ich Trockenobst.",
+        "dry.begin.1": "Soll ich dich gießen?",
+        "dry.begin.2": "Warum bist du dann draußen?",
+        "dry.pour": "Ja bitte! Aber erst die Blumen. Die standen vor mir an.",
+        "dry.why": "Wegen der Farben. Drinnen behauptet jedes Rot, es sei Rot. Hier draußen muss es das beweisen.",
+        "dry.gull": "Guck mal, die Möwe da oben. Sie trägt seit Jahren dasselbe.",
+        "dry.gull.1": "Steht ihr aber.",
+        "dry.gull.2": "Näh ihr doch etwas!",
+        "dry.suits": "Weiß mit Grau, ja, zeitlos. Aber hinten fehlt ihr eine Tasche für geklaute Brötchen.",
+        "dry.sew": "Habe ich. Eine Weste. Sie hat sie gegessen. Der Schnitt sei gut gewesen, sagt sie.",
+        "dry.end": "Oh. Es knistert schon hinter den Kiemen. Ich gehe rein, nass werden."
+      }
+    }
+  }
+}

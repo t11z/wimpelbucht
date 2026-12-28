@@ -11,9 +11,10 @@ Goods, islands, characters, quests and stories are JSON files in `content/`. The
 | `houses.json` | houses to copy, as short texts |
 | `islands/*.json` | what lies around, who trades, the delivery lists |
 | `cast/*.json` | voices, wishes for a house, morning gifts |
+| `homes/*.json` | how somebody lives, what they talk about, which presents they love |
 | `quests/*.json` | steps, what they need, all talks |
 | `chats/*.json` | what a passenger tells on a voyage |
-| `sea.json`, `shop.json`, `start.json` | finds and encounters, wares, the first day |
+| `sea.json`, `shop.json`, `start.json` | the edges of the chart, finds and encounters, wares, the first day |
 
 ## Talks
 
@@ -37,7 +38,9 @@ The game does not start with content that does not fit together. Besides the sha
 - no talk runs in circles, stops halfway or has a bubble nobody can reach,
 - every good that is asked for can be had,
 - everybody who is looking for a home likes at least one of the houses to copy,
-- every island where a pennant brings a plot has a list or a quest that earns one.
+- every island where a pennant brings a plot has a list or a quest that earns one,
+- every island has enough sea around it, up to the next one and up to the edge of the chart,
+- whoever lives somewhere can be visited: a house that stands, a shelf in it, something to tell indoors and out of doors, and a word about every present they love.
 
 ## How lines are written
 

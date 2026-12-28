@@ -3,6 +3,7 @@ import type { Catalogue } from './catalogue.ts';
 import { come, leave, sleep } from './day.ts';
 import { deliver, hoist, step, trade } from './jetty.ts';
 import * as land from './land.ts';
+import { give, greet } from './people.ts';
 import * as sea from './sea.ts';
 import type { Stock } from './stock.ts';
 import { type News, type Reason, Refused, type Turn } from './turn.ts';
@@ -30,11 +31,15 @@ const DEEDS: { [D in Deed]: (turn: Turn, action: ActionOf<D>) => void } = {
   deliver,
   step,
   hoist,
+  greet,
+  give,
   load: sea.load,
   unload: sea.unload,
   sail: sea.sail,
+  listen: sea.listen,
   catch: sea.catchFind,
   meet: sea.meet,
+  achieve: sea.achieve,
   land: sea.land,
 };
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { answersFor } from '../scripts/bots.ts';
-import { hear } from '../src/index.ts';
+import { hear, seaTalk } from '../src/index.ts';
 import { content, Table } from './world.ts';
 
 const quest = content.quests.aunt;
@@ -18,14 +18,11 @@ const visit = (names: readonly string[] = ['mia']) => {
   for (const name of names) table.sail('norway', name);
   return table.give({ blanket: 20, plank: 40 }, 'norway');
 };
-/** There and back again, with a word to whoever turns up on the way. */
+/** Out to the gull and back again. */
 const cross = (table: Table, by = 'mia') => {
-  for (const to of ['bay', 'norway']) {
-    table.do({ do: 'sail', to, crew: null, rest: false }, by);
-    const { encounter } = table.who(by).voyage ?? {};
-    if (encounter?.quest) table.do({ do: 'meet', answers: answersFor(quest.talks.gull ?? {}) }, by);
-    table.do({ do: 'land' }, by);
-  }
+  table.do({ do: 'sail', crew: null }, by);
+  table.do({ do: 'meet', who: 'gull', answers: answersFor(quest.talks.gull ?? {}) }, by);
+  table.do({ do: 'land', at: 'norway' }, by);
 };
 const finish = (table: Table, by = 'mia') => {
   table.do(step(table, by), by);
@@ -64,13 +61,18 @@ describe('a quest', () => {
   });
 
   it('sends whoever it needs on the very next voyage, every time', () => {
+    const roaming = structuredClone(content);
+    for (const encounter of roaming.sea.encounters) delete encounter.place;
     for (let seed = 0; seed < 50; seed += 1) {
-      const table = visit();
+      const table = new Table(['mia'], roaming);
+      table.sail('norway');
+      table.give({ blanket: 20, plank: 40 }, 'norway');
       table.world.seed = seed;
       table.do(step(table));
       table.do(step(table));
-      table.do({ do: 'sail', to: 'bay', crew: null, rest: false });
-      expect(table.who().voyage?.encounter).toEqual({ who: 'gull', quest: 'aunt' });
+      table.do({ do: 'sail', crew: null });
+      expect(table.who().voyage?.encounter).toBe('gull');
+      expect(seaTalk(roaming, table.who(), 'gull')).toMatchObject({ quest: 'aunt', id: 'gull' });
     }
   });
 

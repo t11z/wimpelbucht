@@ -1,0 +1,109 @@
+{
+  "id": "norway",
+  "loves": ["umbrella", "coconut"],
+  "talks": {
+    "outside": {
+      "entry": {
+        "begin": {
+          "who": "norway",
+          "ask": ["fun", "just"]
+        },
+        "fun": {
+          "who": "norway",
+          "go": "smaller"
+        },
+        "just": {
+          "who": "norway",
+          "mood": "happy",
+          "go": "smaller"
+        },
+        "smaller": {
+          "who": "norway",
+          "mood": "thinking",
+          "ask": ["no", "bit"]
+        },
+        "no": {
+          "who": "norway",
+          "mood": "caring",
+          "go": "end"
+        },
+        "bit": {
+          "who": "norway",
+          "mood": "happy",
+          "go": "end"
+        },
+        "end": {
+          "who": "norway"
+        }
+      },
+      "letter": {
+        "begin": {
+          "who": "norway",
+          "ask": ["want", "know"]
+        },
+        "want": {
+          "who": "norway",
+          "go": "answer"
+        },
+        "know": {
+          "who": "norway",
+          "mood": "thinking",
+          "go": "answer"
+        },
+        "answer": {
+          "who": "norway",
+          "ask": ["believe", "rename"]
+        },
+        "believe": {
+          "who": "norway",
+          "go": "end"
+        },
+        "rename": {
+          "who": "norway",
+          "go": "end"
+        },
+        "end": {
+          "who": "norway",
+          "mood": "happy"
+        }
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "loved": {
+        "umbrella": "Ein Schirm! Ab jetzt regnet es nur noch neben mir. So etwas haben sonst nur große Länder.",
+        "coconut": "Die kommt von einer Insel mit Sommer. Sag ihr bitte noch nicht, wo sie hier ist."
+      },
+      "thanks": [
+        "Ein Staatsgeschenk! Ich habe leider nur Eis zum Zurückgeben.",
+        "Danke. Das kommt ins Museum. Das Museum ist die Ecke da."
+      ],
+      "later": "Die Sprechstunde ist vorbei. Du darfst aber gern noch herumstehen.",
+      "lines": {
+        "entry.begin": "Ach, du! Einreise zum Vergnügen oder einfach nur so?",
+        "entry.begin.1": "Zum Vergnügen.",
+        "entry.begin.2": "Einfach nur so.",
+        "entry.fun": "Dann brauchst du ein Visum. Hier, bitte. Es ist aus Eis. Du solltest dich beeilen.",
+        "entry.just": "Das ist der schönste Grund. Dafür habe ich extra einen Stempel geschnitzt.",
+        "entry.smaller": "Sag mal ehrlich. Heute Nacht bin ich ein bisschen kleiner geworden. Sieht man das?",
+        "entry.smaller.1": "Kein Stück!",
+        "entry.smaller.2": "Ein kleines bisschen.",
+        "entry.no": "Du schwindelst sehr höflich. Ich ernenne dich zum Botschafter.",
+        "entry.bit": "Danke. Das Stück ist jetzt Meer. Es bleibt also in der Familie.",
+        "entry.end": "Der Hering misst mich jeden Abend. Er sagt dann immer „Blubb“. Ich glaube, das ist viel.",
+        "letter.begin": "Heute kam ein Brief. Vom großen Norwegen!",
+        "letter.begin.1": "Was wollen die denn?",
+        "letter.begin.2": "Die kennen dich?",
+        "letter.want": "Sie fragen, ob ich vielleicht Island bin.",
+        "letter.know": "Sie dachten, ich wäre Island. Aber es war nett gemeint.",
+        "letter.answer": "Ich habe geantwortet: „Nein. Viele Grüße, Norwegen.“ Jetzt sind sie verwirrt.",
+        "letter.answer.1": "Das glaube ich gern.",
+        "letter.answer.2": "Nenn dich doch anders.",
+        "letter.believe": "Der Hering hat den Brief hingebracht. Er sagt, die haben dort überall Berge und nirgends eine Klingel.",
+        "letter.rename": "Das habe ich einen Nachmittag lang probiert. Ich hieß Heinz. Es kam keine Post.",
+        "letter.end": "Bei Leuten geht es doch auch. Da heißen manchmal zwei gleich und sind trotzdem beide echt."
+      }
+    }
+  }
+}

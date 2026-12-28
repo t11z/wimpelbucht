@@ -1,0 +1,63 @@
+{
+  "id": "herring",
+  "loves": ["boot", "reed"],
+  "talks": {
+    "outside": {
+      "blub": {
+        "begin": {
+          "who": "herring",
+          "ask": ["hello", "what"]
+        },
+        "hello": {
+          "who": "norway",
+          "go": "job"
+        },
+        "what": {
+          "who": "norway",
+          "mood": "thinking",
+          "go": "job"
+        },
+        "job": {
+          "who": "norway",
+          "ask": ["free", "blub"]
+        },
+        "free": {
+          "who": "norway",
+          "go": "end"
+        },
+        "blub": {
+          "who": "norway",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "end": {
+          "who": "herring",
+          "mood": "happy"
+        }
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "loved": {
+        "boot": "Blubb! Blubb blubb blubb! (Er zieht heute noch ein.)",
+        "reed": "Blubb. (Das kam schon von dahinter.)"
+      },
+      "thanks": ["Blubb. (Er hat sich verbeugt. Bei Heringen sieht man das kaum.)"],
+      "later": "Blubb. (Das heißt: Feierabend.)",
+      "lines": {
+        "blub.begin": "Blubb.",
+        "blub.begin.1": "Guten Tag, Hering.",
+        "blub.begin.2": "Was hat er gesagt?",
+        "blub.hello": "Er sagt „Blubb“ zu dir! Zu mir sagt er immer nur „Blubb“.",
+        "blub.what": "Das lässt sich schwer übersetzen. Ungefähr: „Blubb“.",
+        "blub.job": "Heute ist er die Feuerwehr. Es brennt zwar nie, aber er ist sehr gut darin.",
+        "blub.job.1": "Wann hat er mal frei?",
+        "blub.job.2": "Blubb.",
+        "blub.free": "Samstags. Da ist er Nationaltier. Er muss dann nur schwimmen und bedeutend aussehen.",
+        "blub.blub": "Das war fließend! Er ist ganz gerührt. Und er sagt, das nimmst du bitte zurück.",
+        "blub.end": "Blubb blubb."
+      }
+    }
+  }
+}

@@ -40,6 +40,7 @@ export function readContent(folder: string): Catalogue {
     houses: one(schemas.modelSchema, 'houses.json'),
     islands: many(schemas.islandSchema, 'islands'),
     cast: many(schemas.characterSchema, 'cast'),
+    homes: many(schemas.homeSchema, 'homes'),
     quests: many(schemas.questSchema, 'quests'),
     chats: many(schemas.chatSchema, 'chats'),
     building: parse(schemas.buildingSchema, 'building.json'),

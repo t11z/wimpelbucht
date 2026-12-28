@@ -7,15 +7,19 @@ import type { Stock } from './stock.ts';
  * house, the stars, the pennants and the progress in every quest belong to each player.
  */
 
+/** Somebody is out at sea. Where the boat is and where it goes nobody writes down: that shows when it lands. */
 export interface Voyage {
-  to: string;
-  /** Who sits on the other bench, and what they talk about. */
+  /** Who sits on the other bench, and what they would tell next. */
   crew: string | null;
   chat: string | null;
   /** What drifts by. */
   finds: string[];
-  /** Who can be met, and the quest that made sure of it. */
-  encounter: { who: string; quest: string | null } | null;
+  /** Who turns up on the way. */
+  encounter: string | null;
+  /** Everybody one has talked to out there. */
+  met: string[];
+  /** What was pulled out of the water and did not fit into the boat. */
+  tow: Stock;
 }
 
 /** How far somebody has come in a quest. */
@@ -38,8 +42,8 @@ export interface Player {
   voyage: Voyage | null;
   /** Who came along on the last voyage. */
   crew: string | null;
-  /** Voyages so far, and the chats that were heard on them. */
   trips: number;
+  /** Everything one was told, the latest last: chats, and talks as "bolle.oven". */
   heard: string[];
   hold: Stock;
   /** Crates that fit into the boat. */
@@ -50,15 +54,20 @@ export interface Player {
   /** Lists and quests somebody had a hand in, by island. */
   lived: Record<string, string[]>;
   pennants: string[];
-  /** Islands one has been to. The way there can be shortened. */
+  /** Islands one has been to. The picture may shorten the way there. */
   routes: string[];
+  feats: string[];
   /** The house as it stands and the one on the drawing table, both as short texts. */
   house: string;
   drawing: string | null;
   quests: Record<string, Run>;
-  /** Finds that were pulled out of the water today, and whether somebody was met. */
+  /** Kinds of presents that were given so far, by who got them. */
+  presents: Record<string, string[]>;
+  /** Today: finds that were pulled out of the water, whether somebody turned up at sea, who was talked to and who got a present. */
   caught: number;
   met: boolean;
+  greeted: string[];
+  gave: string[];
 }
 
 export interface Field {
@@ -103,6 +112,13 @@ export interface Island {
   traces: string[];
 }
 
+/** Something that was given to somebody and stands on their shelf. */
+export interface Present {
+  good: string;
+  by: string;
+  day: number;
+}
+
 export interface World {
   format: 1;
   /** Draws the lots, so that no two worlds are alike. */
@@ -110,6 +126,8 @@ export interface World {
   day: number;
   players: Record<string, Player>;
   islands: Record<string, Island>;
+  /** By whose shelf it is, the latest present last. */
+  shelves: Record<string, Present[]>;
 }
 
 export function newWorld({ islands, start }: Catalogue, seed: number): World {
@@ -132,6 +150,7 @@ export function newWorld({ islands, start }: Catalogue, seed: number): World {
         },
       ]),
     ),
+    shelves: {},
   };
 }
 
@@ -150,11 +169,15 @@ export function newPlayer({ start }: Catalogue): Player {
     owned: [],
     lived: {},
     pennants: [],
-    routes: [],
+    routes: [start.home],
+    feats: [],
     house: start.house,
     drawing: null,
     quests: {},
+    presents: {},
     caught: 0,
     met: false,
+    greeted: [],
+    gave: [],
   };
 }

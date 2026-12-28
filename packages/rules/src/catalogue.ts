@@ -1,5 +1,18 @@
 import type { Building } from './house/bill.ts';
-import type { Character, Chat, Craft, Crop, Good, IslandContent, Model, Quest, Sea, Start, Ware } from './schemas.ts';
+import type {
+  Character,
+  Chat,
+  Craft,
+  Crop,
+  Good,
+  HomeContent,
+  IslandContent,
+  Model,
+  Quest,
+  Sea,
+  Start,
+  Ware,
+} from './schemas.ts';
 
 /** All content of the game by id. It is plain data, so the server can hand it to the browser as it is. */
 export interface Catalogue {
@@ -8,6 +21,7 @@ export interface Catalogue {
   crafts: Readonly<Record<string, Craft>>;
   islands: Readonly<Record<string, IslandContent>>;
   cast: Readonly<Record<string, Character>>;
+  homes: Readonly<Record<string, HomeContent>>;
   quests: Readonly<Record<string, Quest>>;
   chats: Readonly<Record<string, Chat>>;
   shop: Readonly<Record<string, Ware>>;

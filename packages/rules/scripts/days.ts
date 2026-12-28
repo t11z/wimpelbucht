@@ -1,13 +1,14 @@
 /*
  * Plays the game without a picture and prints what comes out: npm run days
  *
- * It answers three questions before anybody sits down to play. Do the list and the quest take about
- * the same time? How long does a house take? And what piles up that nobody needs?
+ * It answers four questions before anybody sits down to play. Do the list and the quest take about the
+ * same time? How long does a house take? How long do the residents have something new to say? And what
+ * piles up that nobody needs?
  */
 import { fileURLToPath } from 'node:url';
 import { readContent } from '../src/files.ts';
 import { chance, type Stock, sum, towards, unpack } from '../src/index.ts';
-import { builder, Game, lister, quester, whim } from './bots.ts';
+import { builder, Game, lister, quester, rounds, whim } from './bots.ts';
 
 const content = readContent(fileURLToPath(new URL('../../../content', import.meta.url)));
 
@@ -57,6 +58,25 @@ for (const { id, house } of Object.values(content.houses))
         ` ${minutes(game.seconds / (game.world.day - 1))} minutes a day; left over: ${show(game.world.islands.bay?.store ?? {})}`,
     );
   }
+
+console.log(
+  '\nSomebody who drops in on everybody every day: the day on which there was nothing new for the first time',
+);
+{
+  const game = new Game(content);
+  const mute: Record<string, number> = {};
+  const people = Object.values(content.homes).filter(({ id }) => content.cast[id]?.lives === content.start.home);
+  let spent = 0;
+  while (Object.keys(mute).length < people.length && game.world.day < 200) {
+    const [before, seconds] = [new Set(game.me.heard), game.seconds];
+    rounds(game);
+    spent += game.seconds - seconds;
+    for (const who of game.me.greeted)
+      if (before.has(game.me.heard.findLast((key) => key.startsWith(`${who}.`)) ?? '')) mute[who] ??= game.world.day;
+    game.must({ do: 'sleep' });
+  }
+  console.log(`  ${show(mute)}; ${minutes(spent / (game.world.day - 1))} minutes a day`);
+}
 
 console.log('\nSomebody who presses everything, for 1000 days');
 const roll = chance(5);

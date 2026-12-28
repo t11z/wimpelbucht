@@ -1,5 +1,9 @@
 {
   "id": "bay",
+  "place": {
+    "x": 0,
+    "z": 0
+  },
   "plots": 6,
   "earned": 0,
   "full": {},

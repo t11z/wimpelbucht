@@ -1,0 +1,14 @@
+{
+  "id": "hugo",
+  "voice": {
+    "pitch": 220,
+    "pace": 1,
+    "timbre": "warm"
+  },
+  "lives": "bay",
+  "texts": {
+    "de": {
+      "name": "Hugo"
+    }
+  }
+}

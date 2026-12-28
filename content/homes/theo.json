@@ -1,0 +1,111 @@
+{
+  "id": "theo",
+  "loves": ["stone", "umbrella"],
+  "talks": {
+    "inside": {
+      "upstairs": {
+        "begin": {
+          "who": "theo",
+          "ask": ["come", "time"]
+        },
+        "come": {
+          "who": "theo",
+          "mood": "happy",
+          "go": "stairs"
+        },
+        "time": {
+          "who": "theo",
+          "mood": "caring",
+          "go": "stairs"
+        },
+        "stairs": {
+          "who": "theo",
+          "ask": ["up", "halfway"]
+        },
+        "up": {
+          "who": "theo",
+          "mood": "thinking",
+          "go": "end"
+        },
+        "halfway": {
+          "who": "theo",
+          "go": "end"
+        },
+        "end": {
+          "who": "theo",
+          "mood": "caring"
+        }
+      }
+    },
+    "outside": {
+      "snail": {
+        "begin": {
+          "who": "theo",
+          "ask": ["late", "next"]
+        },
+        "late": {
+          "who": "theo",
+          "mood": "happy",
+          "go": "snail"
+        },
+        "next": {
+          "who": "theo",
+          "mood": "happy",
+          "go": "snail"
+        },
+        "snail": {
+          "who": "theo",
+          "ask": ["bell", "angry"]
+        },
+        "bell": {
+          "who": "theo",
+          "go": "end"
+        },
+        "angry": {
+          "who": "theo",
+          "go": "end"
+        },
+        "end": {
+          "who": "theo",
+          "mood": "caring"
+        }
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "out": "Bin auf dem Weg zum Strand. Noch eine ganze Weile in Sichtweite.",
+      "away": "Bin verreist. Morgen zurück. Weit komme ich ja nicht.",
+      "loved": {
+        "stone": "Den Stein kenne ich. Wir haben uns vor hundert Jahren schon einmal gesehen.",
+        "umbrella": "Ein zweites Dach. Für den Weg nach Hause zum ersten."
+      },
+      "thanks": ["Danke. Ich freue mich gleich. Einen Moment. … Jetzt.", "Das hebe ich auf. Im Aufheben bin ich gut."],
+      "later": "Wir haben doch gerade erst geredet. Oder war das im Frühling?",
+      "lines": {
+        "upstairs.begin": "Setz dich. Ich komme zu dir an den Tisch. Rechne mit Viertel nach.",
+        "upstairs.begin.1": "Ich komme lieber zu dir.",
+        "upstairs.begin.2": "Ich habe Zeit.",
+        "upstairs.come": "Ach, so macht ihr das heute. Immer die Abkürzung.",
+        "upstairs.time": "Etwas Netteres kann man zu einer Schildkröte nicht sagen.",
+        "upstairs.stairs": "Vor hundert Jahren hatte ich eine Treppe. Eines Tages bin ich los, um zu sehen, was oben ist.",
+        "upstairs.stairs.1": "Und was war oben?",
+        "upstairs.stairs.2": "Wie weit bist du gekommen?",
+        "upstairs.up": "Das weiß ich bis heute nicht. Auf Stufe vier kam Besuch. Dann war es Abend. Dann war es Herbst.",
+        "upstairs.halfway": "Bis zum Fenster in der Mitte. Mit so einer Aussicht braucht man kein Oben.",
+        "upstairs.end": "Was glaubst du, was da oben war? Erzähl es mir beim nächsten Mal. Ich laufe nicht weg.",
+        "snail.begin": "Guten Morgen. Es ist doch noch Morgen?",
+        "snail.begin.1": "Nein, schon Nachmittag.",
+        "snail.begin.2": "Ja, der nächste.",
+        "snail.late": "Dann bin ich gut in der Zeit. Losgegangen bin ich gestern.",
+        "snail.next": "Wunderbar. Dann komme ich ja genau richtig zum Frühstück.",
+        "snail.snail": "Unterwegs hat mich eine Schnecke überholt. Sie hat geklingelt.",
+        "snail.snail.1": "Schnecken haben keine Klingel.",
+        "snail.snail.2": "Hast du dich geärgert?",
+        "snail.bell": "Doch, innen. Man hört sie nur, wenn man lange genug nebenher geht. Das macht ja keiner mehr.",
+        "snail.angry": "Ach wo. Ich habe ihr nachgewinkt. Ziemlich lange sogar, sie war ja noch da.",
+        "snail.end": "Wer langsam geht, findet mehr. Heute ein Stück Holz, zwei Steine und dich."
+      }
+    }
+  }
+}

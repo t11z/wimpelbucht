@@ -1,0 +1,14 @@
+{
+  "id": "funki",
+  "voice": {
+    "pitch": 247,
+    "pace": 1.15,
+    "timbre": "gruff"
+  },
+  "lives": "bay",
+  "texts": {
+    "de": {
+      "name": "Funki"
+    }
+  }
+}

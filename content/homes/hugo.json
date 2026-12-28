@@ -1,0 +1,166 @@
+{
+  "id": "hugo",
+  "house": "AKAOYRS.AAACBAAECAAAHAABGAABIAABFAABKAEGKAFAKANDKAOF.FDAGFDCGFDMOHDYIHDgRBDNDFEAGHEXbAMADHMCGHMgVMMYOFNAGHNXZLNfQ",
+  "loves": ["boot", "stone"],
+  "talks": {
+    "inside": {
+      "words": {
+        "begin": {
+          "who": "hugo",
+          "mood": "happy",
+          "ask": ["who", "count"]
+        },
+        "who": {
+          "who": "hugo",
+          "go": "gift"
+        },
+        "count": {
+          "who": "hugo",
+          "mood": "thinking",
+          "go": "gift"
+        },
+        "gift": {
+          "who": "hugo",
+          "ask": ["puddle", "thursday", "crumbs"]
+        },
+        "puddle": {
+          "who": "hugo",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "thursday": {
+          "who": "hugo",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "crumbs": {
+          "who": "hugo",
+          "mood": "happy",
+          "go": "end"
+        },
+        "end": {
+          "who": "hugo",
+          "mood": "caring"
+        }
+      },
+      "gap": {
+        "begin": {
+          "who": "hugo",
+          "ask": ["what", "gaps"]
+        },
+        "what": {
+          "who": "hugo",
+          "go": "first"
+        },
+        "gaps": {
+          "who": "hugo",
+          "go": "first"
+        },
+        "first": {
+          "who": "hugo",
+          "mood": "thinking",
+          "ask": ["enough", "never"]
+        },
+        "enough": {
+          "who": "hugo",
+          "go": "end"
+        },
+        "never": {
+          "who": "hugo",
+          "mood": "happy",
+          "go": "end"
+        },
+        "end": {
+          "who": "hugo",
+          "mood": "caring"
+        }
+      }
+    },
+    "outside": {
+      "cheeks": {
+        "begin": {
+          "who": "hugo",
+          "ask": ["what", "swallow"]
+        },
+        "what": {
+          "who": "hugo",
+          "go": "pockets"
+        },
+        "swallow": {
+          "who": "hugo",
+          "mood": "amazed",
+          "go": "pockets"
+        },
+        "pockets": {
+          "who": "hugo",
+          "ask": ["basket", "snail"]
+        },
+        "basket": {
+          "who": "hugo",
+          "mood": "thinking",
+          "go": "end"
+        },
+        "snail": {
+          "who": "hugo",
+          "go": "end"
+        },
+        "end": {
+          "who": "hugo",
+          "mood": "happy"
+        }
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "out": "Bin sammeln. Erstens am Strand, zweitens im Schilf. Drittens ist eine Überraschung.",
+      "away": "Bin auf Tauschreise. Morgen zurück. Bitte nichts umsortieren. Auch nicht schöner.",
+      "loved": {
+        "boot": "Ein linker! Rechte habe ich elf. Jetzt kann endlich einer davon loslaufen.",
+        "stone": "Ein Stein! Genau den hatte ich noch nicht. Ich hatte nur alle anderen."
+      },
+      "thanks": [
+        "Das kommt auf die Liste! Erstens schön, zweitens von dir.",
+        "So eins hat mir gefehlt. Ich wusste nur noch nicht, dass es fehlt."
+      ],
+      "later": "„Reden“ ist auf der Liste für heute schon durchgestrichen. Morgen steht es wieder drauf!",
+      "lines": {
+        "words.begin": "Du stehst auf meiner Liste der Leute, die mal vorbeikommen könnten. Haken dran!",
+        "words.begin.1": "Wer steht da noch drauf?",
+        "words.begin.2": "Wie viele Listen hast du?",
+        "words.who": "Erstens du. Zweitens jemand, der meine Knöpfe sehen will. Drittens beide zusammen.",
+        "words.count": "Vierzig. Und eine Liste aller Listen. Ob die auch auf sich selber stehen muss, überlege ich noch.",
+        "words.gift": "Am liebsten sammle ich ja Wörter. Schenkst du mir eins? Es darf ruhig gebraucht sein.",
+        "words.gift.1": "Pfütze.",
+        "words.gift.2": "Donnerstag.",
+        "words.gift.3": "Krümelfach.",
+        "words.puddle": "Pfütze! Das spritzt ja schon beim Sagen! Das kommt nach ganz oben, da ist es trocken.",
+        "words.thursday": "Donnerstag! Da ist ein Donner drin, und keiner erschrickt. So gut hat der sich versteckt.",
+        "words.crumbs": "Krümelfach! So eins habe ich in der Backe, und jetzt weiß ich endlich, wie es heißt.",
+        "words.end": "Danke. Ich lege es in die Schublade mit den weichen. Die harten klappern nachts so.",
+        "gap.begin": "Siehst du die Lücke im Regal? Bitte nichts hinstellen! Die gehört zur Sammlung.",
+        "gap.begin.1": "Was kommt da hin?",
+        "gap.begin.2": "Du sammelst Lücken?",
+        "gap.what": "Das Schönste, was ich je finden werde. Ich weiß nur noch nicht, was es ist.",
+        "gap.gaps": "Nur die eine. Sie ist für das Schönste, was ich je finden werde.",
+        "gap.first": "Erstens stand da mal ein Knopf. Zweitens eine Muschel. Drittens habe ich sie wieder weggenommen.",
+        "gap.first.1": "War sie nicht schön genug?",
+        "gap.first.2": "Und wenn du es nie findest?",
+        "gap.enough": "Doch! Aber dann wäre das Suchen vorbei gewesen. Und das Suchen ist mein bestes Stück.",
+        "gap.never": "Dann habe ich das einzige Regal mit Aussicht. Auf alles, was noch kommt.",
+        "gap.end": "Guck ruhig mal rein. Siehst du? Da ist noch alles drin.",
+        "cheeks.begin": "Mmpf. Mmpf mmpf.",
+        "cheeks.begin.1": "Was hast du im Mund?",
+        "cheeks.begin.2": "Schluck erst mal runter.",
+        "cheeks.what": "… So. Vier Knöpfe, ein Stück Schnur und eine Schnecke. Die Schnecke wollte mitfahren.",
+        "cheeks.swallow": "… Bloß nicht! Das sind vier Knöpfe, ein Stück Schnur und eine Schnecke!",
+        "cheeks.pockets": "Meine Taschen sind nämlich voll. Da stecken die Listen drin, was alles in die Taschen soll.",
+        "cheeks.pockets.1": "Nimm doch einen Korb.",
+        "cheeks.pockets.2": "Und die Schnecke?",
+        "cheeks.basket": "Einen Korb habe ich. Der gehört zur Sammlung. Den kann man doch nicht einfach benutzen.",
+        "cheeks.snail": "Die steigt hinten beim Schilf aus. Zu Fuß wäre sie am Dienstag da gewesen, sagt sie.",
+        "cheeks.end": "Falls du etwas Rundes findest: Ich nehme alles. Erstens. Ein Zweitens gibt es da nicht."
+      }
+    }
+  }
+}

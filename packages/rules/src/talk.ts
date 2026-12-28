@@ -1,5 +1,9 @@
 import type { Talk } from './schemas.ts';
 
+/** Something new if there is anything new, else what was told the longest time ago. */
+export const freshest = (heard: readonly string[], keys: readonly string[]): string | undefined =>
+  keys.toSorted((a, b) => heard.indexOf(a) - heard.indexOf(b))[0];
+
 /** How a talk went. */
 export interface Heard {
   /** The bubbles in the order in which they were read. */

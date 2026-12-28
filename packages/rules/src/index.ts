@@ -3,6 +3,7 @@ export { type Action, type ActionOf, actionSchema, type Deed } from './actions.t
 export { apply, type Outcome, why } from './apply.ts';
 export type { Catalogue } from './catalogue.ts';
 export { chance, pick, seedOf } from './chance.ts';
+export { type Edges, far, near } from './chart.ts';
 export { check } from './check.ts';
 export { type Building, bill } from './house/bill.ts';
 export { COUNTABLE, type Count, type Facts, facts, fulfils, type HouseWish } from './house/facts.ts';
@@ -16,7 +17,9 @@ export { isSame, towards } from './house/towards.ts';
 export { isMet, isWorkedOff, listAt, missingOf, newRun, stepOf } from './jetty.ts';
 export { goesLeft, isThere, suits, worthOf } from './land.ts';
 export { type Entry, replay, without } from './log.ts';
+export { homeTalk, SHELF, type Whereabouts, whereabouts } from './people.ts';
 export * from './schemas.ts';
+export { seaTalk } from './sea.ts';
 export * from './stock.ts';
 export { after, type Heard, hear, longest, nextOf } from './talk.ts';
 export { cratesOf, type News, REASONS, type Reason, roomFor } from './turn.ts';

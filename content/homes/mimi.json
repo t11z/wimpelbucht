@@ -1,0 +1,114 @@
+{
+  "id": "mimi",
+  "loves": ["blanket", "reed"],
+  "talks": {
+    "inside": {
+      "silence": {
+        "begin": {
+          "who": "mimi",
+          "mood": "caring",
+          "ask": ["nothing", "what"]
+        },
+        "nothing": {
+          "who": "mimi",
+          "mood": "happy",
+          "go": "echo"
+        },
+        "what": {
+          "who": "mimi",
+          "go": "echo"
+        },
+        "echo": {
+          "who": "mimi",
+          "mood": "thinking",
+          "ask": ["annoyed", "miss"]
+        },
+        "annoyed": {
+          "who": "mimi",
+          "go": "end"
+        },
+        "miss": {
+          "who": "mimi",
+          "go": "end"
+        },
+        "end": {
+          "who": "mimi",
+          "mood": "caring"
+        }
+      }
+    },
+    "outside": {
+      "waves": {
+        "begin": {
+          "who": "mimi",
+          "ask": ["about", "all"]
+        },
+        "about": {
+          "who": "mimi",
+          "go": "nice"
+        },
+        "all": {
+          "who": "mimi",
+          "go": "nice"
+        },
+        "nice": {
+          "who": "mimi",
+          "mood": "caring",
+          "ask": ["me", "louder"]
+        },
+        "me": {
+          "who": "mimi",
+          "mood": "happy",
+          "go": "end"
+        },
+        "louder": {
+          "who": "mimi",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "end": {
+          "who": "mimi"
+        }
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "out": "Ähm … ich bin draußen. Gar nicht weit. Man hört mich nur so schlecht.",
+      "away": "Bin bis morgen weg. Falls du geklopft hast: Ich habe es bestimmt gehört.",
+      "loved": {
+        "blanket": "Oh … so weich. Darauf hört man sich nicht einmal hinsetzen.",
+        "reed": "Schilf … Wenn man es hinstellt, flüstert es noch eine Weile weiter."
+      },
+      "thanks": [
+        "Für mich? … Das stelle ich dahin, wo ich morgens zuerst hingucke.",
+        "Danke. Und es ist auch noch so schön leise."
+      ],
+      "later": "Für heute habe ich alle Wörter verbraucht. Aber Nebeneinandersitzen geht noch.",
+      "lines": {
+        "silence.begin": "Ähm … hörst du das?",
+        "silence.begin.1": "Nein, gar nichts.",
+        "silence.begin.2": "Was denn?",
+        "silence.nothing": "Genau. Ist es nicht schön? Danach habe ich lange gesucht.",
+        "silence.what": "Den Tee. Er wird gerade kalt. Dabei macht er ein ganz kleines „Ach“.",
+        "silence.echo": "Früher hatte ich ein großes Haus mit einem Echo. Es musste immer das letzte Wort haben.",
+        "silence.echo.1": "Hat dich das geärgert?",
+        "silence.echo.2": "Vermisst du es?",
+        "silence.annoyed": "Nein. Ich habe ihm abends Gute Nacht gesagt. Dann hatte es auch mal etwas Nettes zu sagen.",
+        "silence.miss": "Ein bisschen. Ich gehe es mal besuchen. Dann sage ich etwas Schönes, da haben wir beide was davon.",
+        "silence.end": "Bleib ruhig noch. Du machst so ein freundliches Geräusch beim Dasitzen.",
+        "waves.begin": "Ich glaube … da hinten streiten sich zwei Wellen.",
+        "waves.begin.1": "Worüber denn?",
+        "waves.begin.2": "Was du alles hörst!",
+        "waves.about": "Wer zuerst an den Strand darf. Die kleine hat gewonnen. Die große hat sie vorgelassen.",
+        "waves.all": "Ja … Ich höre auch, was die Leute sagen, wenn sie denken, ich bin schon weg.",
+        "waves.nice": "Das meiste ist sogar nett. Nette Sachen sagen die Leute nur viel zu leise.",
+        "waves.nice.1": "Hast du was über mich gehört?",
+        "waves.nice.2": "Dann sag du sie lauter.",
+        "waves.me": "Bolle hat gesagt, seit du da bist, reicht das Brot nicht mehr. Er hat dabei gelächelt. Das hört man.",
+        "waves.louder": "Lauter? … DU BIST NETT. … Oh. Jetzt haben es die Möwen auch gehört.",
+        "waves.end": "Ich gehe jetzt ein bisschen nach drinnen. Das war viel Welt für einen Tag."
+      }
+    }
+  }
+}
