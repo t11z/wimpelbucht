@@ -35,7 +35,7 @@ A file that is not in this table is refused. Characters, wild animals, garden fl
 
 Whatever a pack brings along has the id of the pack in front of it: `treehouse.rope`. So two packs never argue about a name, and neither does a pack with anything the game thinks of later. Files leave it out: `art/goods/rope.json`. Names inside one file, such as those of bubbles, notes, orders, tones and joints, stay short.
 
-A pack may refer to everything the game has, and never to another pack. This works the other way round as well: once there are packs, the ids of the game are a promise too.
+A pack may refer to everything the game has, packs that ship with it included, and never to one that comes later. This works the other way round as well: once there are packs, the ids of the game are a promise too.
 
 ## What things look like
 
@@ -74,26 +74,31 @@ A drawing is a list of parts. Each part is a shape that the game knows how to bu
 - **`brought`** is what stands there once an order has been delivered.
 - **`sea`** is where a boat gets through and where it is made fast.
 
-## How a pack gets into a world
+## Two ways into a world
 
-A world gets a pack when it gets its sea chart, and keeps it for good. It remembers its packs in the order in which they came. `join(game, packs)` makes one catalogue of the game and the packs in that order. What a world does not have does not exist in it: no page in the cookbook, no name on the chart.
+**A pack ships with the game** if it lies in `packs/` in this repository. There is none yet. Every world has it, and the two of them change together, in the same commit. So the game may rely on it. What `join(game, shipped)` makes of them is the game from then on, and every other pack is checked against that. Such a pack has no price.
 
-A pack only adds. A dish of a pack has to ask for something of its own, so every pot that worked before still gives the same dish. The chart grows by whole squares where an island needs room, and nothing on it moves.
+**A pack comes later** if a world gets it by itself, together with its sea chart, and keeps it for good. A world remembers these packs in the order in which they came, and `join` takes them in that order. The game never needs anything out of one of them, because not every world has it. What a world does not have does not exist in it: no page in the cookbook, no name on the chart.
+
+Either way a pack only adds. A dish of a pack has to ask for something of its own, so every pot that worked before still gives the same dish. The chart grows by whole squares where an island needs room, and nothing on it moves.
 
 ## What is checked
 
 A pack with a problem is not delivered. `open` looks at each file, `check` at how all of it fits together:
 
 - Everything has a name with the pack in front, and refers to something that is there.
+- Texts are nothing but text. Markup is refused, and so are straight quotation marks, which could end an attribute of a page. Who quotes somebody takes „those of print“.
 - The game with the pack passes the check of the content: every good can be had, every quest can be finished, every line is said.
 - Every good, crop, workshop, piece, island and quest has its picture, and there is no picture of anything else.
 - Nothing is too heavy. Triangles are counted from the numbers, without building anything. One good may have 12,000, a field 75,000, a thing 60,000 and an island 250,000.
 - On an island one gets to every place on foot, starting at the jetty, with everything standing there that ever will.
 - A newer version has everything the older one had (`lost`), and its islands lie where they were.
 
+Whoever is still drawing can ask about one drawing alone with `checkDrawing`.
+
 ## What format 1 will promise
 
-Format 1 begins with the first pack that somebody has in their world. From then on every game has to read it, for good. So:
+Format 1 begins with the first pack that comes to a world by itself. As long as every pack ships with the game, the format changes together with them. From format 1 on every game has to read it, for good. So:
 
 - A name in the format never changes its meaning and never goes away. A number that may be left out keeps its default.
 - What a drawing means is fixed: outline, tones and place. How many triangles the game spends on it is not.

@@ -1,7 +1,7 @@
-import { apply, dishOf, newWorld, renew, type World } from '@wimpelbucht/rules';
+import { apply, dishOf, check as fits, newWorld, renew, type World } from '@wimpelbucht/rules';
 import { describe, expect, it } from 'vitest';
-import { grown, join } from '../src/index.ts';
-import { base, packOf, twin } from './sample.ts';
+import { check, grown, join } from '../src/index.ts';
+import { base, changed, packOf, twin } from './sample.ts';
 
 const pack = packOf();
 const both = join(base, [pack]);
@@ -54,6 +54,23 @@ describe('the game with a pack', () => {
     expect(() => join(base, [pack, { ...other, about: { ...other.about, id: 'sample' } }])).toThrow('there twice');
     const thief = { ...other, content: { ...other.content, goods: pack.content.goods } };
     expect(() => join(base, [pack, thief])).toThrow('goods: "sample.rope" is there twice.');
+  });
+
+  it('may rely on a pack that ships with it', () => {
+    // As if beams were to be had on the island of the pack only. Every house with a second storey needs them.
+    const { norway } = base.islands;
+    if (!norway) throw new Error('No Norway.');
+    const trades = norway.trades.filter(({ gives }) => !gives.beam);
+    const bare = { ...base, islands: { ...base.islands, norway: { ...norway, trades } } };
+    expect(fits(bare).join()).toContain('nobody can get hold of "beam"');
+    const shipped = packOf(
+      changed('islands/isle.json', ({ trades }) => trades.push({ ...trades[0], id: 'beams', gives: { beam: 3 } })),
+    );
+    expect(check(bare, shipped)).toEqual([]);
+    // From here on both of them together are the game, and whatever comes later is checked against that.
+    const game = join(bare, [shipped]);
+    expect(fits(game)).toEqual([]);
+    expect(check(game, twin('other', -640, 300))).toEqual([]);
   });
 
   it('gets a chart that is large enough, square by square', () => {

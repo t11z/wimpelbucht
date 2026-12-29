@@ -1,5 +1,5 @@
 import { type Catalogue, check as fits, type IslandContent } from '@wimpelbucht/rules';
-import type { Drawing, Painted, Part, Solid } from './art.ts';
+import type { Drawing, Painted, Part, Solid, Tones } from './art.ts';
 import type { IslandArt, Spot, Stand } from './island.ts';
 import { join } from './join.ts';
 import { ownerOf } from './names.ts';
@@ -88,7 +88,35 @@ function* partsOf(parts: readonly Part[]): Generator<Part> {
     if ('parts' in part) yield* partsOf(part.parts);
   }
 }
-const namesOf = (tone: Painted): string[] => (typeof tone === 'string' ? [tone] : tone.tones);
+/** The names of all tones that a drawing is painted with. */
+function tonesOf({ parts }: Pick<Drawing, 'parts'>): Set<string> {
+  const out = new Set<string>();
+  const add = (tone: Painted) => {
+    for (const name of typeof tone === 'string' ? [tone] : tone.tones) out.add(name);
+  };
+  for (const part of partsOf(parts)) {
+    if ('tone' in part) add(part.tone);
+    if (part.shape === 'words' && part.back) add(part.back);
+  }
+  return out;
+}
+
+/** What is wrong with one drawing by itself. Whoever draws it can ask this long before there is a whole pack. */
+export function checkDrawing(drawing: Drawing, tones: Tones, most: number): string[] {
+  const out: string[] = [];
+  for (const name of tonesOf(drawing)) if (!tones[name]) out.push(`there is no tone "${name}"`);
+  const joints = new Set<string>();
+  for (const part of partsOf(drawing.parts)) {
+    if (part.shape === 'model') out.push(`model "${part.file}": files with models cannot be read yet`);
+    if (part.shape !== 'joint') continue;
+    if (joints.has(part.id)) out.push(`joint "${part.id}" is there twice`);
+    joints.add(part.id);
+  }
+  for (const { joint } of drawing.moves ?? []) if (!joints.has(joint)) out.push(`there is no joint "${joint}"`);
+  const heavy = weigh(drawing);
+  if (heavy > most) out.push(`has ${heavy} triangles, and ${most} are enough`);
+  return out;
+}
 
 function checkArt({ content, art }: Pack, say: Say): void {
   const { islands, quests, goods, crops, crafts, outdoors } = content;
@@ -116,26 +144,9 @@ function checkArt({ content, art }: Pack, say: Say): void {
   both('things', [...new Set(stands.map(({ thing }) => thing))]);
 
   const used = new Set<string>();
-  const paint = (names: readonly string[], tell: Tell) => {
-    for (const name of names) {
-      if (!art.tones[name] && !used.has(name)) tell(`there is no tone "${name}"`);
-      used.add(name);
-    }
-  };
   const look = (where: string, drawing: Drawing, most: number) => {
-    const tell = say(where);
-    const joints = new Set<string>();
-    for (const part of partsOf(drawing.parts)) {
-      if ('tone' in part) paint(namesOf(part.tone), tell);
-      if (part.shape === 'words' && part.back) paint([part.back], tell);
-      if (part.shape === 'model') tell(`model "${part.file}": files with models cannot be read yet`);
-      if (part.shape !== 'joint') continue;
-      if (joints.has(part.id)) tell(`joint "${part.id}" is there twice`);
-      joints.add(part.id);
-    }
-    for (const { joint } of drawing.moves ?? []) if (!joints.has(joint)) tell(`there is no joint "${joint}"`);
-    const heavy = weigh(drawing);
-    if (heavy > most) tell(`has ${heavy} triangles, and ${most} are enough`);
+    for (const name of tonesOf(drawing)) used.add(name);
+    for (const problem of checkDrawing(drawing, art.tones, most)) say(where)(problem);
   };
   for (const [id, one] of Object.entries(art.goods)) look(`good ${id}`, one, MOST.good);
   for (const [id, one] of Object.entries(art.pieces)) look(`piece ${id}`, one, MOST.thing);
@@ -153,7 +164,11 @@ function checkArt({ content, art }: Pack, say: Say): void {
       for (const [n, one] of looks.entries())
         look(`crop ${id}, day ${day}, look ${n + 1}`, one, Math.floor(MOST.field / row ** 2));
   }
-  for (const [id, { ground }] of Object.entries(art.islands)) paint(Object.values(ground.tones), say(`island ${id}`));
+  for (const [id, { ground }] of Object.entries(art.islands))
+    for (const name of Object.values(ground.tones)) {
+      if (!art.tones[name]) say(`island ${id}`)(`there is no tone "${name}"`);
+      used.add(name);
+    }
   for (const name of Object.keys(art.tones)) if (!used.has(name)) say('art/tones')(`nothing is painted with "${name}"`);
 }
 

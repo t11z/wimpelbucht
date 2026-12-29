@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { check, checkAll, lost } from '../src/index.ts';
+import { check, checkAll, checkDrawing, type Drawing, lost, MOST } from '../src/index.ts';
 import { base, type Change, changed, files, packOf, twin } from './sample.ts';
 
 /** What the check says about the sample with these things changed in it. */
@@ -68,6 +68,17 @@ describe('the check of a pack', () => {
       ['no boat gets to its roads', ['art/islands/isle.json', (one) => one.sea.solid.push([34, 0, 6])]],
     ];
     for (const [problem, ...changes] of cases) expect(about(...changes).join('\n'), problem).toContain(problem);
+  });
+
+  it('looks at one drawing alone, for whoever is still drawing', () => {
+    const { tones, things } = packOf().art;
+    const bell = things.bell as Drawing;
+    expect(checkDrawing(bell, tones, MOST.thing)).toEqual([]);
+    expect(checkDrawing(bell, {}, 1)).toEqual([
+      expect.stringMatching(/^there is no tone/),
+      expect.stringMatching(/^there is no tone/),
+      expect.stringMatching(/^has \d+ triangles, and 1 are enough$/),
+    ]);
   });
 
   it('looks at packs that are offered together, each alone and then all of them', () => {

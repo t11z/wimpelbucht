@@ -1,6 +1,6 @@
 export * from './art.ts';
 export { type Drawn, draw, type Ink, inkOf, type Kit, type Place as Placing, shapeOf } from './build.ts';
-export { check, checkAll, checkIsland, lost } from './check.ts';
+export { check, checkAll, checkDrawing, checkIsland, lost } from './check.ts';
 export * from './island.ts';
 export { grown, join } from './join.ts';
 export * from './names.ts';
