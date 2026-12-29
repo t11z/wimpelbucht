@@ -39,8 +39,11 @@ export const EMBLEMS = {
   krone: ['Krone', ['M13 82 6 27l24 21L50 13l20 35 24-21-7 55Z', ['M18 72h64v-5H18Z']]],
 };
 
+/** The layers of a sign. Whoever has one that this page does not know yet gets a star for the time being. */
+export const layersOf = (id) => (EMBLEMS[id] ?? EMBLEMS.stern)[1];
+
 /** A sign as a picture for a button. */
 export function emblem(id, on, own = 'none') {
-  const [, [main, holes]] = EMBLEMS[id];
+  const [main, holes] = layersOf(id);
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${main}" fill="${on}"/>${holes ? `<path d="${holes[0]}" fill="${own}"/>` : ''}</svg>`;
 }

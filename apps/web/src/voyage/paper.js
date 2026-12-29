@@ -5,7 +5,7 @@
 import { HOME } from '../game/mine.js';
 import { fromShore, HOMES, ISLAND, PATHS, PLACES, PLOTS } from '../land.js';
 import { SITES } from './chart.js';
-import { EMBLEMS } from './signs.js';
+import { layersOf } from './signs.js';
 
 /** Pixels for a metre of the painted picture, and metres on one side of a tile. The world is as many tiles wide as it is. */
 const PPM = 3;
@@ -483,7 +483,7 @@ export function flagIcon(ctx, { a, b, sign }, s = 1) {
     INK,
     0.05,
   );
-  const [, [main, holes]] = EMBLEMS[sign];
+  const [main, holes] = layersOf(sign);
   ctx.translate(0.1, -0.86);
   ctx.scale(0.0038, 0.0038);
   ctx.fillStyle = b;

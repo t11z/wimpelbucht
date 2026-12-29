@@ -1,10 +1,12 @@
 /* What the page says besides the talks: names of goods, reasons, news. Short sentences, never a scolding. */
 import * as rules from '@wimpelbucht/rules/play';
-import { content, ME } from './store.js';
+import { content, ME, store } from './store.js';
 
 const LANGUAGE = 'de';
 export const text = (thing) => thing.texts[LANGUAGE];
-export const nameOf = (id) => text(content.cast[id]).name;
+/** What a resident is called, or somebody of the household. */
+export const nameOf = (id) =>
+  content.cast[id] ? text(content.cast[id]).name : (store.link?.members[id]?.about?.name ?? 'jemand Neues');
 
 /** "3 Bretter". */
 export const count = (good, n) => `${n} ${n === 1 ? text(content.goods[good]).one : text(content.goods[good]).many}`;

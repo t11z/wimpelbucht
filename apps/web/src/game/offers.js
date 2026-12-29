@@ -74,6 +74,11 @@ export function atDoor(who, way) {
       title: 'Hier wohnt noch niemand.',
       buttons: [{ act: 'board', label: 'Wer zieht ein?', icon: 'board', main: true }],
     };
+  // Whoever belongs to the household comes and goes.
+  if (!content.cast[who])
+    return {
+      buttons: [{ act: `visit:${who}:${way}`, label: `Zu ${nameOf(who)} reingehen`, icon: 'door', main: true }],
+    };
   const { place, habit, asleep } = rules.whereabouts(content, store.world, who) ?? {};
   const lines = text(content.homes[who]);
   if (asleep)

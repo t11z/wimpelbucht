@@ -12,7 +12,7 @@ import { SHEETS } from '../house/sheets.js';
 import { fromShore, gardenAt, HOMES, heightAt, ISLAND, PATHS, PLACES, rim } from '../land.js';
 import { SITES } from '../voyage/chart.js';
 import { MOORING } from '../voyage/harbour.js';
-import { disc, hash, INK, iceberg, lighthouse, line, PAPER, shape } from '../voyage/paper.js';
+import { disc, flagIcon, hash, INK, iceberg, lighthouse, line, PAPER, shape } from '../voyage/paper.js';
 import { DECK } from '../voyage/sewing.js';
 import { STUDIO } from './gallery.js';
 import { placeIn } from './garden.js';
@@ -22,7 +22,7 @@ import { inside, LAND, PLACES as NORTH } from './north.js';
 import { TONES } from './sites.js';
 import { content, store } from './store.js';
 import { COLUMNS, KEYS } from './tray.js';
-import { nameOf, text } from './words.js';
+import { nameOf, text, whose } from './words.js';
 
 const TAU = Math.PI * 2;
 
@@ -52,6 +52,16 @@ export function face(ctx, who, size) {
   const { keys, w, h, cols } = SHEETS.bewohner;
   const n = keys.indexOf(who);
   disc(ctx, 0, 0, size / 2, size / 2, '#FFF8EC');
+  // Whoever belongs to the household is known by their pennant.
+  const { flag } = store.link?.members[who]?.about ?? {};
+  if (flag) {
+    ctx.save();
+    ctx.translate(-size * 0.2, size * 0.33);
+    flagIcon(ctx, flag, size * 0.64);
+    ctx.restore();
+    disc(ctx, 0, 0, size / 2 - size * 0.04, size / 2 - size * 0.04, null, flag.a, size * 0.08);
+    return;
+  }
   if (n >= 0 && FACES.complete) {
     ctx.save();
     ctx.beginPath();
@@ -1599,7 +1609,9 @@ export class Plat {
     const { season } = rules.skyOver(content, store.world, isle.id);
     const snow = isle.id === 'bay' && season === 'winter' && game.weather.lying(isle.id) > 0.25;
     const { me } = store;
-    const mine = isle.home ? [me.house, me.garden.beds, me.garden.wet, me.owned.length] : me.pennants;
+    const mine = isle.home
+      ? Object.values(store.world.players).map(({ house, garden, owned }) => [house, garden, owned.length])
+      : me.pennants;
     const stamp = JSON.stringify([
       season,
       snow,
@@ -1614,11 +1626,10 @@ export class Plat {
     this.year = { ...(snow ? YEAR.snow : YEAR[season]), season };
     this.snow = snow;
     const { dark } = this;
-    const houses = [...isle.doors.map(([, home]) => home), ...(isle.home ? [isle.home] : [])];
     this.#things = [
       ...this.land.standing(game, this.year, snow),
       // A house stands with its front on the ground, and its picture brings its own place along.
-      ...houses.map((home) => [0, home.at.z + R / 2 + 0.2, (ctx) => front(ctx, home, dark), true]),
+      ...isle.houses.map((home) => [0, home.at.z + R / 2 + 0.2, (ctx) => front(ctx, home, dark), true]),
       ...isle.plots
         .filter(({ sign, kind }) => sign !== 'none' && kind !== 'home')
         .map(({ lot, n, kind }) => [
@@ -1726,6 +1737,14 @@ export class Plat {
         id: `door ${who ?? 'nobody'}`,
         name: who ? nameOf(who) : 'Noch frei',
         who,
+        x: home.at.x,
+        z: home.at.z + footOf(home),
+        up: 7,
+      });
+    for (const [who, home] of isle.friends)
+      all.push({
+        id: `door ${who}`,
+        name: `${whose(who)} Haus`,
         x: home.at.x,
         z: home.at.z + footOf(home),
         up: 7,

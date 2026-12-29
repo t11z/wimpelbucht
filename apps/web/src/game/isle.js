@@ -10,9 +10,10 @@ import { unpack } from '../house/share.js';
 import { Kit, OPEN, VEIL } from '../kit.js';
 import { Dwelling } from './dwelling.js';
 import { SOURCES } from './goods.js';
+import { lotOf } from './mine.js';
 import { withShelf } from './presents.js';
 import { TONES } from './sites.js';
-import { content, store } from './store.js';
+import { content, ME, store } from './store.js';
 import { Terrain } from './terrain.js';
 import { BED, bed, fed, moving, pegs, plants, SOLID, wetRow, workshop } from './works.js';
 import { Yard } from './yard.js';
@@ -20,6 +21,9 @@ import { Yard } from './yard.js';
 const back = (t) => 1 + 2.6 * (t - 1) ** 3 + 1.6 * (t - 1) ** 2;
 /** Everything of the scene may stand in front of the child, so all of it can turn to glass. */
 const mesh = (kit, material = VEIL) => kit.mesh([0, 0, 0], material);
+
+/** The pennant of somebody who has not chosen one yet. */
+const PLAIN = ['#F2F0F7', '#CFCBE0', 0.3];
 
 /** The same shape for all spots that look alike. part: what is picked, or what stays behind. */
 const shapes = new Map();
@@ -41,6 +45,8 @@ export class Isle {
   spots = [];
   plots = [];
   homes = new Map();
+  /** The houses of the others in the household, by who lives in them. */
+  friends = new Map();
   smokes = new Map();
 
   constructor(game, { site, terrain, parent }) {
@@ -143,7 +149,7 @@ export class Isle {
   /** Looks at the world again. Whatever has changed grows into the picture. */
   refresh(still = false) {
     const built = this.plots.map((plot) => this.draw(plot, still)).some(Boolean);
-    let moved = false;
+    let moved = this.home ? this.befriend(still) : false;
     if (this.home && this.home.text !== store.me.house) {
       this.home.show(store.me.house, { still });
       moved = true;
@@ -154,6 +160,37 @@ export class Isle {
     this.greet();
     return this;
   }
+  /** The others live on the lots beside the own one. True if a house there has come, changed or gone. */
+  befriend(still) {
+    const { players } = store.world;
+    let moved = false;
+    for (const [who, home] of this.friends)
+      if (!players[who]) {
+        home.remove();
+        this.friends.delete(who);
+        moved = true;
+      }
+    for (const [who, player] of Object.entries(players)) {
+      if (who === ME) continue;
+      const known = this.friends.get(who);
+      const home = known ?? this.house(lotOf(player), PLAIN);
+      if (!known) this.friends.set(who, home);
+      const { a, b } = store.link?.members[who]?.about?.flag ?? {};
+      if (a && home.colours !== a + b) {
+        home.colours = a + b;
+        home.dye([a, b, 0.3]);
+      }
+      if (home.text === player.house) continue;
+      home.show(player.house, { still: still || !known });
+      moved = true;
+    }
+    return moved;
+  }
+  /** One of the household has come or gone, or has another pennant. */
+  meet() {
+    if (this.home) this.befriend(true);
+    this.greet();
+  }
   /** Who is in, and who is out. */
   greet() {
     for (const [who, home] of this.doors) {
@@ -161,10 +198,23 @@ export class Isle {
       home.home = where?.place === 'inside';
       home.awake = home.home && !where.asleep;
     }
+    for (const [who, home] of this.friends) {
+      const { asleep } = store.world.players[who] ?? {};
+      home.home = asleep || store.link?.members[who]?.here?.where === `home:${who}`;
+      home.awake = home.home && !asleep;
+    }
   }
   /** All houses besides the own one: who lives in them, and the house. Nobody has moved into some yet. */
   get doors() {
     return [...this.homes].concat(this.plots.flatMap(({ home }) => (home ? [[home.who, home]] : [])));
+  }
+  /** The house of a resident, of a player, or without a name the own one. */
+  homeOf(who) {
+    return who ? (this.friends.get(who) ?? this.doors.find(([one]) => one === who)?.[1] ?? null) : this.home;
+  }
+  /** All houses there are, whoever lives in them. */
+  get houses() {
+    return [...this.doors.map(([, home]) => home), ...this.friends.values(), ...(this.home ? [this.home] : [])];
   }
 
   /** One plot. True if something else stands there now. */
@@ -264,7 +314,7 @@ export class Isle {
       boxes.push(...solid.boxes);
       circles.push(...solid.circles);
     };
-    for (const home of this.homes.values()) take(home.solid);
+    for (const home of [...this.homes.values(), ...this.friends.values()]) take(home.solid);
     if (this.home) take(this.home.solid);
     for (const { home, kind, lot } of this.plots) {
       if (home) take(home.solid);
@@ -326,7 +376,7 @@ export class Isle {
       this.seep(plot, dt);
       if (plot.green && plot.group) plot.green.rotation.z = Math.sin(t * 1.4 + plot.n) * 0.012 * (0.5 + wind);
     }
-    for (const [, home] of this.doors) {
+    for (const home of [...this.doors.map(([, one]) => one), ...this.friends.values()]) {
       home.live(t, dt, at, eye, wind);
       this.puff(home, t, wind, eye);
     }

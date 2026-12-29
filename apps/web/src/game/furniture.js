@@ -15,7 +15,7 @@ import { atSeat, card } from './offers.js';
 import { atPiano, STAND } from './pianist.js';
 import { vantage } from './sight.js';
 import { inBed } from './slumber.js';
-import { content, store } from './store.js';
+import { content, ME, store } from './store.js';
 import { clockWords, list, text, whose } from './words.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -254,10 +254,11 @@ const sprite = (shape) => {
 };
 
 /** home: puts looks on the furniture of the own house, also for the builder. */
-export function dressOwn(interior) {
+export function dressOwn(interior, who = ME) {
   interior.wears = (thing) => {
-    const used = usedAt(thing);
-    const goods = goodsIn(thing);
+    const player = store.world.players[who] ?? store.me;
+    const used = usedAt(thing, player);
+    const goods = goodsIn(thing, player);
     if (thing.what === 'regal')
       return {
         state: goods.length ? [0, 1, 2, 3].map((n) => Number(goods.some(([k]) => k === n))).join('') : false,
@@ -295,6 +296,8 @@ export function furniture(game, chapterOf, { cook, gifts }) {
 
   const house = () => chapterOf().house;
   const isOwn = () => !house().who;
+  /** What a resident has to say about their house. Nothing in one's own, and nothing in that of another child. */
+  const resident = () => (content.homes[house().who] ? text(content.homes[house().who]) : null);
   const find = (id) => spots.find(({ thing }) => thing.id === Number(id));
   /** From the frame of a thing into the world. */
   const out = (one, [x, y, z]) => one.mesh.localToWorld(V(x, y, z));
@@ -303,11 +306,11 @@ export function furniture(game, chapterOf, { cook, gifts }) {
 
   /** What a thing at somebody's has to tell, if it has something. Where there is a real bookshelf, the other one is only for presents. */
   const lineOf = ({ what }) => {
-    const { who, home } = house();
-    if (!who) return null;
+    const { home } = house();
+    if (!resident()) return null;
     if (what === 'gaben' && home.plan.things.some((one) => one.what === 'regal'))
       return 'Hier kommen Geschenke hin. Noch ist viel Platz.';
-    return text(content.homes[who]).things?.[ID[what]] ?? null;
+    return resident().things?.[ID[what]] ?? null;
   };
   const titleOf = ({ what }) =>
     isOwn() ? THINGS[what].name : `${whose(house().who)} ${what === 'gaben' ? 'Regal' : THINGS[what].name}`;
@@ -372,9 +375,8 @@ export function furniture(game, chapterOf, { cook, gifts }) {
     return Boolean(host?.asleep) && host.level === level && Math.hypot(host.x - middle.x, host.z - middle.z) < 0.2;
   };
   function writes({ thing }) {
-    const { who, home } = house();
-    if (!who || !text(content.homes[who]).book) return false;
-    const { things } = home.plan;
+    if (!resident()?.book) return false;
+    const { things } = house().home.plan;
     const desk = DESKS.map((what) => things.find((one) => one.what === what)).find(Boolean);
     return desk?.id === thing.id;
   }
@@ -600,12 +602,16 @@ export function furniture(game, chapterOf, { cook, gifts }) {
       await play(watch(spot, VIEWS[thing.what]), async ({ next, show }) => {
         walk.turnTo = turnTo;
         if (thing.what === 'schrank') swing(one, 1, { state: 'dressed' });
-        else swing(one, 1, { goods: (INSIDE[who] ?? ['box']).map((good, n) => [n, good]) });
+        else {
+          const child = store.world.players[who];
+          const goods = child ? goodsIn(thing, child) : (INSIDE[who] ?? ['box']).map((good, n) => [n, good]);
+          swing(one, 1, { goods });
+        }
         if (!(await next(0.6, ['stop']))) {
           show(
             card({
               title: titleOf(thing),
-              words: lineOf(thing) ?? '',
+              words: lineOf(thing) ?? (resident() ? '' : 'Gucken ist erlaubt. Nehmen nicht.'),
               buttons: [{ act: 'stop', label: 'Zumachen', icon: WAYS[thing.what](thing, false)[0].icon, main: true }],
             }),
           );
@@ -999,10 +1005,11 @@ export function furniture(game, chapterOf, { cook, gifts }) {
     refresh() {
       const { interior } = house();
       known = '';
-      if (!isOwn()) return;
+      if (resident()) return;
+      const player = store.world.players[house().who] ?? store.me;
       for (const one of interior.things.values()) {
         const leaf = leaves.get(one.thing.id);
-        interior.dress(one, leaf ? { state: true, goods: goodsIn(one.thing) } : interior.wears(one.thing));
+        interior.dress(one, leaf ? { state: true, goods: goodsIn(one.thing, player) } : interior.wears(one.thing));
       }
     },
     move(t, dt) {

@@ -17,7 +17,7 @@ import { atDoor, atHome, atPerson, atPlot, atSeat } from './offers.js';
 import { onFoot } from './onfoot.js';
 import { boardPanel, housesPanel, plotPanel, readNotice, swapPanel } from './panels.js';
 import { Reaper } from './reaping.js';
-import { content, store } from './store.js';
+import { content, ME, store } from './store.js';
 import { local, outward } from './terrain.js';
 import { Walk } from './walk.js';
 import { because, count, text } from './words.js';
@@ -280,7 +280,7 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
     jobs,
     outside: true,
     *things() {
-      for (const [who, { ways }] of isle.doors) for (const way of ways) yield wayIn(who, way);
+      for (const [who, { ways }] of [...isle.doors, ...isle.friends]) for (const way of ways) yield wayIn(who, way);
       for (const way of isle.home?.ways ?? []) yield wayIn(null, way);
       for (const { who, x, z, along, leaves, plan } of folk.here.values())
         if (!leaves)
@@ -353,7 +353,7 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
     },
     /** Whoever points at a house wants to get to its door. */
     hit(p) {
-      for (const [who, home] of [...isle.doors, ...(isle.home ? [['me', isle.home]] : [])]) {
+      for (const [who, home] of [...isle.doors, ...isle.friends, ...(isle.home ? [[ME, isle.home]] : [])]) {
         const [lx, lz] = [p.x - home.at.x, p.z - home.at.z];
         if (
           p.y > home.at.y + home.top ||
@@ -363,7 +363,7 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
         const [way] = [...home.ways].sort(
           (a, b) => Math.hypot(a.at.x - p.x, a.at.z - p.z) - Math.hypot(b.at.x - p.x, b.at.z - p.z),
         );
-        return way ? wayIn(who === 'me' ? null : who, way) : { x: home.door.at.x, z: home.door.at.z, stop: 0.4 };
+        return way ? wayIn(who === ME ? null : who, way) : { x: home.door.at.x, z: home.door.at.z, stop: 0.4 };
       }
       return own.hit?.(p) ?? null;
     },

@@ -914,7 +914,7 @@ export function builder(game) {
       eye.clear = null;
       const { home, isle } = site;
       home.near.bare = false;
-      for (const [, other] of isle.doors) other.group.visible = true;
+      for (const other of isle.houses) other.group.visible = true;
       if (home.text !== store.me.house || home.near.plan !== home.plan) restore();
       if (id === 'indoors') return;
       home.open = false;
@@ -1024,7 +1024,8 @@ export function builder(game) {
       // A neighbour's house between the camera and the building site steps out of the way.
       const [ax, az] = [home.at.x - position.x, home.at.z - position.z];
       const far = Math.hypot(ax, az) || 1;
-      for (const [, other] of isle.doors) {
+      for (const other of isle.houses) {
+        if (other === home) continue;
         const [bx, bz] = [other.at.x - position.x, other.at.z - position.z];
         const along = (bx * ax + bz * az) / far;
         other.group.visible = along > far - 6 || Math.abs(bx * az - bz * ax) / far > 8;

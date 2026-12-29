@@ -22,6 +22,8 @@ export function noises(sound) {
     stairs: (up) => [0, 0.21, 0.42, 0.63, 0.84, 1.05].forEach((at, n) => thud(190 + (up ? n : 5 - n) * 14, at)),
     crate: () => [0, 0.09].forEach((at, n) => thud(n ? 165 : 240, at)),
     knock: () => [0, 0.16, 0.32].forEach((at) => thud(230, at)),
+    /** Hello over there. */
+    hail: () => run([523, 784], 0.1, { seconds: 0.12, level: 0.05 }),
     build() {
       [0, 0.12, 0.24].forEach((at) => thud(210, at));
       run([392, 523, 659], 0.07, { at: 0.36 });

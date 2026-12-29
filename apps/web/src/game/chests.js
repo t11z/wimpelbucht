@@ -36,9 +36,10 @@ const LEADS = {
 };
 
 /** What belongs to a piece of furniture in the own house. */
-export const usedAt = (thing) => store.me.used[rules.addressOf(thing)] ?? {};
+export const usedAt = (thing, { used } = store.me) => used[rules.addressOf(thing)] ?? {};
 /** The goods in it, as [place, good]. */
-export const goodsIn = (thing) => Object.entries(usedAt(thing).holds ?? {}).map(([n, { good }]) => [Number(n), good]);
+export const goodsIn = (thing, player = store.me) =>
+  Object.entries(usedAt(thing, player).holds ?? {}).map(([n, { good }]) => [Number(n), good]);
 
 /** One place in it, with what lies there. */
 function placed(n, one, single) {

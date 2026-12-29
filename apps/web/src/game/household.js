@@ -3,6 +3,7 @@
  * has lost its server. Whoever plays alone has none of this.
  */
 import { leave, opened } from '../door/opened.js';
+import { Others } from './others.js';
 import { ME, store } from './store.js';
 import { because, join } from './words.js';
 
@@ -21,8 +22,11 @@ export class Household {
   /** Lies in bed and waits for the others: { day, look, end }. */
   vigil = null;
 
+  /** Whoever else plays, as far as one can see them. In the bay to look around in one is alone. */
+  others = null;
+
   /** again: goes to wherever one is now, after the world has changed behind one's back. */
-  constructor(game, { again }) {
+  constructor(game, { again, chapters }) {
     const { link } = opened;
     Object.assign(this, { game, link, again, lot: store.me.lot });
     this.sheet = document.createElement('section');
@@ -35,6 +39,7 @@ export class Household {
     setInterval(() => this.watch(), 1000);
     // Nobody in the own bay has to wait for somebody who looks around in another one.
     if (store.probing) this.go(true);
+    else this.others = new Others(game, { link, chapters });
   }
 
   /* ---------------------------------------------------------------- who is there */
@@ -192,7 +197,11 @@ export class Household {
 
   /* ---------------------------------------------------------------- every picture */
 
-  move() {
+  things() {
+    return this.others?.things() ?? [];
+  }
+  move(t, dt) {
+    this.others?.move(t, dt);
     if (this.vigil || !store.link) return;
     const { asleep, resting } = store.me;
     // Whoever is up and about is not in bed any more, whatever has become of the last evening.

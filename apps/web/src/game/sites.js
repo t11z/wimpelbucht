@@ -45,14 +45,14 @@ const JETTY = {
   },
 };
 
-/** solid: everything of the bay one bumps into, and stones: what lies on the meadows. garden: its beds are a little higher than the ground, and it has a fence. */
-export function bayTerrain(solid, garden, stones) {
+/** solid: everything of the bay one bumps into, and stones: what lies on the meadows. gardens: their beds are a little higher than the ground, and they have fences. */
+export function bayTerrain(solid, gardens, stones) {
   const terrain = new Terrain({
-    height: (x, z) => heightAt(x, z) + garden.raised(x, z),
+    height: (x, z) => heightAt(x, z) + gardens.raised(x, z),
     inside: fromShore,
     decks: [JETTY],
   });
-  terrain.put('garden', garden.solid);
+  terrain.put('garden', gardens.solid);
   terrain.put('stones', stones);
   terrain.put('bay', {
     circles: [...solid.circles, { x: DECK.x, z: DECK.z, r: DECK.r - 0.1 }, { x: BENCH.x, z: BENCH.z, r: 0.5 }],

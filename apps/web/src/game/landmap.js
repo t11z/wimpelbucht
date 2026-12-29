@@ -11,6 +11,7 @@ import { ware } from './pictures.js';
 import { arrow, face, PAPER } from './plat.js';
 import { store } from './store.js';
 import { callOf, deepest } from './where.js';
+import { nameOf } from './words.js';
 
 const TAU = Math.PI * 2;
 /** So long the sheet has to lie still before it is painted sharply again, in seconds. */
@@ -182,7 +183,7 @@ export class LandMap extends Tabletop {
     this.#hits = [];
     /** What is taken already, so that no word lies on something else. */
     const taken = [];
-    const { aim, found, from, ground, idea, target } = guide;
+    const { aim, found, from, idea, target } = guide;
 
     // What some of them have written on it. Whatever would be too small to read is left out.
     for (const { by, x, z, size, turn, lines } of plat.notes) {
@@ -214,9 +215,9 @@ export class LandMap extends Tabletop {
     const [mx, my] = this.page(from);
     taken.push([mx - 13, my - 13, mx + 13, my + 13]);
 
-    // People, wherever they are at the moment. Whoever is at home is not to be seen.
-    for (const { who, x, z, leaves } of ground.folk.here.values()) {
-      if (leaves || aim?.who === who) continue;
+    // People, wherever they are at the moment. A resident who is at home is not to be seen.
+    for (const { who, x, z, plays } of guide.people) {
+      if (aim?.who === who) continue;
       const [px, py] = this.page({ x, z });
       const size = clamp(20 + k * 1.6, 25, 38);
       // Two who stand together step aside a little.
@@ -234,6 +235,10 @@ export class LandMap extends Tabletop {
       const box = [px + dx - size / 2, py - size / 2, px + dx + size / 2, py + size / 2];
       taken.push(box);
       this.#hits.push({ box, aim: { who } });
+      if (!plays) continue;
+      const below = [px + dx, py + size / 2 + 8];
+      write(nameOf(who), ...below, 13.5, INK, { halo: 4.5, weight: 800 });
+      taken.push([below[0] - 26, below[1] - 8, below[0] + 26, below[1] + 8]);
     }
     if (last)
       for (const spot of last.spots)

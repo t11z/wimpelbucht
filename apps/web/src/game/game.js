@@ -34,6 +34,7 @@ import { curating } from './curating.js';
 import { designer } from './designing.js';
 import { Garden } from './garden.js';
 import { gardening } from './gardening.js';
+import { Gardens } from './gardens.js';
 import { guests } from './guests.js';
 import { Guide } from './guide.js';
 import { Hand } from './hand.js';
@@ -518,7 +519,7 @@ export function tick(dt, blind = false) {
   game.splash.move(clock);
   eye.move(dt);
   game.guide.move(dt, blind);
-  game.household?.move(dt);
+  game.household?.move(clock, dt);
   chapter?.paint?.();
   talk.place();
   game.pointer.move();
@@ -549,7 +550,9 @@ async function setUp() {
   const garden = new Garden(game, { parent: game.shore.land });
   garden.refresh(true);
   const spots = bayPlaces(game.shore, garden);
-  const terrain = bayTerrain(game.shore.solid, garden, spots.solid);
+  const gardens = new Gardens(game, { parent: game.shore.land, own: garden });
+  const terrain = bayTerrain(game.shore.solid, gardens, spots.solid);
+  gardens.terrain = terrain;
   const drawn = {
     bolle: figures.bolle,
     pixel: figures.pixel,
@@ -613,6 +616,7 @@ async function setUp() {
   const here = () => chapters.bay;
   const own = together(
     gardening(game, garden, here),
+    gardens,
     curating(game, game.shore.gallery, here),
     guests(game, { island: BAY.id, parent: game.shore.land, places: spots.places, chapter: here }),
     living(game, here),
@@ -670,7 +674,7 @@ setUp()
     window.claude?.hot?.snapshot?.(() => ({ spiel: store.snapshot() }));
     game.hud.stars();
     game.weather.look({ now: true });
-    if (opened.link) game.household = new Household(game, { again: () => go(whereNow(), { fresh: true }) });
+    if (opened.link) game.household = new Household(game, { chapters, again: () => go(whereNow(), { fresh: true }) });
     go(whereNow());
     eye.jump();
     // For the checks: the page can be driven step by step.

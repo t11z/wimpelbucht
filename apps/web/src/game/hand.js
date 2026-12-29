@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { ease } from '../actors.js';
 import { Doings } from './doings.js';
-import { held, WAYS } from './held.js';
+import { held, holdAt, WAYS } from './held.js';
 import { sign, ware } from './pictures.js';
 import { store } from './store.js';
 import { usesOf } from './uses.js';
@@ -268,7 +268,7 @@ export class Hand {
     this.owns = true;
     you.arms[0] = this.there > 0.3 ? left : null;
     you.arms[1] = this.there > 0.3 ? right : null;
-    const at = this.seat(how);
+    const at = holdAt(you, { ...model, how });
     const { lift } = this;
     lift.k += ((lift.at ? 1 : 0) - lift.k) * ease(lift.at ? 14 : 9, dt);
     if (lift.at) lift.last = lift.at();
@@ -282,19 +282,6 @@ export class Hand {
     root.scale.setScalar(s);
     root.scale.y *= this.squash;
   }
-  /** Where it is while one only carries it. */
-  seat(how) {
-    const { you, model } = this;
-    if (how === 'head') return this.head;
-    if (how === 'hug') {
-      const at = you.palm().lerp(you.palm(true), 0.5);
-      const { x, z } = this.from(0, 0, 0.2 + model.deep * 0.5);
-      // What is flat lies on the hands, or one would not see it behind them.
-      return at.set(x, at.y - model.high * 0.42 + 0.11 * clamp(1 - model.high / 0.26), z);
-    }
-    return you.palm();
-  }
-
   /* ---------------------------------------------------------------- the button in the corner */
 
   paint(free) {

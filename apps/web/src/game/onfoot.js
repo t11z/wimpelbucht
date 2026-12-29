@@ -75,6 +75,11 @@ export function onFoot(game, place) {
   let panel = null;
   /** The card is drawn again when the world has changed. */
   let stale = true;
+  /** What the mouse points at right now. */
+  let aimed = null;
+
+  /** All one can address here, and whoever else of the household is around. */
+  const things = () => [...place.things(), ...(game.household?.things() ?? [])];
 
   /** All that is at hand here, the most important first. */
   function look(x, z, all) {
@@ -98,7 +103,7 @@ export function onFoot(game, place) {
     return p.y > floor - 0.1 && p.y < floor + body.tall;
   }
   /** What somebody means who points there: { thing, p }, or a place on the ground. */
-  function under(x, y, all = [...place.things()]) {
+  function under(x, y, all = things()) {
     const solid = all.filter((one) => !one.flat);
     let at = null;
     const hit = place.walk.point(x, y, (p) => {
@@ -152,11 +157,12 @@ export function onFoot(game, place) {
   function offer(dt) {
     const { walk } = place;
     const free = !busy && !place.carried && !walk.away && !place.jobs?.on;
-    const all = free ? [...place.things()] : [];
+    const all = free ? things() : [];
     const near = free ? look(walk.at.x, walk.at.z, all) : [];
     [here = null] = near;
     still = walk.speed < 0.4 ? still + dt : 0;
     const meant = free ? pointed(dt, all) : null;
+    aimed = meant;
     canvas.style.cursor = meant ? 'pointer' : '';
     tag.hush = Math.max(0, tag.hush - dt);
     if (stale) looked.clear();
@@ -206,7 +212,7 @@ export function onFoot(game, place) {
     if (far() > stop + 0.12 && !(await walk.to(one.x, one.z, stop)) && far() > (one.r ?? 1.5)) return;
     if (mine !== errand || busy || only) return;
     // It may have changed on the way there.
-    const now = [...place.things()].find(({ id }) => id === one.id) ?? one;
+    const now = things().find(({ id }) => id === one.id) ?? one;
     const ways = now.offer?.() ?? {};
     // What happens in passing may have happened by now, and then nothing else is meant.
     if (one.passes && way && !ways.buttons?.some((button) => button.act === way)) return;
@@ -534,6 +540,7 @@ export function onFoot(game, place) {
     },
     day: () => (panel?.make === dayPanel ? shut() : open(dayPanel)),
     shut,
+    wave: (who) => game.household.others.wave(who),
     talk: converse,
     gift: choose,
     give,
@@ -595,9 +602,13 @@ export function onFoot(game, place) {
       stale = true;
     },
     /** All that can be done here, for whoever looks for the way. */
-    things: () => [...place.things()],
+    things,
     get here() {
       return here;
+    },
+    /** What the mouse points at. */
+    get aimed() {
+      return aimed;
     },
     /** Begins anew, after somebody has come here. */
     begin() {

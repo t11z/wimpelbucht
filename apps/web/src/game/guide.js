@@ -79,6 +79,12 @@ export class Guide {
     const { isle } = this.ground;
     return this.#last?.isle === isle.id ? this.#last : (isle.home?.door.at ?? SITES[isle.id]?.berth ?? { x: 0, z: 0 });
   }
+  /** Everybody who can be found on the island right now: { who, x, z, plays }. plays: one of the household, indoors as well. */
+  get people() {
+    const { game, ground } = this;
+    const out = [...ground.folk.here.values()].filter(({ leaves }) => !leaves);
+    return [...out, ...(game.household?.others?.ashore(ground.isle.id) ?? [])];
+  }
   get place() {
     const { ground } = this;
     return { isle: ground.isle, things: ground.things(), from: this.from };
@@ -182,7 +188,7 @@ export class Guide {
     }
     this.idea = null;
     if (!aim.good) {
-      const out = aim.who && ground.folk.here.get(aim.who);
+      const out = aim.who && this.people.find(({ who }) => who === aim.who);
       if (aim.who) this.target = out ? { x: out.x, z: out.z, stop: 1.5, who: aim.who, name: nameOf(aim.who) } : null;
       else if (aim.id) this.target = this.#stand(aim.id) ?? null;
       else this.target = { stop: 0.2, ...aim };
@@ -296,7 +302,7 @@ export class Guide {
       eye,
       actors: { you },
     } = this.game;
-    const { folk, isle } = ground;
+    const { isle } = ground;
     const marks = [];
     const spots = this.aim?.good ? (deepest(this.found)?.spots ?? []) : [];
     if (target)
@@ -310,8 +316,8 @@ export class Guide {
             small: 9,
             icon: (ctx, size) => disc(ctx, 0, 0, size / 2, size / 2, '#FFD24A', INK, 1.4),
           });
-    for (const { who, x, z, leaves } of folk.here.values())
-      if (!leaves) marks.push({ id: who, x, z, stays: true, small: 19, icon: (ctx, size) => face(ctx, who, size) });
+    for (const { who, x, z } of this.people)
+      marks.push({ id: who, x, z, stays: true, small: 19, icon: (ctx, size) => face(ctx, who, size) });
     // The way home is always there, in the north it is the boat.
     if (isle.home) marks.push({ id: 'home', x: isle.home.door.at.x, z: isle.home.door.at.z });
     else if (!(target ?? idea)?.boat)

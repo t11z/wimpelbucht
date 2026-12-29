@@ -1,13 +1,13 @@
 /* The own pennant as cloth: a sign and two colours. */
 import { bigPennant } from '../bay.js';
 import { deep } from '../dye.js';
-import { EMBLEMS } from './signs.js';
+import { layersOf } from './signs.js';
 
 /** The pennant as cloth, 1.2 metres wide. It hangs from its upper edge. Some light comes through. */
 export function pennantOf({ sign, a, b }) {
   return bigPennant(
     (ctx, w) => {
-      const [, [main, holes]] = EMBLEMS[sign];
+      const [main, holes] = layersOf(sign);
       const size = w * 0.52;
       ctx.translate((w - size) / 2, w * 0.15);
       ctx.scale(size / 100, size / 100);

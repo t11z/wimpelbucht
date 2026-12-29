@@ -1385,7 +1385,35 @@ button.leaf.is-sheet.is-asked {
   margin-top: 8px;
 }
 
+/* ------------------------------------------------------------------ the others of the household */
+.friends {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.friend {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 4px 12px 5px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 92%);
+  box-shadow: 0 3px 0 rgb(30 36 82 / 16%);
+  font: 800 17px / 1.1 var(--display);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.friend.is-on {
+  opacity: 1;
+}
+
 /* ------------------------------------------------------------------ the night */
+.night .plain-button {
+  color: var(--ink);
+}
 .night {
   position: fixed;
   inset: 0;

@@ -282,6 +282,21 @@ export function wayOf(id) {
   return ['palm', 0.28];
 }
 /** One of them, with the place where the hand is at its origin. high, wide: how large it has become. middle: how far up its middle is. */
+/** Where one holds it as long as one only carries it. */
+export function holdAt(actor, { how, deep, high }) {
+  const { at, turn, twist, rise, figure } = actor;
+  if (how === 'head') return V(at.x, at.y + rise + figure.height + 0.02, at.z);
+  if (how !== 'hug') return actor.palm();
+  const mid = actor.palm().lerp(actor.palm(true), 0.5);
+  const front = 0.2 + deep * 0.5;
+  // What is flat lies on the hands, or one would not see it behind them.
+  return mid.set(
+    at.x + front * Math.sin(turn + twist),
+    mid.y - high * 0.42 + 0.11 * Math.min(1, Math.max(0, 1 - high / 0.26)),
+    at.z + front * Math.cos(turn + twist),
+  );
+}
+
 export function held(id) {
   const [how, size, { r = [0, 0, 0], grip = how === 'hang' ? 0.98 : 0 } = {}] = wayOf(id);
   const make = one[id] ?? (id.includes('-') ? (kit) => picked(kit, ...id.split('-')) : null);

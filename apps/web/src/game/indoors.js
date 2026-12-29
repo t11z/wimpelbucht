@@ -4,7 +4,8 @@
  */
 import * as rules from '@wimpelbucht/rules/play';
 import { towards } from '../actors.js';
-import { H, spot } from '../house/shape.js';
+import { field } from '../house/plan.js';
+import { H, R, spot } from '../house/shape.js';
 import { cooking } from './cooking.js';
 import { dressOwn, furniture } from './furniture.js';
 import { Interior } from './interior.js';
@@ -12,9 +13,10 @@ import { atPerson, atSleeper } from './offers.js';
 import { onFoot } from './onfoot.js';
 import { Presents } from './presents.js';
 import { asleep } from './slumber.js';
-import { content, store } from './store.js';
+import { content, ME, store } from './store.js';
 import { exitsOf, Storey, stairsOf } from './storey.js';
 import { Walk } from './walk.js';
+import { nameOf } from './words.js';
 
 /** How the steps of a staircase run: from here, once around, in degrees. See stairParts in haus/build.js. */
 const STEPS = [13, 334];
@@ -194,10 +196,15 @@ export function indoors(game) {
       yield* things.things();
     },
     refresh() {
-      const { isle, folk, home, host } = here;
+      const { who, isle, folk, home, host } = here;
       isle.refresh();
       folk.refresh();
-      if (isOwn() && home.plan !== here.interior.plan) furnish();
+      if (isle.homeOf(who) !== home) {
+        // Whoever lived here has moved away, and has taken the house along.
+        game.wait(0).then(() => game.go(store.me.at, { fresh: true }));
+        return;
+      }
+      if (!content.cast[who] && home.plan !== here.interior.plan) rebuilt();
       here.presents?.show(gifts());
       things.refresh();
       if (host) host.actor.figure.root.visible = true;
@@ -333,18 +340,35 @@ export function indoors(game) {
     here.interior.show(home.plan, { still });
   }
 
+  /** The house is another one now. Whoever is a guest while somebody rebuilds it stays, as long as there is still a floor. */
+  function rebuilt() {
+    furnish(false);
+    if (isOwn()) return;
+    const { home, level } = here;
+    const [i, k] = [home.inHouse(walk.at).x, home.inHouse(walk.at).z].map((v) => Math.round(v / R) + 1);
+    if ((home.plan.high[field(i, k)] ?? 0) <= level) {
+      game.hint(`${nameOf(here.who)} baut gerade um.`, 5);
+      game.wait(0).then(() => game.go(store.me.at, { fresh: true }));
+      return;
+    }
+    turnTo(level);
+    if (!walk.chair && !walk.away && !climb)
+      walk.put(...Object.values(walk.terrain.settle({ x: walk.at.x, z: walk.at.z })));
+  }
+
   const chapter = onFoot(game, place);
   Object.defineProperties(chapter, { level: { get: () => here.level }, house: { get: () => here } });
   return Object.assign(chapter, {
     /** who: whose house, one's own without. way: the door one comes through. at: { x, z, level } if one has been inside already. */
     enter({ who = null, isle, folk, way = null, at = null }) {
-      const home = who ? isle.doors.find(([one]) => one === who)[1] : isle.home;
+      const home = isle.homeOf(who);
+      const lives = Boolean(content.cast[who]);
       home.detail();
       home.inside ??= new Interior(home.group);
-      if (!who) dressOwn(home.inside);
+      if (!lives) dressOwn(home.inside, who ?? ME);
       here = { who, isle, folk, home, level: 0, interior: home.inside };
       furnish();
-      here.presents = who ? (home.presents ??= new Presents(home)) : null;
+      here.presents = lives ? (home.presents ??= new Presents(home)) : null;
       here.presents?.show(gifts(), { still: true });
       turnTo(at?.level ?? 0);
       const door = here.exits.find(({ key }) => key === (way ?? home.door.key)) ?? here.exits[0];
@@ -356,7 +380,7 @@ export function indoors(game) {
       if (!at) walk.angle.yaw = game.eye.now.yaw;
       walk.slow = 1;
       // Whoever was still on the way home has just come in.
-      if (who) folk.drop(who);
+      if (lives) folk.drop(who);
       here.host = receive();
       document.body.classList.toggle('is-own', !who);
       chapter.begin();

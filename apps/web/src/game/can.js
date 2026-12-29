@@ -111,6 +111,13 @@ function shape(kit) {
   }
 }
 
+/** One of them, with the hand at its origin. */
+export function canMade() {
+  const kit = new Kit();
+  shape(kit);
+  return kit.mesh([0, GRIP, 0]);
+}
+
 export class Can {
   /** How much of it is there, from 0 to 1, and for how many seconds more. */
   there = 0;
@@ -147,9 +154,7 @@ export class Can {
   take() {
     this.held = true;
     if (!this.made) {
-      const kit = new Kit();
-      shape(kit);
-      this.made = kit.mesh([0, GRIP, 0]);
+      this.made = canMade();
       this.root.add(this.made);
     }
     if (!this.left) {

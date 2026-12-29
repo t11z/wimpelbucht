@@ -403,7 +403,7 @@ export function designer(game) {
     const { isle, yard } = site;
     const eyeAt = stage.camera.position;
     const goal = { x: x + yard.at[0], y: yard.ground(x, z) + 0.4, z: z + yard.at[1] };
-    for (const home of [...isle.doors.values(), ...(isle.home ? [isle.home] : [])]) {
+    for (const home of isle.houses) {
       if (Math.hypot(home.at.x - goal.x, home.at.z - goal.z) > 16) continue;
       for (let k = 0.02; k < 0.7; k += 0.02) {
         const [px, py, pz] = ['x', 'y', 'z'].map((n) => goal[n] + (eyeAt[n] - goal[n]) * k);

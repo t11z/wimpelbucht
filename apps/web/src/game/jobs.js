@@ -418,14 +418,19 @@ export class Jobs {
   made = new Map();
   shown = [];
 
-  constructor(game, { walk, flurry }) {
-    Object.assign(this, { game, walk, flurry });
+  /** actor: whoever works there, if it is not the own child. noise: what one hears of it. */
+  constructor(game, { walk, flurry, actor = null, noise = null }) {
+    Object.assign(this, { game, walk, flurry, actor, sounds: noise });
+  }
+  /** Is this something one does with one's hands? */
+  static knows(way) {
+    return Object.hasOwn(WAYS, way ?? '');
   }
   get on() {
     return Boolean(this.job);
   }
   get you() {
-    return this.game.actors.you;
+    return this.actor ?? this.game.actors.you;
   }
   /** One of the tools, as a picture that can stand anywhere. */
   tool(id) {
@@ -448,7 +453,7 @@ export class Jobs {
   begin(way, { at, stand = null, ...more }, done = null) {
     this.finish();
     const { walk } = this;
-    const job = { about: WAYS[way], at, more, done, s: null, n: 0, hits: 0 };
+    const job = { way, about: WAYS[way], at, more, done, s: null, n: 0, hits: 0 };
     walk.stop();
     this.job = job;
     if (!stand || Math.hypot(stand.x - walk.at.x, stand.z - walk.at.z) < 0.16) {
@@ -518,7 +523,7 @@ export class Jobs {
     return this.you.palm(left);
   }
   get noise() {
-    return this.game.noise;
+    return this.sounds ?? this.game.noise;
   }
 
   move(dt) {
