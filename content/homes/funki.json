@@ -3,6 +3,12 @@
   "house": "AIASB.AAAHBAADCAABDAAEHAAAGAAAIAAAFAABKAFALAFDKAOELAOB.FESOEEEAIEQZCEKAANECKNgTHNde",
   "loves": ["umbrella", "meltwater", "doughnut"],
   "flower": "red",
+  "habits": [
+    { "id": "brave", "when": ["day"] },
+    { "id": "fly", "when": ["day"] },
+    { "id": "snow", "when": ["day"], "weathers": ["snow"] },
+    { "id": "fire", "when": ["evening"] }
+  ],
   "talks": {
     "inside": {
       "dark": {
@@ -108,6 +114,11 @@
     "de": {
       "out": "BIN DRAUSSEN! (Das war gebrüllt.)",
       "away": "Bin heute was Mutiges machen. Was genau, trau ich mich nicht zu schreiben.",
+      "habits": {
+        "fly": "ÜBE FLIEGEN! Rekord: eine halbe Sekunde. Es hat sich angefühlt wie eine ganze.",
+        "snow": "BAUE EINEN SCHNEEDRACHEN! Diesmal halte ich beim Loben die Luft an.",
+        "fire": "BIN AM FEUER! Ich habe es angemacht. Eigentlich musste ich nur niesen."
+      },
       "loved": {
         "umbrella": "Ein Schirm! Damit springe ich von der DRITTEN Stufe! … Irgendwann!",
         "meltwater": "Löschwasser! Für die Vorhänge! Also für die nächsten Vorhänge!",

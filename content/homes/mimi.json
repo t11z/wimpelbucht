@@ -2,6 +2,7 @@
   "id": "mimi",
   "loves": ["blanket", "reed", "rosehip"],
   "flower": "pink",
+  "habits": [{ "id": "listen", "when": ["day"] }, { "id": "fire", "when": ["evening"] }],
   "talks": {
     "inside": {
       "silence": {
@@ -77,6 +78,9 @@
     "de": {
       "out": "Ähm … ich bin draußen. Gar nicht weit. Man hört mich nur so schlecht.",
       "away": "Bin bis morgen weg. Falls du geklopft hast: Ich habe es bestimmt gehört.",
+      "habits": {
+        "fire": "Ich sitze am Feuer, ganz außen. Ähm … von da hört man es am besten knistern."
+      },
       "loved": {
         "blanket": "Oh … so weich. Darauf hört man sich nicht einmal hinsetzen.",
         "reed": "Schilf … Wenn man es hinstellt, flüstert es noch eine Weile weiter.",

@@ -111,11 +111,14 @@ describe('the weather', () => {
     expect(rich).toBe((plain ?? 0) * 2);
   });
 
-  it('sends everybody under their roof when it rains', () => {
+  it('sends everybody under their roof when it rains, all but those who have waited for it', () => {
     const table = new Table(['mia'], weather('rain'));
     for (let day = 0; day < 20; day += 1) {
-      for (const { id, house } of Object.values(content.homes))
-        if (house) expect(whereabouts(table.content, table.world, id)?.place).not.toBe('outside');
+      for (const { id, house, habits } of Object.values(content.homes)) {
+        const { place, habit } = whereabouts(table.content, table.world, id) ?? {};
+        const rain = habits.find(({ weathers }) => weathers?.includes('rain'))?.id;
+        if (house && place !== 'away') expect([place, habit]).toEqual(rain ? ['outside', rain] : ['inside', null]);
+      }
       table.sleep();
     }
   });

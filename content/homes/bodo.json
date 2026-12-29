@@ -3,6 +3,12 @@
   "house": "AJEk9r.AAAIBAACCAAHHAAAGAAFIAAFFAACDAICKAFHKAEHKAOGLAEB.HHLeHHXcBEVGEEBEFDAGFDCGHDMOBDUDANUcKNgT",
   "loves": ["plank", "box", "rhubarbcake"],
   "flower": "white",
+  "habits": [
+    { "id": "wood", "when": ["day"] },
+    { "id": "measure", "when": ["day"] },
+    { "id": "shovel", "when": ["day"], "weathers": ["snow"] },
+    { "id": "fire", "when": ["evening"] }
+  ],
   "talks": {
     "inside": {
       "step": {
@@ -110,6 +116,11 @@
     "de": {
       "out": "Bin draußen beim Holz. Die Tür klemmt. Das ist Schritt vier.",
       "away": "Bin einen Damm angucken. Nur angucken. Bis morgen.",
+      "habits": {
+        "measure": "Messe die Bauplätze nach. Sie sind noch alle da. Das war Schritt eins.",
+        "shovel": "Schippe Schnee. Schritt eins ist fertig. Leider schneit es gerade auf Schritt eins.",
+        "fire": "Bin am Feuer. Das Holz daneben ist kein Brennholz. Das ist ein Entwurf."
+      },
       "loved": {
         "plank": "Ein Brett! Gerade, trocken und ohne eigene Meinung. So eins findet man selten.",
         "box": "Eine Kiste in einer Kiste. Das nenne ich Innenausbau.",

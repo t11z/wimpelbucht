@@ -3,6 +3,12 @@
   "house": "AMA10E.AAAEBAAACAACDAADHAACGAADIAACFAADKAFCLAFEKAOFKAXELAXB.FEEGBEPBCEUDNNDGNNEGNNFGHNRaMWReKWEDHWiR",
   "loves": ["glass", "bottle", "berrytart"],
   "flower": "green",
+  "habits": [
+    { "id": "stroll", "when": ["day"] },
+    { "id": "waves", "when": ["day"] },
+    { "id": "lamps", "when": ["evening"] },
+    { "id": "fire", "when": ["evening"] }
+  ],
   "talks": {
     "inside": {
       "guest": {
@@ -118,6 +124,11 @@
     "de": {
       "out": "Ich bin draußen. Entfernung zur Tür: zwischen 1 und 90 Metern.",
       "away": "Abwesend. Rückkehr: morgen. Bitte in der Zwischenzeit nicht umfallen. Gemeint ist das Haus.",
+      "habits": {
+        "waves": "Zähle am Steg die Wellen. Bitte nicht dazwischenreden, sonst fange ich wieder bei 1 an.",
+        "lamps": "Prüfe die Laternen. Alle an. Prüfe sie noch einmal. Es gibt keinen Grund, es ist nur schön.",
+        "fire": "Bin am Feuer. Bolle sagt, es ist gemütlich. Ich suche noch die Stelle, an der man das misst."
+      },
       "loved": {
         "glass": "Eine Scheibe. Fast unsichtbar. Ich habe sie trotzdem gezählt. Ergebnis: 1.",
         "bottle": "Vorne steht „Bitte wenden“. Hinten auch. Ich fange sofort an. Warte bitte nicht auf mich.",

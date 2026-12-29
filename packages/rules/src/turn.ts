@@ -11,7 +11,7 @@ import type { Phase } from './year.ts';
 export const REASONS = [
   'unknown', 'asleep', 'at-sea', 'on-land', 'elsewhere', 'not-yours', 'taken', 'empty', 'picked', 'climate', 'season',
   'missing', 'no-room', 'enough', 'ripe', 'unripe', 'wet', 'fed', 'no-house', 'wish', 'housed', 'stars', 'owned',
-  'not-yet', 'over', 'broken-off', 'nothing-lived', 'hoisted', 'away', 'colour', 'shown',
+  'not-yet', 'over', 'broken-off', 'nothing-lived', 'hoisted', 'away', 'sleeps', 'colour', 'shown',
 ] as const;
 export type Reason = (typeof REASONS)[number];
 

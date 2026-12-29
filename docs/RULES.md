@@ -93,7 +93,11 @@ A house is saved and passed on as a short text such as `AEAd.AAAEBAABCAAHDAABHAA
 
 ## The people
 
-Everybody has a home of their own, on the island where they live, and it can be visited. On most days somebody is in or somewhere about, now and then they are gone until the next morning and leave a note on the door. Where they are follows from the day, so everybody in the household finds them in the same place.
+Everybody has a home of their own, on the island where they live, and it can be visited. Everybody has habits too: things they do out of doors, each at its time of day and some only in one season or one kind of weather. Bolle takes bread from door to door, Funki practises being brave, and Fluffi has been waiting for the rain. Where they are follows from the day and the hour, so everybody in the household finds them in the same place.
+
+- Whoever is in by day is out in the evening, so on a dry day everybody who is there can be met at home and out of doors. On about one day in seven somebody is gone until the next morning. The note on the door says what they are up to.
+- Rain keeps everybody inside, all but those who like it.
+- At night they sleep. A sleeper cannot be talked to, but no door is ever locked and a present can be left on the shelf. Hugo is a hamster and has no use for the night, so he is out collecting.
 
 - There is one talk a day with each of them. In their house people talk about other things than on the beach, and nobody tells anything twice before everything else has been told. What happens in a quest is soon talked about on every island.
 - Each of them takes one present a day. It stands on their shelf from then on, next to the five before it. Something they love earns a star the first time.

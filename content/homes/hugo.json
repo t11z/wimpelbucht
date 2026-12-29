@@ -3,6 +3,13 @@
   "house": "AKAOYRS.AAACBAAECAAAHAABGAABIAABFAABKAEGKAFAKANDKAOF.FDAGFDCGFDMOHDYIHDgRBDNDFEAGHEXbAMADHMCGHMgVMMYOFNAGHNXZLNfQ",
   "loves": ["boot", "stone", "nutring"],
   "flower": "orange",
+  "habits": [
+    { "id": "collect", "when": ["day"] },
+    { "id": "nuts", "when": ["day"], "seasons": ["autumn"] },
+    { "id": "fire", "when": ["evening"] },
+    { "id": "night", "when": ["night"] }
+  ],
+  "nocturnal": true,
   "talks": {
     "inside": {
       "words": {
@@ -116,6 +123,11 @@
     "de": {
       "out": "Bin sammeln. Erstens am Strand, zweitens im Schilf. Drittens ist eine Überraschung.",
       "away": "Bin auf Tauschreise. Morgen zurück. Bitte nichts umsortieren. Auch nicht schöner.",
+      "habits": {
+        "nuts": "Sammle Nüsse für den Winter. Meine Backen sind voll, darum schreibe ich das hier auf.",
+        "fire": "Bin am Feuer und sammle Funken. Erstens gibt es viele. Zweitens ist mein Glas immer noch leer.",
+        "night": "Bin unterwegs. Hamster sind nachts wach. Erstens ist es ruhiger, zweitens funkeln die Sachen."
+      },
       "loved": {
         "boot": "Ein linker! Rechte habe ich elf. Jetzt kann endlich einer davon loslaufen.",
         "stone": "Ein Stein! Genau den hatte ich noch nicht. Ich hatte nur alle anderen.",

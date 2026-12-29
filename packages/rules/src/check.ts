@@ -302,6 +302,13 @@ function checkHome(home: HomeContent, content: Catalogue, tell: (problem: string
     tell(indoors ? 'says nothing in the house' : 'talks in a house and has none');
   if (!Object.keys(outside).length) tell('says nothing out of doors');
   for (const id of Object.keys(inside)) if (outside[id]) tell(`talk "${id}" is there twice`);
+  const { habits } = home;
+  // Whoever has a roof goes out only to do something, and nobody could hear what they say there.
+  if (indoors && !habits.some(({ when, seasons, weathers }) => when.includes('day') && !seasons && !weathers))
+    tell('has nothing to do out of doors on a common day');
+  if (home.nocturnal && !habits.some(({ when }) => when.includes('night'))) tell('has nothing to do at night');
+  for (const [n, { id }] of habits.entries())
+    if (habits.findIndex((habit) => habit.id === id) < n) tell(`habit "${id}" is there twice`);
   const talks = { ...inside, ...outside };
   const news = Object.values(quests).map(({ leaves }) => leaves);
   for (const [id, talk] of Object.entries(talks)) {
@@ -315,8 +322,9 @@ function checkHome(home: HomeContent, content: Catalogue, tell: (problem: string
   if (home.flower !== undefined && !content.garden.colours.some(({ id }) => id === home.flower))
     tell(`there is no colour "${home.flower}"`);
   for (const language of LANGUAGES) {
-    const { out, away, loved, lines } = home.texts[language];
+    const { out, away, habits: notes, loved, lines } = home.texts[language];
     if (indoors && !(out && away)) tell(`leaves no note on the door (${language})`);
+    for (const id of Object.keys(notes)) if (!habits.some((habit) => habit.id === id)) tell(`has no habit "${id}"`);
     for (const good of loves) if (!loved[good]) tell(`says nothing about "${good}" (${language})`);
     for (const good of Object.keys(loved)) if (!loves.includes(good)) tell(`does not love "${good}"`);
     checkTalks(talks, lines, cast, tell);

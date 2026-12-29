@@ -2,6 +2,7 @@
   "id": "theo",
   "loves": ["stone", "umbrella", "nutring"],
   "flower": "blue",
+  "habits": [{ "id": "beach", "when": ["day"] }, { "id": "fire", "when": ["evening"] }],
   "talks": {
     "inside": {
       "upstairs": {
@@ -77,6 +78,9 @@
     "de": {
       "out": "Bin auf dem Weg zum Strand. Noch eine ganze Weile in Sichtweite.",
       "away": "Bin verreist. Morgen zurück. Weit komme ich ja nicht.",
+      "habits": {
+        "fire": "Bin auf dem Weg zum Feuer. Falls es schon aus ist: Dann bin ich auf dem Rückweg."
+      },
       "loved": {
         "stone": "Den Stein kenne ich. Wir haben uns vor hundert Jahren schon einmal gesehen.",
         "umbrella": "Ein zweites Dach. Für den Weg nach Hause zum ersten.",

@@ -335,6 +335,16 @@ export const characterSchema = z.strictObject({
 });
 export type Character = z.infer<typeof characterSchema>;
 
+/** Something somebody does out of doors, and what it takes. */
+const habitSchema = z.strictObject({
+  id,
+  /** The times of day at which they do it. */
+  when: z.array(z.enum(PHASES)).min(1),
+  /** In these seasons and in this weather only. In the rain nobody is out who does not ask for it. */
+  seasons: z.array(z.enum(SEASONS)).min(1).optional(),
+  weathers: z.array(z.enum(WEATHERS)).min(1).optional(),
+});
+
 /** What it is like to come and see somebody. */
 export const homeSchema = z.strictObject({
   /** Whose home it is. */
@@ -348,6 +358,10 @@ export const homeSchema = z.strictObject({
   loves: z.array(id).min(1).max(4),
   /** The colour of flowers they love, whatever kind they are. */
   flower: id.optional(),
+  /** What they do out of doors. Whoever has a roof stays in as long as there is nothing to do. */
+  habits: z.array(habitSchema).max(12).default([]),
+  /** Up and about while everybody else is asleep. */
+  nocturnal: z.boolean().default(false),
   /** What they talk about in their house and what they talk about out of doors. */
   talks: z.strictObject({ inside: z.record(id, talkSchema).default({}), outside: z.record(id, talkSchema) }),
   texts: perLanguage(
@@ -355,6 +369,8 @@ export const homeSchema = z.strictObject({
       /** The note on the door while they are somewhere on the island, and while they are gone for the day. */
       out: bubble.optional(),
       away: bubble.optional(),
+      /** The note that belongs to a habit, by its id. Without one "out" has to do. */
+      habits: z.record(id, bubble).default({}),
       /** What they say to a present: a line for each they love, one for "flower", and one after the other for the rest. */
       loved: z.record(id, bubble),
       thanks: z.array(bubble).min(1).max(4),
@@ -365,6 +381,7 @@ export const homeSchema = z.strictObject({
   ),
 });
 export type HomeContent = z.infer<typeof homeSchema>;
+export type Habit = z.infer<typeof habitSchema>;
 
 /* ------------------------------------------------------------------ quests */
 

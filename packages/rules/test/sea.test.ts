@@ -93,7 +93,7 @@ describe('a voyage', () => {
   it('keeps whoever came along with the boat until it is home again', () => {
     const table = new Table(['mia', 'ben']);
     table.sail('norway', 'mia', 'pixel');
-    expect(whereabouts(content, table.world, 'pixel')).toEqual({ island: 'norway', plot: null, place: 'along' });
+    expect(whereabouts(content, table.world, 'pixel')).toMatchObject({ island: 'norway', plot: null, place: 'along' });
     expect(table.why({ do: 'greet', who: 'pixel', answers: [] })).toBe('away');
     expect(table.why({ do: 'sail', crew: 'bolle' })).toBe('away');
     expect(table.why({ do: 'sail', crew: 'pixel' }, 'ben')).toBe('away');

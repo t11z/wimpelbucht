@@ -2,6 +2,11 @@
   "id": "flora",
   "loves": ["bottle", "frostseed", "nut"],
   "flower": "black",
+  "habits": [
+    { "id": "watch", "when": ["day"] },
+    { "id": "fire", "when": ["evening"] },
+    { "id": "stars", "when": ["night"] }
+  ],
   "talks": {
     "outside": {
       "tent": {

@@ -3,6 +3,11 @@
   "house": "AGAyp.AAAABAAACAADHAABGAAEIAADJAABKAEAKAFFLAFDKANB.EEAAEECBFEEGBEOGHEXeDDSLNDEGKDDDAMDAOMTDGMSJ",
   "loves": ["coconut", "blanket", "rhubarb"],
   "flower": "yellow",
+  "habits": [
+    { "id": "oven", "when": ["day"] },
+    { "id": "rounds", "when": ["day"] },
+    { "id": "fire", "when": ["evening"] }
+  ],
   "talks": {
     "inside": {
       "dough": {
@@ -110,6 +115,10 @@
     "de": {
       "out": "Bin draußen am Ofen. Immer dem Geruch nach.",
       "away": "Bin Mehl holen. Bis morgen. Bitte nicht klopfen, der Teig schläft.",
+      "habits": {
+        "rounds": "Trage Brötchen aus. Es waren elf, jetzt sind es zehn. Das elfte war nicht ganz gerade.",
+        "fire": "Bin am Feuer, es gibt Stockbrot. Bitte nur das Brot essen. Das stand letztes Mal nicht dabei."
+      },
       "loved": {
         "coconut": "Eine Kokosnuss! Daraus mache ich Makronen. Da passt keine einzige Rosine hinein.",
         "blanket": "Eine Decke! Für den Teig. Er hat schon gefragt, wann mal jemand an ihn denkt.",
