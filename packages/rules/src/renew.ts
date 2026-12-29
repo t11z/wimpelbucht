@@ -1,6 +1,7 @@
 import type { Catalogue } from './catalogue.ts';
 import { tidied } from './outdoors.ts';
-import { type Island, newPlayer, newWorld, type World } from './world.ts';
+import { ROWS } from './schemas.ts';
+import { type Field, newPlayer, newWorld, type Plot, type World } from './world.ts';
 
 /**
  * A world that was saved a while ago gets everything that has come since: new islands, and new things to remember. If
@@ -22,15 +23,15 @@ export function renew(content: Catalogue, saved: World): World {
   };
   const islands = Object.entries(world.islands).map(([id, island]) => [
     id,
-    tidied(content, world, id, withHands(island)),
+    tidied(content, world, id, { ...island, plots: island.plots.map(withRows) }),
   ]);
   return { ...world, islands: Object.fromEntries(islands) };
 }
 
-/** Before hands were counted, one pair of them had looked after every field. */
-const withHands = (island: Island): Island => ({
-  ...island,
-  plots: island.plots.map((plot) =>
-    plot.use?.kind === 'field' ? { ...plot, use: { ...plot.use, tended: plot.use.tended ?? plot.use.grown } } : plot,
-  ),
-});
+/** Before hands were counted, one pair of them had looked after every field, and had watered all of it at once. */
+function withRows(plot: Plot): Plot {
+  if (plot.use?.kind !== 'field') return plot;
+  const { tended = plot.use.grown, wet } = plot.use as Omit<Field, 'wet'> & { wet: number[] | boolean };
+  const rows = Array.from({ length: wet === true ? ROWS : 0 }, (_, row) => row);
+  return { ...plot, use: { ...plot.use, tended, wet: typeof wet === 'boolean' ? rows : wet } };
+}

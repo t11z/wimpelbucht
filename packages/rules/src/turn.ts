@@ -2,7 +2,7 @@ import type { Catalogue } from './catalogue.ts';
 import type { Plan } from './house/plan.ts';
 import { unpack } from './house/share.ts';
 import type { Good, IslandContent } from './schemas.ts';
-import { amount, isEmpty, lacking, minus, plus, type Stock } from './stock.ts';
+import { amount, isEmpty, lacking, minus, plus, type Stock, sum } from './stock.ts';
 import type { Island, Player, Plot, World } from './world.ts';
 import type { Phase } from './year.ts';
 
@@ -12,7 +12,7 @@ export const REASONS = [
   'unknown', 'asleep', 'at-sea', 'on-land', 'elsewhere', 'not-yours', 'taken', 'empty', 'picked', 'climate', 'season',
   'missing', 'no-room', 'enough', 'ripe', 'unripe', 'wet', 'fed', 'no-house', 'wish', 'housed', 'stars', 'owned',
   'not-yet', 'over', 'broken-off', 'nothing-lived', 'hoisted', 'away', 'sleeps', 'colour', 'shown', 'way', 'ground',
-  'house', 'drawing', 'pennant', 'flower', 'stove', 'fire', 'full',
+  'house', 'drawing', 'pennant', 'flower', 'stove', 'fire', 'full', 'inedible',
 ] as const;
 export type Reason = (typeof REASONS)[number];
 
@@ -118,10 +118,13 @@ export function roomFor(hold: Stock, crates: number, good: Good, goods: Catalogu
   return Math.max(0, (crates - cratesOf(others, goods)) * good.crate - there);
 }
 
-/** Everything at hand: what lies on the island and what is in the hold. */
-export const reach = (turn: Turn): Stock => plus({ ...ashore(turn).island.store }, turn.player.hold);
+/** What somebody has in their hand, as a stock like any other. */
+export const inHand = ({ hand }: Player): Stock => (hand === null ? {} : { [hand]: 1 });
 
-/** Takes a price from the island first and then from the hold. */
+/** Everything at hand: what lies on the island, what is in the hold, and what they have in their hand. */
+export const reach = (turn: Turn): Stock => sum(ashore(turn).island.store, turn.player.hold, inHand(turn.player));
+
+/** Takes a price from the island first and then from the hold. The hand gives away what is nowhere else. */
 export function pay(turn: Turn, price: Stock): void {
   if (isEmpty(price)) return;
   const { store } = ashore(turn).island;
@@ -129,8 +132,10 @@ export function pay(turn: Turn, price: Stock): void {
   if (missing) throw new Refused('missing', missing);
   for (const [good, count] of Object.entries(price)) {
     const near = Math.min(count, amount(store, good));
+    const far = Math.min(count - near, amount(turn.player.hold, good));
     minus(store, { [good]: near });
-    minus(turn.player.hold, { [good]: count - near });
+    minus(turn.player.hold, { [good]: far });
+    if (near + far < count) turn.player.hand = null;
   }
   turn.news.push({ what: 'paid', goods: price });
 }

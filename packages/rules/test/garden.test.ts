@@ -9,6 +9,7 @@ import {
   parentsOf,
   plantOf,
   renew,
+  thirstyIn,
 } from '../src/index.ts';
 import { content, Table, weather } from './world.ts';
 
@@ -50,7 +51,7 @@ describe('a bed', () => {
       while (table.why({ do: 'pluck', bed: 3 })) {
         const now = inBed(table, 3);
         expect(now && nightsLeft(content, now, watered)).toBe(garden.bloom / (watered ? 2 : 1) - nights);
-        if (watered) table.do({ do: 'sprinkle' });
+        if (watered) table.do({ do: 'sprinkle', bed: 3 });
         table.sleep();
         nights += 1;
       }
@@ -58,26 +59,33 @@ describe('a bed', () => {
     }
   });
 
-  it('is one of many that one can waters at once', () => {
+  it('is watered on its own, and dry again in the morning', () => {
     const table = new Table();
-    expect(table.why({ do: 'sprinkle' })).toBe('empty');
-    table.do({ do: 'plant', bed: 0, seed: 'tulipbulb' });
-    table.do({ do: 'sprinkle' });
-    expect(table.why({ do: 'sprinkle' })).toBe('wet');
-    // Whatever is planted into wet soil has been watered as well.
-    table.do({ do: 'plant', bed: 9, seed: 'tulipbulb' });
+    expect(table.why({ do: 'sprinkle', bed: 0 })).toBe('empty');
+    for (const n of [0, 9]) table.do({ do: 'plant', bed: n, seed: 'tulipbulb' });
+    const thirsty = () => thirstyIn(content, table.world, table.who().garden);
+    expect(thirsty()).toEqual([0, 9]);
+    table.do({ do: 'sprinkle', bed: 9 });
+    expect(table.why({ do: 'sprinkle', bed: 9 })).toBe('wet');
+    expect(thirsty()).toEqual([0]);
+    // The soil goes along with a plant that is moved.
+    table.do({ do: 'shift', bed: 9, to: 1 });
+    expect(thirsty()).toEqual([0]);
     table.sleep();
-    expect([inBed(table, 0)?.grown, inBed(table, 9)?.grown]).toEqual([2, 2]);
-    expect(table.who().garden.wet).toBe(false);
+    expect([inBed(table, 0)?.grown, inBed(table, 1)?.grown]).toEqual([1, 2]);
+    expect(thirsty()).toEqual([0, 1]);
   });
 
   it('is watered by the rain', () => {
     const table = new Table(['mia'], weather('rain'));
     table.do({ do: 'plant', bed: 0, seed: 'tulipbulb' });
     table.sleep();
-    expect(table.why({ do: 'sprinkle' })).toBe('wet');
+    expect(table.why({ do: 'sprinkle', bed: 0 })).toBe('wet');
+    // Whatever is planted into wet soil has been watered as well.
+    table.do({ do: 'plant', bed: 1, seed: 'tulipbulb' });
+    expect(thirstyIn(table.content, table.world, table.who().garden)).toEqual([]);
     table.sleep();
-    expect(inBed(table, 0)?.grown).toBe(3);
+    expect([inBed(table, 0)?.grown, inBed(table, 1)?.grown]).toEqual([3, 2]);
   });
 
   it('gives a flower in its colour and blooms again', () => {
@@ -88,7 +96,7 @@ describe('a bed', () => {
       where: 'store',
     });
     expect(inBed(table, 0)).toMatchObject({ plant: 'tulip', colour: 'red', grown: garden.bloom - garden.again });
-    table.do({ do: 'sprinkle' });
+    table.do({ do: 'sprinkle', bed: 0 });
     table.sleep();
     expect(table.why({ do: 'pluck', bed: 0 })).toBeNull();
   });
@@ -142,7 +150,7 @@ describe('a bed', () => {
     const table = bed(new Table(), { 0: 'tulip-red' });
     table.sail('norway');
     expect(table.why({ do: 'pluck', bed: 0 })).toBe('elsewhere');
-    expect(table.why({ do: 'sprinkle' })).toBe('elsewhere');
+    expect(table.why({ do: 'sprinkle', bed: 0 })).toBe('elsewhere');
   });
 });
 
@@ -151,7 +159,9 @@ describe('a season', () => {
     const table = bed(new Table(), { 0: 'tulip-red', 1: 'tulip-white' });
     table.give({ sunflowerseed: 1 }).do({ do: 'plant', bed: 15, seed: 'sunflowerseed' });
     table.do({ do: 'pluck', bed: 1 });
-    expect(table.why({ do: 'sprinkle' })).toBeNull();
+    expect(table.why({ do: 'sprinkle', bed: 0 })).toBe('ripe');
+    expect(table.why({ do: 'sprinkle', bed: 1 })).toBeNull();
+    expect(table.why({ do: 'sprinkle', bed: 15 })).toBe('season');
     for (let day = 1; day <= content.calendar.season; day += 1) table.sleep();
     // The last night of spring still belongs to the tulips.
     expect(inBed(table, 15)?.grown).toBe(0);
@@ -162,7 +172,7 @@ describe('a season', () => {
     expect(inBed(table, 0)?.grown).toBe(garden.bloom - garden.again);
     for (let day = 0; day < content.calendar.season * 2; day += 1) table.sleep();
     expect(table.why({ do: 'pluck', bed: 1 })).toBeNull();
-    expect(table.why({ do: 'sprinkle' })).toBe('season');
+    expect(table.why({ do: 'sprinkle', bed: 0 })).toBe('season');
   });
 });
 

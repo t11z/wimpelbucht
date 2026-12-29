@@ -45,6 +45,7 @@ import {
   pick,
   placeOf,
   plus,
+  ROWS,
   type Room,
   roomKey,
   SHUT,
@@ -64,10 +65,10 @@ import {
 /** Seconds a person needs, walking there included. Estimates, until somebody plays with a watch. */
 // biome-ignore format: one table
 const SECONDS: Partial<Record<Action['do'], number>> = {
-  gather: 3, water: 3, feed: 3, harvest: 3, sow: 4, dig: 8, install: 10, settle: 60, clear: 8, make: 5, load: 6, unload: 4,
+  gather: 3, water: 1.5, feed: 3, harvest: 3, sow: 4, dig: 8, install: 10, settle: 60, clear: 8, make: 5, load: 6, unload: 4,
   sail: 100, land: 20, catch: 4, meet: 30, trade: 6, deliver: 8, build: 45, invite: 20, hoist: 20, buy: 10, sleep: 6,
-  greet: 12, give: 6,
-  plant: 4, sprinkle: 8, pluck: 2, shift: 4, tint: 4, uproot: 4, show: 6, portray: 15,
+  greet: 12, give: 6, carry: 1, eat: 3,
+  plant: 4, sprinkle: 1.5, pluck: 2, shift: 4, tint: 4, uproot: 4, show: 6, portray: 15,
 };
 /** Meeting somebody takes longer or shorter, by the way it is done. */
 const SECONDS_TO_MEET = { lure: 14, still: 10, knock: 8 };
@@ -165,7 +166,7 @@ export class Game {
     this.island.island.plots.forEach((_, plot) => {
       this.try({ do: 'harvest', plot });
       this.try({ do: 'feed', plot });
-      this.try({ do: 'water', plot });
+      for (let row = 0; row < ROWS; row += 1) this.try({ do: 'water', plot, row });
     });
   }
 
@@ -420,6 +421,11 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     const [good = '-', count = 1] = Object.entries(some(island.store))[0] ?? [];
     return { do: 'stash', at, good, count: roll() < 0.5 ? 1 : count };
   };
+  const water = (): Action => ({ do: 'water', plot, row: Math.floor(roll() * ROWS) });
+  const hand = (): Action => {
+    if (me.hand !== null) return roll() < 0.7 ? { do: 'eat' } : { do: 'carry', good: null };
+    return { do: 'carry', good: Object.keys(some(roll() < 0.8 ? island.store : me.hold))[0] ?? '-' };
+  };
   const wishes: (() => Action)[] = [
     // Abroad there is less to do, and most of it at the jetty.
     ...(game.isHome ? [] : [deliver, deliver, deliver, deliver, step]),
@@ -430,9 +436,10 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     () => ({ do: 'install', plot, craft: pick(roll, Object.keys(content.crafts)) }),
     () => ({ do: 'settle', plot, house: pick(roll, houses) }),
     () => ({ do: 'invite', plot, who: pick(roll, movers) }),
-    () => (roll() < 0.2 ? { do: 'clear', plot } : { do: 'water', plot }),
+    () => (roll() < 0.2 ? { do: 'clear', plot } : water()),
     () => ({ do: 'sow', plot, crop: pick(roll, Object.keys(content.crops)) }),
-    () => ({ do: 'water', plot }),
+    water,
+    water,
     () => ({ do: 'feed', plot }),
     () => ({ do: 'harvest', plot }),
     () => ({ do: 'make', plot, times: 1 + Math.floor(roll() * 4) }),
@@ -451,7 +458,8 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     () => ({ do: 'give', who: pick(roll, Object.keys(content.homes)), good: pick(roll, Object.keys(content.goods)) }),
     () => ({ do: 'plant', bed: bed(), seed: pick(roll, content.garden.plants).seed }),
     () => ({ do: 'plant', bed: bed(), seed: pick(roll, content.garden.plants).seed }),
-    () => ({ do: 'sprinkle' }),
+    () => ({ do: 'sprinkle', bed: bed() }),
+    () => ({ do: 'sprinkle', bed: bed() }),
     () => ({ do: 'pluck', bed: bed() }),
     () => ({ do: 'pluck', bed: bed() }),
     () => (roll() < 0.2 ? { do: 'uproot', bed: bed() } : { do: 'shift', bed: bed(), to: bed() }),
@@ -468,6 +476,8 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     () => ({ do: 'celebrate' }),
     furniture,
     furniture,
+    hand,
+    hand,
     () => ({ do: 'read', who: pick(roll, Object.keys(content.homes)) }),
     put,
     put,

@@ -71,6 +71,8 @@ export const goodSchema = z.strictObject({
   id,
   /** How many fit into one crate of a boat. Left out for what goes into a pocket and takes no room. */
   crate: z.int().min(1).max(99).optional(),
+  /** How it is eaten. Left out for what nobody should put into their mouth. */
+  eaten: z.enum(['bite', 'spoon', 'sip', 'lick']).optional(),
   /**
    * "from" tells where to look for it. Behind the name it makes a sentence: "Schilf wächst im Watt". The name is "many",
    * or "name" for what is counted in bundles, buckets and jars.
@@ -78,6 +80,9 @@ export const goodSchema = z.strictObject({
   texts: perLanguage(z.strictObject({ one: name, many: name, name: name.optional(), from: plain.min(3).max(60) })),
 });
 export type Good = z.infer<typeof goodSchema>;
+
+/** The rows of a field. Each of them is watered on its own. */
+export const ROWS = 5;
 
 /** Islands on which something grows or works. Left out if it does so everywhere. */
 const only = z.array(id).min(1).optional();

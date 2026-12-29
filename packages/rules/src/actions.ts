@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { TONES } from './house/looks.ts';
-import { FEATS, idSchema as id } from './schemas.ts';
+import { FEATS, idSchema as id, ROWS } from './schemas.ts';
 
 /*
  * Everything a player can do. An action is plain data: the browser sends it, the server checks and
@@ -38,7 +38,14 @@ export const actionSchema = z.discriminatedUnion('do', [
   z.strictObject({ do: z.literal('settle'), plot, house }),
   z.strictObject({ do: z.literal('clear'), plot }),
   z.strictObject({ do: z.literal('sow'), plot, crop: id }),
-  z.strictObject({ do: z.literal('water'), plot }),
+  z.strictObject({
+    do: z.literal('water'),
+    plot,
+    row: z
+      .int()
+      .min(0)
+      .max(ROWS - 1),
+  }),
   z.strictObject({ do: z.literal('feed'), plot }),
   z.strictObject({ do: z.literal('harvest'), plot }),
   z.strictObject({ do: z.literal('make'), plot, times }),
@@ -50,6 +57,9 @@ export const actionSchema = z.discriminatedUnion('do', [
   z.strictObject({ do: z.literal('deliver'), order: id, count: times }),
   z.strictObject({ do: z.literal('step'), quest: id, answers }),
   z.strictObject({ do: z.literal('hoist') }),
+  // with what one has in one's hand: null puts it away
+  z.strictObject({ do: z.literal('carry'), good: id.nullable() }),
+  z.strictObject({ do: z.literal('eat') }),
   // with the furniture in the own house
   z.strictObject({ do: z.literal('stash'), at: address, good: id, count }),
   z.strictObject({ do: z.literal('fetch'), at: address, place: z.int().min(0).max(99), count }),
@@ -57,7 +67,7 @@ export const actionSchema = z.discriminatedUnion('do', [
   z.strictObject({ do: z.literal('tend'), at: address }),
   // in the own garden
   z.strictObject({ do: z.literal('plant'), bed, seed: id }),
-  z.strictObject({ do: z.literal('sprinkle') }),
+  z.strictObject({ do: z.literal('sprinkle'), bed }),
   z.strictObject({ do: z.literal('pluck'), bed }),
   z.strictObject({ do: z.literal('shift'), bed, to: bed }),
   z.strictObject({ do: z.literal('tint'), bed }),

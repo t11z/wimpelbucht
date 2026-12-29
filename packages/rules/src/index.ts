@@ -27,10 +27,10 @@ export {
   flowerOf,
   flowersOf,
   growsNow,
-  isThirsty,
   nightsLeft,
   parentsOf,
   plantOf,
+  thirstyIn,
 } from './garden.ts';
 export { type Building, bill } from './house/bill.ts';
 export { COUNTABLE, type Count, type Facts, facts, fulfils, type HouseWish } from './house/facts.ts';
@@ -43,7 +43,7 @@ export * from './house/things.ts';
 export { isSame, partOf, towards } from './house/towards.ts';
 export { isMet, isWorkedOff, listAt, missingOf, newRun, stepOf, tradesLeft } from './jetty.ts';
 export { dishCalled, dishOf, guestsAtFire, hasStove } from './kitchen.ts';
-export { goesLeft, harvestOf, isThere, spotsOf, suits, worthOf, yieldOf } from './land.ts';
+export { dryRows, goesLeft, harvestOf, isThere, spotsOf, suits, worthOf, yieldOf } from './land.ts';
 export { type Entry, replay, without } from './log.ts';
 export {
   canDraw,
@@ -69,6 +69,6 @@ export * from './schemas.ts';
 export { seaTalk } from './sea.ts';
 export * from './stock.ts';
 export { after, type Heard, hear, longest, nextOf } from './talk.ts';
-export { cratesOf, type News, REASONS, type Reason, roomFor } from './turn.ts';
+export { cratesOf, inHand, type News, REASONS, type Reason, roomFor } from './turn.ts';
 export * from './world.ts';
 export * from './year.ts';

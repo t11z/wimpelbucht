@@ -6,6 +6,7 @@ import { come, leave, sleep } from './day.ts';
 import { celebrate, prepare } from './feasts.ts';
 import { coax, portray } from './gallery.ts';
 import * as garden from './garden.ts';
+import { carry, eat } from './hand.ts';
 import { deliver, hoist, step, trade } from './jetty.ts';
 import { cook, serve } from './kitchen.ts';
 import * as land from './land.ts';
@@ -17,7 +18,10 @@ import { type News, type Reason, Refused, type Turn } from './turn.ts';
 import { freeLot, newPlayer, type World } from './world.ts';
 
 /** Whoever only does this has not lent a hand yet. */
-const IDLE: readonly Deed[] = ['come', 'leave', 'sleep', 'stash', 'fetch', 'flip', 'flick', 'tend', 'read'];
+// biome-ignore format: one list
+const IDLE: readonly Deed[] = [
+  'come', 'leave', 'sleep', 'carry', 'eat', 'stash', 'fetch', 'flip', 'flick', 'tend', 'read',
+];
 
 const DEEDS: { [D in Deed]: (turn: Turn, action: ActionOf<D>) => void } = {
   come,
@@ -38,6 +42,8 @@ const DEEDS: { [D in Deed]: (turn: Turn, action: ActionOf<D>) => void } = {
   draw: land.draw,
   build: land.build,
   buy: land.buy,
+  carry,
+  eat,
   stash,
   fetch,
   flip,

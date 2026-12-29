@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   type Catalogue,
+  dryRows,
   isThere,
   newWorld,
   phaseOf,
+  ROWS,
   renew,
   SEASONS,
   type Source,
@@ -92,10 +94,10 @@ describe('the weather', () => {
       table.do({ do: 'sow', plot: 0, crop: 'flax' });
       table.sleep();
       const { use } = table.bay.plots[0] ?? {};
-      return use?.kind === 'field' && use.wet;
+      return use?.kind === 'field' ? dryRows(content, use).length : null;
     };
-    expect(field('rain')).toBe(true);
-    expect(field('sun')).toBe(false);
+    expect(field('rain')).toBe(0);
+    expect(field('sun')).toBe(ROWS);
   });
 
   it.each<[Weather, string]>([

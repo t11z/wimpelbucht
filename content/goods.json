@@ -144,6 +144,7 @@
   },
   {
     "id": "rhubarb",
+    "eaten": "bite",
     "texts": {
       "de": {
         "name": "Rhabarber",
@@ -155,6 +156,7 @@
   },
   {
     "id": "berry",
+    "eaten": "bite",
     "texts": {
       "de": {
         "name": "Brombeeren",
@@ -166,6 +168,7 @@
   },
   {
     "id": "nut",
+    "eaten": "bite",
     "texts": {
       "de": {
         "one": "Haselnuss",
@@ -182,6 +185,7 @@
   },
   {
     "id": "rhubarbcake",
+    "eaten": "bite",
     "texts": {
       "de": {
         "name": "Rhabarberkuchen",
@@ -193,6 +197,7 @@
   },
   {
     "id": "berrytart",
+    "eaten": "bite",
     "texts": {
       "de": {
         "one": "Brombeertörtchen",
@@ -203,6 +208,7 @@
   },
   {
     "id": "nutring",
+    "eaten": "bite",
     "texts": {
       "de": {
         "one": "Nusskranz",
@@ -213,6 +219,7 @@
   },
   {
     "id": "doughnut",
+    "eaten": "bite",
     "texts": {
       "de": { "one": "Krapfen", "many": "Krapfen", "from": "backt Bolle aus Hagebutten, sie heißen überall anders" }
     }
@@ -286,6 +293,7 @@
   },
   {
     "id": "pea",
+    "eaten": "bite",
     "texts": {
       "de": {
         "name": "Erbsen",
@@ -297,6 +305,7 @@
   },
   {
     "id": "tomato",
+    "eaten": "bite",
     "texts": {
       "de": { "one": "Tomate", "many": "Tomaten", "from": "wachsen im Sommer im Garten und lassen sich hängen" }
     }
@@ -368,6 +377,7 @@
   },
   {
     "id": "rhubarbjam",
+    "eaten": "spoon",
     "texts": {
       "de": {
         "name": "Rhabarbermarmelade",
@@ -379,6 +389,7 @@
   },
   {
     "id": "berryjam",
+    "eaten": "spoon",
     "texts": {
       "de": {
         "name": "Brombeermarmelade",
@@ -390,6 +401,7 @@
   },
   {
     "id": "rosehipjam",
+    "eaten": "spoon",
     "texts": {
       "de": {
         "name": "Hagebuttenmus",
@@ -401,6 +413,7 @@
   },
   {
     "id": "peasoup",
+    "eaten": "spoon",
     "texts": {
       "de": {
         "name": "Erbsensuppe",
@@ -412,6 +425,7 @@
   },
   {
     "id": "tomatosoup",
+    "eaten": "spoon",
     "texts": {
       "de": {
         "name": "Tomatensuppe",
@@ -423,6 +437,7 @@
   },
   {
     "id": "pumpkinsoup",
+    "eaten": "spoon",
     "texts": {
       "de": {
         "name": "Kürbissuppe",
@@ -434,6 +449,7 @@
   },
   {
     "id": "kalestew",
+    "eaten": "spoon",
     "texts": {
       "de": {
         "name": "Grünkohleintopf",
@@ -445,6 +461,7 @@
   },
   {
     "id": "friedpotatoes",
+    "eaten": "spoon",
     "texts": {
       "de": {
         "name": "Bratkartoffeln",
@@ -456,6 +473,7 @@
   },
   {
     "id": "roastednuts",
+    "eaten": "bite",
     "texts": {
       "de": {
         "name": "Gebrannte Nüsse",
@@ -467,6 +485,7 @@
   },
   {
     "id": "rosehiptea",
+    "eaten": "sip",
     "texts": {
       "de": {
         "name": "Hagebuttentee",
@@ -478,10 +497,12 @@
   },
   {
     "id": "ice",
+    "eaten": "lick",
     "texts": { "de": { "one": "Eis am Stiel", "many": "Eis am Stiel", "from": "friert neben dem eigenen Herd" } }
   },
   {
     "id": "macaroons",
+    "eaten": "bite",
     "texts": {
       "de": {
         "name": "Kokosmakronen",
@@ -493,6 +514,7 @@
   },
   {
     "id": "curry",
+    "eaten": "spoon",
     "texts": {
       "de": {
         "name": "Kokoscurry",
@@ -504,6 +526,7 @@
   },
   {
     "id": "stuffedpumpkin",
+    "eaten": "spoon",
     "texts": {
       "de": {
         "name": "Gefüllter Kürbis",
@@ -515,6 +538,7 @@
   },
   {
     "id": "heaven",
+    "eaten": "spoon",
     "texts": {
       "de": {
         "name": "Himmel und Erde",
@@ -526,6 +550,7 @@
   },
   {
     "id": "mash",
+    "eaten": "spoon",
     "texts": {
       "de": {
         "name": "Kartoffelbrei",
@@ -537,6 +562,7 @@
   },
   {
     "id": "cookies",
+    "eaten": "bite",
     "texts": {
       "de": {
         "name": "Klecksplätzchen",
@@ -548,6 +574,7 @@
   },
   {
     "id": "crumble",
+    "eaten": "spoon",
     "texts": {
       "de": {
         "name": "Streuselobst",
@@ -559,6 +586,7 @@
   },
   {
     "id": "redgrits",
+    "eaten": "spoon",
     "texts": {
       "de": {
         "name": "Rote Grütze",
@@ -570,12 +598,14 @@
   },
   {
     "id": "stew",
+    "eaten": "spoon",
     "texts": {
       "de": { "name": "Eintopf", "one": "Topf Eintopf", "many": "Töpfe Eintopf", "from": "kocht auf dem eigenen Herd" }
     }
   },
   {
     "id": "surprise",
+    "eaten": "spoon",
     "texts": {
       "de": {
         "name": "Eine Überraschung",
