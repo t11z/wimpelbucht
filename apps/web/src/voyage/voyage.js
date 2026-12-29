@@ -267,7 +267,7 @@ export function voyage(game, { home, north }) {
     const { name, note } = text(rest);
     const gain = !mine ? '' : `<em>${stars ? `+${stars}${STAR}` : row(gives, { plus: '+' })}</em>`;
     toast(
-      `${gain}<span><b>${escaped(name)}</b>${escaped(mine ? note : 'Für heute hast du genug aus dem Wasser gezogen.')}</span>`,
+      `${gain}<span><b>${escaped(name)}</b>${escaped(mine ? note : 'Du hast heute schon genug gefunden. Den hier bekommen die anderen.')}</span>`,
       5.5,
     );
     const line = TALKS[who]?.find[(trip.found - 1) % 3];
