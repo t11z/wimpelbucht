@@ -10,10 +10,11 @@ import { NECK } from '../skull.js';
 import { escaped, icon, part, STAR, swatches } from './bench.js';
 import { COLOURS, dressed, firstOf, pitches, priceOf, SHOP, surprise, TABS, viewOfPiece } from './choices.js';
 import { herring } from './creatures.js';
-import { EMBLEMS, emblem, pennantOf } from './emblems.js';
+import { pennantOf } from './emblems.js';
 import { NAMES, REMARKS, SAYS, VOICED, WELCOME } from './lines.js';
 import { codeOf, readCode } from './pattern.js';
 import { sewingRoom } from './sewing.js';
+import { EMBLEMS, emblem } from './signs.js';
 
 const RAD = Math.PI / 180;
 /** Points on a ring, to be kept in the picture. */

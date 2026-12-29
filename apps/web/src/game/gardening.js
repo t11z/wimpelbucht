@@ -3,10 +3,10 @@
  * and what the buttons set in motion. ashore.js takes it as the own part of the bay.
  */
 import * as rules from '@wimpelbucht/rules/play';
-import { GARDEN } from '../land.js';
 import { STAR } from '../voyage/bench.js';
 import { PETALS } from './flowers.js';
 import { placeOf } from './garden.js';
+import { GARDEN } from './mine.js';
 import { atPerson } from './offers.js';
 import { choice, head, swapPanel, tiles } from './panels.js';
 import { ware } from './pictures.js';

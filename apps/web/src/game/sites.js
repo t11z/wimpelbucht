@@ -13,6 +13,7 @@ import { atStand } from './gardening.js';
 import { RING } from './greenery.js';
 import { bayHabits } from './habits.js';
 import { FIRE } from './hearth.js';
+import { HOME } from './mine.js';
 import { atOven } from './offers.js';
 import { SAND } from './spots.js';
 import { SEAT } from './stall.js';
@@ -197,7 +198,7 @@ export const BAY = {
   spots: SPOTS,
   plots: PLOTS,
   homes: HOMES,
-  home: { x: PLACES.home.x, z: PLACES.home.z, turn: 0, whole: true },
+  home: { ...HOME, turn: 0, whole: true },
   yard: [0, 0],
   height: heightAt,
   outside: OUTSIDE,

@@ -5,6 +5,7 @@
 
 import { Actor, clamp, wrap } from '../actors.js';
 import { Avatar } from '../avatar.js';
+import { opened } from '../door/opened.js';
 import { loadDrawing } from '../faces.js';
 import * as figures from '../figures/figures.js';
 import { fluffi } from '../figures/fluffi.js';
@@ -36,6 +37,7 @@ import { gardening } from './gardening.js';
 import { guests } from './guests.js';
 import { Guide } from './guide.js';
 import { Hand } from './hand.js';
+import { Household } from './household.js';
 import { Hud } from './hud.js';
 import { indoors } from './indoors.js';
 import { Isle } from './isle.js';
@@ -58,15 +60,6 @@ import { nameOf } from './words.js';
 const $ = (id) => document.getElementById(id);
 /** Where the boat lies at each island. */
 const BERTHS = { bay: MOORING, norway: SITES.norway.berth };
-
-/* ------------------------------------------------------------------ what is kept */
-
-/** What the page held just before a new version of it took over. */
-const kept = await Promise.race([
-  new Promise((done) => (window.claude?.hot?.ready ? window.claude.hot.ready(done) : done(window.claude?.hot?.data))),
-  new Promise((done) => setTimeout(done, 1500)),
-]);
-store.open(kept?.spiel ?? null);
 
 /** What belongs to the player, for the sewing room, the harbour and the crossing. Wares are paid for by the rules. */
 const state = {
@@ -299,6 +292,8 @@ export const game = {
       box.hidden = !on;
     });
   },
+  /** One has gone to bed. Returns the news of the night once the last one sleeps, or null for whoever gets up again. */
+  nightfall: (news) => game.household?.night(news) ?? news,
   /** A new day, and what has happened over night. Whoever has read it goes on. */
   async dawn(day, lines) {
     const box = $('night');
@@ -491,7 +486,7 @@ let frames = 0;
 /** The figures of all residents. */
 const crowd = [];
 export function tick(dt, blind = false) {
-  if (menu.open) return;
+  if (menu.open || game.household?.halted) return;
   // Whoever reads a map has all the time in the world. The game waits, and nothing of it is drawn.
   if (game.guide?.map.open) {
     if (!blind) game.guide.map.draw(performance.now() / 1000);
@@ -523,6 +518,7 @@ export function tick(dt, blind = false) {
   game.splash.move(clock);
   eye.move(dt);
   game.guide.move(dt, blind);
+  game.household?.move(dt);
   chapter?.paint?.();
   talk.place();
   game.pointer.move();
@@ -650,9 +646,9 @@ game.dress = async () => {
   busy = false;
 };
 
-store.on((action, news) => {
-  if (news.some(({ what, who }) => what === 'stars' && who === ME) || action.do === 'buy')
-    game.hud?.stars(action.do !== 'buy');
+store.on((action, news, _, by) => {
+  const bought = action.do === 'buy' && by === ME;
+  if (bought || news.some(({ what, who }) => what === 'stars' && who === ME)) game.hud?.stars(!bought);
   game.hud?.recount();
   if (['sleep', 'land', 'rest'].includes(action.do)) game.weather?.look();
   chapter?.changed?.(action, news);
@@ -674,6 +670,7 @@ setUp()
     window.claude?.hot?.snapshot?.(() => ({ spiel: store.snapshot() }));
     game.hud.stars();
     game.weather.look({ now: true });
+    if (opened.link) game.household = new Household(game, { again: () => go(whereNow(), { fresh: true }) });
     go(whereNow());
     eye.jump();
     // For the checks: the page can be driven step by step.

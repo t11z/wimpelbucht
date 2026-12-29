@@ -50,10 +50,10 @@ export const YARDS = [
 ];
 /** From the middle of a house to the middle of its garden. */
 const PLOUGHED = { x: 0.8, z: 12.2 };
+/** The garden in front of a house: its middle, half its width and half its depth, and how high it lies. */
+export const gardenAt = ({ x, z }) => ({ x: x + PLOUGHED.x, z: z + PLOUGHED.z, wide: 4.9, deep: 2.25, level: 0.5 });
 
 export const PLACES = {
-  /** The own house. The crate that everybody arrives in stands here. */
-  home: { ...YARDS[0] },
   oven: { x: 10.4, z: -13.4, turn: -0.62 },
   /** Gigi's stand, looking at the way that comes from the jetty. */
   stall: { x: 5.7, z: -13.3, turn: -0.9 },
@@ -64,8 +64,6 @@ export const PLACES = {
   /** The signpost where one comes from the jetty. */
   sign: { x: 3.9, z: -7.6 },
   board: { x: 7, z: -20.4 },
-  /** Where one gets ashore for the first time, and where one steps out of the house in the morning. */
-  start: { x: YARDS[0].x - 3.4, z: YARDS[0].z + 8.1 },
   /** Fluffi's sewing deck. */
   deck: { x: -3.6, z: 5.6 },
   /** Flora sleeps here until her own island is on the chart. */
@@ -76,9 +74,6 @@ export const PLACES = {
 
 /** A bench on the beach, looking over the jetty to where the sun goes down. face: the way one looks from it. */
 export const BENCH = { x: 0.5, z: -3.1, face: -2.2 };
-
-/** The garden in front of the own house: its middle, half its width and half its depth. */
-export const GARDEN = { x: YARDS[0].x + PLOUGHED.x, z: YARDS[0].z + PLOUGHED.z, wide: 4.9, deep: 2.25, level: 0.5 };
 
 /** How far a house of three fields reaches from its middle, with a step in front of every door. */
 export const LOT = 6.1;
@@ -340,9 +335,7 @@ function wild(x, z) {
 /** Level ground under what is built: x, z, radius, height, and how far the slope beside it reaches. */
 const PADS = [
   ...YARDS.map(({ x, z }) => [x, z, 7.6, 0.5, 13]),
-  ...YARDS.flatMap(({ x, z }) =>
-    [-2.7, 2.7].map((off) => [x + PLOUGHED.x + off, z + PLOUGHED.z + 0.7, 3.8, GARDEN.level, 7]),
-  ),
+  ...YARDS.map(gardenAt).flatMap(({ x, z, level }) => [-2.7, 2.7].map((off) => [x + off, z + 0.7, 3.8, level, 7])),
   [PLACES.oven.x, PLACES.oven.z, 3.22, 0.62, 6.21],
   [PLACES.gate.x, PLACES.gate.z, 3.5, 0.5, 6.75],
   ...PLOTS.map(({ x, z, r }, n) => [x, z, r, n ? wild(x, z) : 0.5, r + 4.4]),

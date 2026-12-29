@@ -192,7 +192,9 @@ export function living(game, chapter) {
       supper.refresh();
       feast.refresh();
       shore.lend(feast.lamp ?? (hearth.bright ? { x: FIRE.x, y: heightAt(FIRE.x, FIRE.z) + 0.75, z: FIRE.z } : null));
-      chapter().terrain.put('vacant', { circles: shore.vacant.show(Object.keys(world.players).length) });
+      chapter().terrain.put('vacant', {
+        circles: shore.vacant.show(Object.values(world.players).map(({ lot }) => lot)),
+      });
       snow.visible = season === 'winter' && game.weather.lying(content.start.home) > 0.8;
       chapter().terrain.put('living', {
         circles: [

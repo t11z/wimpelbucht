@@ -2413,3 +2413,36 @@ body:has(#bench:not([hidden])) .in-hand {
     height: 40px;
   }
 }
+
+/* ------------------------------------------------------------------ the line to the others is gone */
+.halt {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(30 36 82 / 46%);
+}
+.halt[hidden] {
+  display: none;
+}
+.halt-sheet {
+  max-width: 440px;
+  padding: 22px 26px 24px;
+  border-radius: 28px;
+  background: var(--paper);
+  box-shadow: 0 6px 0 rgb(30 36 82 / 24%);
+  text-align: center;
+}
+.halt-sheet h2 {
+  margin: 0;
+  font: 800 25px / 1.2 var(--display);
+}
+.halt-sheet p {
+  margin: 8px 0 0;
+  text-wrap: balance;
+}
+.halt-sheet button {
+  margin-top: 16px;
+}

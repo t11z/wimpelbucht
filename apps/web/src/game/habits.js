@@ -11,6 +11,7 @@
 import { beachAt, HOMES, PLACES, PLOTS } from '../land.js';
 import { atFeast } from './crowd.js';
 import { seatOf } from './hearth.js';
+import { HOME } from './mine.js';
 
 const [NORTH, EAST, WEST] = [Math.PI, Math.PI / 2, -Math.PI / 2];
 const at = (x, z, face, act = null, stay = [5, 9]) => ({ x, z, face, act, stay });
@@ -197,6 +198,6 @@ export function bayHabits(who, habit, isle) {
     ...all.map(([one, { door }]) => ({ who: one, door })).filter((one) => one.who !== who),
     ...(isle.home ? [{ who: null, door: isle.home.door }] : []),
   ];
-  const own = all.find(([one]) => one === who)?.[1].door.at ?? { x: PLACES.start.x, z: PLACES.start.z };
+  const own = all.find(([one]) => one === who)?.[1].door.at ?? { x: HOME.x - 3.4, z: HOME.z + 8.1 };
   return make({ doors, home: { x: own.x, z: own.z }, spots: isle.site.spots });
 }

@@ -286,6 +286,11 @@ export function onFoot(game, place) {
     await scene(look, async () => {
       await first?.();
       if (!attempt({ do: 'rest', until }).ok) return;
+      if (store.me.resting) {
+        // Somebody else is still on their feet. One stays seated, and it comes about as soon as they all are.
+        game.hint('Die Zeit vergeht, sobald alle sitzen, die noch wach sind.', 7);
+        return;
+      }
       weather.hurry = 2.4;
       noise.night();
       while (store.clock - weather.shown > 3) await game.wait(0.2);
@@ -489,10 +494,15 @@ export function onFoot(game, place) {
     await first?.();
     noise.night();
     await game.dim(true);
-    const { news } = store.act({ do: 'sleep' });
+    const news = await game.nightfall(store.act({ do: 'sleep' }).news);
     wake();
     place.refresh();
     place.walk.look(0, { now: true });
+    if (!news) {
+      await game.dim(false);
+      finish();
+      return;
+    }
     game.weather.look({ now: true });
     hud.day();
     await game.dawn(
@@ -533,7 +543,7 @@ export function onFoot(game, place) {
       busy = 'night';
       clear();
       await game.dim(true);
-      store.probe(on === 'on');
+      await store.probe(on === 'on');
       game.go(store.me.at, { fresh: true });
       game.weather.look({ now: true });
       await game.dim(false);

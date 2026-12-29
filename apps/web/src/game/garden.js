@@ -1,16 +1,17 @@
 /*
- * The garden in front of the own house, to look at: rows of raised beds, and in each place whatever grows
- * there. What can be done with it is said in gardening.js, and what comes of it is up to the rules.
+ * A garden in front of the house of a player, to look at: rows of raised beds, and in each place whatever grows
+ * there. What can be done with the own one is said in gardening.js, and what comes of it is up to the rules.
  */
 
 import * as rules from '@wimpelbucht/rules/play';
 import * as THREE from 'three';
 import { ball, grid, Kit, limb, OPEN, ring, SHARED, sweep, VEIL } from '../kit.js';
-import { GARDEN, heightAt } from '../land.js';
+import { gardenAt, heightAt } from '../land.js';
 import { grow, token } from './flowers.js';
 import { growFood, VEGETABLES } from './food.js';
 import { BARK, BERRY, CREAM, SOURCES, WOOD } from './goods.js';
-import { content, store } from './store.js';
+import { GARDEN, yardOf } from './mine.js';
+import { content, ME, store } from './store.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -25,12 +26,14 @@ const { columns: COLUMNS, most: MOST } = content.garden;
 const STEP = { x: 1.12, z: 1.42 };
 /** How wide, deep and high a row is. */
 const [WIDE, DEEP, HIGH] = [COLUMNS * STEP.x + 0.04, 0.94, 0.17];
-const rowAt = (r) => GARDEN.z + (r - (MOST - 1) / 2) * STEP.z;
+const rowIn = (garden, r) => garden.z + (r - (MOST - 1) / 2) * STEP.z;
 /** The middle of a bed, counted as the rules count them: along the rows, the first one nearest to the house. */
-export const placeOf = (n) => ({
-  x: GARDEN.x + ((n % COLUMNS) - (COLUMNS - 1) / 2) * STEP.x,
-  z: rowAt(Math.floor(n / COLUMNS)),
+export const placeIn = (garden, n) => ({
+  x: garden.x + ((n % COLUMNS) - (COLUMNS - 1) / 2) * STEP.x,
+  z: rowIn(garden, Math.floor(n / COLUMNS)),
 });
+/** The same in the own garden. */
+export const placeOf = (n) => placeIn(GARDEN, n);
 
 const SOIL = {
   dry: [
@@ -184,6 +187,26 @@ function shapeOf(bed) {
   return { key: source ? `${key} ${stage}` : key, shape: shapes.get(key), size: source ? GROWN[stage] * 0.6 : 1.12 };
 }
 
+/** What stands in every garden is made once. */
+const cast = new Map();
+function made(make, material = OPEN) {
+  if (!cast.has(make)) {
+    const kit = new Kit();
+    make(kit);
+    cast.set(make, kit.mesh([0, 0, 0], material));
+  }
+  return cast.get(make).clone();
+}
+const dryRow = (kit) => row(kit, SOIL.dry);
+const wetRow = (kit) => row(kit, SOIL.wet);
+/** Around the bed that is meant by the card at the lower edge. */
+const marker = (kit) =>
+  kit.add(
+    ring(0.44, 0.024, 48, 6)
+      .rotateX(-Math.PI / 2)
+      .scale(1.06, 0.2, 0.92),
+    ['#FFF8EC', '#FFE9A8', 0, 0.6],
+  );
 /** The heap of a bed once somebody has watered it: a little wider than the dry one below it. */
 const PATCH = { x: 0.5, y: 0.086, z: 0.4 };
 const O = new THREE.Object3D();
@@ -198,43 +221,28 @@ export class Garden {
   /** How far the water has soaked into each bed, from 0 to 1. */
   damp = Array.from({ length: COLUMNS * MOST }, () => 0);
 
-  constructor(game, { parent }) {
-    this.game = game;
+  /** who: whose garden it is. */
+  constructor(game, { parent, who = ME }) {
+    Object.assign(this, { game, who, at: gardenAt(yardOf(store.world.players[who])) });
+    const { x, z, level } = this.at;
     this.root = new THREE.Group();
-    this.root.position.set(0, GARDEN.level, 0);
+    this.root.position.set(0, level, 0);
     parent.add(this.root);
-    const made = (make, material = OPEN) => {
-      const kit = new Kit();
-      make(kit);
-      return kit.mesh([0, 0, 0], material);
-    };
     const around = made(fence);
-    around.position.set(GARDEN.x, 0, GARDEN.z);
+    around.position.set(x, 0, z);
     this.root.add(around);
-    const [dry, wet, free] = [made((kit) => row(kit, SOIL.dry)), made((kit) => row(kit, SOIL.wet)), made(outline)];
-    this.lines = Array.from({ length: MOST }, (_, r) => {
-      const looks = [dry, wet, free].map((one) => {
-        const copy = r ? one.clone() : one;
-        copy.position.set(GARDEN.x, 0, rowAt(r));
-        this.root.add(copy);
-        return copy;
-      });
-      return looks;
-    });
-    this.sign = made(token);
-    this.sign.position.set(GARDEN.x - 1.7, 0, rowAt(MOST - 1) - 0.1);
-    this.sign.rotation.y = 0.16;
-    /** Around the bed that is meant by the card at the lower edge. */
-    this.mark = made(
-      (kit) =>
-        kit.add(
-          ring(0.44, 0.024, 48, 6)
-            .rotateX(-Math.PI / 2)
-            .scale(1.06, 0.2, 0.92),
-          ['#FFF8EC', '#FFE9A8', 0, 0.6],
-        ),
-      SHARED,
+    this.lines = Array.from({ length: MOST }, (_, r) =>
+      [dryRow, wetRow, outline].map((make) => {
+        const one = made(make);
+        one.position.set(x, 0, rowIn(this.at, r));
+        this.root.add(one);
+        return one;
+      }),
     );
+    this.sign = made(token);
+    this.sign.position.set(x - 1.7, 0, rowIn(this.at, MOST - 1) - 0.1);
+    this.sign.rotation.y = 0.16;
+    this.mark = made(marker, SHARED);
     this.mark.castShadow = false;
     this.patches = new THREE.InstancedMesh(
       new Kit().add(ball(PATCH.x, PATCH.y, PATCH.z, 22), SOIL.wet[0]).geometry(),
@@ -246,37 +254,41 @@ export class Garden {
     this.mark.visible = false;
   }
 
+  get state() {
+    return store.world.players[this.who].garden;
+  }
   /** What one bumps into. */
   get solid() {
-    const place = { x: GARDEN.x, z: GARDEN.z, turn: 0 };
-    const [w, d] = [GARDEN.wide, GARDEN.deep];
-    const side = (x) => ({ place, x, z: 0.18, w: 0.05, d: d - 0.18, high: GARDEN.level + 0.5 });
-    return { boxes: [side(-w), side(w), { place, x: 0, z: d, w, d: 0.05, high: GARDEN.level + 0.5 }] };
+    const { x: left, z: top, wide: w, deep: d, level } = this.at;
+    const place = { x: left, z: top, turn: 0 };
+    const side = (x) => ({ place, x, z: 0.18, w: 0.05, d: d - 0.18, high: level + 0.5 });
+    return { boxes: [side(-w), side(w), { place, x: 0, z: d, w, d: 0.05, high: level + 0.5 }], circles: [] };
   }
   /** How much higher one stands in a bed than beside it. */
   raised(x, z) {
-    const [u, v] = [Math.abs(x - GARDEN.x), z - GARDEN.z];
-    if (u > WIDE / 2 || Math.abs(v) > GARDEN.deep) return 0;
+    const [u, v] = [Math.abs(x - this.at.x), z - this.at.z];
+    if (u > WIDE / 2 || Math.abs(v) > this.at.deep) return 0;
     const r = clamp(Math.round(v / STEP.z + (MOST - 1) / 2), 0, MOST - 1);
     if (r >= this.rows) return 0;
-    const inside = Math.min(WIDE / 2 - u, DEEP / 2 - Math.abs(z - rowAt(r)));
+    const inside = Math.min(WIDE / 2 - u, DEEP / 2 - Math.abs(z - rowIn(this.at, r)));
     return HIGH * clamp(0.4 + inside / 0.2) * (inside > 0 ? 1 : 0);
   }
 
   /** The number of the bed somebody stands in, null beside them. */
   bedAt({ x, z }) {
     const [i, r] = [
-      Math.round((x - GARDEN.x) / STEP.x + (COLUMNS - 1) / 2),
-      Math.round((z - GARDEN.z) / STEP.z + (MOST - 1) / 2),
+      Math.round((x - this.at.x) / STEP.x + (COLUMNS - 1) / 2),
+      Math.round((z - this.at.z) / STEP.z + (MOST - 1) / 2),
     ];
-    if (i < 0 || i >= COLUMNS || r < 0 || r >= this.rows || Math.abs(z - rowAt(r)) > DEEP / 2 + 0.1) return null;
+    if (i < 0 || i >= COLUMNS || r < 0 || r >= this.rows || Math.abs(z - rowIn(this.at, r)) > DEEP / 2 + 0.1)
+      return null;
     return r * COLUMNS + i;
   }
 
   /** Looks at the world again. Whatever has changed grows into the picture. */
   refresh(still = false) {
-    const { beds, wet } = store.me.garden;
-    this.rows = rules.bedsOf(content, store.me) / COLUMNS;
+    const { beds, wet } = this.state;
+    this.rows = rules.bedsOf(content, store.world.players[this.who]) / COLUMNS;
     if (this.held !== null && !beds[this.held]) this.held = null;
     // When it rains, whole rows are wet. Else it is one bed after the other.
     this.wet = wet;
@@ -287,7 +299,8 @@ export class Garden {
     });
     if (still) this.damp = this.damp.map((_, n) => (beds[n]?.wet ? 1 : 0));
     this.seep(0);
-    this.sign.visible = this.rows < MOST;
+    // Only the owner can have another one, so nobody else needs to know.
+    this.sign.visible = this.rows < MOST && this.who === ME;
     for (let n = 0; n < COLUMNS * MOST; n += 1) {
       const bed = beds[n];
       const old = this.plants[n];
@@ -316,7 +329,7 @@ export class Garden {
   }
   /** The water spreads in the beds that have got some, and has gone from them the next morning. */
   seep(dt) {
-    const { beds } = store.me.garden;
+    const { beds } = this.state;
     let count = 0;
     let moved = false;
     this.damp.forEach((was, n) => {
@@ -325,7 +338,7 @@ export class Garden {
       if (now !== was) moved = true;
       this.damp[n] = now;
       if (!now) return;
-      const { x, z } = placeOf(n);
+      const { x, z } = placeIn(this.at, n);
       O.position.set(x, HIGH * 0.66 - 0.05 * (1 - now), z);
       O.scale.set(0.35 + 0.65 * now, 0.6 + 0.4 * now, 0.35 + 0.65 * now);
       O.updateMatrix();
@@ -367,7 +380,7 @@ export class Garden {
   }
   /** Where the roots of a bed are, in the frame of the garden. */
   spot(n) {
-    const { x, z } = placeOf(n);
+    const { x, z } = placeIn(this.at, n);
     return V(x, HIGH - 0.005, z);
   }
   /** Water comes down on one of them. */
@@ -375,16 +388,18 @@ export class Garden {
     if (this.plants[n]) this.plants[n].shaken = 1;
   }
 
-  /** here: the bed that is meant, if one is. child: who walks here. */
-  move(t, dt, { here = null, child, wind = 1 }) {
+  /** here: the bed that is meant, if one is. child: who walks here. mine: they can take a plant along. */
+  move(t, dt, { here = null, child, wind = 1, mine = true }) {
     const { eye } = this.game;
-    this.root.visible = Math.hypot(eye.now.at.x - GARDEN.x, eye.now.at.z - GARDEN.z) < 90;
+    this.root.visible = Math.hypot(eye.now.at.x - this.at.x, eye.now.at.z - this.at.z) < 90;
     if (!this.root.visible) return;
     this.seep(dt);
     const { at, turn } = child;
-    child.load += ((this.held === null ? 0 : 1) - child.load) * Math.min(1, dt * 9);
-    this.head.set(at.x, at.y - GARDEN.level + child.figure.height + 0.02, at.z);
-    if (child.load < 0.01) child.load = 0;
+    if (mine) {
+      child.load += ((this.held === null ? 0 : 1) - child.load) * Math.min(1, dt * 9);
+      this.head.set(at.x, at.y - this.at.level + child.figure.height + 0.02, at.z);
+      if (child.load < 0.01) child.load = 0;
+    }
     this.plants.forEach((plant, n) => {
       if (!plant) return;
       const { pot, one } = plant;
@@ -393,7 +408,7 @@ export class Garden {
         one.scale.setScalar(plant.size * Math.max(0.05, plant.was + (1 - plant.was) * back(plant.born)));
       }
       const held = n === this.held;
-      const place = placeOf(n);
+      const place = placeIn(this.at, n);
       /** Puts it there, or on the way there. */
       const stand = (to, up = 0) => {
         plant.way = Math.min(1, (plant.way ?? 1) + dt * 2.9);
@@ -423,7 +438,7 @@ export class Garden {
       const lean = far < 0.8 && far > 0.01 ? ((1 - far / 0.8) * 0.75) / far : 0;
       pot.rotation.set(sx + dz * lean, 0, sz - dx * lean + 0.16 * loose * Math.sin(loose * 11));
     });
-    const place = here === null ? null : placeOf(here);
+    const place = here === null ? null : placeIn(this.at, here);
     this.mark.visible = Boolean(place);
     if (!place) return;
     this.mark.position.set(place.x, Math.floor(here / COLUMNS) < this.rows ? HIGH - 0.02 : 0.05, place.z);
@@ -431,7 +446,7 @@ export class Garden {
   }
   /** The height a hand reaches to, for whatever pops out of a bed. */
   above = (n) => {
-    const { x, z } = placeOf(n);
+    const { x, z } = placeIn(this.at, n);
     return { x, y: heightAt(x, z) + 0.9, z };
   };
 }

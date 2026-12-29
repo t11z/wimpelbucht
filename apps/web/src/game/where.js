@@ -3,7 +3,7 @@
  * there is to say about them. The map (landmap.js), the chip in the picture (pointer.js) and the note all ask here.
  */
 import * as rules from '@wimpelbucht/rules/play';
-import { GARDEN } from '../land.js';
+import { GARDEN } from './mine.js';
 import { content, store } from './store.js';
 import { count, join, list, nameOf, SEASONS, text } from './words.js';
 

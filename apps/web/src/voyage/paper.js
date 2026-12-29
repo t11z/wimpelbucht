@@ -2,9 +2,10 @@
  * The chart on paper. It is one large picture, painted tile by tile as soon as somebody looks at it, and both
  * the big chart and the small one on the compass show it. All drawing happens in metres.
  */
+import { HOME } from '../game/mine.js';
 import { fromShore, HOMES, ISLAND, PATHS, PLACES, PLOTS } from '../land.js';
 import { SITES } from './chart.js';
-import { EMBLEMS } from './emblems.js';
+import { EMBLEMS } from './signs.js';
 
 /** Pixels for a metre of the painted picture, and metres on one side of a tile. The world is as many tiles wide as it is. */
 const PPM = 3;
@@ -650,7 +651,7 @@ function bay(ctx) {
   ctx.lineJoin = 'round';
   for (const path of PATHS) line(ctx, path, '#D6BA84', 2.7);
   for (const path of PATHS) line(ctx, path, '#F6E3B4', 1.9);
-  const { jetty, tower, oven, home, gate, lime } = PLACES;
+  const { jetty, tower, oven, gate, lime } = PLACES;
   line(
     ctx,
     [
@@ -676,7 +677,7 @@ function bay(ctx) {
   const roofs = ['#E98A3A', '#C63E68', '#0F857B', '#4F5FCC', '#D9A441', '#8C6BD0'];
   PLOTS.forEach(({ x, z }, n) => house(ctx, x, z, walls[n % 6], roofs[n % 6], 1.05));
   house(ctx, oven.x, oven.z, '#FFE1B8', '#E2574C', 1.1);
-  house(ctx, home.x, home.z, '#DDA56A', '#A56B42', 0.95);
+  house(ctx, HOME.x, HOME.z, '#DDA56A', '#A56B42', 0.95);
   Object.values(HOMES).forEach(({ x, z }, n) => house(ctx, x, z, walls[(n + 2) % 6], roofs[(n + 1) % 6], 0.95));
   // The big line with its pennants
   const [x0, x1] = [gate.x - gate.width / 2, gate.x + gate.width / 2];

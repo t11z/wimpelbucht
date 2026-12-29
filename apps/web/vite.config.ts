@@ -1,16 +1,19 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { brotliCompressSync, gzipSync } from 'node:zlib';
 import { readContent } from '@wimpelbucht/rules/files';
 import { defineConfig, type Plugin } from 'vite';
 
-/** The content as a module of its own, checked while it is packed. */
-function content(folder: string): Plugin {
+/** The content as a module of its own, checked while it is packed. Without a folder there is none: the server has it. */
+function content(folder: string | null): Plugin {
   const id = 'virtual:content';
   return {
     name: 'wimpelbucht:content',
     resolveId: (source) => (source === id ? `\0${id}` : undefined),
     load(module) {
       if (module !== `\0${id}`) return undefined;
+      if (!folder) return 'export const content = null;';
       // Whoever writes a sentence sees it at the next look at the page.
       for (const file of readdirSync(folder, { recursive: true, encoding: 'utf8' }))
         if (file.endsWith('.json')) this.addWatchFile(join(folder, file));
@@ -33,12 +36,59 @@ function licenses(packages: string[]): Plugin {
   };
 }
 
-export default defineConfig({
-  // The page runs in whatever folder it is put.
-  base: './',
-  plugins: [
-    content(resolve(import.meta.dirname, '../../content')),
-    licenses(['three', '@fontsource/andika', '@fontsource/shantell-sans', '@fontsource/stardos-stencil']),
-  ],
-  build: { target: 'es2023', chunkSizeWarningLimit: 4096 },
+/** The server tells every page which one belongs to it. A tablet that has been asleep during an update loads itself again. */
+function named(build: string): Plugin {
+  return {
+    name: 'wimpelbucht:build',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'build.json', source: `${JSON.stringify({ id: build })}\n` });
+    },
+  };
+}
+
+/** Text gets to the tablets at a quarter of its size. It is packed once, and not anew for everybody who asks. */
+function packed(): Plugin {
+  return {
+    name: 'wimpelbucht:packed',
+    apply: 'build',
+    writeBundle({ dir }, bundle) {
+      for (const [name, file] of Object.entries(bundle)) {
+        if (!dir || !/^assets\/.*\.(js|css|svg)$/.test(name)) continue;
+        const source = file.type === 'chunk' ? file.code : file.source;
+        writeFileSync(join(dir, `${name}.gz`), gzipSync(source, { level: 9 }));
+        writeFileSync(join(dir, `${name}.br`), brotliCompressSync(source));
+      }
+    },
+  };
+}
+
+/**
+ * There are two pages in here. The one of a household gets everything from its server. "--mode alone" makes the one for
+ * a single player: it needs no server, and the content comes along with it.
+ */
+export default defineConfig(({ mode, command }) => {
+  const alone = mode === 'alone';
+  const build = command === 'build' && !alone ? randomBytes(9).toString('base64url') : null;
+  return {
+    // The page runs in whatever folder it is put.
+    base: './',
+    define: { __BUILD__: JSON.stringify(build) },
+    plugins: [
+      content(alone ? resolve(import.meta.dirname, '../../content') : null),
+      licenses(['three', '@fontsource/andika', '@fontsource/shantell-sans', '@fontsource/stardos-stencil']),
+      ...(build ? [named(build), packed()] : []),
+    ],
+    build: {
+      target: 'es2023',
+      chunkSizeWarningLimit: 4096,
+      // The server of a household lets nothing in that is written into the page itself.
+      assetsInlineLimit: 0,
+      modulePreload: { polyfill: false },
+    },
+    server: {
+      proxy: {
+        '/api': { target: 'http://localhost:8080', ws: true },
+      },
+    },
+  };
 });

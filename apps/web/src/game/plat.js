@@ -9,14 +9,15 @@ import { TILES, WALLS } from '../house/looks.js';
 import { roomKey } from '../house/plan.js';
 import { R, spot } from '../house/shape.js';
 import { SHEETS } from '../house/sheets.js';
-import { fromShore, GARDEN, HOMES, heightAt, ISLAND, PATHS, PLACES, rim } from '../land.js';
+import { fromShore, gardenAt, HOMES, heightAt, ISLAND, PATHS, PLACES, rim } from '../land.js';
 import { SITES } from '../voyage/chart.js';
 import { MOORING } from '../voyage/harbour.js';
 import { disc, hash, INK, iceberg, lighthouse, line, PAPER, shape } from '../voyage/paper.js';
 import { DECK } from '../voyage/sewing.js';
 import { STUDIO } from './gallery.js';
-import { placeOf } from './garden.js';
+import { placeIn } from './garden.js';
 import { FIRE } from './hearth.js';
+import { GARDEN, yardOf } from './mine.js';
 import { inside, LAND, PLACES as NORTH } from './north.js';
 import { TONES } from './sites.js';
 import { content, store } from './store.js';
@@ -629,9 +630,11 @@ const HUES = {
   blue: '#5C8DF0',
   black: '#4A3F63',
 };
-/** The own garden, bed by bed. */
-function beds(ctx, garden) {
-  const { x, z, wide, deep } = GARDEN;
+/** The garden of a player, bed by bed. */
+function beds(ctx, player) {
+  const { garden } = player;
+  const yard = gardenAt(yardOf(player));
+  const { x, z, wide, deep } = yard;
   ctx.save();
   ctx.translate(x, z);
   shape(
@@ -647,8 +650,8 @@ function beds(ctx, garden) {
     0.3,
   );
   ctx.restore();
-  for (let n = 0; n < rules.bedsOf(content, store.me); n += 1) {
-    const at = placeOf(n);
+  for (let n = 0; n < rules.bedsOf(content, player); n += 1) {
+    const at = placeIn(yard, n);
     const bed = garden.beds[n];
     disc(ctx, at.x, at.z, 0.52, 0.46, garden.wet || bed?.wet ? '#8E5D3A' : '#B98455');
     if (!bed) continue;
@@ -1345,7 +1348,7 @@ const BAY = {
     ];
   },
   flat: (ctx) => {
-    beds(ctx, store.me.garden);
+    for (const player of Object.values(store.world.players)) beds(ctx, player);
     shoreline(ctx, store.self.boat ? '#E0527B' : null);
   },
   /** Places with a name: thing is what onfoot.js calls them, up is how high their picture is. */

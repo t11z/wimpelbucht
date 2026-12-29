@@ -2,10 +2,11 @@
 import * as THREE from 'three';
 import * as bay from '../bay.js';
 import { Kit, limb, OPEN, plate, SHARED, slab, sweep, turned, VEIL, world } from '../kit.js';
-import { BENCH, GARDEN, ground, HOMES, heaven, heightAt, ISLAND, PLACES, PLOTS, sea, YARDS } from '../land.js';
+import { BENCH, gardenAt, ground, HOMES, heaven, heightAt, ISLAND, PLACES, PLOTS, sea, YARDS } from '../land.js';
 import { fronts, vacancies } from './fronts.js';
 import { Gallery, STUDIO } from './gallery.js';
 import { greenery } from './greenery.js';
+import { HOME } from './mine.js';
 import { stall } from './stall.js';
 import { content } from './store.js';
 
@@ -140,8 +141,6 @@ function bench() {
   group.rotation.y = BENCH.face;
   return group;
 }
-/** From the middle of a yard to the middle of its garden. */
-const FIELD = { x: GARDEN.x - PLACES.home.x, z: GARDEN.z - PLACES.home.z };
 /** Where the way from the harbour meets the one that leads over the green. */
 const CROSSING = { x: 31.6, z: 13.4 };
 /** Where nothing may grow. */
@@ -155,10 +154,8 @@ export const CLEAR = [
   { ...PLACES.deck, r: 3.8 },
   { ...PLACES.lime, r: 2.4 },
   ...PLOTS.map(({ x, z, r }) => ({ x, z, r: r + 1 })),
-  ...YARDS.flatMap(({ x, z }) => [
-    { x, z, r: 7.4 },
-    ...[-3.4, 0, 3.4].map((off) => ({ x: x + FIELD.x + off, z: z + FIELD.z, r: 2.9 })),
-  ]),
+  ...YARDS.map(({ x, z }) => ({ x, z, r: 7.4 })),
+  ...YARDS.map(gardenAt).flatMap(({ x, z }) => [-3.4, 0, 3.4].map((off) => ({ x: x + off, z, r: 2.9 }))),
   ...Object.values(HOMES).map(({ x, z, r }) => ({ x, z, r: r + 0.6 })),
   // The gallery, and the sand in front of it.
   ...[-5, -2.5, 0, 2.5, 5, 7.5, 10].map((off) => ({
@@ -257,7 +254,7 @@ export async function shore(scene, step) {
     [bakery.group.localToWorld(bakery.lamps[0].clone()), 4.4],
     [bakery.group.localToWorld(bakery.lamps[1].clone()), 4],
     [new THREE.Vector3(PLACES.gate.x, 3.4, PLACES.gate.z), 6.5],
-    [new THREE.Vector3(PLACES.home.x, 2, PLACES.home.z + 5), 5],
+    [new THREE.Vector3(HOME.x, 2, HOME.z + 5), 5],
     [new THREE.Vector3(PLACES.tower.x + 1.4, heightAt(PLACES.tower.x, PLACES.tower.z) + 1.4, PLACES.tower.z + 2), 6],
   ];
   const lamp = (i, at, reach) => world.uLamps.value[i].set(at.x, at.y, at.z, reach);

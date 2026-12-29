@@ -577,16 +577,16 @@ export function fronts() {
   return { group, solid };
 }
 
-/** At every yard where nobody lives yet, a sign at the end of its lane. show(n): how many have moved in. */
+/** At every yard where nobody lives yet, a sign at the end of its lane. show(taken): the lots of all who live here. */
 export function vacancies() {
   const group = new THREE.Group();
   const signs = YARDS.map(({ x, z }) => plaque('Hier ist noch Platz.', { x: x + 2.6, z: z + 7.1, turn: -0.14 }));
   for (const sign of signs) group.add(sign.group);
   return {
     group,
-    show(n) {
-      signs.forEach((sign, i) => (sign.group.visible = i >= n));
-      return signs.filter((_, i) => i >= n).map(({ solid }) => solid);
+    show(taken) {
+      signs.forEach((sign, i) => (sign.group.visible = !taken.includes(i)));
+      return signs.filter(({ group: { visible } }) => visible).map(({ solid }) => solid);
     },
   };
 }

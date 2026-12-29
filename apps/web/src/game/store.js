@@ -1,20 +1,27 @@
 /*
- * The world in this browser. Whatever happens to it goes through the rules: the page asks, the rules
- * answer, and what has changed comes back as news. A server can take the place of this module later.
+ * The world as this page has it. Whatever happens to it goes through the rules: the page asks, the rules answer, and
+ * what has changed comes back as news. Whoever plays alone has the whole world in the browser. That of a household lies
+ * on its server, and what the others do comes back as news in the same way (door/link.js).
  */
 import * as rules from '@wimpelbucht/rules/play';
 import { content } from '../content.js';
+import { opened } from '../door/opened.js';
 import { START } from '../voyage/boat.js';
 import { washed } from '../voyage/choices.js';
+import { aboutOf } from './about.js';
 import { furnished, turned } from './probe.js';
 
 export { content };
 
+const { link } = opened;
+/** Who plays here. */
+export const ME = link?.player ?? 'me';
 const KEY = 'wimpelbucht.ausschnitt';
-/** The bay to look around in is kept beside the own one. */
-const PROBE = `${KEY}.probe`;
+/** The bay to look around in is kept beside the own one, and always in this browser. */
+const PROBE = link ? `wimpelbucht.probe.${ME}` : `${KEY}.probe`;
+/** Somebody of a household wants to look around there, once the page is loaded again. */
+const ASIDE = 'wimpelbucht.probe';
 const FORMAT = 1;
-export const ME = 'me';
 
 /** Clothes and parts of the boat are wares like any other: "hat krone" is sold as "hat-krone". */
 export const wareOf = (piece) => piece.replace(' ', '-');
@@ -42,7 +49,7 @@ let world = null;
 let self = nobody();
 let storage = null;
 /** Is this the bay to look around in? */
-let probing = false;
+let probing = Boolean(link && sessionStorage.getItem(ASIDE));
 let waits = null;
 try {
   storage = window.localStorage;
@@ -60,27 +67,34 @@ function read(text) {
   return { ...saved, world: rules.renew(content, saved.world) };
 }
 
+/** Does everybody see what happens here? */
+const shared = () => link !== null && !probing;
+
 export const store = {
   content,
   by: ME,
   get world() {
-    return world;
+    return shared() ? link.world : world;
   },
   get me() {
-    return world.players[ME];
+    return this.world.players[ME];
   },
   get self() {
     return self;
   },
   /** The island one stands on. */
   get isle() {
-    return world.islands[world.players[ME].at];
+    return this.world.islands[this.me.at];
   },
   get home() {
-    return world.islands[content.start.home];
+    return this.world.islands[content.start.home];
   },
   get about() {
-    return content.islands[world.players[ME].at];
+    return content.islands[this.me.at];
+  },
+  /** The household, as long as one is really there. */
+  get link() {
+    return shared() ? link : null;
   },
   get keeps() {
     return storage !== null;
@@ -92,6 +106,11 @@ export const store = {
 
   /** Goes on where one stopped, or begins. A snapshot from the page itself comes first. */
   open(snapshot = null) {
+    if (link) {
+      self = { ...nobody(), ...JSON.parse(link.notes ?? '{}') };
+      if (probing) this.aside(storage?.getItem(PROBE));
+      return true;
+    }
     let saved = null;
     const text = snapshot ?? storage?.getItem(KEY) ?? null;
     try {
@@ -114,6 +133,10 @@ export const store = {
   },
   snapshot: () => JSON.stringify({ format: FORMAT, world, self, ...(probing ? { probing } : {}) }),
   save() {
+    if (shared()) {
+      link.keep(JSON.stringify(self), self.ready ? JSON.stringify(aboutOf(self)) : null);
+      return;
+    }
     try {
       storage?.setItem(probing ? PROBE : KEY, this.snapshot());
     } catch {
@@ -129,11 +152,16 @@ export const store = {
     return probing;
   },
   /** Over into the bay to look around in, as oneself, or back into the own one. Both wait as they were left. */
-  probe(on) {
+  async probe(on) {
     if (on === probing) return;
     this.save();
-    const mine = self;
-    const before = on ? storage?.getItem(PROBE) : this.snapshot();
+    if (link) {
+      // Everybody has the first lot there, so the page has to begin anew.
+      if (on) sessionStorage.setItem(ASIDE, 'yes');
+      else sessionStorage.removeItem(ASIDE);
+      location.reload();
+      await new Promise(() => {});
+    }
     if (!on) {
       // Without a place to keep it, the own bay has waited here.
       this.open(storage ? null : waits);
@@ -142,6 +170,11 @@ export const store = {
     }
     waits = this.snapshot();
     probing = true;
+    this.aside(storage?.getItem(PROBE));
+  },
+  /** Puts oneself into the bay to look around in. before: how it was left the last time, if ever. */
+  aside(before) {
+    const mine = self;
     let saved = null;
     try {
       saved = before ? read(before) : null;
@@ -171,28 +204,28 @@ export const store = {
 
   /** Does it and tells everybody who draws the world. Returns the outcome of the rules. */
   act(action) {
-    const before = world;
-    const outcome = rules.apply(content, world, ME, action);
+    const before = this.world;
+    const outcome = shared() ? link.act(action) : rules.apply(content, world, ME, action);
     if (!outcome.ok) return outcome;
-    ({ world } = outcome);
+    if (!shared()) ({ world } = outcome);
     this.save();
-    for (const hear of listeners) hear(action, outcome.news, before);
+    for (const hear of listeners) hear(action, outcome.news, before, ME);
     return outcome;
   },
   /** The reason why something would not work, or null. With what is missing, for the words. */
   why(action) {
-    const outcome = rules.apply(content, world, ME, action);
+    const outcome = rules.apply(content, this.world, ME, action);
     return outcome.ok ? null : { reason: outcome.reason, goods: outcome.goods };
   },
   can(action) {
-    return rules.apply(content, world, ME, action).ok;
+    return rules.apply(content, this.world, ME, action).ok;
   },
-  /** hear(action, news, before) after everything that has happened. */
+  /** hear(action, news, before, by) after everything that has happened, whoever has done it. */
   on(hear) {
     listeners.add(hear);
     return () => listeners.delete(hear);
   },
-  owns: (piece) => world.players[ME].owned.includes(wareOf(piece)),
+  owns: (piece) => store.me.owned.includes(wareOf(piece)),
   /** All clothes and parts of the boat that have been bought. */
   get pieces() {
     return pieces.filter((piece) => this.owns(piece));
@@ -202,6 +235,18 @@ export const store = {
   afloat: 0,
   /** How late it is, in minutes since midnight: as late as much has been done. */
   get clock() {
-    return Math.min(content.calendar.hours.late * 60, world.time + this.afloat * content.calendar.takes.land);
+    return Math.min(content.calendar.hours.late * 60, this.world.time + this.afloat * content.calendar.takes.land);
   },
 };
+
+link?.on(({ what, by, action, news, before }) => {
+  if (what === 'deed' && shared()) for (const hear of listeners) hear(action, news, before, by);
+});
+
+/** What the page held just before a new version of it took over. Nobody waits for that longer than a moment. */
+const { hot } = window.claude ?? {};
+const kept = await Promise.race([
+  new Promise((done) => (hot?.ready ? hot.ready(done) : done(hot?.data))),
+  new Promise((done) => setTimeout(done, 1500)),
+]);
+store.open(kept?.spiel ?? null);
