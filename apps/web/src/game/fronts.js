@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { dice, picture, sheet, write } from '../bay.js';
 import { ball, Kit, limb, OPEN, plate, slab, sweep, toon, turned, VEIL } from '../kit.js';
-import { HOMES, heightAt, YARDS } from '../land.js';
+import { drape, HOMES, heightAt, YARDS } from '../land.js';
 import { placed } from './flowers.js';
 import { BERRY, board, CREAM, DARK, LEAF, STEEL, SUN, TEAL, TIMBER, WOOD } from './goods.js';
 
@@ -259,10 +259,11 @@ function bodo(kit) {
       kit.add(limb([-0.45, 0.44, 0], [0.45, 0.44, 0], 0.03, 0.03, 7), TIMBER);
       kit.add(board(1.7, 0.07, 0.2), WOOD[2], { p: [0.12, 0.59, 0] });
       kit.add(plate('M-0.42,0 L0.24,-0.05 L0.24,0.06 L-0.42,0.035 Z', 0.012, 0.003), STEEL, {
-        p: [0.62, 0.68, 0.04],
+        p: [0.62, 0.65, 0.04],
         r: [0, 90, 28],
       });
-      kit.add(slab(0.05, 0.13, 0.17, 0.03, 0.012, 3), BERRY, { p: [0.62, 0.83, 0.32], r: [28, 0, 0] });
+      // The handle sits on the wide end of the blade.
+      kit.add(slab(0.05, 0.13, 0.17, 0.03, 0.012, 3), BERRY, { p: [0.62, 0.785, -0.215], r: [28, 0, 0] });
     },
     { p: [-3.3, 0, 5.1], turn: -0.2 },
   );
@@ -534,7 +535,7 @@ export function fronts() {
   const sway = toon({ wave: 0.2, veil: true, leaf: true, snow: true });
   const light = toon({ veil: true });
   for (const [who, make] of Object.entries(GARDENS)) {
-    const { x, z, r } = HOMES[who];
+    const { x, z } = HOMES[who];
     const [kit, green, glow, cloth] = Array.from({ length: 4 }, () => new Kit());
     const bodies = make(kit, green, glow, cloth);
     const g = new THREE.Group();
@@ -547,13 +548,9 @@ export function fronts() {
       [cloth, light],
     ]) {
       if (!one.parts.length) continue;
-      for (const part of one.parts) {
-        part.computeBoundingBox();
-        const { min, max } = part.boundingBox;
-        const [u, v] = [(min.x + max.x) / 2, (min.z + max.z) / 2];
-        if (Math.hypot(u, v) > r - 0.4) part.translate(0, heightAt(x + u, z + v) - base, 0);
-      }
-      g.add(one.mesh([0, 0, 0], material));
+      const mesh = one.mesh([0, 0, 0], material);
+      drape(mesh.geometry, { x, z });
+      g.add(mesh);
     }
     g.position.set(x, base, z);
     group.add(g);

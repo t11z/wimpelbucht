@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import * as bay from '../bay.js';
 import { Kit, limb, OPEN, plate, SHARED, slab, sweep, turned, VEIL, world } from '../kit.js';
-import { BENCH, gardenAt, ground, HOMES, heaven, heightAt, ISLAND, PLACES, PLOTS, sea, YARDS } from '../land.js';
+import { BENCH, drape, gardenAt, ground, HOMES, heaven, heightAt, ISLAND, PLACES, PLOTS, sea, YARDS } from '../land.js';
 import { fronts, vacancies } from './fronts.js';
 import { Gallery, STUDIO } from './gallery.js';
 import { greenery } from './greenery.js';
@@ -97,7 +97,9 @@ function tent() {
   kit.add(limb([0.9, 0.17, 3.3], [2, 0.17, 3.9], 0.17, 0.16, 10), WOOD);
   const { x, z, turn } = PLACES.tent;
   const group = new THREE.Group();
-  group.add(kit.mesh([0, 0, 0], VEIL));
+  const mesh = kit.mesh([0, 0, 0], VEIL);
+  drape(mesh.geometry, PLACES.tent);
+  group.add(mesh);
   group.position.set(x, heightAt(x, z), z);
   group.rotation.y = turn;
   const at = (u, v) => ({

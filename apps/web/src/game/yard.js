@@ -8,7 +8,7 @@ import * as rules from '@wimpelbucht/rules/play';
 import * as THREE from 'three';
 import { pennants } from '../bay.js';
 import { BEND_GLSL, Kit, OPEN, quality, SHARED, toon, world } from '../kit.js';
-import { PLACES } from '../land.js';
+import { PLACES, smooth } from '../land.js';
 import { LIGHTS, LINKS, LIVE, MAKE, PAVE, TOP } from './pieces.js';
 import { content, store } from './store.js';
 
@@ -110,9 +110,12 @@ const NAMES = [
   ['shade', 3],
   ['fx', 2],
 ];
+/** Up to here a piece gives way so that all of its foot is on the ground, from there on it stands level. Metres. */
+const [FOOT, KNEE] = [0.06, 0.6];
 /**
- * Pours shapes into one mesh. Each: { geometry, x, z, turn, y }. With a height y it stands level, and whatever
- * reaches into the ground reaches as deep as it has to. Without one it follows the ground.
+ * Pours shapes into one mesh. Each: { geometry, x, z, turn, y, high }. With a height y it stands level, but its foot
+ * is on the ground everywhere, also on a slope; what is as low as a blanket lies on it. Without a height it follows
+ * the ground all the way up. high: how high the whole piece is.
  */
 function pour(list, ground, [ox, oy, oz] = [0, 0, 0]) {
   let count = 0;
@@ -124,7 +127,8 @@ function pour(list, ground, [ox, oy, oz] = [0, 0, 0]) {
   const arrays = NAMES.map(([, size]) => new Float32Array(count * size));
   const index = new Uint32Array(indices);
   let [v, n] = [0, 0];
-  for (const { geometry, x, z, turn = 0, y = null } of list) {
+  for (const { geometry, x, z, turn = 0, y = null, high = 1 } of list) {
+    const firm = y === null || high < 0.45;
     const { position: p, normal: q } = geometry.attributes;
     const [c, s] = [
       [1, 0],
@@ -138,7 +142,8 @@ function pour(list, ground, [ox, oy, oz] = [0, 0, 0]) {
       const [wx, wz] = [x + a * c + b * s, z - a * s + b * c];
       const k = (v + i) * 3;
       to[k] = wx - ox;
-      to[k + 1] = (y === null ? h + ground(wx, wz) : h < 0 ? Math.min(y + h, ground(wx, wz) + h) : y + h) - oy;
+      const under = ground(wx, wz);
+      to[k + 1] = h + (firm ? under : y + (under - y) * (1 - smooth(FOOT, KNEE, h))) - oy;
       to[k + 2] = wz - oz;
       const [na, nb] = [q.array[i * 3], q.array[i * 3 + 2]];
       up[k] = na * c + nb * s;
@@ -410,7 +415,7 @@ export class Yard {
     // A fence without neighbours stands as it was put there. With neighbours it follows them.
     const turn = linked && (one.gate || Object.keys(one.sides ?? {}).length) ? 0 : one.turn;
     const { solid, green } = shapeOf('piece', one.what, this.lookOf(one));
-    const at = { x: one.x, z: one.z, turn, y: linked ? null : this.level(one) };
+    const at = { x: one.x, z: one.z, turn, y: linked ? null : this.level(one), high: linked ? 1 : this.tall(one) };
     return [
       ...(solid ? [{ layer: 'solid', geometry: solid, ...at }] : []),
       ...(green ? [{ layer: 'green', geometry: green, ...at }] : []),
@@ -475,15 +480,21 @@ export class Yard {
   loosen(one, names = ['']) {
     this.fasten(one.key);
     const group = new THREE.Group();
+    const [level, high] = [this.level(one), this.tall(one)];
+    const under = (u, v) => {
+      const [dx, dz] = turned(one.turn, u, v);
+      return this.ground(one.x + dx, one.z + dz) - level;
+    };
+    const fitted = (geometry) => pour([{ geometry, x: 0, z: 0, y: 0, high }], under);
     const parts = names.map((part) => {
       const { solid, green } = shapeOf('piece', one.what, part ? { ...this.lookOf(one), part } : this.lookOf(one));
       const pivot = new THREE.Group();
-      if (solid) pivot.add(meshOf(solid, OPEN));
-      if (green) pivot.add(meshOf(green, LEAVES));
+      if (solid) pivot.add(meshOf(fitted(solid), OPEN));
+      if (green) pivot.add(meshOf(fitted(green), LEAVES));
       group.add(pivot);
       return pivot;
     });
-    group.position.set(one.x, this.level(one), one.z);
+    group.position.set(one.x, level, one.z);
     group.rotation.y = (one.turn * Math.PI) / 2;
     drop(this.loose.get(one.key)?.group);
     this.root.add(group);
@@ -495,8 +506,7 @@ export class Yard {
   fasten(key) {
     const one = this.loose.get(key);
     if (!one?.kept) return;
-    // The shapes are shared, so only the group goes.
-    one.group.removeFromParent();
+    drop(one.group);
     this.loose.delete(key);
     this.build(chunkOf(one.one));
   }

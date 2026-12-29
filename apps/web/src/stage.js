@@ -96,8 +96,9 @@ export class Stage {
     sun.castShadow = true;
     sun.shadow.mapSize.setScalar(phone ? 1536 : 2048);
     Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 90 });
-    sun.shadow.bias = -0.0007;
-    sun.shadow.normalBias = 0.045;
+    // As little as possible: with more of it the shadow of a small thing begins beside it, and the thing seems to hover.
+    sun.shadow.bias = -0.0004;
+    sun.shadow.normalBias = phone ? 0.026 : 0.02;
     this.sun = sun;
     this.sunFrom = new THREE.Vector3();
     this.scene.add(sun, sun.target);

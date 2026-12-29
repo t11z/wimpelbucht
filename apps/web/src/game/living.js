@@ -1,6 +1,6 @@
 import * as rules from '@wimpelbucht/rules/play';
 import { ball, Kit, limb, OPEN, turned } from '../kit.js';
-import { heightAt } from '../land.js';
+import { drape, heightAt } from '../land.js';
 import { feasting } from './feasting.js';
 import { DRAGON, LOGS, LUMBER } from './habits.js';
 import { burning, draft, FIRE, Hearth, skewer } from './hearth.js';
@@ -152,6 +152,8 @@ export function living(game, chapter) {
   snow.position.set(DRAGON.x, heightAt(DRAGON.x, DRAGON.z), DRAGON.z);
   wood.position.set(LUMBER.x, heightAt(LUMBER.x, LUMBER.z), LUMBER.z);
   wood.rotation.y = LUMBER.turn;
+  drape(wood.geometry, LUMBER);
+  drape(snow.geometry, { ...DRAGON, turn: snow.rotation.y });
   shore.land.add(hearth.group, snow, wood);
   const supper = suppers(game, hearth, chapter);
   const feast = feasting(game, chapter);

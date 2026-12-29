@@ -344,10 +344,58 @@ const PADS = [
   ...Object.values(HOMES).map(({ x, z, r }) => [x, z, r, wild(x, z), r + 4.6]),
   [PLACES.lime.x, PLACES.lime.z, 4.4, 0.6, 9],
 ];
-export function heightAt(x, z) {
+function rise(x, z) {
   let h = wild(x, z);
   for (const [px, pz, r, level, end] of PADS) h += (level - h) * (1 - smooth(r, end, Math.hypot(x - px, z - pz)));
   return h;
+}
+
+/** The net the ground is drawn with covers the island and a little of the shallow water, with meshes of nine tenths of a metre. */
+const NET = (() => {
+  const [wide, deep] = [ISLAND.rx * 2 + 8, ISLAND.rz * 2 + 8];
+  const [columns, rows] = [Math.round(wide / 0.9), Math.round(deep / 0.9)];
+  return { wide, deep, columns, rows, x: ISLAND.x - wide / 2, z: ISLAND.z - deep / 2 };
+})();
+let knots = null;
+/**
+ * How high the ground is, exactly as it is drawn: between the knots of the net it is flat. Whatever stands on it would
+ * otherwise sink in or hang in the air by some centimetres wherever the slope bends.
+ */
+export function heightAt(x, z) {
+  const { wide, deep, columns, rows } = NET;
+  const [u, v] = [((x - NET.x) / wide) * columns, ((z - NET.z) / deep) * rows];
+  const [i, j] = [Math.floor(u), Math.floor(v)];
+  if (i < 0 || j < 0 || i >= columns || j >= rows) return rise(x, z);
+  knots ??= Float32Array.from({ length: (columns + 1) * (rows + 1) }, (_, n) =>
+    rise(NET.x + ((n % (columns + 1)) / columns) * wide, NET.z + (Math.floor(n / (columns + 1)) / rows) * deep),
+  );
+  const at = j * (columns + 1) + i;
+  const [s, t] = [u - i, v - j];
+  const [b, c] = [knots[at + 1], knots[at + columns + 1]];
+  // Each mesh is cut in two from the one corner to the other.
+  if (s + t <= 1) return knots[at] + s * (b - knots[at]) + t * (c - knots[at]);
+  const e = knots[at + columns + 2];
+  return e + (1 - s) * (c - e) + (1 - t) * (b - e);
+}
+/**
+ * Lets a shape follow the ground around the place it stands at: every corner goes up or down as much as the ground does
+ * beneath it. What was flat lies on the slope then, and what was upright stays upright.
+ */
+export function drape(geometry, { x, z, turn = 0 }) {
+  const base = heightAt(x, z);
+  const [s, c] = [Math.sin(turn), Math.cos(turn)];
+  const p = geometry.attributes.position;
+  for (let n = 0; n < p.count; n += 1) {
+    const [u, v] = [p.getX(n), p.getZ(n)];
+    p.setY(n, p.getY(n) + heightAt(x + u * c + v * s, z - u * s + v * c) - base);
+  }
+  return geometry;
+}
+/** Lays a thing that is as long as this down on a slope. Its own turn stays free: thing.rotation.y. */
+export function lean(thing, height, { x, z, turn = 0 }, long = 0.8) {
+  const off = long / 2;
+  const [ax, az] = [(height(x + off, z) - height(x - off, z)) / long, (height(x, z + off) - height(x, z - off)) / long];
+  thing.rotation.set(-Math.atan(az), turn, Math.atan(ax), 'XZY');
 }
 
 /* ------------------------------------------------------------------ the map the ground is painted from */
@@ -456,16 +504,13 @@ const HASH = /* glsl */ `
 `;
 
 export function ground() {
-  // The net covers the island and a little of the shallow water, with meshes of nine tenths of a metre.
-  const [wide, deep] = [ISLAND.rx * 2 + 8, ISLAND.rz * 2 + 8];
   const geometry = grid(
     (u, v) => {
-      const x = ISLAND.x + (u - 0.5) * wide;
-      const z = ISLAND.z + (v - 0.5) * deep;
-      return new THREE.Vector3(x, heightAt(x, z), z);
+      const [x, z] = [NET.x + u * NET.wide, NET.z + v * NET.deep];
+      return new THREE.Vector3(x, rise(x, z), z);
     },
-    Math.round(wide / 0.9),
-    Math.round(deep / 0.9),
+    NET.columns,
+    NET.rows,
     { inside: true, exact: true },
   );
   paint(geometry, ['#FFFFFF']);

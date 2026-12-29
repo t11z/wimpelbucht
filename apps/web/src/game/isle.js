@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { smoke } from '../bay.js';
 import { unpack } from '../house/share.js';
 import { Kit, OPEN, VEIL } from '../kit.js';
+import { lean } from '../land.js';
 import { Dwelling } from './dwelling.js';
 import { SOURCES } from './goods.js';
 import { lotOf } from './mine.js';
@@ -93,8 +94,11 @@ export class Isle {
   lay(s, { x, z, turn }) {
     Object.assign(s, { x, z });
     for (const one of [s.one, s.bush]) {
-      one?.position.set(x, Math.max(this.site.height(x, z), -0.5) - 0.02, z);
-      if (one) one.rotation.y = turn;
+      if (!one) continue;
+      one.position.set(x, Math.max(this.site.height(x, z), -0.5) - 0.02, z);
+      // What grows stands upright, what the sea has left lies on the slope.
+      if (s.sways || s.bush) one.rotation.y = turn;
+      else lean(one, this.site.height, { x, z, turn });
     }
     return s;
   }

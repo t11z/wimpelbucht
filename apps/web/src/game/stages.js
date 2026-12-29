@@ -18,7 +18,7 @@
 import * as THREE from 'three';
 import { ease } from '../actors.js';
 import { BEND_GLSL, ball, Kit, OPEN, paint, SHARED, toon, VEIL, world } from '../kit.js';
-import { beachAt, heightAt } from '../land.js';
+import { beachAt, heightAt, lean } from '../land.js';
 import { beside, CHILD, children, comeIn, FLIERS, goOut, inRing, inRow, moveUp, ring } from './crowd.js';
 import { baubles, bulbs, fir, floating, KITE, kite, maypole, petal, reel, shared, star, streamer } from './festive.js';
 import { FIRE } from './hearth.js';
@@ -313,11 +313,11 @@ function lanterns({ game, colours }) {
         const z = rest.z + (goal.z - rest.z) * s ** 1.4 + swim * 0.3 * Math.sin(t * 0.23 + n);
         const wave = 0.022 * Math.sin(t * 1.25 + n * 1.7);
         mesh.position.set(x, Math.max(heightAt(x, z) + 0.004, -0.03 + wave), z);
-        mesh.rotation.set(
-          swim * 0.045 * Math.cos(t * 1.1 + n),
-          n * 0.8 + swim * 0.25 * Math.sin(t * 0.3 + n),
-          swim * (0.03 + 0.02 * wind) * Math.sin(t * 1.25 + n * 1.7 + 0.8),
-        );
+        // On the beach it lies as the sand does, on the water it rocks.
+        lean(mesh, heightAt, { x, z, turn: n * 0.8 + swim * 0.25 * Math.sin(t * 0.3 + n) });
+        const { rotation } = mesh;
+        rotation.x += (0.045 * Math.cos(t * 1.1 + n) - rotation.x) * swim;
+        rotation.z += ((0.03 + 0.02 * wind) * Math.sin(t * 1.25 + n * 1.7 + 0.8) - rotation.z) * swim;
         light.position.set(x, 0.022, z);
         const power = smooth(clamp((s - 0.16) * 4, 0, 1)) * Math.min(1, dusk * 1.3);
         light.visible = power > 0.02;

@@ -1009,23 +1009,40 @@ export function tower() {
       ['#4F5FCC', '#3A4390', 0, -1],
       { p: [Math.sin((a * Math.PI) / 180) * r(y), y, Math.cos((a * Math.PI) / 180) * r(y)], r: [0, a, 0] },
     );
-  // Rocks around the foot
+  // It stands on a plinth that reaches down to the beach, with rocks around it, each of them as deep as the ground there.
+  kit.add(
+    turned(
+      [
+        [r(0) + 0.1, -1.7],
+        [r(0) + 0.1, -0.02],
+        [r(0) + 0.05, 0.03],
+        [r(0) - 0.05, 0.03],
+      ],
+      40,
+    ),
+    ROCK,
+  );
+  const place = { ...PLACES.tower, turn: 0.62 };
+  const [LARGE, base, sin, cos] = [1.08, heightAt(place.x, place.z), Math.sin(place.turn), Math.cos(place.turn)];
+  const under = (u, v) =>
+    (heightAt(place.x + LARGE * (u * cos + v * sin), place.z + LARGE * (v * cos - u * sin)) - base) / LARGE;
   const roll = dice(41);
   for (let i = 0; i < 17; i += 1) {
     const a = 0.75 + (i / 16) * (TAU - 1.5);
     const d = 2.1 + roll() * 1.7;
     const s = 0.55 + roll() * 0.75;
+    const [u, v] = [Math.sin(a) * d, Math.cos(a) * d];
+    const deep = Math.min(under(u, v), under(u + s, v), under(u - s, v), under(u, v + s), under(u, v - s));
     kit.add(ball(1, 1, 1, 18), roll() > 0.4 ? ROCK : ['#9CA1C6', '#8287AE'], {
-      p: [Math.sin(a) * d, -0.25 + s * 0.12, Math.cos(a) * d],
+      p: [u, deep - 0.2 + s * 0.12, v],
       s: [s * 1.2, s * 0.8, s],
       r: [roll() * 40, roll() * 180, 0],
     });
   }
-  const place = { ...PLACES.tower, turn: 0.62 };
   const face = towerFace((y) => r(y) + 0.012);
   const g = group(place, kit.mesh(), face.mesh);
-  g.scale.setScalar(1.08);
-  return { group: g, look: face.look, light: new THREE.Vector3(place.x, g.position.y + 7.15 * 1.08, place.z) };
+  g.scale.setScalar(LARGE);
+  return { group: g, look: face.look, light: new THREE.Vector3(place.x, g.position.y + 7.15 * LARGE, place.z) };
 }
 
 /** The face of the lighthouse, on the highest white band. "look" picks what it does right now. */
