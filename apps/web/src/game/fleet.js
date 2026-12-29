@@ -10,7 +10,7 @@ import { SITES } from '../voyage/chart.js';
 import { pennantOf } from '../voyage/emblems.js';
 import { MOORING } from '../voyage/harbour.js';
 import { Keel, pulled, Rope } from '../voyage/tow.js';
-import { rowOf } from './party.js';
+import { rowOf, waits } from './party.js';
 import { ME, store } from './store.js';
 
 /** So far away one still sees a boat. */
@@ -31,6 +31,9 @@ const BESIDE = {
     [-8.5, 0.1],
   ],
 };
+
+/** So long it takes until whoever casts off is out of the way of the others. Seconds. */
+const CLEAR = 9;
 
 /** The boat of one player, as it is drawn here. */
 class Hull {
@@ -99,6 +102,8 @@ class Hull {
 
 export class Fleet {
   #hulls = new Map();
+  /** Who lies at which berth, by island: { row, gap }. Whoever has left leaves a gap in the row, and it closes after so many seconds. */
+  #quays = {};
 
   /** others: who knows where everybody is, and what their boats look like. */
   constructor(others) {
@@ -127,19 +132,35 @@ export class Fleet {
     return this.#hulls.get(id)?.keel.at ?? null;
   }
 
+  /** Whoever comes in takes the first berth that is free, and keeps it. */
+  #moored(at) {
+    this.#quays[at] ??= { row: [], gap: 0 };
+    const quay = this.#quays[at];
+    const { row } = quay;
+    const { players } = store.world;
+    const here = (id) => players[id]?.at === at && !players[id].voyage;
+    for (const [n, id] of row.entries())
+      if (id && !here(id)) {
+        row[n] = null;
+        quay.gap = CLEAR;
+      }
+    const come = Object.keys(players).filter((id) => id !== ME && here(id) && !row.includes(id));
+    for (const id of come.sort((a, b) => players[a].lot - players[b].lot)) {
+      const free = row.indexOf(null);
+      row[free < 0 ? row.length : free] = id;
+    }
+    return row;
+  }
   /** Whose boats lie at an island besides the own one, the nearest to it first. */
   lying(at) {
-    const { players } = store.world;
-    return Object.keys(players)
-      .filter((id) => id !== ME && players[id].at === at && !players[id].voyage)
-      .sort((a, b) => players[a].lot - players[b].lot);
+    return this.#moored(at).filter(Boolean);
   }
   /** Where the boat of somebody lies who is ashore. */
   berth(id) {
     const { at } = store.world.players[id];
     const own = at === 'bay' ? MOORING : SITES[at]?.berth;
     if (!own) return null;
-    const [across, along] = BESIDE[at]?.[this.lying(at).indexOf(id)] ?? [0, 0];
+    const [across, along] = BESIDE[at]?.[this.#moored(at).indexOf(id)] ?? [0, 0];
     const [s, c] = [Math.sin(own.turn), Math.cos(own.turn)];
     const { x, z } = this.others.near({ x: own.x + s * along + c * across, z: own.z + c * along - s * across });
     return { x, z, turn: own.turn, lane: this.#lane(at) };
@@ -168,6 +189,10 @@ export class Fleet {
   move(t, dt, own = null) {
     const { world } = store;
     const { players } = world;
+    for (const quay of Object.values(this.#quays)) {
+      quay.gap -= dt;
+      if (quay.gap <= 0 && quay.row.includes(null)) quay.row = quay.row.filter(Boolean);
+    }
     for (const [id, hull] of this.#hulls)
       if (!players[id]) {
         hull.leave();
@@ -195,7 +220,7 @@ export class Fleet {
       return;
     }
     hull.keel.lie(berth, dt);
-    this.#draw(hull, t, dt, { speed: 0.6, sails: true });
+    this.#draw(hull, t, dt, { speed: 0.6, sails: !waits() });
   }
   /** Whoever steers, and everybody they pull along. */
   #sails(id, t, dt, own) {
@@ -219,6 +244,10 @@ export class Fleet {
         const { roads } = SITES[from === 'bay' ? 'home' : from];
         first.keel.at ??= { ...this.others.near(roads), turn: MOORING.turn };
         how = { speed: 0, sails: false };
+      } else if (spot && !at && this.#seen(first.keel.at)) {
+        // One hears that they cast off a moment before one hears where they are. Until then they lie where they were.
+        for (const hull of row) if (hull.boat && hull.keel.at) this.#draw(hull, t, dt, { speed: 0.6, sails: true });
+        return;
       }
     }
     // One's own boat waits until one has got over there.

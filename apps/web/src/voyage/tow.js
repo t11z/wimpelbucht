@@ -63,7 +63,10 @@ export class Keel {
     }
     if (!same || from !== 'lie') {
       const far = apart(this.at, berth);
-      this.#way = far > 0.05 ? { from: { ...this.at }, k: 0, seconds: clamp(far / 2.3, 0.6, 7) } : null;
+      // Whoever only moves up along the quay takes their time, and goes straight there.
+      const up = from === 'lie';
+      const seconds = up ? 3.2 : clamp(far / 2.3, 0.6, 7);
+      this.#way = far > 0.05 ? { from: { ...this.at }, k: 0, seconds, up } : null;
     }
     const way = this.#way;
     if (!way) {
@@ -73,7 +76,7 @@ export class Keel {
     way.k = Math.min(1, way.k + dt / way.seconds);
     const { k } = way;
     this.at = between(way.from, berth, smooth(0, 1, k));
-    if (berth.lane !== undefined) {
+    if (berth.lane !== undefined && !way.up) {
       // First to its lane, and then along it.
       const [s, c] = [Math.sin(berth.lane), Math.cos(berth.lane)];
       const [dx, dz] = [way.from.x - berth.x, way.from.z - berth.z];

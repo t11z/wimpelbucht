@@ -538,8 +538,11 @@ export function voyage(game, { home, north }) {
       });
     } else if (shot === 'behind') {
       const { heading } = helm;
-      const front = upright ? 2.4 : 3;
       const towed = party().length;
+      // Whoever stands in one of the boats behind looks over that one, and everybody else a little ahead of the first.
+      const mine = sat && sat.boat !== sat.lead ? others()?.fleet.where(sat.boat) : null;
+      if (mine) high.set(mine.x, high.y, mine.z);
+      const front = (upright ? 2.4 : 3) - (mine ? 0 : 1.3 * towed);
       high.x += Math.sin(heading) * front;
       high.z += Math.cos(heading) * front;
       // An upright picture is narrow. There the boat keeps to the right, and the course to the left of it.

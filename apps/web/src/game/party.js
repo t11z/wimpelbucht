@@ -47,5 +47,7 @@ export const rowOf = (lead) => {
   look();
   return rows.get(lead) ?? [lead];
 };
+/** Does one sit in a boat at the quay? Then all sails there are down, because one sees more, and go up when it casts off. */
+export const waits = () => Boolean(seatOf(ME)) && !store.me.voyage;
 /** At whose helm one travels oneself, or null if it is the own one. */
 export const steersMe = () => rules.hostOf(store.world, ME);

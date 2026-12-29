@@ -379,7 +379,7 @@ export class Others {
   /** What was said last of oneself, and when. */
   #told = { at: 0, last: null };
   #waved = -99;
-  #invited = -99;
+  #invited = { id: null, at: -99 };
   /** For how many seconds one has been standing about. */
   #idle = 0;
 
@@ -434,9 +434,13 @@ export class Others {
   #invites({ id, player }) {
     const { chapter, clock } = this.game;
     if (!chapter.walk || chapter.walk.ride || chapter.busy || player?.at !== store.me.at) return;
-    if (clock - this.#invited < 90) return;
-    this.#invited = clock;
+    if (clock - this.#invited.at < 90) return;
+    this.#invited = { id, at: clock };
     this.game.hint(`${nameOf(id)} macht das Boot klar. Am Steg kannst du mitfahren.`, 7);
+  }
+  /** Somebody has cast off, so nobody can come along any more. */
+  gone(id) {
+    if (id === this.#invited.id && this.game.clock - this.#invited.at < 7) this.game.hint();
   }
 
   /* ---------------------------------------------------------------- where everybody is */

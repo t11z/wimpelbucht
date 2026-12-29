@@ -189,6 +189,7 @@ export class Household {
     const sails = game.chapter === chapters.sail;
     if (me.voyage && !was.voyage && !sails) game.go('sail');
     else if (was.voyage && !me.voyage && sails) chapters.sail.landed();
+    if (action.do === 'sail') this.others.gone(by);
     if (action.do !== 'board') return;
     const mine = (one) => one.players[ME].guests.includes(by);
     if (mine(world) && !mine(before)) game.hint(`${nameOf(by)} fährt bei dir mit.`, 5);

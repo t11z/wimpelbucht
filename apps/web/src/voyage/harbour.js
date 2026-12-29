@@ -8,7 +8,7 @@ import { jettyHeight } from '../bay.js';
 import { cargo, cargoBody } from '../game/cargo.js';
 import { Flights } from '../game/flights.js';
 import { Hold } from '../game/hold.js';
-import { rowOf } from '../game/party.js';
+import { rowOf, waits } from '../game/party.js';
 import { ME, store } from '../game/store.js';
 import { because, join, nameOf, whose } from '../game/words.js';
 import { PLACES } from '../land.js';
@@ -319,7 +319,7 @@ export function harbour(game) {
       }
       boat.group.position.set(berth.x, 0, berth.z);
       boat.group.rotation.y = berth.turn;
-      boat.move(t, dt, { speed: 0.6, wind: game.wind });
+      boat.move(t, dt, { speed: 0.6, wind: game.wind, sails: !waits() });
     },
     undone() {
       dress();
