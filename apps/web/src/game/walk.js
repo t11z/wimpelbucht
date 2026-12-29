@@ -54,6 +54,8 @@ export class Walk {
   passage = null;
   /** While something else says where one is, over a fence for instance: { seconds, k, at, done }. */
   led = null;
+  /** In the boat of somebody else: { at(): { x, y, z, turn }, from: where one gets out, up(): gets out }. */
+  ride = null;
 
   /** child: the actor that walks. terrain: the ground. angle: how the camera looks, shared by all islands. */
   constructor(game, { terrain, child, angle = view }) {
@@ -63,6 +65,7 @@ export class Walk {
   put(x, z, turn = this.child.turn) {
     this.chair?.seat.settles?.(0);
     this.chair = null;
+    this.ride = null;
     this.passage = null;
     this.led?.done(false);
     this.led = null;
@@ -77,7 +80,7 @@ export class Walk {
 
   /** Where one stands, or will stand as soon as one has got up. */
   get feet() {
-    return this.chair?.from ?? this.at;
+    return this.ride?.from ?? this.chair?.from ?? this.at;
   }
   /** Walks somewhere, around everything that stands in between. Says whether it got there. */
   to(x, z, stop = 0.15) {
@@ -204,6 +207,15 @@ export class Walk {
     Object.assign(this, { led: null, speed: 0 });
     led.done(true);
   }
+  /** Stands in a boat that lies at the quay, and rocks with it. Whoever wants to walk gets out first. */
+  drift() {
+    const { ride, child } = this;
+    const { x, y, z, turn } = ride.at();
+    this.at.set(x, y, z);
+    child.at.copy(this.at);
+    Object.assign(this, { heading: turn, turnTo: turn, speed: 0 });
+    if (!this.held && (this.goal || [...this.game.keys].some((key) => MOVES[key]))) ride.up();
+  }
   /** Sitting down and getting up, with a little hop. */
   sway(dt) {
     const { chair } = this;
@@ -250,6 +262,10 @@ export class Walk {
     }
     if (this.led) {
       this.follow(dt);
+      return;
+    }
+    if (this.ride) {
+      this.drift();
       return;
     }
     if (this.chair) {

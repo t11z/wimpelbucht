@@ -9,10 +9,11 @@ import * as rules from '@wimpelbucht/rules/play';
 import * as THREE from 'three';
 import { clamp, ease, towards, wrap } from '../actors.js';
 import { gulls, whale } from '../bay.js';
+import { rowOf, seatOf, steersMe } from '../game/party.js';
 import { row } from '../game/pictures.js';
-import { content, store } from '../game/store.js';
+import { content, ME, store } from '../game/store.js';
 import { tell } from '../game/tales.js';
-import { list, text } from '../game/words.js';
+import { join, list, nameOf, text } from '../game/words.js';
 import { isles, slip } from '../land.js';
 import { Atlas } from './atlas.js';
 import { escaped, STAR } from './bench.js';
@@ -22,7 +23,7 @@ import { herring } from './creatures.js';
 import { pennantOf } from './emblems.js';
 import { flotsam, marker, skerries, wake } from './flotsam.js';
 import { MOORING } from './harbour.js';
-import { Helm } from './helm.js';
+import { Carried, Helm } from './helm.js';
 import { ASIDES, CREW, TALKS } from './lines.js';
 import { Paper } from './paper.js';
 import { grand, gull } from './piano.js';
@@ -35,6 +36,8 @@ const SIGHT = 132;
 const FLOATS = { bottle: 'flasche', boot: 'stiefel', box: 'kiste', wood: 'holz', umbrella: 'schirm', coconut: 'nuss' };
 /** Where one gets off the boat, on both islands. */
 const JETTY = { x: -8.6, y: 0.62, z: -8.6 };
+/** So far away from the boat somebody in the bow gets hold of something. */
+const REACH = 9;
 const smooth = (a, b, v) => {
   const k = clamp((v - a) / (b - a), 0, 1);
   return k * k * (3 - 2 * k);
@@ -45,17 +48,19 @@ export function voyage(game, { home, north }) {
   const { state, talk, eye, sound, actors, stage, scene, avatar, boat, tub, spots } = game;
   const { you } = actors;
   const { berg, land: floe } = north;
-  const at = boat.group.position;
+  /** Where the boat is that goes in front. */
+  const at = new THREE.Vector3();
   /** What stays from one journey to the next: places that were seen, the pennant, and whether the chart is known. */
   const sea = {
     get met() {
       return state.sea.met;
     },
+    // Whoever sits in the boat of somebody else has no say in where to. The own pennant waits for the next journey.
     get flag() {
-      return state.sea.flag;
+      return lead ? null : state.sea.flag;
     },
     set flag(flag) {
-      state.sea.flag = flag;
+      if (!lead) state.sea.flag = flag;
     },
     get opened() {
       return state.sea.opened;
@@ -67,7 +72,16 @@ export function voyage(game, { home, north }) {
 
   const chart = new Chart();
   const paper = new Paper(chart, (id) => Boolean(SITES[id].charted || sea.met.includes(id)));
-  const helm = new Helm(at, chart);
+  const own = new Helm(at, chart);
+  const carried = new Carried(at);
+  let helm = own;
+  /** Who steers, if it is not oneself. */
+  let lead = null;
+  const others = () => game.household?.others ?? null;
+  /** The boat that goes in front: the own one, or the one that one travels in. */
+  const ship = () => (lead && others()?.fleet.boatOf(lead)) || boat;
+  /** All who are on board besides oneself. */
+  const party = () => rowOf(lead ?? ME).filter((id) => id !== ME);
 
   /* ---------------------------------------------------------------- what there is out there */
 
@@ -117,7 +131,11 @@ export function voyage(game, { home, north }) {
 
   /* ---------------------------------------------------------------- the state of a journey */
 
-  let who = 'bolle';
+  /** Whoever one looks at on board: a resident with stories to tell, or another player, or null for nobody. */
+  let who = null;
+  const resident = () => Boolean(TALKS[who]);
+  /** Their figure. Whoever is alone out there has only themselves. */
+  const mate = () => actors[who] ?? others()?.actorOf(who) ?? you;
   let view = 'behind';
   let things = [];
   let tests = [];
@@ -135,6 +153,9 @@ export function voyage(game, { home, north }) {
   let chase = null;
   let detour = false;
   let trip = {};
+  /** What somebody in the bow points at, for whoever steers: { x, z, until }. And what the others have pointed at already. */
+  let pointed = null;
+  const seen = new Map();
   /** How far the story of this passenger has been told. It goes on, on the next journey as well. */
   let told = { chat: null, parts: new Set() };
   let track = [];
@@ -150,13 +171,13 @@ export function voyage(game, { home, north }) {
 
   /** A remark goes by itself, and it never interrupts anybody. */
   function remark(text, id = who, mood = null) {
-    if (!talk.waiting) talk.say(id, text, { free: true, mood });
+    if (text && !talk.waiting) talk.say(id, text, { free: true, mood });
   }
   /** The same remark does not come twice on one journey. */
   function aside(what, mood = null) {
     if (trip.said.has(what) || !free()) return false;
     trip.said.add(what);
-    remark(ASIDES[who][what], who, mood);
+    remark(ASIDES[who]?.[what], who, mood);
     return true;
   }
   const quiet = () => until(() => !talk.bubble);
@@ -190,12 +211,15 @@ export function voyage(game, { home, north }) {
   function float(find, distance, side) {
     const { x, z } = ahead(distance, side);
     if (chart.clear(x, z) < 5) return false;
+    adrift(find, x, z);
+    return true;
+  }
+  function adrift(find, x, z) {
     const thing = flotsam(FLOATS[find]);
     thing.group.position.set(x, 0, z);
     thing.group.rotation.y = 0.5;
     scene.add(thing.group);
-    things.push({ ...thing, find, x, z, taken: null });
-    return true;
+    things.push({ ...thing, find, x, z, taken: null, by: null });
   }
   function drop(thing) {
     thing.group.removeFromParent();
@@ -222,29 +246,37 @@ export function voyage(game, { home, north }) {
     });
   }
   function take(thing) {
-    const { find } = thing;
-    thing.taken = game.clock;
-    thing.sign.visible = false;
-    if (chase === thing) resume();
-    const outcome = store.act({ do: 'catch', find });
-    if (!outcome.ok) return;
+    // Somebody else may have been faster. Then it is on board already.
+    if (!store.act({ do: 'catch', find: thing.find }).ok) thing.taken ??= game.clock;
+  }
+  /** by: who has pulled it out of the water. Everybody on board has something from it. */
+  function caught(find, news, by) {
     trip.found += 1;
-    game.splash.at(thing.x, thing.z, 0.9);
+    const thing = things.find((one) => one.find === find && one.taken === null);
+    if (thing) {
+      Object.assign(thing, { taken: game.clock, by });
+      thing.sign.visible = false;
+      if (chase === thing) resume();
+      game.splash.at(thing.x, thing.z, 0.9);
+    }
     [1, 1.26, 1.5].forEach((f, i) => sound.bell(587.3 * f, i * 0.08, 0.05));
     you.feel('happy', 2.5);
-    you.hop(1);
+    if (by === ME) you.hop(1);
+    const mine = news.some(({ who: whose = by }) => whose === ME);
     const { stars = 0, gives, ...rest } = content.sea.finds.find(({ id }) => id === find);
     const { name, note } = text(rest);
+    const gain = !mine ? '' : `<em>${stars ? `+${stars}${STAR}` : row(gives, { plus: '+' })}</em>`;
     toast(
-      `<em>${stars ? `+${stars}${STAR}` : row(gives, { plus: '+' })}</em><span><b>${escaped(name)}</b>${escaped(note)}</span>`,
+      `${gain}<span><b>${escaped(name)}</b>${escaped(mine ? note : 'Für heute hast du genug aus dem Wasser gezogen.')}</span>`,
       5.5,
     );
-    const line = TALKS[who].find[(trip.found - 1) % 3];
+    const line = TALKS[who]?.find[(trip.found - 1) % 3];
     game.wait(1.7).then(() => remark(line));
   }
   /** Things drift by, one after the other. The longer somebody is out, the longer it takes until the next one. */
   function drift() {
-    if (!trip.adrift.length || things.length || helm.sailed < trip.nextFind || !free() || helm.speed < 1.5) return;
+    if (lead || !trip.adrift.length || things.length || helm.sailed < trip.nextFind || !free() || helm.speed < 1.5)
+      return;
     if (far(SITES.piano) < 70 && !trip.piano && !away()) return;
     const side = (trip.floated % 2 ? -1 : 1) * (4.2 + (trip.floated % 3) * 0.5);
     if (!float(trip.adrift[0], 47, side)) {
@@ -258,7 +290,7 @@ export function voyage(game, { home, north }) {
 
   /* ---------------------------------------------------------------- the boat */
 
-  helm.tell = (what, target) => {
+  own.tell = (what, target) => {
     if (what === 'shore') {
       sound.tone(150, { to: 90, seconds: 0.14, level: 0.09 });
       game.splash.at(at.x + Math.sin(helm.heading) * 1.6, at.z + Math.cos(helm.heading) * 1.6, 0.8);
@@ -283,19 +315,23 @@ export function voyage(game, { home, north }) {
     else room = Math.min(room, chart.clear(at.x + Math.sin(helm.heading) * 8, at.z + Math.cos(helm.heading) * 8) - 6);
     return clamp(room / 24, 0.06, 1);
   }
-  function navigate(dt) {
+  function steers(dt) {
     const { keys } = game;
     const hand = view === 'behind' && !atlas.open;
-    if (chase) helm.steer(Math.atan2(chase.x - at.x, chase.z - at.z));
-    const before = [helm.way, helm.sails];
-    const [dx, dz] = helm.move(dt, { keys, hand, talk: view === 'talk', pace: patience() });
+    if (chase) own.steer(Math.atan2(chase.x - at.x, chase.z - at.z));
+    const before = own.sails;
+    const moved = own.move(dt, { keys, hand, talk: view === 'talk', pace: patience() });
     if (hand && keys.size) {
       chase = null;
       detour = false;
       game.hint();
     }
-    if (before[1] !== helm.sails) showSails();
-    eye.ride(dx, dz);
+    if (before !== own.sails) showSails();
+    return moved;
+  }
+  function navigate(dt) {
+    const there = lead && (others()?.fleet.where(lead) ?? { x: at.x, z: at.z, turn: carried.heading });
+    eye.ride(...(there ? carried.move(dt, there) : steers(dt)));
     around();
     const last = track.at(-1);
     if (!last || far({ x: last[0], z: last[1] }) > 8) track.push([at.x, at.z]);
@@ -307,6 +343,7 @@ export function voyage(game, { home, north }) {
     const [dx, dz] = chart.slip(at.x, at.z);
     if (!dx && !dz) return;
     helm.shift(dx, dz);
+    others()?.fleet.shift(dx, dz);
     eye.shift(dx, dz);
     foam.shift(dx, dz);
     game.splash.shift(dx, dz);
@@ -333,7 +370,7 @@ export function voyage(game, { home, north }) {
     const { speed, heading } = helm;
     if (speed < 0.7 || t < puffAt) return;
     puffAt = t + 0.3 / speed;
-    const { half, length } = boat.plan;
+    const { half, length } = ship().plan;
     const [s, c] = [Math.sin(heading), Math.cos(heading)];
     const put = (x, z, away, size, life) =>
       foam.drop(t, at.x + x * c + z * s, at.z - x * s + z * c, { dx: away * c, dz: -away * s, size, life });
@@ -446,8 +483,7 @@ export function voyage(game, { home, north }) {
   /* ---------------------------------------------------------------- where one looks */
 
   /** The outline of somebody as four points, as wide as they are from where the camera stands. */
-  const body = (id, low = 0.1) => {
-    const { at: p, figure } = actors[id];
+  const body = ({ at: p, figure }, low = 0.1) => {
     const [c, s] = [Math.cos(eye.want.yaw), Math.sin(eye.want.yaw)];
     const side = (w, y) => [p.x + w * c, p.y + y, p.z - w * s];
     return [side(-0.42, low), side(0.42, low), side(-0.3, figure.height), side(0.3, figure.height)];
@@ -474,12 +510,15 @@ export function voyage(game, { home, north }) {
     const margins = flat ? [134, 62, 12] : [small ? 196 : 212, wide, small ? 214 : 200];
     const beside = flat ? Math.min(380, w * 0.46) : 0;
     const high = new THREE.Vector3(at.x, 1.5, at.z);
-    if (view === 'leave' || view === 'home') {
+    const other = mate();
+    // Whoever reads on while the boat sails away from there looks at the boat again.
+    const shot = view === 'piano' && far(SITES.piano) > 14 ? 'behind' : view;
+    if (shot === 'leave' || shot === 'home') {
       // A look back at the bay: the boat in front, the village on its hill beside it. In an upright
       // picture the village stands above the boat, so the camera goes higher.
       const points = [
-        ...body('you'),
-        ...body(who),
+        ...body(you),
+        ...body(other),
         [at.x, 5.4, at.z],
         [at.x - 3.2, 0, at.z],
         ...(upright
@@ -495,9 +534,9 @@ export function voyage(game, { home, north }) {
         pitch: upright ? 0.27 : 0.09,
         margins: room,
         nearest: 13,
-        pace: view === 'home' ? 1.1 : 1.7,
+        pace: shot === 'home' ? 1.1 : 1.7,
       });
-    } else if (view === 'behind') {
+    } else if (shot === 'behind') {
       const { heading } = helm;
       const front = upright ? 2.4 : 3;
       high.x += Math.sin(heading) * front;
@@ -511,7 +550,8 @@ export function voyage(game, { home, north }) {
           glance.yaw +
           towardsThing(heading - (upright ? 0.2 : 0.24), upright),
         pitch: clamp((upright ? 0.33 : 0.27) + glance.pitch, 0.1, 1.05),
-        dist: upright ? 15.5 : 13.6,
+        // The boats that are towed belong into the picture as well.
+        dist: (upright ? 15.5 : 13.6) + 2.6 * party().length,
         frame: upright ? [-w * (small ? 0.3 : 0.4), -70] : [0, 10],
         pace: turning() ? 11 : 2,
       };
@@ -527,22 +567,22 @@ export function voyage(game, { home, north }) {
         if (k >= 1) swing = null;
       }
       eye.stand(high, next);
-    } else if (view === 'talk') {
+    } else if (shot === 'talk') {
       eye.show(
-        [...body('you'), ...body(who)],
-        new THREE.Vector3((you.at.x + actors[who].at.x) / 2, 1.2, (you.at.z + actors[who].at.z) / 2),
+        [...body(you), ...body(other)],
+        new THREE.Vector3((you.at.x + other.at.x) / 2, 1.2, (you.at.z + other.at.z) / 2),
         { yaw: abeam(side), pitch: 0.07, margins, beside, nearest: 4.2, pace: 2.3 },
       );
-    } else if (view === 'piano') {
+    } else if (shot === 'piano') {
       const p = piano.group.position;
       const points = [
         [p.x - 1.5, 0.1, p.z],
         [p.x - 1.1, 1.9, p.z],
         [p.x + 0.8, 2, p.z],
         [p.x, 0.2, p.z + 0.7],
-        ...body(who, 0.4),
+        ...body(other, 0.4),
       ];
-      if (!upright && !flat) points.push(...body('you', 0.3));
+      if (!upright && !flat) points.push(...body(you, 0.3));
       eye.show(points, new THREE.Vector3((p.x + at.x) / 2, 1.1, p.z + 0.4), {
         yaw: 0.16,
         pitch: 0.1,
@@ -564,8 +604,8 @@ export function voyage(game, { home, north }) {
         local(-2.2, 6.0, 3),
         local(2.2, 6.0, 3),
         local(3, 0.4, 7),
-        ...body('you', 0.2),
-        ...(upright || flat ? [] : body(who, 0.2)),
+        ...body(you, 0.2),
+        ...(upright || flat ? [] : body(other, 0.2)),
       ];
       eye.show(points, new THREE.Vector3(...local(upright ? 1.4 : 2.4, 2.8, 5)), {
         yaw: turn - (upright ? 0.2 : 0.3),
@@ -587,17 +627,25 @@ export function voyage(game, { home, north }) {
 
   /* ---------------------------------------------------------------- who does what on board */
 
+  /** Where one sits oneself: { boat, place }. Whoever has just landed still sits there for a moment. */
+  let sat = null;
+  /** Where somebody stands on board. Alone out there the own boat is the only one. */
+  const seat = (id, place) => {
+    const taken = id === 'you' || id === ME ? sat : seatOf(id);
+    return (taken && others()?.fleet.place(taken)) ?? boat.seat(place);
+  };
   function people(dt) {
     const cam = eye.want.yaw;
-    const { heading } = helm;
-    const mate = actors[who];
+    const other = mate();
+    // Whoever travels in one of the boats behind looks where that one goes.
+    const heading = lead ? (others()?.fleet.turnOf(seatOf(ME)?.boat ?? lead) ?? helm.heading) : helm.heading;
     const put = (id) => {
       const p = spots.at(id);
       actors[id].at.set(p.x, p.y + (id === 'fluffi' ? 0.05 : 0), p.z);
       if (id === 'fluffi') tub.position.copy(p);
     };
     put('you');
-    put(who);
+    if (resident()) put(who);
     const eyes = (a) => ({ x: a.at.x, y: a.at.y + a.figure.height * 0.74, z: a.at.z });
     /** Turned to somebody, but never quite away from the reader. */
     const half = (a, b, share) => {
@@ -621,29 +669,32 @@ export function voyage(game, { home, north }) {
       const ahead =
         target && Math.abs(wrap(Math.atan2(target.x - at.x, target.z - at.z) - heading)) < 1.9 ? target : null;
       [lookMine, lookTheirs] = [ahead, ahead];
+      // Somebody shows whoever steers where to go.
+      if (pointed && game.clock < pointed.until) lookMine = { x: pointed.x, y: 0.4, z: pointed.z };
       if (talk.bubble?.id === who) {
-        theirs = half(mate, you.at, 0.5);
+        theirs = half(other, you.at, 0.5);
         lookTheirs = eyes(you);
       }
     } else if (view === 'talk') {
       [mine, theirs] = [cam - 0.6 * side, cam + 0.6 * side];
-      [lookMine, lookTheirs] = [eyes(mate), eyes(you)];
+      [lookMine, lookTheirs] = [eyes(other), eyes(you)];
     } else if (view === 'piano') {
       const p = bird.root.getWorldPosition(new THREE.Vector3());
       const target = { x: p.x, y: p.y + 0.7, z: p.z };
-      [mine, theirs] = [half(you, p, 0.38), half(mate, p, 0.42)];
+      [mine, theirs] = [half(you, p, 0.38), half(other, p, 0.42)];
       [lookMine, lookTheirs] = [target, target];
     } else if (view === 'home') {
       const mates = { x: 1.5, y: 1.8, z: -10 };
-      [mine, theirs] = [half(you, mates, 0.45), half(mate, mates, 0.45)];
+      [mine, theirs] = [half(you, mates, 0.45), half(other, mates, 0.45)];
       [lookMine, lookTheirs] = [mates, mates];
     } else if (view !== 'leave') {
       const face = berg.face();
-      [mine, theirs] = [half(you, face, 0.36), half(mate, face, 0.42)];
+      [mine, theirs] = [half(you, face, 0.36), half(other, face, 0.42)];
       [lookMine, lookTheirs] = [face, face];
     }
     you.update(dt, { look: lookMine, face: mine, wind: game.wind });
-    mate.update(dt, { look: lookTheirs, face: theirs, wind: game.wind });
+    // The other players move by themselves.
+    if (resident()) other.update(dt, { look: lookTheirs, face: theirs, wind: game.wind });
     // Those who stay behind wave until the boat is small. Then they go wherever they are today.
     if (trip.behind && far(SITES.home.berth) > 64) settleHome();
     for (const id of trip.behind ?? []) {
@@ -657,7 +708,7 @@ export function voyage(game, { home, north }) {
   function settleHome() {
     trip.behind = null;
     home.folk.refresh();
-    actors[who].figure.root.visible = true;
+    if (resident()) actors[who].figure.root.visible = true;
     if (who !== 'fluffi') tub.visible = false;
   }
 
@@ -703,7 +754,7 @@ export function voyage(game, { home, north }) {
       sound.tone(118, { to: 176, seconds: 0.9, level: 0.12 });
       sound.tone(176, { to: 131, at: 0.85, seconds: 1, level: 0.1 });
       you.feel('amazed', 3);
-      actors[who].feel('amazed', 3);
+      mate().feel('amazed', 3);
       await game.wait(0.7);
     },
     async high() {
@@ -721,7 +772,7 @@ export function voyage(game, { home, north }) {
         leap({ x: p.x + x, z: p.z + z }, { x: p.x + x + 1.9, z: p.z + z + 0.3 }, 1.6 + i * 0.3);
         await game.wait(0.22);
       }
-      actors[who].feel('amazed', 2.5);
+      mate().feel('amazed', 2.5);
       await game.wait(0.5);
     },
     async cluster() {
@@ -749,7 +800,7 @@ export function voyage(game, { home, north }) {
   /** The boat makes its way to the pennant by itself. */
   function sailThere(over = []) {
     const spot = flagSpot();
-    if (!spot) return;
+    if (!spot || lead) return;
     chase = null;
     detour = false;
     glance.from = -99;
@@ -765,10 +816,7 @@ export function voyage(game, { home, north }) {
     const rest = helm.left - 84;
     if (rest < 30) return;
     trip.short = true;
-    const veil = document.createElement('div');
-    veil.className = 'wash';
-    document.querySelector('.bay').append(veil);
-    setTimeout(() => veil.remove(), 1300);
+    wash();
     [392, 523.3, 659.3].forEach((hz, i) =>
       sound.tone(hz, { at: i * 0.12, seconds: 0.3, level: 0.04, type: 'triangle' }),
     );
@@ -802,7 +850,7 @@ export function voyage(game, { home, north }) {
     sailButton.setAttribute('aria-label', sailButton.title);
   }
   function turnSails() {
-    if (view !== 'behind' || helm.goal || atlas.open) return;
+    if (view !== 'behind' || helm.goal || atlas.open || lead) return;
     helm.sails = !helm.sails;
     showSails();
     sound.tone(helm.sails ? 260 : 420, { to: helm.sails ? 430 : 240, seconds: 0.22, level: 0.05, type: 'triangle' });
@@ -814,7 +862,15 @@ export function voyage(game, { home, north }) {
     chart,
     paper,
     sound,
-    see: () => ({ at, heading: helm.heading, flag: sea.flag, track, emblem: state.flag, reached }),
+    see: () => ({
+      at,
+      heading: helm.heading,
+      flag: sea.flag,
+      track,
+      emblem: state.flag,
+      reached,
+      steered: lead && nameOf(lead),
+    }),
     plant: setFlag,
     sail: () => sailThere(),
     skip: shortcut,
@@ -870,6 +926,7 @@ export function voyage(game, { home, north }) {
     if (view !== 'behind' || helm.goal || swing) return [];
     if (offer) return offer.buttons;
     if (busy) return [];
+    if (lead) return [...(lies() ? [['gull', 'Mit der Möwe reden', true]] : []), ['own', 'Ins eigene Boot steigen']];
     const list = [];
     const harbour = port();
     if (harbour) list.push([`land:${harbour}`, harbour === 'home' ? 'Zu Hause anlegen' : 'In Norwegen anlegen', true]);
@@ -911,6 +968,66 @@ export function voyage(game, { home, north }) {
     ]);
     offer = null;
     return picked;
+  }
+
+  /** Lies alongside the piano, with a gull that has not said anything yet. */
+  const lies = () =>
+    helm.speed < 0.3 && far(SITES.piano) < 8 && !away() && !store.me.voyage?.met.includes('gull') && !trip.over;
+
+  /* ---------------------------------------------------------------- the others on board */
+
+  /** Who of them is still talking to the gull. */
+  const talking = () => party().filter((id) => others()?.all.get(id)?.here?.does === 'talk');
+  /** Shows whoever steers something out there. */
+  function point({ x, z }) {
+    pointed = { x, z, until: game.clock + 4 };
+    foam.drop(game.clock, x, z, { size: 1.1, life: 1.6 });
+    sound.tone(520, { to: 660, seconds: 0.07, level: 0.03 });
+  }
+  /** What the others on board point at. */
+  function points() {
+    for (const id of party()) {
+      const sees = others()?.all.get(id)?.here?.sees;
+      const sign = sees?.what === 'there' ? `${sees.x} ${sees.z}` : null;
+      if (sign && seen.get(id) !== sign && view === 'behind') {
+        const { x, z } = chart.near(sees, at);
+        foam.drop(game.clock, x, z, { size: 1.6, life: 2.6 });
+        sound.tone(520, { to: 660, seconds: 0.07, level: 0.03 });
+        show(x, z, 3);
+        game.hint(`${nameOf(id)} zeigt dorthin.`, 4);
+      }
+      seen.set(id, sign);
+    }
+  }
+  /** The sea is the same for everybody on board: what floats there comes from the page of whoever steers. */
+  function watch() {
+    const { here } = others()?.all.get(lead) ?? {};
+    const { what = null, ...spot } = (here?.where === 'sea' && here.sees) || {};
+    for (const one of [...things]) if (one.taken === null && one.find !== what) drop(one);
+    if (!what) return;
+    const { x, z } = chart.near(spot, at);
+    if (Object.hasOwn(FLOATS, what)) {
+      if (!things.some(({ find }) => find === what)) adrift(what, x, z);
+    } else if (what === 'whale' && game.clock - dive > 9) surface(x, z);
+  }
+  /** Somebody has got on board, or has left. */
+  function company() {
+    const { voyage: on } = store.me;
+    if (!on) return;
+    const next = lead ?? on.crew ?? party()[0] ?? null;
+    if (next === who) return;
+    who = next;
+    if (resident()) spots.put(who, () => seat(who, 1));
+  }
+  /** Gets to another place on board, in one leap. */
+  function change() {
+    const now = store.me.voyage && seatOf(ME);
+    if (!now || (now.boat === sat?.boat && now.place === sat.place)) return;
+    const stood = sat;
+    sat = now;
+    trip.n = rowOf(now.lead).indexOf(ME);
+    if (stood) spots.leap('you', () => seat('you', 0), { high: 1.2, seconds: 0.72 });
+    else spots.put('you', () => seat('you', 0));
   }
 
   /* ---------------------------------------------------------------- the story */
@@ -961,8 +1078,20 @@ export function voyage(game, { home, north }) {
     [1, 1.26, 1.5, 2].forEach((f, i) => sound.bell(587.3 * f, i * 0.08, 0.05));
     toast(`<em>+${stars}${STAR}</em><span><b>${escaped(title)}</b>${escaped(note)}</span>`, 5);
   }
+  /** Everything is white for a moment, and meanwhile time goes by. kept: also when the picture changes. */
+  function wash(kept = false) {
+    const veil = document.createElement('div');
+    veil.className = kept ? 'wash is-kept' : 'wash';
+    document.querySelector('.bay').append(veil);
+    setTimeout(() => veil.remove(), 1300);
+  }
+  /** Carries whatever was on board into the store. */
+  function unload(hold) {
+    if (Object.keys(hold).length && store.act({ do: 'unload', goods: hold }).ok)
+      game.hint(`Im Lager: ${list(hold)}.`, 6);
+  }
   /** Ashore. The rules put down where one is and what the boat has brought, and the walk goes on from the boat. */
-  async function arrive(id, from, others) {
+  async function arrive(id, from, beside) {
     trip.over = true;
     if (sea.flag && (sea.flag.site === id || (id === 'bay' && sea.flag.site === 'home'))) setFlag(null);
     store.act({ do: 'land', at: id });
@@ -970,12 +1099,12 @@ export function voyage(game, { home, north }) {
     state.seen.trips = store.me.trips;
     sound.tone(360, { to: 720, seconds: 0.2, level: 0.05 });
     const leaps = [spots.leap('you', () => new THREE.Vector3(from.x, from.y, from.z), { high: 1.2, seconds: 0.72 })];
-    if (others)
+    if (beside && resident())
       leaps.push(
         game
           .wait(0.16)
           .then(() =>
-            spots.leap(who, () => new THREE.Vector3(others.x, others.y, others.z), { high: 1.2, seconds: 0.72 }),
+            spots.leap(who, () => new THREE.Vector3(beside.x, beside.y, beside.z), { high: 1.2, seconds: 0.72 }),
           ),
       );
     await Promise.all(leaps);
@@ -990,6 +1119,49 @@ export function voyage(game, { home, north }) {
     return outcome.ok;
   }
 
+  /** A talk with the gull. ready: does the boat lie still by now? */
+  async function visit(ready) {
+    view = 'piano';
+    telling(true);
+    await until(ready);
+    await quiet();
+    const next = rules.seaTalk(content, store.me, 'gull');
+    const source = next.quest ? content.quests[next.quest] : content.sea.encounters.find(({ id }) => id === 'gull');
+    const { answers } = await tell(game, {
+      talk: next.talk,
+      lines: text(source).lines,
+      key: next.id,
+      who: 'gull',
+      known: store.me.quests[next.quest]?.notes,
+      before: ({ cue }) => PLAYED[cue]?.(),
+    });
+    reward(store.act({ do: 'meet', who: 'gull', answers }), 'Zwei Sterne', 'Sie riechen ein bisschen nach Taste.');
+    bird.feel('happy', 4);
+    telling(false);
+    view = 'behind';
+  }
+  /** Nobody casts off while somebody on board still talks to the gull, unless they want to. */
+  async function lingers() {
+    if (!talking().length) return;
+    own.sails = false;
+    showSails();
+    const names = talking().map(nameOf);
+    game.hint(`${join(names)} ${names.length > 1 ? 'reden' : 'redet'} noch mit der Möwe.`);
+    await ask([['on', 'Weiterfahren', true]], () => (talking().length ? null : 'on'));
+    game.hint();
+  }
+  /** The whale comes up, looks around and goes down again. */
+  function surface(x, z) {
+    giant.position.set(x, -3, z);
+    giant.rotation.y = eye.now.yaw + 0.16;
+    dive = game.clock;
+    show(x, z, 4.6);
+    game.splash.at(x, z, 3);
+    sound.tone(118, { to: 176, at: 0.9, seconds: 0.9, level: 0.1 });
+    sound.tone(176, { to: 131, at: 1.75, seconds: 1, level: 0.08 });
+    you.feel('amazed', 3);
+  }
+
   const STORIES = {
     /** A look back at the bay, and then the view swings round to the open sea. */
     async out() {
@@ -998,7 +1170,7 @@ export function voyage(game, { home, north }) {
         for (const id of trip.behind) actors[id].wave(5);
         if (!game.calm) view = 'leave';
         await game.wait(1.2);
-        remark(TALKS[who].off, who, 'happy');
+        remark(TALKS[who]?.off, who, 'happy');
         await game.wait(2.9);
         if (view === 'leave') {
           const { yaw, pitch, dist, frame, at: spot } = eye.now;
@@ -1032,7 +1204,7 @@ export function voyage(game, { home, north }) {
     /** Whoever sits in the bow begins to tell when the boat finds its way alone. Whoever steers is asked. */
     async talks() {
       const story = content.chats[store.me.voyage.chat];
-      if (!story) return;
+      if (!story || !resident()) return;
       if (told.chat !== story.id) told = { chat: story.id, parts: new Set() };
       const isNew = !store.me.heard.includes(story.id);
       for (const [n, part] of ['one', 'two'].entries()) {
@@ -1053,7 +1225,7 @@ export function voyage(game, { home, north }) {
     async music() {
       for (;;) {
         await turn(() => far(SITES.piano) < 57 && !away() && !helm.goal && !store.me.voyage?.met.includes('gull'));
-        const say = TALKS[who];
+        const say = TALKS[who] ?? {};
         const first = !trip.piano;
         const known = store.me.heard.some((id) => id.startsWith('gull.'));
         trip.piano = true;
@@ -1078,33 +1250,11 @@ export function voyage(game, { home, north }) {
           await until(() => helm.goal || helm.target !== ALONGSIDE);
           if (helm.goal) {
             await until(() => far(helm.goal) < 11);
-            view = 'piano';
-            telling(true);
-            await until(() => helm.goal.reached);
-            await quiet();
-            const next = rules.seaTalk(content, store.me, 'gull');
-            const source = next.quest
-              ? content.quests[next.quest]
-              : content.sea.encounters.find(({ id }) => id === 'gull');
-            const { answers } = await tell(game, {
-              talk: next.talk,
-              lines: text(source).lines,
-              key: next.id,
-              who: 'gull',
-              known: store.me.quests[next.quest]?.notes,
-              before: ({ cue }) => PLAYED[cue]?.(),
-            });
-            reward(
-              store.act({ do: 'meet', who: 'gull', answers }),
-              'Zwei Sterne',
-              'Sie riechen ein bisschen nach Taste.',
-            );
-            bird.feel('happy', 4);
-            telling(false);
-            view = 'behind';
+            await visit(() => helm.goal.reached);
             helm.goal = null;
             helm.target = null;
             if (sea.flag?.site === 'piano') setFlag(null);
+            await lingers();
             if (on && sea.flag) sailThere();
             else helm.steer(on ? WEST : course);
             await game.wait(1.4);
@@ -1124,7 +1274,7 @@ export function voyage(game, { home, north }) {
       for (;;) {
         await turn(() => far(SITES.norway) < 88);
         if (!trip.norway && !reached('norway')) {
-          remark(TALKS[who].land, who, 'amazed');
+          remark(TALKS[who]?.land, who, 'amazed');
           show(SITES.norway.x, SITES.norway.z, 5);
         }
         trip.norway = true;
@@ -1136,7 +1286,7 @@ export function voyage(game, { home, north }) {
         view = 'door';
         telling(true);
         await until(() => helm.goal.reached);
-        actors[who].hop(1);
+        mate().hop(1);
         berg.feel('amazed', 4);
         await game.wait(0.5);
         const { start, crew } = north;
@@ -1159,12 +1309,11 @@ export function voyage(game, { home, north }) {
       }
       you.hop(2);
       sound.fanfare();
-      remark(ASIDES[who].home, who, 'happy');
+      remark(ASIDES[who]?.home, who, 'happy');
       await quiet();
       const hold = { ...store.me.hold };
       await arrive('bay', { ...JETTY, turn: 1.35, yaw: -1.78 });
-      if (Object.keys(hold).length && store.act({ do: 'unload', goods: hold }).ok)
-        game.hint(`Im Lager: ${list(hold)}.`, 6);
+      unload(hold);
     },
     /** Small things that happen out there, whenever there is room for them. */
     async whale() {
@@ -1180,14 +1329,7 @@ export function voyage(game, { home, north }) {
       );
       const p = ahead(27, upright() ? -4 : -9);
       if (chart.clear(p.x, p.z) < 9) return;
-      giant.position.set(p.x, -3, p.z);
-      giant.rotation.y = eye.now.yaw + 0.16;
-      dive = game.clock;
-      show(p.x, p.z, 4.6);
-      game.splash.at(p.x, p.z, 3);
-      sound.tone(118, { to: 176, at: 0.9, seconds: 0.9, level: 0.1 });
-      sound.tone(176, { to: 131, at: 1.75, seconds: 1, level: 0.08 });
-      you.feel('amazed', 3);
+      surface(p.x, p.z);
       await game.wait(2.1);
       aside('whale', 'amazed');
     },
@@ -1266,7 +1408,7 @@ export function voyage(game, { home, north }) {
     tests = [];
     for (const thing of [...things]) drop(thing);
     document.getElementById('signs').replaceChildren();
-    document.querySelectorAll('.wash').forEach((e) => e.remove());
+    document.querySelectorAll('.wash:not(.is-kept)').forEach((e) => e.remove());
     shown = '';
     game.deed();
     game.hint();
@@ -1280,6 +1422,8 @@ export function voyage(game, { home, north }) {
     busy = false;
     dive = -99;
     giant.visible = false;
+    pointed = null;
+    seen.clear();
     if (atlas.open) atlas.close();
     for (const place of isles.value) place.set(0, 9999, 0);
     for (const fish of fishes) {
@@ -1288,13 +1432,78 @@ export function voyage(game, { home, north }) {
     }
   }
 
+  /** What becomes of the sea, and who has a part in it. Whoever steers has more of them than somebody who sits in the bow. */
+  const RIDES = ['round', 'world', 'haven'];
+  function begin(which) {
+    for (const id of which) STORIES[id]();
+  }
+  /** From here on one steers oneself: one has climbed over into the own boat, or whoever steered has gone. */
+  function takeHelm() {
+    const { x, z, turn } = others()?.fleet.where(ME) ?? { x: at.x, z: at.z, turn: helm.heading };
+    clear();
+    [lead, helm] = [null, own];
+    own.put(x, z, turn);
+    own.sails = false;
+    trip.adrift = [...store.me.voyage.finds];
+    trip.nextFind = 40;
+    sailButton.hidden = false;
+    showSails();
+    company();
+    setFlag(sea.flag);
+    begin(Object.keys(STORIES).filter((id) => id !== 'out'));
+    game.hint(game.phone ? 'Jetzt steuerst du. Tipp aufs Wasser.' : 'Jetzt steuerst du. Klick aufs Wasser.', 6);
+  }
+  /** Where the guests get off: beside whoever has steered. */
+  const beside = (id, n) => {
+    if (id === 'bay')
+      return { ...[JETTY, { x: -7.3, z: -8.2 }, { x: -6.2, z: -9 }, { x: -5.1, z: -8.2 }][n], turn: 1.35, yaw: -1.78 };
+    const { x, z, turn, yaw } = north.start;
+    const p = north.terrain.settle({ x: x + [0, 0.9, -0.5, 0.5][n], z: z + [0, -0.7, -1.1, -1.7][n] });
+    return { x: p.x, z: p.z, turn, yaw };
+  };
+
   return {
     outside: true,
     look,
     chart,
-    helm,
+    get helm() {
+      return helm;
+    },
     atlas,
     sea,
+    /** Does this resident have a part in the picture here? */
+    carries: (id) => id === who || Boolean(trip.behind?.includes(id)),
+    /** What there is to be seen out here, for the others on board: { what, x, z }. */
+    get sees() {
+      if (lead)
+        return pointed && game.clock < pointed.until ? { what: 'there', x: pointed.x, z: pointed.z } : undefined;
+      if (!party().length) return undefined;
+      const [thing_] = things.filter(({ taken }) => taken === null);
+      if (thing_) return { what: thing_.find, x: thing_.x, z: thing_.z };
+      if (giant.visible && view !== 'piano') return { what: 'whale', x: giant.position.x, z: giant.position.z };
+      return undefined;
+    },
+    /** Is somebody talking to the gull here? */
+    get talks() {
+      return view === 'piano' && document.body.classList.contains('is-telling');
+    },
+    /** Whoever steers has made fast somewhere, so everybody gets off. */
+    async landed() {
+      if (!lead || trip.over) return;
+      trip.over = true;
+      const id = store.me.at;
+      const hold = { ...store.me.hold };
+      store.afloat = 0;
+      state.seen.trips = store.me.trips;
+      wash(true);
+      sound.tone(360, { to: 720, seconds: 0.2, level: 0.05 });
+      await game.wait(0.45);
+      game.go(id, { from: beside(id, trip.n) });
+      if (id === 'bay') unload(hold);
+    },
+    changed(action, news, by) {
+      if (action.do === 'catch' && (by === ME || party().includes(by))) caught(action.find, news, by);
+    },
     get view() {
       return view;
     },
@@ -1316,8 +1525,9 @@ export function voyage(game, { home, north }) {
     },
     enter() {
       const { voyage: on, at: from } = store.me;
-      who = on.crew ?? state.crew;
-      state.crew = who;
+      lead = steersMe();
+      helm = lead ? carried : own;
+      [who, sat] = [null, null];
       clear();
       const berth = from === 'bay' ? MOORING : SITES[from].berth;
       trip = {
@@ -1341,36 +1551,52 @@ export function voyage(game, { home, north }) {
       boat.group.visible = true;
       avatar.root.visible = true;
       dial.hidden = false;
-      sailButton.hidden = false;
+      sailButton.hidden = Boolean(lead);
       eye.clear = 2.6;
       boat.set({ ...state.boat });
       game.hold.dress();
       game.hoistOwn();
-      helm.put(berth.x, berth.z, berth.turn);
-      helm.cast();
+      if (lead) {
+        const { x, z, turn } = others()?.fleet.where(lead) ?? berth;
+        carried.put(x, z, turn);
+      } else {
+        own.put(berth.x, berth.z, berth.turn);
+        own.cast();
+        boat.group.position.copy(at);
+        boat.group.rotation.y = own.heading;
+        boat.group.updateMatrixWorld(true);
+      }
       showSails();
       Object.assign(glance, { yaw: 0, pitch: 0, from: -99 });
       view = 'behind';
-      boat.group.rotation.y = helm.heading;
-      boat.group.updateMatrixWorld(true);
+      company();
+      if (on.crew) state.crew = on.crew;
       // Whoever was on the jetty a moment ago stays there and waves.
-      if (from === 'bay') trip.behind = CREW.map(({ id }) => id).filter((id) => id !== who && spots.of.has(id));
-      spots.put('you', () => boat.seat(0));
-      spots.put(who, () => boat.seat(1));
-      actors[who].figure.root.visible = true;
+      if (from === 'bay' && !lead)
+        trip.behind = CREW.map(({ id }) => id).filter((id) => id !== who && spots.of.has(id));
+      change();
+      if (resident()) actors[who].figure.root.visible = true;
       tub.visible = who === 'fluffi' || Boolean(trip.behind?.includes('fluffi'));
-      if (from !== 'bay') settleHome();
+      if (!trip.behind) settleHome();
       bird.feel('neutral', 0);
+      talk.area = () => (stage.size[1] < 520 ? [24, 150, 0, 158, 74] : [84, 0, 0, 0]);
+      if (lead) {
+        buoy.group.visible = false;
+        look();
+        begin(RIDES);
+        if (!others()?.all.get(lead)?.here)
+          game.hint(`${nameOf(lead)} ist gerade nicht da. Du kannst in dein eigenes Boot steigen.`, 8);
+        return;
+      }
       if (from === 'bay' && !reached('norway')) sea.flag ??= { site: 'norway' };
       if (from !== 'bay') sea.flag ??= { site: 'home' };
       if (sea.flag?.site === trip.away) sea.flag = null;
       setFlag(sea.flag);
       const away = from === 'bay' ? SITES.home.roads : SITES[from].roads;
       if (sea.flag) sailThere([away]);
-      else helm.steer(from === 'bay' ? WEST : Math.atan2(38, 7));
-      talk.area = () => (stage.size[1] < 520 ? [24, 150, 0, 158, 74] : [84, 0, 0, 0]);
+      else own.steer(from === 'bay' ? WEST : Math.atan2(38, 7));
       look();
-      for (const story of Object.values(STORIES)) story();
+      begin(Object.keys(STORIES));
     },
     leave() {
       clear();
@@ -1389,11 +1615,26 @@ export function voyage(game, { home, north }) {
       atlas.resize();
     },
     move(t, dt) {
-      navigate(dt);
+      // In a talk nobody changes places. That is done as soon as it is over.
+      if (lead && !steersMe() && !busy && store.me.voyage && view === 'behind') takeHelm();
+      const fleet = others()?.fleet;
+      if (lead) {
+        fleet?.move(t, dt);
+        navigate(dt);
+        watch();
+      } else {
+        navigate(dt);
+        boat.group.position.copy(at);
+        boat.group.rotation.y = helm.heading;
+        boat.move(t, dt, { speed: helm.speed, lean: -helm.turning, wind: game.wind, sails: helm.sails });
+        boat.group.updateMatrixWorld(true);
+        const { x, z } = at;
+        fleet?.move(t, dt, { x, z, heading: helm.heading, speed: helm.speed, sails: helm.sails });
+        points();
+      }
+      company();
+      change();
       settle(dt);
-      boat.group.rotation.y = helm.heading;
-      boat.move(t, dt, { speed: helm.speed, lean: -helm.turning, wind: game.wind, sails: helm.sails });
-      boat.group.updateMatrixWorld(true);
       spots.move();
       churn(t);
       foam.move(t);
@@ -1419,7 +1660,7 @@ export function voyage(game, { home, north }) {
       home.isle.root.visible = visible;
       if (visible && far(SITES.home) < SITES.home.r + 76) home.isle.move(t, dt, at, stage.camera.position, game.wind);
       if (!trip.behind) home.folk.move(t, dt, you);
-      actors[who].figure.root.visible = true;
+      if (resident()) actors[who].figure.root.visible = true;
       shallows();
       if (buoy.group.visible) {
         const { x, z } = chart.near(sea.flag, at);
@@ -1434,15 +1675,16 @@ export function voyage(game, { home, north }) {
         if (thing.taken !== null) {
           // It jumps on board and is gone.
           const k = (t - thing.taken) / 0.7;
-          const seat = boat.seat(0);
+          const to = seat(thing.by ?? ME, 0);
           thing.group.position.set(
-            thing.x + (seat.x - thing.x) * k,
-            seat.y * k + 1.9 * Math.sin(k * Math.PI),
-            thing.z + (seat.z - thing.z) * k,
+            thing.x + (to.x - thing.x) * k,
+            to.y * k + 1.9 * Math.sin(k * Math.PI),
+            thing.z + (to.z - thing.z) * k,
           );
           thing.group.scale.setScalar(Math.max(0.01, 1 - 0.75 * k));
           if (k >= 1) drop(thing);
-        } else if (d < 2.5) take(thing);
+        } else if (lead) continue;
+        else if (d < 2.5) take(thing);
         else if (d > 22 && Math.cos(Math.atan2(thing.x - at.x, thing.z - at.z) - helm.heading) < -0.2) drop(thing);
       }
       people(dt);
@@ -1454,7 +1696,7 @@ export function voyage(game, { home, north }) {
       const under = far(SITES.norway) < far(SITES.home) ? 'norway' : 'bay';
       if (game.weather.place !== under) game.weather.at(under);
       game.shore.lampsHome();
-      game.shore.lamp(0, boat.lantern, 5.5);
+      game.shore.lamp(0, ship().lantern, 5.5);
       if (close) game.shore.lamp(1, berg.lantern(), 4.8);
       if (tests.length) {
         const done = tests.filter(({ test }) => test());
@@ -1474,6 +1716,12 @@ export function voyage(game, { home, north }) {
       // Whoever points at something that drifts means that, not the water beside it.
       const find = things.find((t) => !t.taken && hit({ x: t.x, y: 0.8, z: t.z }, 60));
       glance.from = -99;
+      if (lead) {
+        const there = find ?? eye.onWater(x, y);
+        if (find && far(find) < REACH) take(find);
+        else if (there) point(there);
+        return;
+      }
       if (piano.group.visible && far(SITES.piano) < 80 && hit({ x: SITES.piano.x, y: 1, z: SITES.piano.z }, 60)) {
         if (offer) offer.choose('visit');
         else helm.follow(ALONGSIDE);
@@ -1521,7 +1769,11 @@ export function voyage(game, { home, north }) {
     },
     act(verb, id) {
       if (offer?.buttons.some(([name]) => name === verb)) offer.choose(verb);
-      else if (verb === 'short') shortcut();
+      else if (verb === 'own') store.act({ do: 'board', boat: null });
+      else if (verb === 'gull' && lies() && !busy) {
+        busy = true;
+        visit(() => true).then(() => (busy = false));
+      } else if (verb === 'short') shortcut();
       else if (verb === 'follow') sailThere();
       else if (verb === 'course') course(id);
       else if (verb === 'listen') asked = true;

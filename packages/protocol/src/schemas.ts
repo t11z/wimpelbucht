@@ -50,6 +50,7 @@ export const hereSchema = z.strictObject({
   pace: z.number().min(0).max(40),
   does: word.optional(),
   used: z.int().min(0).max(100_000).optional(),
+  sees: z.strictObject({ what: word, x: metres, z: metres }).optional(),
 });
 
 /** Nobody looks into it but the page that wrote it. It only has to be small, and something JSON can say. */

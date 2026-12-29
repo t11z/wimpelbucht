@@ -12,6 +12,7 @@ import { pennantOf } from '../voyage/emblems.js';
 import { TALKS } from '../voyage/lines.js';
 import { ashore } from './ashore.js';
 import { visit } from './aunt.js';
+import { boarding } from './boarding.js';
 import { cargo } from './cargo.js';
 import { hole, guests as wild } from './guests.js';
 import { Isle } from './isle.js';
@@ -550,6 +551,13 @@ export function northern(game) {
     own: together(
       wild(game, { island: HOME, parent: isle.root, places, chapter: () => chapter }),
       outdoors(game, () => chapter),
+      boarding(game, {
+        island: HOME,
+        chapter: () => chapter,
+        // The own boat lies between the ice and those of the others.
+        edge: (n) => north([8.1 - 0.7 * n, 5.3]),
+        over: () => [game.boat.seat(0)],
+      }),
       {
         DO,
         guest: (who) => TALKS[who]?.home,

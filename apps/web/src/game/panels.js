@@ -5,14 +5,15 @@
  */
 import * as rules from '@wimpelbucht/rules/play';
 import { unpack } from '../house/share.js';
-import { STAR } from '../voyage/bench.js';
+import { escaped, STAR } from '../voyage/bench.js';
 import { cargoBody } from './cargo.js';
 import { fromAbroad } from './goals.js';
 import { swaps } from './offers.js';
+import { rowOf } from './party.js';
 import { house, portrait, row, SEASON_TONES, sign, ware } from './pictures.js';
-import { content, store } from './store.js';
+import { content, ME, store } from './store.js';
 import { bySelf, toBuild } from './where.js';
-import { count, hourWords, inNights, nameOf, SEASONS, text, WEATHERS, weatherWords } from './words.js';
+import { count, hourWords, inNights, join, nameOf, SEASONS, text, WEATHERS, weatherWords } from './words.js';
 
 export const head = (title, lead = '') =>
   `<div class="head"><h2>${title}</h2><button type="button" class="shut" data-do="shut" aria-label="Zumachen" title="Zumachen">${sign('shut')}</button></div>${lead ? `<p class="lead">${lead}</p>` : ''}`;
@@ -308,10 +309,14 @@ export function swapPanel({ title = 'Tauschen', verb = 'Tauschen', by = null, le
 
 /** The own boat, as it lies at a foreign shore: the hold, and the way back. */
 export function boatPanel() {
+  const party = rowOf(ME).slice(1).map(nameOf);
+  const aboard = party.length
+    ? `<p class="lead">${escaped(join(party))} ${party.length > 1 ? 'fahren' : 'fährt'} bei dir mit.</p>`
+    : '';
   return {
     view: 'boat',
     body: `${head('Dein Boot', 'Ein Tipp auf etwas am Steg packt eine Kiste voll. Ein Tipp auf die Kiste packt sie wieder aus.')}
-      ${cargoBody(content.start.home)}
+      ${aboard}${cargoBody(content.start.home)}
       <div class="acts"><button type="button" class="act-button" data-do="sleep">${sign('moon')}An Bord schlafen</button><button type="button" class="main-button" data-do="cast">Leinen los</button></div>`,
   };
 }

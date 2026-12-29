@@ -59,6 +59,7 @@ const GENERAL = {
   fire: 'Am Feuer sitzt gerade niemand.',
   full: 'Alle vier Grundstücke der Bucht sind vergeben.',
   inedible: 'Das kann man nicht essen. Es wurde schon versucht.',
+  steered: 'Anlegen kann nur, wer am Steuer steht.',
 };
 
 /** Why something does not work, as a sentence. outcome: {reason, goods} from the rules. */
@@ -84,6 +85,7 @@ export function because({ reason, goods }, action = {}) {
   if (reason === 'enough' && action.do === 'catch') return 'Drei Funde am Tag. Der Rest treibt morgen noch.';
   if (reason === 'taken' && action.do === 'carry') return 'Das hast du schon in der Hand.';
   if (reason === 'empty' && ['carry', 'eat'].includes(action.do)) return 'In deiner Hand ist gerade nichts.';
+  if (action.do === 'board' && ['away', 'unknown'].includes(reason)) return 'Dieses Boot ist schon unterwegs.';
   if (reason === 'sleeps') return `${nameOf(action.who)} schläft gerade.`;
   if (reason === 'away' && action.who) return `${nameOf(action.who)} ist gerade woanders.`;
   return GENERAL[reason] ?? GENERAL.unknown;

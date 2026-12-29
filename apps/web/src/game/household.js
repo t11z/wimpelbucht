@@ -5,7 +5,7 @@
 import { leave, opened } from '../door/opened.js';
 import { Others } from './others.js';
 import { ME, store } from './store.js';
-import { because, join } from './words.js';
+import { because, join, nameOf } from './words.js';
 
 const $ = (id) => document.getElementById(id);
 /** Whoever has not touched the page for so long is not there any more, nor is a page that nobody sees. Milliseconds. */
@@ -32,7 +32,7 @@ export class Household {
   /** again: goes to wherever one is now, after the world has changed behind one's back. */
   constructor(game, { again, chapters }) {
     const { link } = opened;
-    Object.assign(this, { game, link, again, lot: store.me.lot });
+    Object.assign(this, { game, link, again, chapters, lot: store.me.lot });
     this.sheet = document.createElement('section');
     Object.assign(this.sheet, { className: 'halt', hidden: true });
     this.sheet.setAttribute('role', 'alertdialog');
@@ -156,10 +156,11 @@ export class Household {
     game.hint(`Tag ${store.world.day} hat begonnen.`, 5);
   }
   /** What the others do, as far as everybody has something from it. */
-  deed({ by, action, news }) {
+  deed({ by, action, news, before }) {
     if (store.probing || this.vigil) return;
     const { game } = this;
     this.others.all.get(by)?.got(news);
+    if (by !== ME) this.follow(by, action, before);
     if (news.some(night)) this.dawned();
     else if (news.some(({ what }) => what === 'time')) {
       game.weather.hurry = 2.4;
@@ -179,6 +180,20 @@ export class Household {
       const how = game.chapter.walk?.chair ? 'Bleib auch so lange sitzen' : 'Setz dich auch irgendwo hin';
       game.hint(`${who} möchte ${until} sitzen. ${how}, dann vergeht die Zeit.`, 8);
     }
+  }
+  /** Whoever travels with somebody else casts off when they do, and gets off where they do. */
+  follow(by, action, before) {
+    const { game, chapters } = this;
+    const { me, world } = store;
+    const was = before.players[ME];
+    const sails = game.chapter === chapters.sail;
+    if (me.voyage && !was.voyage && !sails) game.go('sail');
+    else if (was.voyage && !me.voyage && sails) chapters.sail.landed();
+    if (action.do !== 'board') return;
+    const mine = (one) => one.players[ME].guests.includes(by);
+    if (mine(world) && !mine(before)) game.hint(`${nameOf(by)} fährt bei dir mit.`, 5);
+    else if (!mine(world) && mine(before))
+      game.hint(me.voyage ? `${nameOf(by)} fährt jetzt im eigenen Boot.` : `${nameOf(by)} ist wieder ausgestiegen.`, 5);
   }
   /** One has gone to bed, and this has come of it. Returns the news of the night, or null for whoever gets up again. */
   async night(news) {

@@ -29,6 +29,7 @@ import { DECK } from '../voyage/sewing.js';
 import { Talk } from '../voyage/talk.js';
 import { voyage } from '../voyage/voyage.js';
 import { ashore } from './ashore.js';
+import { boarding } from './boarding.js';
 import { builder } from './builder.js';
 import { curating } from './curating.js';
 import { designer } from './designing.js';
@@ -60,6 +61,11 @@ import { nameOf } from './words.js';
 
 const $ = (id) => document.getElementById(id);
 /** Where the boat lies at each island. */
+/** From the edge of the jetty one steps onto the deck of the cutter, and from there into the boats behind it. */
+const [PIER, ABOARD] = [
+  { x: -11.2, z: -9.15 },
+  { x: -10.7, y: 0.68, z: -10.9 },
+];
 const BERTHS = { bay: MOORING, norway: SITES.norway.berth };
 
 /** What belongs to the player, for the sewing room, the harbour and the crossing. Wares are paid for by the rules. */
@@ -653,6 +659,12 @@ async function setUp() {
     guests(game, { island: BAY.id, parent: game.shore.land, places: spots.places, chapter: here }),
     living(game, here),
     outdoors(game, here, { bay: true }),
+    boarding(game, {
+      island: BAY.id,
+      chapter: here,
+      edge: (n) => ({ x: PIER.x + n * 0.8, z: PIER.z }),
+      over: () => [ABOARD],
+    }),
   );
   chapters.bay = ashore(game, { isle, terrain, start: doorstep, wake: doorstep, own });
   await step('Der Hering fegt die Fußmatte');
@@ -687,7 +699,7 @@ store.on((action, news, _, by) => {
   if (bought || news.some(({ what, who }) => what === 'stars' && who === ME)) game.hud?.stars(!bought);
   game.hud?.recount();
   if (['sleep', 'land', 'rest'].includes(action.do)) game.weather?.look();
-  chapter?.changed?.(action, news);
+  chapter?.changed?.(action, news, by);
 });
 addEventListener('resize', () => {
   chapter?.resize?.();

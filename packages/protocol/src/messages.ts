@@ -31,6 +31,8 @@ export interface Here {
   does?: string | undefined;
   /** What they do with the thing in their hand: 1 as long as it is on, or how often they have used it. */
   used?: number | undefined;
+  /** At sea: what drifts there, or what somebody in the bow points at. Everybody on board sees the same. */
+  sees?: { what: string; x: number; z: number } | undefined;
 }
 
 export interface Member {

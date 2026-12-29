@@ -19,7 +19,8 @@ export class Atlas extends Tabletop {
   #planted = -9;
 
   /**
-   * see(): what there is to show: at, heading, flag { x, z, site }, track, emblem, reached(id).
+   * see(): what there is to show: at, heading, flag { x, z, site }, track, emblem, reached(id), and steered: the name of
+   * whoever steers, if it is somebody else.
    * plant(flag | null), sail(), skip(): what the buttons do. shut(): it has been closed.
    */
   constructor(element, { chart, paper, sound, see, plant, sail, skip, shut }) {
@@ -86,6 +87,7 @@ export class Atlas extends Tabletop {
     return this.choose(spot);
   }
   choose(flag) {
+    if (this.see().steered) return;
     this.#planted = performance.now() / 1000;
     this.plant(flag);
     if (flag) {
@@ -99,7 +101,15 @@ export class Atlas extends Tabletop {
   }
   /** The words below the chart, and what one can do. all: with every button there is, to take its measure. */
   write(flag = this.see().flag, all = false) {
-    const { at, reached } = this.see();
+    const { at, reached, steered } = this.see();
+    if (steered && !all) {
+      // Whoever only travels along has no say in where to.
+      this.way = null;
+      this.text.textContent = `${steered} steuert. Das kleine Boot zeigt, wo ihr gerade seid.`;
+      this.deeds.hidden = true;
+      this.places.replaceChildren();
+      return;
+    }
     const spot = this.#spot(flag);
     if (spot) {
       const way = this.chart.route({ x: at.x, z: at.z }, { ...(spot.roads ?? spot) });

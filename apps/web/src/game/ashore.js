@@ -446,7 +446,8 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
     guest: own.guest,
     leave() {
       // Nobody takes a bench along.
-      if (walk.chair) walk.put(walk.chair.from.x, walk.chair.from.z);
+      const { from } = walk.chair ?? walk.ride ?? {};
+      if (from) walk.put(from.x, from.z);
       if (walk.led) {
         const { x, z } = walk.led.at(1);
         walk.put(x, z);

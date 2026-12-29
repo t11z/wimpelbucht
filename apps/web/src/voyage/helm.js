@@ -208,3 +208,46 @@ export class Helm {
     return [mx, mz];
   }
 }
+
+/** Somebody else steers. This is the same boat for whoever only sits in it: it goes wherever it is said to be. */
+export class Carried {
+  heading = 0;
+  speed = 0;
+  turning = 0;
+  course = 0;
+  sails = true;
+  sailed = 0;
+  /** Nobody here knows where to, or how far it still is. */
+  way = null;
+  target = null;
+  goal = null;
+  left = 0;
+
+  /** at: the place of the boat. */
+  constructor(at) {
+    this.at = at;
+  }
+  shift(dx, dz) {
+    this.at.x += dx;
+    this.at.z += dz;
+  }
+  put(x, z, heading) {
+    this.at.set(x, 0, z);
+    Object.assign(this, { heading, course: heading, speed: 0, turning: 0, sailed: 0, sails: true });
+  }
+  /** One step. boat: { x, z, turn }, where it is by now. Returns how far it has moved. */
+  move(dt, { x, z, turn }) {
+    const { at } = this;
+    const [dx, dz] = [x - at.x, z - at.z];
+    const moved = Math.hypot(dx, dz);
+    const round = clamp(wrap(turn - this.heading) / Math.max(dt, 0.001), -1, 1);
+    this.turning += (round - this.turning) * ease(5, dt);
+    this.speed += (Math.min(CRUISE, moved / Math.max(dt, 0.001)) - this.speed) * ease(4, dt);
+    this.heading = turn;
+    this.course = turn;
+    this.sails = this.speed > 0.5;
+    this.sailed += moved;
+    at.set(x, 0, z);
+    return [dx, dz];
+  }
+}

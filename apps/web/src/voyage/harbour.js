@@ -8,10 +8,11 @@ import { jettyHeight } from '../bay.js';
 import { cargo, cargoBody } from '../game/cargo.js';
 import { Flights } from '../game/flights.js';
 import { Hold } from '../game/hold.js';
-import { store } from '../game/store.js';
-import { because } from '../game/words.js';
+import { rowOf } from '../game/party.js';
+import { ME, store } from '../game/store.js';
+import { because, join, nameOf, whose } from '../game/words.js';
 import { PLACES } from '../land.js';
-import { clothes, STAR, swatches, tile } from './bench.js';
+import { clothes, escaped, STAR, swatches, tile } from './bench.js';
 import { BOWS, Boat, HULLS, PICTURES, PRICES, SAILS, START } from './boat.js';
 import { COLOURS, PRINTS } from './choices.js';
 import { pennantOf } from './emblems.js';
@@ -132,6 +133,9 @@ export function harbour(game) {
   );
   /** Why somebody cannot come along today, or null. */
   const absent = (id) => store.why({ do: 'sail', crew: id });
+  /** The other players who are on board already. Then nobody else is needed for company. */
+  const guests = () => rowOf(ME).slice(1);
+  let aboard = 0;
 
   function draw() {
     if (phase === 'crew') return drawCrew();
@@ -174,19 +178,30 @@ export function harbour(game) {
       : '';
     game.deed(`${buy}<button type="button" class="main-button" data-do="ready">Fertig</button>`);
   }
+  /** Friends stand in the boat already, and their own ones come along. */
+  function company() {
+    const all = guests();
+    const names = escaped(join(all.map(nameOf)));
+    return all.length > 1
+      ? `<h2>Ihr fahrt zusammen</h2><p class="lead">${names} sind an Bord. Ihre Boote kommen am Seil hinterher.</p>`
+      : `<h2>Ihr fahrt zusammen</h2><p class="lead">${names} ist an Bord. ${escaped(whose(all[0]))} Boot kommt am Seil hinterher.</p>`;
+  }
   function drawCrew() {
+    const ready = state.crew || guests().length;
     const body =
       page === 'ladung'
         ? `<h2>Was nimmst du mit?</h2><p class="lead">Ein Tipp packt eine Kiste voll. Ein Tipp auf die Kiste packt sie wieder aus.</p>${cargoBody(store.me.routes.includes('norway') ? 'norway' : null)}`
-        : `<h2>Wer kommt mit?</h2><p class="lead">Unterwegs redet man. Mit jedem über etwas anderes.</p><div class="crew">${CREW.map(
-            ({ id, name, why }, n) => {
-              const no = absent(id);
-              return `<button type="button" data-do="mate:${id}" aria-pressed="${state.crew === id}"${no ? ' disabled' : ''}>${cut('is-crew', n, 4, 1)}<div><b>${name}</b><span>${no ? 'Ist heute unterwegs.' : why}</span></div></button>`;
-            },
-          ).join('')}</div>`;
+        : guests().length
+          ? company()
+          : `<h2>Wer kommt mit?</h2><p class="lead">Unterwegs redet man. Mit jedem über etwas anderes.</p><div class="crew">${CREW.map(
+              ({ id, name, why }, n) => {
+                const no = absent(id);
+                return `<button type="button" data-do="mate:${id}" aria-pressed="${state.crew === id}"${no ? ' disabled' : ''}>${cut('is-crew', n, 4, 1)}<div><b>${name}</b><span>${no ? 'Ist heute unterwegs.' : why}</span></div></button>`;
+              },
+            ).join('')}</div>`;
     bench.show({ tabs: READY, tab: page, section: 0, view: page, body });
     game.deed(
-      `<button type="button" class="plain-button" data-do="ashore">An Land</button><button type="button" class="main-button" data-do="cast"${state.crew ? '' : ' aria-disabled="true"'}>Leinen los</button>`,
+      `<button type="button" class="plain-button" data-do="ashore">An Land</button><button type="button" class="main-button" data-do="cast"${ready ? '' : ' aria-disabled="true"'}>Leinen los</button>`,
     );
   }
 
@@ -224,7 +239,7 @@ export function harbour(game) {
 
   /* ---------------------------------------------------------------- who is on board */
 
-  async function aboard(id) {
+  async function takes(id) {
     const before = state.crew;
     if (before === id) return;
     state.crew = id;
@@ -257,6 +272,7 @@ export function harbour(game) {
       phase = state.seen.boat ? 'crew' : 'build';
       page = 'mannschaft';
       state.crew = null;
+      aboard = guests().length;
       side = 'a';
       spots.of.clear();
       for (const { id } of CREW) {
@@ -316,6 +332,18 @@ export function harbour(game) {
       this.act('ashore');
       return true;
     },
+    /** Another player has got in or out. Whoever was asked along before makes room for them. */
+    changed() {
+      const now = guests().length;
+      if (now === aboard) return;
+      aboard = now;
+      const { crew } = state;
+      if (now && crew) {
+        state.crew = null;
+        spots.leap(crew, homes[crew], { high: 1.3, seconds: 0.7 });
+      }
+      if (phase === 'crew') drawCrew();
+    },
     move(t, dt) {
       // A new hull falls into the water, with whoever stands in it.
       const k = t - fall.from;
@@ -354,7 +382,7 @@ export function harbour(game) {
       you.update(dt, {
         look:
           phase === 'crew'
-            ? actors[state.crew ?? 'flora'].at
+            ? (game.household?.others?.actorOf(guests()[0]) ?? actors[state.crew ?? 'flora']).at
             : talk.bubble?.id === 'pixel'
               ? { x: actors.pixel.at.x, y: 1.6, z: actors.pixel.at.z }
               : lens,
@@ -384,7 +412,7 @@ export function harbour(game) {
         })
         .sort((a, b) => a[0] - b[0])[0];
       if (near[0] > 90) return;
-      if (phase === 'crew' && !absent(near[1])) aboard(near[1]);
+      if (phase === 'crew' && !absent(near[1]) && !guests().length) takes(near[1]);
       else if (near[1] === 'pixel') {
         actors.pixel.feel('happy', 2);
         tell('poke');
@@ -427,15 +455,16 @@ export function harbour(game) {
         return;
       }
       if (verb === 'mate') {
-        aboard(a);
+        takes(a);
         return;
       }
       if (verb === 'cast') {
-        if (!state.crew) {
+        const friends = guests().length > 0;
+        if (!state.crew && !friends) {
           tell('alone');
           return;
         }
-        const outcome = store.act({ do: 'sail', crew: state.crew });
+        const outcome = store.act({ do: 'sail', crew: friends ? null : state.crew });
         if (outcome.ok) game.go('sail');
         else game.hint(because(outcome), 4);
         return;

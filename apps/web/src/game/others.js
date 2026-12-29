@@ -7,16 +7,14 @@ import * as THREE from 'three';
 import { Actor, clamp, ROLL, towards, wrap } from '../actors.js';
 import { Avatar } from '../avatar.js';
 import { H } from '../house/shape.js';
-import { Boat } from '../voyage/boat.js';
-import { SITES } from '../voyage/chart.js';
 import { dressed } from '../voyage/choices.js';
-import { pennantOf } from '../voyage/emblems.js';
-import { MOORING } from '../voyage/harbour.js';
 import { recipeOf, voiceOf } from './about.js';
 import { Wicker } from './basket.js';
 import { canMade } from './can.js';
+import { Fleet } from './fleet.js';
 import { Flurry } from './flurry.js';
 import { Jobs } from './jobs.js';
+import { seated, seatOf } from './party.js';
 import { lookOf, pieces, wareOf } from './reaping.js';
 import { ME, store } from './store.js';
 import { SILENT, TheirHand } from './theirs.js';
@@ -36,22 +34,8 @@ const [INSIDE, APART] = [0.5, 0.85];
 const HEARD = 14;
 /** Whoever is waved at waves back, but not for ever. Seconds. */
 const [WAVES, AGAIN] = [1.7, 5];
-/**
- * Where the boats of the others lie while they are ashore: next to each other behind the cutter, and beside the own one
- * at a quay. Seen from the own berth: so far across, and so far along.
- */
-const BESIDE = {
-  bay: [
-    [-8.3, 0],
-    [-11, 0.3],
-    [-13.7, -0.2],
-  ],
-  norway: [
-    [-2.9, 0.2],
-    [-5.7, -0.15],
-    [-8.5, 0.1],
-  ],
-};
+/** One hop from a jetty into a boat: how long and how high. Seconds, metres. */
+const [HOPS, HIGH] = [0.72, 1.15];
 const back = (t) => 1 + 2.6 * (t - 1) ** 3 + 1.6 * (t - 1) ** 2;
 const round = (v, by = 100) => Math.round(v * by) / by;
 /** What they do makes no noise here. */
@@ -61,11 +45,12 @@ class Friend {
   track = [];
   avatar = null;
   actor = null;
-  /** Which clothes and which boat are drawn, as text. */
+  /** Which clothes are drawn, as text. */
   worn = '';
-  built = '';
   dressing = Promise.resolve();
-  boat = null;
+  /** The place in a boat where they are, and the hop that gets them there: { from, since }. */
+  aboard = null;
+  hop = null;
   /** What they hold, and how much of the watering can is there instead of it, and of the basket. */
   hand = null;
   there = 0;
@@ -210,9 +195,9 @@ class Friend {
   move(t, dt, now) {
     const { others, actor, game } = this;
     const spot = this.spot(now);
-    this.sail(t, dt, spot);
     if (!actor) return;
-    const seen = Boolean(spot) && spot.does !== 'sleep' && others.sees(spot);
+    const place = this.sits(spot, t);
+    const seen = Boolean(place) || (Boolean(spot) && spot.does !== 'sleep' && others.sees(spot));
     actor.figure.root.visible = seen;
     if (!seen) {
       this.gone();
@@ -221,27 +206,25 @@ class Friend {
     this.dance(spot, dt);
     const { you } = game.actors;
     const { does = null, speed } = spot;
-    if (spot.where === 'sea' || does === 'moor') {
-      const { x, y, z } = this.boat ? this.boat.seat(0) : spot;
-      actor.place(x, y, z, spot.face);
-    } else actor.place(spot.x, spot.y ?? 0, spot.z, spot.face);
+    if (place) actor.place(place.x, place.y, place.z, place.turn);
+    else actor.place(spot.x, spot.y ?? 0, spot.z, spot.face);
     actor.seat += ((does === 'sit' ? 1 : 0) - actor.seat) * Math.min(1, dt * 9);
     if (actor.seat < 0.01) actor.seat = 0;
     actor.lie += ((does === 'lie' ? 1 : 0) - actor.lie) * Math.min(1, dt * 9);
     if (actor.lie < 0.01) actor.lie = 0;
-    actor.leap = does === 'leap' ? 1 : 0;
+    actor.leap = does === 'leap' || place?.leaps ? 1 : 0;
     // Whoever has not touched the page for a while nods off where they stand.
     const nods = this.player && !this.player.present;
     actor.doze += ((nods ? 1 : 0) - actor.doze) * Math.min(1, dt * 3);
     if (does !== this.did) this.begins(does);
     const near = Math.hypot(actor.at.x - you.at.x, actor.at.z - you.at.z);
     Object.assign(this, { did: does, speed, where: spot.where, close: near < HEARD });
-    this.walk.steps += speed * dt;
+    if (!place) this.walk.steps += speed * dt;
     this.jobs.move(dt);
     this.pours(dt, does);
     this.picks(dt, does);
     actor.update(dt, {
-      speed: spot.where === 'sea' ? 0 : speed,
+      speed: place ? 0 : speed,
       look:
         this.hand.look ??
         (near < 5 && !nods ? { x: you.at.x, y: you.at.y + you.figure.height * 0.8, z: you.at.z } : null),
@@ -336,38 +319,41 @@ class Friend {
     this.name.classList.remove('is-on');
   }
 
-  /* ---------------------------------------------------------------- their boat */
-
-  /** At sea they stand in it. While they are ashore it waits beside the own one. */
-  sail(t, dt, spot) {
-    const { game, others, player, about } = this;
-    if (!player || !about) {
-      if (this.boat) this.boat.group.visible = false;
-      return;
+  /**
+   * Where they stand in a boat, as { x, y, z, turn, leaps }, or null for whoever is ashore. The rules know who sits where,
+   * and that a boat lies at another place on their own page does not matter here.
+   */
+  sits(spot, t) {
+    const { others, player, actor } = this;
+    // Whoever has just landed says so a moment later.
+    const seat =
+      seatOf(this.id) ??
+      (spot?.does === 'moor'
+        ? { boat: this.id, place: 0 }
+        : spot?.where === 'sea' && !player?.voyage
+          ? this.aboard
+          : null);
+    const p = seat && spot && others.reaches(seat.boat) ? others.fleet.place(seat) : null;
+    const same = this.aboard?.boat === seat?.boat && this.aboard?.place === seat?.place;
+    // From the quay into a boat, from one boat into the next, and back again.
+    if (!same && spot) this.hop = actor.figure.root.visible ? { from: actor.at.clone(), since: t } : null;
+    this.aboard = seat ?? null;
+    const to = p ?? (this.hop && spot ? { x: spot.x, y: spot.y ?? 0, z: spot.z } : null);
+    if (!to) return null;
+    const turn = p ? others.fleet.turnOf(seat.boat) : spot.face;
+    const k = this.hop ? (t - this.hop.since) / HOPS : 1;
+    if (k >= 1) {
+      this.hop = null;
+      return p && { x: p.x, y: p.y, z: p.z, turn, leaps: false };
     }
-    const sails = spot?.where === 'sea';
-    const place = sails ? { ...others.near(spot), turn: spot.face } : player.voyage ? null : others.berth(this);
-    const { at } = game.eye.now;
-    const there = place && Math.hypot(place.x - at.x, place.z - at.z) < SAILS;
-    if (this.boat) this.boat.group.visible = Boolean(there);
-    if (!there) return;
-    this.boat ??= new Boat();
-    const text = JSON.stringify([about.boat, about.flag]);
-    if (text !== this.built) {
-      this.built = text;
-      this.boat.set({ ...about.boat });
-      this.boat.hoist(pennantOf(about.flag));
-      game.scene.add(this.boat.group);
-    }
-    this.boat.group.visible = true;
-    this.boat.group.position.set(place.x, 0, place.z);
-    this.boat.group.rotation.y = place.turn;
-    this.boat.move(t, dt, {
-      speed: sails ? Math.max(0.6, spot.pace) : 0.6,
-      wind: game.wind,
-      sails: !sails || spot.pace > 0.4,
-    });
-    this.boat.group.updateMatrixWorld(true);
+    const { from } = this.hop;
+    return {
+      x: from.x + (to.x - from.x) * k,
+      y: from.y + (to.y - from.y) * k + HIGH * Math.sin(k * Math.PI),
+      z: from.z + (to.z - from.z) * k,
+      turn,
+      leaps: true,
+    };
   }
 
   /** They have moved away. */
@@ -377,7 +363,6 @@ class Friend {
     this.hand?.root.removeFromParent();
     this.name.remove();
     this.avatar?.root.removeFromParent();
-    this.boat?.group.removeFromParent();
     this.game.talk.people.delete(this.id);
   }
 }
@@ -387,15 +372,21 @@ export class Others {
   all = new Map();
   /** Whom one points at. */
   meant = null;
+  /** How late they are drawn, in milliseconds. */
+  late = LATE;
+  /** The residents who stand in the boats of others right now. */
+  #crew = new Set();
   /** What was said last of oneself, and when. */
   #told = { at: 0, last: null };
   #waved = -99;
+  #invited = -99;
   /** For how many seconds one has been standing about. */
   #idle = 0;
 
   constructor(game, { link, chapters }) {
     Object.assign(this, { game, link, chapters });
     this.flurry = new Flurry(game.scene);
+    this.fleet = new Fleet(this);
     this.names = document.createElement('div');
     this.names.className = 'friends';
     this.names.setAttribute('aria-hidden', 'true');
@@ -433,11 +424,19 @@ export class Others {
 
   /** One of them has moved, come, gone or changed clothes. */
   meets(who) {
-    const about = this.all.get(who)?.about;
-    const where = this.all.get(who)?.here?.where;
+    const { about, here } = this.all.get(who) ?? {};
     this.look(who);
     const friend = this.all.get(who);
-    if (friend && (friend.about !== about || friend.here?.where !== where)) this.chapters.bay.isle.meet();
+    if (friend && (friend.about !== about || friend.here?.where !== here?.where)) this.chapters.bay.isle.meet();
+    if (friend?.here?.does === 'moor' && here?.does !== 'moor') this.#invites(friend);
+  }
+  /** Somebody is about to cast off. Whoever is on the same island could come along. */
+  #invites({ id, player }) {
+    const { chapter, clock } = this.game;
+    if (!chapter.walk || chapter.walk.ride || chapter.busy || player?.at !== store.me.at) return;
+    if (clock - this.#invited < 90) return;
+    this.#invited = clock;
+    this.game.hint(`${nameOf(id)} macht das Boot klar. Am Steg kannst du mitfahren.`, 7);
   }
 
   /* ---------------------------------------------------------------- where everybody is */
@@ -475,24 +474,14 @@ export class Others {
     const p = this.near({ x, z });
     return Math.hypot(p.x - at.x, p.z - at.z) < (where === 'sea' ? SAILS : SEEN);
   }
+  /** Is the boat of somebody in sight? */
+  reaches(id) {
+    return Boolean(id === ME ? this.game.boat : this.fleet.where(id));
+  }
   /** Out at sea everything is also on the other side of the chart. */
   near(p) {
     const { chapter, eye } = this.game;
     return chapter === this.chapters.sail ? chapter.chart.near(p, eye.now.at) : p;
-  }
-  /** Where the boat of somebody lies who is ashore. */
-  berth(friend) {
-    const { at } = friend.player;
-    const own = at === 'bay' ? MOORING : SITES[at]?.berth;
-    if (!own) return null;
-    const { players } = store.world;
-    const n = Object.keys(players)
-      .filter((id) => id !== ME && players[id].at === at && !players[id].voyage)
-      .sort((a, b) => players[a].lot - players[b].lot)
-      .indexOf(friend.id);
-    const [across, along] = BESIDE[at]?.[n] ?? [0, 0];
-    const [s, c] = [Math.sin(own.turn), Math.cos(own.turn)];
-    return { ...this.near({ x: own.x + s * along + c * across, z: own.z + c * along - s * across }), turn: own.turn };
   }
   /** Doors open for them as well. */
   usher(at) {
@@ -511,8 +500,18 @@ export class Others {
     const { you } = game.actors;
     const { last } = this.#told;
     if (chapter === chapters.sail) {
-      const { at, heading, speed } = chapter.helm;
-      return { where: 'sea', x: at.x, y: 0, z: at.z, face: heading, pace: speed };
+      const { helm, sees, talks } = chapter;
+      const { at, heading, speed } = helm;
+      return {
+        where: 'sea',
+        x: at.x,
+        y: 0,
+        z: at.z,
+        face: heading,
+        pace: speed,
+        does: talks ? 'talk' : undefined,
+        sees,
+      };
     }
     const { walk, house, isle, jobs, round, busy } = chapter;
     // Whoever builds, sews or looks after the boat stands where they stood.
@@ -567,12 +566,15 @@ export class Others {
       z: round(mine.z),
       face: round(mine.face, 1000),
       pace: round(mine.pace, 10),
+      sees: mine.sees && { what: mine.sees.what, x: round(mine.sees.x), z: round(mine.sees.z) },
     };
     const same =
       last &&
       here.where === last.where &&
       here.does === last.does &&
       here.used === last.used &&
+      here.sees?.what === last.sees?.what &&
+      here.sees?.x === last.sees?.x &&
       Math.hypot(here.x - last.x, here.y - last.y, here.z - last.z) < 0.02 &&
       Math.abs(wrap(here.face - last.face)) < 0.04 &&
       here.pace > 0.1 === last.pace > 0.1;
@@ -627,12 +629,50 @@ export class Others {
     this.#wave();
   }
 
+  /** Residents who travel with somebody else stand in that boat. Whoever sits in one's own is moved by the crossing. */
+  #travel(t, dt) {
+    const { game, chapters } = this;
+    const { chapter, actors, tub, wind } = game;
+    const now = new Set();
+    for (const [id, seat] of seated()) {
+      const actor = id === 'you' ? null : actors[id];
+      if (!actor || chapter === chapters.boat || (chapter === chapters.sail && chapter.carries(id))) continue;
+      const p = this.reaches(seat.boat) ? this.fleet.place(seat) : null;
+      if (!p) continue;
+      now.add(id);
+      const wet = id === 'fluffi';
+      actor.figure.root.visible = true;
+      actor.seat = 0;
+      actor.at.set(p.x, p.y + (wet ? 0.05 : 0), p.z);
+      if (wet) {
+        tub.visible = true;
+        tub.position.copy(p);
+      }
+      actor.update(dt, { face: this.fleet.turnOf(seat.boat), wind });
+    }
+    for (const id of this.#crew) {
+      if (now.has(id) || chapter === chapters.boat || (chapter === chapters.sail && chapter.carries(id))) continue;
+      if (![chapters.bay, chapters.norway].some(({ folk }) => folk.here.has(id)))
+        actors[id].figure.root.visible = false;
+      if (id === 'fluffi') tub.visible = false;
+    }
+    this.#crew = now;
+  }
+
   /** Nobody stays standing inside somebody else, as after the same door: whoever has nothing to do takes a step aside. */
   #room(dt) {
     const { chapter, keys } = this.game;
     const { walk, busy, jobs } = chapter;
     const idle =
-      walk && !busy && !walk.away && !walk.chair && !walk.goal && !jobs?.on && !keys.size && walk.speed < 0.1;
+      walk &&
+      !busy &&
+      !walk.away &&
+      !walk.chair &&
+      !walk.ride &&
+      !walk.goal &&
+      !jobs?.on &&
+      !keys.size &&
+      walk.speed < 0.1;
     this.#idle = idle ? this.#idle + dt : Math.min(0, this.#idle);
     if (this.#idle < 0.4) return;
     const { at, terrain } = walk;
@@ -657,7 +697,10 @@ export class Others {
     const now = performance.now() - LATE;
     const { id = '' } = this.game.chapter.aimed ?? {};
     this.meant = id.startsWith('friend ') ? id.slice(7) : null;
+    // Out at sea the crossing has moved the boats already.
+    if (this.game.chapter !== this.chapters.sail) this.fleet.move(t, dt);
     for (const friend of this.all.values()) friend.move(t, dt, now);
+    this.#travel(t, dt);
     this.flurry.move(dt, this.game.wind);
     this.#room(dt);
     this.tell();
