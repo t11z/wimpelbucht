@@ -110,7 +110,14 @@
         "clock": "Sie tickt nur, wenn gerade niemand redet. Sie möchte ja nicht stören.",
         "table": "Eine Tasse, noch eine für Besuch und eine ganz kleine für das Echo.",
         "piano": "Auf den Tasten liegt ein Tuch. Darunter schlafen die lauten Töne.",
-        "shelf": "Hier steht nichts, was umfallen könnte."
+        "shelf": "Hier steht nichts, was umfallen könnte.",
+        "chair": "Unter jedem Stuhlbein klebt ein Stück Filz. Unter einem kleben zwei, zur Sicherheit.",
+        "sofa": "Es ist so weich, dass man das Hinsetzen nicht hört. Das war die einzige Bedingung.",
+        "rug": "Er ist nur dafür da, dass Schritte nichts zu erzählen haben.",
+        "lamp": "Man hört es, wenn das Licht ausgeht, sagt Mimi. Es macht: gar nichts.",
+        "plant": "Sie wächst. Wer sich ganz still hinhockt, hört trotzdem nichts. Genau das ist ja so schön.",
+        "tub": "Der Wasserhahn tropft nicht. Einmal hat er es getan. Darüber wurde gesprochen.",
+        "globe": "Norwegen ist rot eingekreist. Da soll es im Winter besonders leise sein."
       },
       "book": {
         "title": "Leise Wörter",

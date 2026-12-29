@@ -108,7 +108,13 @@
         "sofa": "Es hat eine Kuhle. Sie ist sechzig Jahre alt und passt inzwischen sehr gut.",
         "plant": "Sie war mal ein Samen. Angeblich ist das alles viel zu schnell gegangen.",
         "piano": "Auf dem Pult steht ein Stück mit drei Tönen. Es dauert bis zum Abendessen.",
-        "shelf": "Lauter Reiseberichte. Die meisten handeln vom Garten."
+        "shelf": "Lauter Reiseberichte. Die meisten handeln vom Garten.",
+        "wardrobe": "Drinnen hängt das Hemd für gestern. Es ist fast fertig gebügelt.",
+        "chair": "Theo setzt sich immer in drei Etappen. Für die zweite liegt ein Buch bereit.",
+        "rug": "Eine Reise von einem Ende zum anderen. Theo packt dafür immer etwas zu essen ein.",
+        "lamp": "Abends dauert es ein Weilchen, bis Theo bei ihr ist. Meistens wird es dann gerade hell.",
+        "tub": "Das Badewasser läuft schon ein. Theo badet am Donnerstag.",
+        "globe": "Er dreht sich einmal am Tag. Theo findet das ziemlich gehetzt."
       },
       "book": {
         "title": "Meine schnellsten Reisen",

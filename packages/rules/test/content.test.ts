@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { actionSchema, BUBBLE_MAX, check, goodSchema, islandSchema, questSchema, type Talk } from '../src/index.ts';
+import {
+  actionSchema,
+  BUBBLE_MAX,
+  check,
+  FURNITURE_IDS,
+  goodSchema,
+  islandSchema,
+  questSchema,
+  type Talk,
+  unpack,
+} from '../src/index.ts';
 import { content } from './world.ts';
 
 // biome-ignore lint/suspicious/noExplicitAny: whoever breaks something does not stick to the types
@@ -103,6 +113,18 @@ describe('the content', () => {
     expect(questSchema.safeParse(aunt).success).toBe(true);
     aunt.texts.de.lines['letter.begin'] = 'x'.repeat(BUBBLE_MAX + 1);
     expect(questSchema.safeParse(aunt).success).toBe(false);
+  });
+
+  it('has a word for everything that stands in the house of a resident', () => {
+    for (const { id, house, texts } of Object.values(content.homes)) {
+      // Whoever moves in may get any house, and with it anything that can stand in one.
+      const all = content.cast[id]?.moves ? FURNITURE_IDS : [];
+      const here = house ? (unpack(house)?.things.map(({ what }) => what) ?? []) : all;
+      const told = Object.keys(texts.de.things ?? {});
+      // Some have no other shelf than the one for presents, and those speak for themselves.
+      const silent = here.filter((what) => what !== 'shelf' && !told.includes(what));
+      expect([...new Set(silent)], id).toEqual([]);
+    }
   });
 
   it('is text and nothing else, wherever somebody reads it', () => {
