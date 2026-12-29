@@ -1,6 +1,7 @@
 {
   "id": "mimi",
   "loves": ["blanket", "reed", "rosehip"],
+  "flower": "pink",
   "talks": {
     "inside": {
       "silence": {
@@ -79,7 +80,8 @@
       "loved": {
         "blanket": "Oh … so weich. Darauf hört man sich nicht einmal hinsetzen.",
         "reed": "Schilf … Wenn man es hinstellt, flüstert es noch eine Weile weiter.",
-        "rosehip": "Hagebutten … Die leuchten ganz leise."
+        "rosehip": "Hagebutten … Die leuchten ganz leise.",
+        "flower": "Rosa … aber ganz leise. Ich stelle sie ans Fenster. Dann hat der Morgen jemanden zum Reden."
       },
       "thanks": [
         "Für mich? … Das stelle ich dahin, wo ich morgens zuerst hingucke.",

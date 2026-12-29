@@ -2,6 +2,7 @@
 
 import { morning, skyOver } from './calendar.ts';
 import type { Catalogue } from './catalogue.ts';
+import { growAll } from './garden.ts';
 import { isWorkedOff, listAt } from './jetty.ts';
 import { isThere, yieldOf } from './land.ts';
 import { plus, type Stock } from './stock.ts';
@@ -36,6 +37,7 @@ function endOfDay(turn: Turn): void {
     Object.assign(player, { asleep: false, resting: null, caught: 0, met: false, greeted: [], gave: [] });
   news.push({ what: 'night', day: world.day });
   for (const [id, island] of Object.entries(world.islands)) overnight(turn, id, island);
+  growAll(turn);
 }
 
 function overnight(turn: Turn, id: string, island: Island): void {

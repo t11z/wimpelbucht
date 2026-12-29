@@ -6,10 +6,12 @@ import {
   type Action,
   amount,
   apply,
+  bedsOf,
   bill,
   type Catalogue,
   change,
   FEATS,
+  flowersOf,
   goesLeft,
   homeTalk,
   isEmpty,
@@ -43,6 +45,7 @@ const SECONDS: Partial<Record<Action['do'], number>> = {
   gather: 3, water: 3, feed: 3, harvest: 3, sow: 4, dig: 8, install: 10, settle: 60, clear: 8, make: 5, load: 6, unload: 4,
   sail: 100, land: 20, catch: 4, meet: 30, trade: 6, deliver: 8, build: 45, invite: 20, hoist: 20, buy: 10, sleep: 6,
   greet: 12, give: 6,
+  plant: 4, sprinkle: 8, pluck: 2, shift: 4, tint: 4, uproot: 4, show: 6,
 };
 const SECONDS_PER_BUBBLE = 4;
 
@@ -293,6 +296,7 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     return { do: 'land', at: pick(roll, [content.start.home, ...content.start.charted]) };
   }
   const plot = Math.floor(roll() * (island.plots.length + 1));
+  const bed = () => Math.floor(roll() * (bedsOf(content, me) + 1));
   const some = (stock: Stock): Stock => {
     const goods = Object.entries(stock);
     if (!goods.length) return {};
@@ -342,6 +346,14 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     () => ({ do: 'sail', crew: roll() < 0.3 ? null : pick(roll, Object.keys(content.cast)) }),
     () => game.greeting(pick(roll, Object.keys(content.homes))),
     () => ({ do: 'give', who: pick(roll, Object.keys(content.homes)), good: pick(roll, Object.keys(content.goods)) }),
+    () => ({ do: 'plant', bed: bed(), seed: pick(roll, content.garden.plants).seed }),
+    () => ({ do: 'plant', bed: bed(), seed: pick(roll, content.garden.plants).seed }),
+    () => ({ do: 'sprinkle' }),
+    () => ({ do: 'pluck', bed: bed() }),
+    () => ({ do: 'pluck', bed: bed() }),
+    () => (roll() < 0.2 ? { do: 'uproot', bed: bed() } : { do: 'shift', bed: bed(), to: bed() }),
+    () => ({ do: 'tint', bed: bed() }),
+    () => ({ do: 'show', good: pick(roll, flowersOf(content)).good }),
     () => ({ do: roll() < 0.3 ? 'sleep' : 'hoist' }),
     () => ({ do: 'rest', until: roll() < 0.5 ? 'evening' : 'night' }),
   ];

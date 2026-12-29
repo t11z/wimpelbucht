@@ -2,9 +2,10 @@ import type { Action, ActionOf, Deed } from './actions.ts';
 import { pass, rest } from './calendar.ts';
 import type { Catalogue } from './catalogue.ts';
 import { come, leave, sleep } from './day.ts';
+import * as garden from './garden.ts';
 import { deliver, hoist, step, trade } from './jetty.ts';
 import * as land from './land.ts';
-import { give, greet } from './people.ts';
+import { give, greet, show } from './people.ts';
 import * as sea from './sea.ts';
 import type { Stock } from './stock.ts';
 import { type News, type Reason, Refused, type Turn } from './turn.ts';
@@ -33,6 +34,13 @@ const DEEDS: { [D in Deed]: (turn: Turn, action: ActionOf<D>) => void } = {
   deliver,
   step,
   hoist,
+  plant: garden.plant,
+  sprinkle: garden.sprinkle,
+  pluck: garden.pluck,
+  shift: garden.shift,
+  tint: garden.tint,
+  uproot: garden.uproot,
+  show,
   greet,
   give,
   load: sea.load,

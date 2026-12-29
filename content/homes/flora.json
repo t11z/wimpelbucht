@@ -1,6 +1,7 @@
 {
   "id": "flora",
   "loves": ["bottle", "frostseed", "nut"],
+  "flower": "black",
   "talks": {
     "outside": {
       "tent": {
@@ -75,7 +76,8 @@
       "loved": {
         "bottle": "Eine Nachricht! „Bitte wenden.“ Aha! Ich drehe mich sofort um!",
         "frostseed": "Eine Blume, die im Frost wächst? Davon steht nichts in meinem Buch. Noch nicht!",
-        "nut": "Haselnüsse! Im Buch steht: Vorrat vergraben. Wo man ihn wiederfindet, steht da nicht."
+        "nut": "Haselnüsse! Im Buch steht: Vorrat vergraben. Wo man ihn wiederfindet, steht da nicht.",
+        "flower": "Eine schwarze Blume! Aha! Woran merkt die, dass Nacht ist? Das prüfe ich sofort nach!"
       },
       "thanks": [
         "Aha! Das kommt ins Notizbuch. Es passt nur nicht zwischen die Seiten.",

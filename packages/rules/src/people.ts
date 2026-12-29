@@ -3,6 +3,7 @@ import type { ActionOf } from './actions.ts';
 import { skyOver } from './calendar.ts';
 import type { Catalogue } from './catalogue.ts';
 import { chance, seedOf } from './chance.ts';
+import { colourOf, flowerOf } from './garden.ts';
 import type { Talk } from './schemas.ts';
 import { freshest, hear } from './talk.ts';
 import { ashore, demand, earnStars, pay, type Turn, told } from './turn.ts';
@@ -95,15 +96,31 @@ export function greet(turn: Turn, { who, answers }: ActionOf<'greet'>): void {
 
 /** A present, one a day. It stands on the shelf from now on. What somebody loves earns a star the first time. */
 export function give(turn: Turn, { who, good }: ActionOf<'give'>): void {
-  const { loves } = visit(turn, who);
+  const { loves, flower } = visit(turn, who);
   const { world, by, player } = turn;
   demand(turn.content.goods[good], 'unknown');
   demand(!player.gave.includes(who), 'enough');
   pay(turn, { [good]: 1 });
   world.shelves[who] = [...(world.shelves[who] ?? []), { good, by, day: world.day }].slice(-SHELF);
   player.gave.push(who);
+  // Of flowers in the right colour it does not matter which kind they are.
+  const colour = flowerOf(turn.content, good)?.colour;
+  const right = colour !== undefined && colour === flower;
+  const kind = right ? 'flower' : good;
   const before = player.presents[who] ?? [];
-  if (before.includes(good)) return;
-  player.presents[who] = [...before, good];
-  if (loves.includes(good)) earnStars(turn, by, 1);
+  if (before.includes(kind)) return;
+  player.presents[who] = [...before, kind];
+  if (right || loves.includes(good)) earnStars(turn, by, 1);
+}
+
+/** Whoever collects the colours keeps one flower of each and gives stars for it. */
+export function show(turn: Turn, { good }: ActionOf<'show'>): void {
+  const { content, by, player } = turn;
+  visit(turn, content.garden.by);
+  const flower = flowerOf(content, good);
+  demand(flower, 'unknown');
+  demand(!player.shown.includes(good), 'shown');
+  pay(turn, { [good]: 1 });
+  player.shown.push(good);
+  earnStars(turn, by, colourOf(content, flower.colour)?.stars ?? 0);
 }

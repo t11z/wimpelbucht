@@ -2,6 +2,7 @@
   "id": "pixel",
   "house": "AMA10E.AAAEBAAACAACDAADHAACGAADIAACFAADKAFCLAFEKAOFKAXELAXB.FEEGBEPBCEUDNNDGNNEGNNFGHNRaMWReKWEDHWiR",
   "loves": ["glass", "bottle", "berrytart"],
+  "flower": "green",
   "talks": {
     "inside": {
       "guest": {
@@ -120,7 +121,8 @@
       "loved": {
         "glass": "Eine Scheibe. Fast unsichtbar. Ich habe sie trotzdem gezählt. Ergebnis: 1.",
         "bottle": "Vorne steht „Bitte wenden“. Hinten auch. Ich fange sofort an. Warte bitte nicht auf mich.",
-        "berrytart": "Ergebnis: Meine Zähne sind jetzt blau. Ich habe keine Zähne. Ich bin beeindruckt."
+        "berrytart": "Ergebnis: Meine Zähne sind jetzt blau. Ich habe keine Zähne. Ich bin beeindruckt.",
+        "flower": "Grün. Bei mir bedeutet das: alles in Ordnung. Bei der Blume offenbar auch."
       },
       "thanks": [
         "Danke. Zweck: unbekannt. Platz: im Regal. Gefühl: vorhanden.",

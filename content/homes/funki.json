@@ -2,6 +2,7 @@
   "id": "funki",
   "house": "AIASB.AAAHBAADCAABDAAEHAAAGAAAIAAAFAABKAFALAFDKAOELAOB.FESOEEEAIEQZCEKAANECKNgTHNde",
   "loves": ["umbrella", "meltwater", "doughnut"],
+  "flower": "red",
   "talks": {
     "inside": {
       "dark": {
@@ -110,7 +111,8 @@
       "loved": {
         "umbrella": "Ein Schirm! Damit springe ich von der DRITTEN Stufe! … Irgendwann!",
         "meltwater": "Löschwasser! Für die Vorhänge! Also für die nächsten Vorhänge!",
-        "doughnut": "Ein Krapfen! Innen heiß und außen lieb! Genau wie ich!"
+        "doughnut": "Ein Krapfen! Innen heiß und außen lieb! Genau wie ich!",
+        "flower": "Rot wie Feuer! Und sie hat kein bisschen Angst vor mir! … Ich halte mal die Luft an."
       },
       "thanks": [
         "Für mich? HATSCHI! … Keine Sorge. Es ist nur am Rand ein bisschen knusprig.",

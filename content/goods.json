@@ -149,5 +149,55 @@
     "texts": {
       "de": { "one": "Krapfen", "many": "Krapfen", "from": "backt Bolle aus Hagebutten und heißt überall anders" }
     }
+  },
+  {
+    "id": "tulipbulb",
+    "texts": {
+      "de": { "one": "Tulpenzwiebel", "many": "Tulpenzwiebeln", "from": "gibt es im Frühling an Gigis Stand" }
+    }
+  },
+  {
+    "id": "sunflowerseed",
+    "texts": {
+      "de": {
+        "one": "Sonnenblumenkern",
+        "many": "Sonnenblumenkerne",
+        "from": "gibt es im Sommer an Gigis Stand, ungesalzen"
+      }
+    }
+  },
+  {
+    "id": "dahliatuber",
+    "texts": { "de": { "one": "Dahlienknolle", "many": "Dahlienknollen", "from": "gibt es im Herbst an Gigis Stand" } }
+  },
+  {
+    "id": "helleboreseed",
+    "texts": {
+      "de": {
+        "one": "Tüte Christrosensamen",
+        "many": "Tüten Christrosensamen",
+        "from": "gibt es im Winter an Gigis Stand"
+      }
+    }
+  },
+  {
+    "id": "rhubarbroot",
+    "texts": {
+      "de": { "one": "Rhabarberwurzel", "many": "Rhabarberwurzeln", "from": "tauscht Gigi im Frühling gegen Rhabarber" }
+    }
+  },
+  {
+    "id": "brambleroot",
+    "texts": {
+      "de": { "one": "Brombeerranke", "many": "Brombeerranken", "from": "tauscht Gigi im Sommer gegen Brombeeren" }
+    }
+  },
+  {
+    "id": "hazelrod",
+    "texts": { "de": { "one": "Haselrute", "many": "Haselruten", "from": "tauscht Gigi im Herbst gegen Haselnüsse" } }
+  },
+  {
+    "id": "rosestock",
+    "texts": { "de": { "one": "Heckenrose", "many": "Heckenrosen", "from": "tauscht Gigi im Winter gegen Hagebutten" } }
   }
 ]

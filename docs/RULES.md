@@ -16,7 +16,8 @@ Everybody arrives in a crate at the beach. It has no roof, because the lid is th
 | Blanket | the loom, from flax | trading, beds, sofas |
 | Tile | Bolle's oven, for stones and driftwood | roofs, clinker walls |
 | Glass, meltwater, paint | Norwegen, for blankets | windows, fertilizer, walls |
-| Rhubarb, blackberries, hazelnuts, rose hips | grow wild, each in its own season | Bolle bakes something out of each of them |
+| Rhubarb, blackberries, hazelnuts, rose hips | grow wild, each in its own season | Bolle bakes something out of each of them, Gigi gives a plant for four |
+| Flowers | the own garden | presents, and Gigi's plant book |
 
 Nothing spoils. A ripe field waits, a delivery list stays until it is worked off, a quest can be left in the middle and picked up a month later. The day ends when everybody who is present has gone to sleep.
 
@@ -28,7 +29,7 @@ The weather is dealt out like a pack of cards. Every spring has its three days o
 
 | Weather | What it does |
 | --- | --- |
-| Rain | waters all fields, and the reed grows twice as thick. Whoever has a roof stays under it |
+| Rain | waters all fields and gardens, and the reed grows twice as thick. Whoever has a roof stays under it |
 | Wind | washes up twice as much driftwood |
 | Fog | lets twice as many bottles strand |
 | Snow | gives twice as many icicles on Norwegen |
@@ -41,7 +42,22 @@ None of this can be missed for good. What grows only in spring grows again next 
 
 The bay has six plots and nobody owns them. A plot carries one thing: a field, a workshop or a house for somebody who is looking for a home. Tearing something down gives everything back, so a wrong decision costs a walk and nothing else. What is scarce is the plot.
 
-Somebody moves in if the house is as they wish, and then they do something for the bay every morning: water the fields, pick up driftwood, lend a hand at the loom.
+Somebody moves in if the house is as they wish, and then they do something for the bay every morning: pick up driftwood, lend a hand at the loom.
+
+## The garden
+
+Next to every house there is a garden. It takes no plot, and nothing that is traded for a living grows in it: flax and frostflowers stay on their fields, so the plots stay scarce. It has two rows of eight beds. A third one costs stars.
+
+Gigi trades in seeds at her stand by the jetty, each kind in its own season. There are four flowers, one for every season, and four bushes that bear at home what grows wild in the bay.
+
+- Everything grows by itself. A night brings one step, a watered one two, and one can is enough for all of the beds. After four steps it blooms, and once picked it needs two more.
+- Nothing withers. A flower waits in its bed until somebody picks it, even in the snow, and a plant whose season is over rests until it comes round again.
+- What colour a bulb has shows when it blooms. It is white, yellow or red.
+- If a free bed lies next to two flowers of a kind that are in bloom, there may be a seedling in the morning. Its colour is what a paint box makes of theirs: red and yellow give orange, red and white pink, red and blue purple, yellow and blue green. Two colours that never agree, such as red and green, give black. All other pairs take after one of the parents.
+- Blue grows nowhere. A white flower turns blue if it drinks a bucket of meltwater, and it stays that way.
+- Plants can be moved at any time. Digging one up gives back what was planted, and only its colour is gone.
+
+That makes nine colours of every kind and 36 flowers. Gigi keeps one of each in her book and gives stars for it, one for the easy ones and three for black. Everybody in the bay has a favourite colour, and a flower that has it counts as a present they love.
 
 ## The house
 
@@ -85,7 +101,7 @@ Everybody who brought a part of an order gets all of its stars, and everybody wh
 
 ## Two at one table
 
-One household shares one world. The day, the clock and the weather are the same for everybody, and the more hands there are the more gets done until the evening. The store, the plots and the lists belong to everybody. The figure, the boat, the house, the stars, the pennants and the progress in a quest belong to each player.
+One household shares one world. The day, the clock and the weather are the same for everybody, and the more hands there are the more gets done until the evening. The store, the plots and the lists belong to everybody. The figure, the boat, the house, the garden, the stars, the pennants and the progress in a quest belong to each player.
 
 ## How the code is put together
 

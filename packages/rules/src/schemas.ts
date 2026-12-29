@@ -99,6 +99,52 @@ export const craftSchema = z.strictObject({
 });
 export type Craft = z.infer<typeof craftSchema>;
 
+/* ------------------------------------------------------------------ the garden */
+
+const plantSchema = z.strictObject({
+  id,
+  /** It grows in these seasons and rests in the others. */
+  seasons: z.array(z.enum(SEASONS)).min(1).max(4),
+  /** What it is planted from, and what one gets back for digging it up. */
+  seed: id,
+  /** What it bears. Left out for flowers: each of their colours is a good of its own, such as "tulip-red". */
+  fruit: someGoods.optional(),
+  texts: perLanguage(z.strictObject({ one: name, many: name })),
+});
+export type Plant = z.infer<typeof plantSchema>;
+
+const colourSchema = z.strictObject({
+  id,
+  /** For showing it for the first time, once for every kind of flower. */
+  stars: z.int().min(1).max(5),
+  /** "hint" helps on without giving it away. */
+  texts: perLanguage(z.strictObject({ name, hint: bubble })),
+});
+export type Colour = z.infer<typeof colourSchema>;
+
+export const gardenSchema = z.strictObject({
+  /** Who collects the colours. */
+  by: id,
+  /** Beds in one row, rows at the start, and the most there can ever be. The rows in between are for sale. */
+  columns: z.int().min(2).max(12),
+  rows: z.int().min(1).max(6),
+  most: z.int().min(1).max(6),
+  /** So much has to grow until it blooms or bears, and so much of it once more after it was picked. A night brings one, a watered one two. */
+  bloom: z.int().min(1).max(20),
+  again: z.int().min(1).max(20),
+  /** How often a free bed between two flowers of a kind has a seedling in the morning, and how many there are at most. */
+  sprouts: z.strictObject({ chance: z.number().min(0).max(1), most: z.int().min(0).max(9) }),
+  plants: z.array(plantSchema).min(1).max(60),
+  colours: z.array(colourSchema).min(1).max(20),
+  /** The colours that come out of a bag of seeds. */
+  seeds: z.array(id).min(1),
+  /** What comes of two colours. A pair that is not named takes after one of the parents. */
+  mixes: z.array(z.strictObject({ of: z.tuple([id, id]), gives: id })),
+  /** The colour that comes out of a bucket: it is poured over a flower that has another one. */
+  tint: z.strictObject({ of: id, takes: someGoods, gives: id }),
+});
+export type GardenContent = z.infer<typeof gardenSchema>;
+
 /* ------------------------------------------------------------------ talks */
 
 const nodeSchema = z.strictObject({
@@ -176,7 +222,7 @@ export const islandSchema = z.strictObject({
   /** What a pennant brings on a full island. */
   full: goods,
   sources: z.array(sourceSchema).max(12),
-  trades: z.array(tradeSchema).max(12),
+  trades: z.array(tradeSchema).max(24),
   /** Worked off one after the other and then again, so that whoever comes later finds something to deliver. */
   lists: z.array(listSchema).max(12),
   /**
@@ -249,6 +295,8 @@ export const homeSchema = z.strictObject({
   house: z.string().min(1).max(6000).optional(),
   /** Presents that make their day. */
   loves: z.array(id).min(1).max(4),
+  /** The colour of flowers they love, whatever kind they are. */
+  flower: id.optional(),
   /** What they talk about in their house and what they talk about out of doors. */
   talks: z.strictObject({ inside: z.record(id, talkSchema).default({}), outside: z.record(id, talkSchema) }),
   texts: perLanguage(
@@ -256,7 +304,7 @@ export const homeSchema = z.strictObject({
       /** The note on the door while they are somewhere on the island, and while they are gone for the day. */
       out: bubble.optional(),
       away: bubble.optional(),
-      /** What they say to a present: a line for each they love, and one after the other for the rest. */
+      /** What they say to a present: a line for each they love, one for "flower", and one after the other for the rest. */
       loved: z.record(id, bubble),
       thanks: z.array(bubble).min(1).max(4),
       /** What they say to whoever has talked to them today already. */
@@ -373,6 +421,8 @@ export const wareSchema = z.strictObject({
   price: z.int().min(1).max(99),
   /** More room in the boat. Everything else is for looks and makes nothing easier. */
   crates: z.int().min(1).max(4).optional(),
+  /** More rows of beds in the garden. */
+  rows: z.int().min(1).max(4).optional(),
   texts: perLanguage(z.strictObject({ name })),
 });
 export type Ware = z.infer<typeof wareSchema>;

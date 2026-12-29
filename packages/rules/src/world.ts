@@ -35,6 +35,20 @@ export interface Run {
   notes: string[];
 }
 
+/** Something that grows in the own garden. */
+export interface Bed {
+  plant: string;
+  /** Flowers have one from the start. It shows once they bloom. */
+  colour: string | null;
+  grown: number;
+}
+export interface Garden {
+  /** By number, row after row. What is not named is free. */
+  beds: Record<number, Bed>;
+  /** It has been watered today, by somebody or by the rain. */
+  wet: boolean;
+}
+
 export interface Player {
   /** Plays right now. The day ends when everybody who is present has gone to sleep. */
   present: boolean;
@@ -64,6 +78,9 @@ export interface Player {
   /** The house as it stands and the one on the drawing table, both as short texts. */
   house: string;
   drawing: string | null;
+  garden: Garden;
+  /** Flowers that were shown to whoever collects them. */
+  shown: string[];
   quests: Record<string, Run>;
   /** Kinds of presents that were given so far, by who got them. */
   presents: Record<string, string[]>;
@@ -182,6 +199,8 @@ export function newPlayer({ start }: Catalogue): Player {
     feats: [],
     house: start.house,
     drawing: null,
+    garden: { beds: {}, wet: false },
+    shown: [],
     quests: {},
     presents: {},
     caught: 0,

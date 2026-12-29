@@ -20,8 +20,11 @@ export function readContent(folder: string): Catalogue {
     }
     return out;
   };
-  const one = <T extends z.ZodType<{ id: string }>>(schema: T, path: string) =>
-    table(parse(z.array(schema), path) as z.output<T>[], path);
+  const one = <T extends z.ZodType<{ id: string }>>(schema: T, ...paths: string[]) =>
+    table(
+      paths.flatMap((path) => parse(z.array(schema), path) as z.output<T>[]),
+      paths.join(' and '),
+    );
   /** One file for each entry, named after it. */
   const many = <T extends z.ZodType<{ id: string }>>(schema: T, path: string) => {
     const files = readdirSync(join(folder, path)).filter((file) => file.endsWith('.json'));
@@ -33,7 +36,7 @@ export function readContent(folder: string): Catalogue {
     return table(list, path);
   };
   const content: Catalogue = {
-    goods: one(schemas.goodSchema, 'goods.json'),
+    goods: one(schemas.goodSchema, 'goods.json', 'flowers.json'),
     crops: one(schemas.cropSchema, 'crops.json'),
     crafts: one(schemas.craftSchema, 'crafts.json'),
     shop: one(schemas.wareSchema, 'shop.json'),
@@ -44,6 +47,7 @@ export function readContent(folder: string): Catalogue {
     quests: many(schemas.questSchema, 'quests'),
     chats: many(schemas.chatSchema, 'chats'),
     building: parse(schemas.buildingSchema, 'building.json'),
+    garden: parse(schemas.gardenSchema, 'garden.json'),
     sea: parse(schemas.seaSchema, 'sea.json'),
     calendar: parse(schemas.calendarSchema, 'calendar.json'),
     start: parse(schemas.startSchema, 'start.json'),

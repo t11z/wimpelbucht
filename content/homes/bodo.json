@@ -2,6 +2,7 @@
   "id": "bodo",
   "house": "AJEk9r.AAAIBAACCAAHHAAAGAAFIAAFFAACDAICKAFHKAEHKAOGLAEB.HHLeHHXcBEVGEEBEFDAGFDCGHDMOBDUDANUcKNgT",
   "loves": ["plank", "box", "rhubarbcake"],
+  "flower": "white",
   "talks": {
     "inside": {
       "step": {
@@ -112,7 +113,8 @@
       "loved": {
         "plank": "Ein Brett! Gerade, trocken und ohne eigene Meinung. So eins findet man selten.",
         "box": "Eine Kiste in einer Kiste. Das nenne ich Innenausbau.",
-        "rhubarbcake": "Rhabarberkuchen. Drei Schichten, sauber verfugt. Bolle kann was."
+        "rhubarbcake": "Rhabarberkuchen. Drei Schichten, sauber verfugt. Bolle kann was.",
+        "flower": "Weiß. Also noch nicht gestrichen. Gut so. Die lasse ich, wie sie ist."
       },
       "thanks": [
         "Danke. Ich baue sofort ein Brett darunter.",

@@ -14,6 +14,13 @@
     "make": 15,
     "trade": 10,
     "deliver": 10,
+    "plant": 10,
+    "sprinkle": 10,
+    "pluck": 5,
+    "shift": 5,
+    "tint": 5,
+    "uproot": 5,
+    "show": 5,
     "land": 120
   },
   "weather": {

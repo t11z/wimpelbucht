@@ -7,6 +7,7 @@ import { FEATS, idSchema as id } from './schemas.ts';
  */
 
 const plot = z.int().min(0).max(99);
+const bed = z.int().min(0).max(99);
 const times = z.int().min(1).max(99);
 const goods = z.record(id, z.int().min(1).max(9999));
 const house = z.string().min(1).max(6000);
@@ -38,7 +39,15 @@ export const actionSchema = z.discriminatedUnion('do', [
   z.strictObject({ do: z.literal('deliver'), order: id, count: times }),
   z.strictObject({ do: z.literal('step'), quest: id, answers }),
   z.strictObject({ do: z.literal('hoist') }),
+  // in the own garden
+  z.strictObject({ do: z.literal('plant'), bed, seed: id }),
+  z.strictObject({ do: z.literal('sprinkle') }),
+  z.strictObject({ do: z.literal('pluck'), bed }),
+  z.strictObject({ do: z.literal('shift'), bed, to: bed }),
+  z.strictObject({ do: z.literal('tint'), bed }),
+  z.strictObject({ do: z.literal('uproot'), bed }),
   // with somebody who lives there
+  z.strictObject({ do: z.literal('show'), good: id }),
   z.strictObject({ do: z.literal('greet'), who: id, answers }),
   z.strictObject({ do: z.literal('give'), who: id, good: id }),
   // at sea

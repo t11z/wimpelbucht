@@ -2,7 +2,7 @@
   "home": "bay",
   "charted": ["norway"],
   "crates": 4,
-  "store": { "driftwood": 4, "plank": 4 },
+  "store": { "driftwood": 4, "plank": 4, "tulipbulb": 3 },
   "field": { "driftwood": 2 },
   "feed": { "meltwater": 1 },
   "house": "AEAjC.BAABAAAIFAAF"

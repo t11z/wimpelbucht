@@ -1,0 +1,306 @@
+[
+  {
+    "id": "tulip-white",
+    "texts": {
+      "de": { "one": "weiße Tulpe", "many": "weiße Tulpen", "from": "steckt in Gigis Tüten, ungefähr in jeder dritten" }
+    }
+  },
+  {
+    "id": "tulip-yellow",
+    "texts": {
+      "de": { "one": "gelbe Tulpe", "many": "gelbe Tulpen", "from": "steckt in Gigis Tüten, ungefähr in jeder dritten" }
+    }
+  },
+  {
+    "id": "tulip-red",
+    "texts": {
+      "de": { "one": "rote Tulpe", "many": "rote Tulpen", "from": "steckt in Gigis Tüten, ungefähr in jeder dritten" }
+    }
+  },
+  {
+    "id": "tulip-orange",
+    "texts": {
+      "de": { "one": "orange Tulpe", "many": "orange Tulpen", "from": "wächst zwischen einer roten und einer gelben" }
+    }
+  },
+  {
+    "id": "tulip-pink",
+    "texts": {
+      "de": { "one": "rosa Tulpe", "many": "rosa Tulpen", "from": "wächst zwischen einer roten und einer weißen" }
+    }
+  },
+  {
+    "id": "tulip-purple",
+    "texts": {
+      "de": { "one": "lila Tulpe", "many": "lila Tulpen", "from": "wächst zwischen einer roten und einer blauen" }
+    }
+  },
+  {
+    "id": "tulip-green",
+    "texts": {
+      "de": { "one": "grüne Tulpe", "many": "grüne Tulpen", "from": "wächst zwischen einer gelben und einer blauen" }
+    }
+  },
+  {
+    "id": "tulip-blue",
+    "texts": {
+      "de": { "one": "blaue Tulpe", "many": "blaue Tulpen", "from": "war weiß und hat Schmelzwasser getrunken" }
+    }
+  },
+  {
+    "id": "tulip-black",
+    "texts": {
+      "de": {
+        "one": "schwarze Tulpe",
+        "many": "schwarze Tulpen",
+        "from": "wächst zwischen zweien, die sich nie einig werden"
+      }
+    }
+  },
+  {
+    "id": "sunflower-white",
+    "texts": {
+      "de": {
+        "one": "weiße Sonnenblume",
+        "many": "weiße Sonnenblumen",
+        "from": "steckt in Gigis Tüten, ungefähr in jeder dritten"
+      }
+    }
+  },
+  {
+    "id": "sunflower-yellow",
+    "texts": {
+      "de": {
+        "one": "gelbe Sonnenblume",
+        "many": "gelbe Sonnenblumen",
+        "from": "steckt in Gigis Tüten, ungefähr in jeder dritten"
+      }
+    }
+  },
+  {
+    "id": "sunflower-red",
+    "texts": {
+      "de": {
+        "one": "rote Sonnenblume",
+        "many": "rote Sonnenblumen",
+        "from": "steckt in Gigis Tüten, ungefähr in jeder dritten"
+      }
+    }
+  },
+  {
+    "id": "sunflower-orange",
+    "texts": {
+      "de": {
+        "one": "orange Sonnenblume",
+        "many": "orange Sonnenblumen",
+        "from": "wächst zwischen einer roten und einer gelben"
+      }
+    }
+  },
+  {
+    "id": "sunflower-pink",
+    "texts": {
+      "de": {
+        "one": "rosa Sonnenblume",
+        "many": "rosa Sonnenblumen",
+        "from": "wächst zwischen einer roten und einer weißen"
+      }
+    }
+  },
+  {
+    "id": "sunflower-purple",
+    "texts": {
+      "de": {
+        "one": "lila Sonnenblume",
+        "many": "lila Sonnenblumen",
+        "from": "wächst zwischen einer roten und einer blauen"
+      }
+    }
+  },
+  {
+    "id": "sunflower-green",
+    "texts": {
+      "de": {
+        "one": "grüne Sonnenblume",
+        "many": "grüne Sonnenblumen",
+        "from": "wächst zwischen einer gelben und einer blauen"
+      }
+    }
+  },
+  {
+    "id": "sunflower-blue",
+    "texts": {
+      "de": {
+        "one": "blaue Sonnenblume",
+        "many": "blaue Sonnenblumen",
+        "from": "war weiß und hat Schmelzwasser getrunken"
+      }
+    }
+  },
+  {
+    "id": "sunflower-black",
+    "texts": {
+      "de": {
+        "one": "schwarze Sonnenblume",
+        "many": "schwarze Sonnenblumen",
+        "from": "wächst zwischen zweien, die sich nie einig werden"
+      }
+    }
+  },
+  {
+    "id": "dahlia-white",
+    "texts": {
+      "de": {
+        "one": "weiße Dahlie",
+        "many": "weiße Dahlien",
+        "from": "steckt in Gigis Tüten, ungefähr in jeder dritten"
+      }
+    }
+  },
+  {
+    "id": "dahlia-yellow",
+    "texts": {
+      "de": {
+        "one": "gelbe Dahlie",
+        "many": "gelbe Dahlien",
+        "from": "steckt in Gigis Tüten, ungefähr in jeder dritten"
+      }
+    }
+  },
+  {
+    "id": "dahlia-red",
+    "texts": {
+      "de": { "one": "rote Dahlie", "many": "rote Dahlien", "from": "steckt in Gigis Tüten, ungefähr in jeder dritten" }
+    }
+  },
+  {
+    "id": "dahlia-orange",
+    "texts": {
+      "de": { "one": "orange Dahlie", "many": "orange Dahlien", "from": "wächst zwischen einer roten und einer gelben" }
+    }
+  },
+  {
+    "id": "dahlia-pink",
+    "texts": {
+      "de": { "one": "rosa Dahlie", "many": "rosa Dahlien", "from": "wächst zwischen einer roten und einer weißen" }
+    }
+  },
+  {
+    "id": "dahlia-purple",
+    "texts": {
+      "de": { "one": "lila Dahlie", "many": "lila Dahlien", "from": "wächst zwischen einer roten und einer blauen" }
+    }
+  },
+  {
+    "id": "dahlia-green",
+    "texts": {
+      "de": { "one": "grüne Dahlie", "many": "grüne Dahlien", "from": "wächst zwischen einer gelben und einer blauen" }
+    }
+  },
+  {
+    "id": "dahlia-blue",
+    "texts": {
+      "de": { "one": "blaue Dahlie", "many": "blaue Dahlien", "from": "war weiß und hat Schmelzwasser getrunken" }
+    }
+  },
+  {
+    "id": "dahlia-black",
+    "texts": {
+      "de": {
+        "one": "schwarze Dahlie",
+        "many": "schwarze Dahlien",
+        "from": "wächst zwischen zweien, die sich nie einig werden"
+      }
+    }
+  },
+  {
+    "id": "hellebore-white",
+    "texts": {
+      "de": {
+        "one": "weiße Christrose",
+        "many": "weiße Christrosen",
+        "from": "steckt in Gigis Tüten, ungefähr in jeder dritten"
+      }
+    }
+  },
+  {
+    "id": "hellebore-yellow",
+    "texts": {
+      "de": {
+        "one": "gelbe Christrose",
+        "many": "gelbe Christrosen",
+        "from": "steckt in Gigis Tüten, ungefähr in jeder dritten"
+      }
+    }
+  },
+  {
+    "id": "hellebore-red",
+    "texts": {
+      "de": {
+        "one": "rote Christrose",
+        "many": "rote Christrosen",
+        "from": "steckt in Gigis Tüten, ungefähr in jeder dritten"
+      }
+    }
+  },
+  {
+    "id": "hellebore-orange",
+    "texts": {
+      "de": {
+        "one": "orange Christrose",
+        "many": "orange Christrosen",
+        "from": "wächst zwischen einer roten und einer gelben"
+      }
+    }
+  },
+  {
+    "id": "hellebore-pink",
+    "texts": {
+      "de": {
+        "one": "rosa Christrose",
+        "many": "rosa Christrosen",
+        "from": "wächst zwischen einer roten und einer weißen"
+      }
+    }
+  },
+  {
+    "id": "hellebore-purple",
+    "texts": {
+      "de": {
+        "one": "lila Christrose",
+        "many": "lila Christrosen",
+        "from": "wächst zwischen einer roten und einer blauen"
+      }
+    }
+  },
+  {
+    "id": "hellebore-green",
+    "texts": {
+      "de": {
+        "one": "grüne Christrose",
+        "many": "grüne Christrosen",
+        "from": "wächst zwischen einer gelben und einer blauen"
+      }
+    }
+  },
+  {
+    "id": "hellebore-blue",
+    "texts": {
+      "de": {
+        "one": "blaue Christrose",
+        "many": "blaue Christrosen",
+        "from": "war weiß und hat Schmelzwasser getrunken"
+      }
+    }
+  },
+  {
+    "id": "hellebore-black",
+    "texts": {
+      "de": {
+        "one": "schwarze Christrose",
+        "many": "schwarze Christrosen",
+        "from": "wächst zwischen zweien, die sich nie einig werden"
+      }
+    }
+  }
+]

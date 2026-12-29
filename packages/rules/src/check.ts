@@ -2,6 +2,7 @@ import { DEEDS } from './actions.ts';
 import { inSeason } from './calendar.ts';
 import type { Catalogue } from './catalogue.ts';
 import { far } from './chart.ts';
+import { flowersOf } from './garden.ts';
 import { COUNTABLE, fulfils, type HouseWish } from './house/facts.ts';
 import { TASTES, unpack } from './house/share.ts';
 import {
@@ -26,7 +27,8 @@ const APART = 150;
 export function check(content: Catalogue): string[] {
   const out: string[] = [];
   const say = (where: string) => (problem: string) => void out.push(`${where}: ${problem}`);
-  const { goods, crops, crafts, islands, cast, homes, quests, chats, houses, building, sea, shop, start } = content;
+  const { goods, crops, crafts, islands, cast, homes, quests, chats, houses, building, garden, sea, shop, start } =
+    content;
 
   const known =
     (tell: (problem: string) => void, table: Readonly<Record<string, unknown>>, what: string) => (id: string) => {
@@ -94,6 +96,9 @@ export function check(content: Catalogue): string[] {
   priced('building', ...Object.values(wall).flat(), ...base, ...inner, ...ceiling, cap, terrace);
   priced('building', ...[roofing, window, paint, furniture].flatMap((prices) => Object.values(prices)));
 
+  checkGarden(content, say('garden'));
+  priced('garden', ...garden.plants.map(({ seed, fruit }) => ({ [seed]: 1, ...fruit })), garden.tint.takes);
+
   priced('start', start.store, start.field, start.feed);
   [start.home, ...start.charted].forEach(known(say('start'), islands, 'island'));
   for (const [where, house] of [
@@ -116,17 +121,20 @@ export function check(content: Catalogue): string[] {
   for (const quest of Object.values(quests)) wanted(`quest ${quest.id}`, ...quest.steps.map(({ takes }) => takes));
   for (const { id, loves } of Object.values(homes)) wanted(`home ${id}`, ...loves.map((good) => ({ [good]: 1 })));
   for (const craft of Object.values(crafts)) wanted(`craft ${craft.id}`, craft.cost, craft.takes);
+  wanted('garden', ...garden.plants.map(({ seed }) => ({ [seed]: 1 })), garden.tint.takes);
   wanted('building', ...Object.values(wall).flat(), ...base, ...inner, ...ceiling, cap, terrace);
   wanted('building', ...[roofing, window, paint, furniture].flatMap((prices) => Object.values(prices)));
   return out;
 }
 
 /** Every good that can be had in the end, starting with nothing but what lies in the store on the first day. */
-function obtainable({ crops, crafts, islands, quests, sea, start }: Catalogue): Set<string> {
+function obtainable(content: Catalogue): Set<string> {
+  const { crops, crafts, islands, quests, garden, sea, start } = content;
   const got = new Set([...Object.keys(start.store), ...sea.finds.flatMap(({ gives }) => Object.keys(gives ?? {}))]);
   const has = (...stocks: Record<string, number>[]) =>
     stocks.every((s) => Object.keys(s).every((good) => got.has(good)));
   const near = [start.home, ...start.charted].flatMap((id) => islands[id] ?? []);
+  const coloured = new Set(coloursOf(garden));
   for (let before = -1; before < got.size; ) {
     before = got.size;
     const add = (stock: Record<string, number>) => {
@@ -135,6 +143,13 @@ function obtainable({ crops, crafts, islands, quests, sea, start }: Catalogue): 
     for (const crop of Object.values(crops))
       if (has(start.field, crop.seed ? { [crop.seed]: 1 } : {})) add({ ...crop.gives, ...crop.fed });
     for (const craft of Object.values(crafts)) if (has(craft.cost, craft.takes)) add(craft.gives);
+    for (const { id, seed, fruit } of garden.plants) {
+      if (!has({ [seed]: 1 })) continue;
+      if (fruit) add(fruit);
+      else
+        for (const { good, plant, colour } of flowersOf(content))
+          if (plant === id && coloured.has(colour)) got.add(good);
+    }
     for (const quest of Object.values(quests))
       if (has(...quest.steps.map(({ takes }) => takes))) add(quest.reward.goods);
     for (const { sources, trades, lists, full } of near) {
@@ -144,6 +159,42 @@ function obtainable({ crops, crafts, islands, quests, sea, start }: Catalogue): 
     }
   }
   return got;
+}
+
+/** Every colour that can be grown, starting with those that come out of a bag. */
+function coloursOf({ seeds, mixes, tint }: Catalogue['garden']): string[] {
+  const out = new Set(seeds);
+  for (let before = -1; before < out.size; ) {
+    before = out.size;
+    if (out.has(tint.of)) out.add(tint.gives);
+    for (const { of, gives } of mixes) if (of.every((colour) => out.has(colour))) out.add(gives);
+  }
+  return [...out];
+}
+
+function checkGarden(content: Catalogue, tell: (problem: string) => void): void {
+  const { garden, goods, cast, shop, start } = content;
+  const { by, rows, most, bloom, again, plants, colours, seeds, mixes, tint } = garden;
+  if (cast[by]?.lives !== start.home) tell(`"${by}" collects the colours and does not live on the home island`);
+  if (rows > most) tell('starts with more rows than there can be');
+  if (again > bloom) tell('takes longer to bloom again than to bloom');
+  twice(tell, plants);
+  twice(tell, colours);
+  twice(
+    tell,
+    plants.map(({ seed }) => ({ id: seed })),
+  );
+  for (const id of [...seeds, tint.of, tint.gives, ...mixes.flatMap(({ of, gives }) => [...of, gives])])
+    if (!colours.some((colour) => colour.id === id)) tell(`there is no colour "${id}"`);
+  twice(
+    tell,
+    mixes.map(({ of }) => ({ id: [...of].sort().join(' and ') })),
+  );
+  const grown = coloursOf(garden);
+  for (const { id } of colours) if (!grown.includes(id)) tell(`nobody can grow "${id}"`);
+  for (const { good } of flowersOf(content)) if (!goods[good]) tell(`there is no good "${good}"`);
+  const more = Object.values(shop).reduce((sum, ware) => sum + (ware.rows ?? 0), rows);
+  if (more !== most) tell(`has room for ${most} rows, and ${more} can be had`);
 }
 
 function twice(tell: (problem: string) => void, list: readonly { id: string }[]): void {
@@ -214,11 +265,14 @@ function checkHome(home: HomeContent, content: Catalogue, tell: (problem: string
         if (!notes.has(note)) tell(`talk "${id}": nothing notes "${note}"`);
   }
   for (const good of home.loves) if (!goods[good]) tell(`there is no good "${good}"`);
+  const loves = home.flower === undefined ? home.loves : [...home.loves, 'flower'];
+  if (home.flower !== undefined && !content.garden.colours.some(({ id }) => id === home.flower))
+    tell(`there is no colour "${home.flower}"`);
   for (const language of LANGUAGES) {
     const { out, away, loved, lines } = home.texts[language];
     if (indoors && !(out && away)) tell(`leaves no note on the door (${language})`);
-    for (const good of home.loves) if (!loved[good]) tell(`says nothing about "${good}" (${language})`);
-    for (const good of Object.keys(loved)) if (!home.loves.includes(good)) tell(`does not love "${good}"`);
+    for (const good of loves) if (!loved[good]) tell(`says nothing about "${good}" (${language})`);
+    for (const good of Object.keys(loved)) if (!loves.includes(good)) tell(`does not love "${good}"`);
     checkTalks(talks, lines, cast, tell);
   }
 }

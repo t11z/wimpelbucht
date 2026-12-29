@@ -6,6 +6,18 @@ export type { Catalogue } from './catalogue.ts';
 export { chance, pick, seedOf } from './chance.ts';
 export { type Edges, far, near } from './chart.ts';
 export { check } from './check.ts';
+export {
+  bedsOf,
+  blooms,
+  colourOf,
+  flowerOf,
+  flowersOf,
+  growsNow,
+  isThirsty,
+  nightsLeft,
+  parentsOf,
+  plantOf,
+} from './garden.ts';
 export { type Building, bill } from './house/bill.ts';
 export { COUNTABLE, type Count, type Facts, facts, fulfils, type HouseWish } from './house/facts.ts';
 export * from './house/looks.ts';

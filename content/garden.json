@@ -1,0 +1,145 @@
+{
+  "by": "gigi",
+  "columns": 8,
+  "rows": 2,
+  "most": 3,
+  "bloom": 4,
+  "again": 2,
+  "sprouts": { "chance": 0.5, "most": 2 },
+  "plants": [
+    {
+      "id": "tulip",
+      "seasons": ["spring"],
+      "seed": "tulipbulb",
+      "texts": { "de": { "one": "Tulpe", "many": "Tulpen" } }
+    },
+    {
+      "id": "sunflower",
+      "seasons": ["summer"],
+      "seed": "sunflowerseed",
+      "texts": { "de": { "one": "Sonnenblume", "many": "Sonnenblumen" } }
+    },
+    {
+      "id": "dahlia",
+      "seasons": ["autumn"],
+      "seed": "dahliatuber",
+      "texts": { "de": { "one": "Dahlie", "many": "Dahlien" } }
+    },
+    {
+      "id": "hellebore",
+      "seasons": ["winter"],
+      "seed": "helleboreseed",
+      "texts": { "de": { "one": "Christrose", "many": "Christrosen" } }
+    },
+    {
+      "id": "rhubarb",
+      "seasons": ["spring"],
+      "seed": "rhubarbroot",
+      "fruit": { "rhubarb": 2 },
+      "texts": { "de": { "one": "Rhabarberstaude", "many": "Rhabarberstauden" } }
+    },
+    {
+      "id": "bramble",
+      "seasons": ["summer"],
+      "seed": "brambleroot",
+      "fruit": { "berry": 2 },
+      "texts": { "de": { "one": "Brombeerstrauch", "many": "Brombeersträucher" } }
+    },
+    {
+      "id": "hazel",
+      "seasons": ["autumn"],
+      "seed": "hazelrod",
+      "fruit": { "nut": 2 },
+      "texts": { "de": { "one": "Haselstrauch", "many": "Haselsträucher" } }
+    },
+    {
+      "id": "rose",
+      "seasons": ["winter"],
+      "seed": "rosestock",
+      "fruit": { "rosehip": 2 },
+      "texts": { "de": { "one": "Heckenrose", "many": "Heckenrosen" } }
+    }
+  ],
+  "colours": [
+    {
+      "id": "white",
+      "stars": 1,
+      "texts": { "de": { "name": "Weiß", "hint": "Steckt in Gigis Tüten. Welche Tüte es ist, weiß nur die Tüte." } }
+    },
+    {
+      "id": "yellow",
+      "stars": 1,
+      "texts": {
+        "de": { "name": "Gelb", "hint": "Steckt in Gigis Tüten. Man muss warten, bis die Sonne es herauszieht." }
+      }
+    },
+    {
+      "id": "red",
+      "stars": 1,
+      "texts": { "de": { "name": "Rot", "hint": "Steckt in Gigis Tüten. Rot traut sich oft als Erste heraus." } }
+    },
+    {
+      "id": "orange",
+      "stars": 1,
+      "texts": {
+        "de": {
+          "name": "Orange",
+          "hint": "Rot und Gelb nebeneinander, dazwischen ein freies Beet. Dann muss man wegschauen können."
+        }
+      }
+    },
+    {
+      "id": "pink",
+      "stars": 1,
+      "texts": { "de": { "name": "Rosa", "hint": "Rot und Weiß nebeneinander. Das Weiß redet dem Rot gut zu." } }
+    },
+    {
+      "id": "purple",
+      "stars": 2,
+      "texts": {
+        "de": { "name": "Lila", "hint": "Rot und Blau nebeneinander. Erst streiten sie, dann werden sie sehr vornehm." }
+      }
+    },
+    {
+      "id": "green",
+      "stars": 2,
+      "texts": {
+        "de": {
+          "name": "Grün",
+          "hint": "Gelb und Blau nebeneinander. Von oben sieht man sie kaum. Ich bin schon einmal draufgetreten."
+        }
+      }
+    },
+    {
+      "id": "blue",
+      "stars": 2,
+      "texts": {
+        "de": {
+          "name": "Blau",
+          "hint": "Blau wächst nirgends. Eine weiße Blume muss etwas trinken, das von sehr weit oben kommt."
+        }
+      }
+    },
+    {
+      "id": "black",
+      "stars": 3,
+      "texts": {
+        "de": {
+          "name": "Schwarz",
+          "hint": "Zwei Farben, die sich nie einig werden. Rot und Grün zum Beispiel. Ich warte seit Jahren."
+        }
+      }
+    }
+  ],
+  "seeds": ["white", "yellow", "red"],
+  "mixes": [
+    { "of": ["red", "yellow"], "gives": "orange" },
+    { "of": ["red", "white"], "gives": "pink" },
+    { "of": ["red", "blue"], "gives": "purple" },
+    { "of": ["yellow", "blue"], "gives": "green" },
+    { "of": ["red", "green"], "gives": "black" },
+    { "of": ["yellow", "purple"], "gives": "black" },
+    { "of": ["blue", "orange"], "gives": "black" }
+  ],
+  "tint": { "of": "white", "takes": { "meltwater": 1 }, "gives": "blue" }
+}

@@ -161,6 +161,142 @@
           "text": "Drei Hagebutten, ein Krapfen. Die Füllung spritzt. Immer. Das gehört so."
         }
       }
+    },
+    {
+      "id": "tulips",
+      "by": "gigi",
+      "takes": {
+        "driftwood": 2
+      },
+      "gives": {
+        "tulipbulb": 2
+      },
+      "perDay": 4,
+      "seasons": ["spring"],
+      "texts": {
+        "de": {
+          "text": "Zwei Stück Treibholz, zwei Zwiebeln. Das Holz ist zum Anbinden. Für mich. Tulpen stehen von allein."
+        }
+      }
+    },
+    {
+      "id": "sunflowers",
+      "by": "gigi",
+      "takes": {
+        "plank": 1
+      },
+      "gives": {
+        "sunflowerseed": 2
+      },
+      "perDay": 4,
+      "seasons": ["summer"],
+      "texts": {
+        "de": {
+          "text": "Ein Brett, zwei Kerne. Auf das Brett stelle ich mich, falls sie dieses Jahr größer werden als ich."
+        }
+      }
+    },
+    {
+      "id": "dahlias",
+      "by": "gigi",
+      "takes": {
+        "reed": 2
+      },
+      "gives": {
+        "dahliatuber": 2
+      },
+      "perDay": 4,
+      "seasons": ["autumn"],
+      "texts": {
+        "de": {
+          "text": "Zwei Bündel Schilf, zwei Knollen. Das Schilf kommt aufs Dach. Ich sehe ja, wo es fehlt."
+        }
+      }
+    },
+    {
+      "id": "hellebores",
+      "by": "gigi",
+      "takes": {
+        "blanket": 1
+      },
+      "gives": {
+        "helleboreseed": 4
+      },
+      "perDay": 2,
+      "seasons": ["winter"],
+      "texts": {
+        "de": {
+          "text": "Eine Decke, vier Tüten Samen. Aus der Decke wird ein Schal. Ein ganz normaler, für mich."
+        }
+      }
+    },
+    {
+      "id": "rhubarbroots",
+      "by": "gigi",
+      "takes": {
+        "rhubarb": 4
+      },
+      "gives": {
+        "rhubarbroot": 1
+      },
+      "perDay": 2,
+      "seasons": ["spring"],
+      "texts": {
+        "de": {
+          "text": "Vier Stangen, eine Wurzel. Bei dir im Garten muss er dann nicht mehr so wild tun."
+        }
+      }
+    },
+    {
+      "id": "brambleroots",
+      "by": "gigi",
+      "takes": {
+        "berry": 4
+      },
+      "gives": {
+        "brambleroot": 1
+      },
+      "perDay": 2,
+      "seasons": ["summer"],
+      "texts": {
+        "de": {
+          "text": "Viermal Brombeeren, eine Ranke. Pflanz sie dahin, wo du sowieso gern hängen bleibst."
+        }
+      }
+    },
+    {
+      "id": "hazelrods",
+      "by": "gigi",
+      "takes": {
+        "nut": 4
+      },
+      "gives": {
+        "hazelrod": 1
+      },
+      "perDay": 2,
+      "seasons": ["autumn"],
+      "texts": {
+        "de": {
+          "text": "Vier Nüsse, eine Rute. Eine der Nüsse ist für Hugo. Er weiß es noch nicht und fragt trotzdem."
+        }
+      }
+    },
+    {
+      "id": "rosestocks",
+      "by": "gigi",
+      "takes": {
+        "rosehip": 4
+      },
+      "gives": {
+        "rosestock": 1
+      },
+      "perDay": 2,
+      "seasons": ["winter"],
+      "texts": {
+        "de": {
+          "text": "Vier Hagebutten, eine Heckenrose. Sie hat Dornen. Das meint sie nicht persönlich."
+        }
+      }
     }
   ],
   "lists": [],
