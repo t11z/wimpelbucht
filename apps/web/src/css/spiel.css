@@ -2139,8 +2139,12 @@ button.leaf.is-asked:not(.is-sheet) {
   gap: 12px;
 }
 .menu h2 {
+  flex: 1;
   margin: 0;
   font: 800 27px / 1.1 var(--display);
+}
+.menu [hidden] {
+  display: none;
 }
 .menu h3 {
   margin: 17px 0 9px;

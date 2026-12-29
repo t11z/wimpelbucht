@@ -40,26 +40,40 @@ const touch = matchMedia('(pointer: coarse)').matches;
 const speaker =
   '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z" fill="currentColor"/><g class="on"><path d="M15.500 9.200a4 4 0 0 1 0 5.600"/><path d="M18.200 6.600a7.600 7.600 0 0 1 0 10.800"/></g><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg>';
 
+const round = (className, name, path) =>
+  `<button type="button" class="tool is-round ${className}" aria-label="${name}" title="${name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+
 export class Menu {
   open = false;
-  /** changed(name): something has been set. closed(): the game goes on. */
-  constructor(element, { sound, changed = () => {}, closed = () => {} }) {
+  /** What to do when the page that lies on top of the settings is left. */
+  #gone = null;
+  /**
+   * changed(name): something has been set. closed(): the game goes on. home(menu): the household, for whoever does not
+   * play alone. It has a section and hears show() whenever the settings are opened.
+   */
+  constructor(element, { sound, changed = () => {}, closed = () => {}, home = null }) {
     Object.assign(this, { element, sound, changed, closed });
     const cards = Object.entries(CAMERAS).map(
       ([id, [name, words, picture]]) =>
         `<button type="button" role="radio" class="menu-choice" data-camera="${id}"><svg viewBox="4 16 112 102" aria-hidden="true">${picture}</svg><b>${name}</b><span>${words}</span></button>`,
     );
     element.innerHTML = `<div class="menu-sheet">
-      <header><h2 id="menu-title">Einstellungen</h2><button type="button" class="tool is-round menu-shut" aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></svg></button></header>
-      <h3 id="menu-camera">Kamera</h3><div class="menu-choices" role="radiogroup" aria-labelledby="menu-camera">${cards.join('')}</div>
+      <header>${round('menu-back', 'Zurück', 'M14.500 5.500 8 12l6.500 6.500')}<h2 id="menu-title"></h2>${round('menu-shut', 'Schließen', 'm6 6 12 12M18 6 6 18')}</header>
+      <div class="menu-page" hidden></div>
+      <div class="menu-main"><h3 id="menu-camera">Kamera</h3><div class="menu-choices" role="radiogroup" aria-labelledby="menu-camera">${cards.join('')}</div>
       <h3 id="menu-sound">Ton</h3><div class="menu-sound"><button type="button" id="sound" class="tool is-round" aria-label="Ton">${speaker}</button><input type="range" min="0" max="10" step="1" aria-label="Lautstärke"></div>
-      <h3>${touch ? 'Mit den Fingern' : 'Tasten und Maus'}</h3><dl class="menu-keys"></dl>
+      <h3>${touch ? 'Mit den Fingern' : 'Tasten und Maus'}</h3><dl class="menu-keys"></dl></div>
     </div>`;
+    this.main = element.querySelector('.menu-main');
+    this.top = element.querySelector('.menu-page');
+    this.home = home?.(this) ?? null;
+    if (this.home) this.main.prepend(this.home.section);
     const [slider, mute] = [element.querySelector('input'), element.querySelector('#sound')];
     element.addEventListener('click', (e) => {
       const card = e.target.closest('[data-camera]');
       if (card) this.#set('camera', card.dataset.camera);
       else if (e.target === element || e.target.closest('.menu-shut')) this.close();
+      else if (e.target.closest('.menu-back')) this.page();
       else if (e.target.closest('#sound')) this.#set('mute', !settings.mute && settings.loud > 0);
     });
     slider.addEventListener('input', () => {
@@ -85,17 +99,34 @@ export class Menu {
   show() {
     if (this.open) return;
     this.open = true;
+    this.page();
     this.#draw();
+    this.home?.show();
     this.element.hidden = false;
     this.element.focus({ preventScroll: true });
   }
   close() {
     if (!this.open) return;
     this.open = false;
+    this.page();
     this.element.hidden = true;
     // The keys belong to the game again, and Enter must not press the gear.
     document.activeElement?.blur?.();
     this.closed();
+  }
+  /** Lays a page on top of the settings, or takes it away again. gone: called when it is left, however that happens. */
+  page(title = '', content = null, gone = null) {
+    this.#gone?.();
+    this.#gone = gone;
+    const { element, main, top } = this;
+    element.querySelector('#menu-title').textContent = content ? title : 'Einstellungen';
+    element.querySelector('.menu-back').hidden = !content;
+    main.hidden = Boolean(content);
+    top.hidden = !content;
+    top.replaceChildren(...(content ? [content] : []));
+    element.firstElementChild.scrollTop = 0;
+    // What had the focus may be gone, and then Escape would be heard by the game.
+    if (this.open) element.focus({ preventScroll: true });
   }
   #set(name, value) {
     if (name === 'loud' || name === 'mute') this.sound.unlock();

@@ -1,0 +1,123 @@
+/* The household in the settings. */
+.home-line {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+}
+.home-line li {
+  width: 25%;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  text-align: center;
+}
+.home-line svg {
+  display: block;
+  width: 100%;
+  max-width: 104px;
+  overflow: visible;
+}
+.home-line b {
+  max-width: 100%;
+  overflow: hidden;
+  font: 800 17px / 1.25 var(--display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.home-line span,
+.home-list span,
+.home .home-small,
+.home-small {
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.35;
+}
+.home-ways {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.home-invite {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: 204px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.home-invite p,
+.home-manage p {
+  margin: 0 0 10px;
+  text-wrap: pretty;
+}
+.home-dots {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #fff;
+}
+.home-dots svg {
+  display: block;
+  width: 100%;
+}
+.home-address {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.home-invite .home-code {
+  min-height: 1.3em;
+  font:
+    700 31px / 1.3 ui-monospace,
+    Consolas,
+    monospace;
+  letter-spacing: 0.04em;
+  user-select: all;
+}
+.home-says {
+  font-weight: 700;
+}
+.home-manage {
+  margin-top: 12px;
+}
+.home-list {
+  margin: 0 0 6px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  list-style: none;
+}
+.home-list li {
+  min-height: 60px;
+  padding: 8px 10px 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 18px;
+  background: #fff;
+}
+.home-list li > div {
+  min-width: 0;
+  display: grid;
+}
+.home-list b {
+  overflow: hidden;
+  font: 800 17px / 1.3 var(--display);
+  text-overflow: ellipsis;
+}
+.home-list button {
+  flex: none;
+}
+@media (max-width: 520px) {
+  .home-invite {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    justify-items: center;
+    text-align: center;
+  }
+  .home-dots {
+    width: 204px;
+  }
+}

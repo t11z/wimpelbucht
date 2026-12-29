@@ -87,7 +87,7 @@ async function pair(code) {
   }
   room.innerHTML = `<form class="door-sheet">
     <h2>Dieses Gerät war noch nie hier</h2>
-    <p>Mit einem Code kommt es an Land. Den zeigt dir, wer die Bucht eingerichtet hat.</p>
+    <p>Mit einem Code kommt es an Land. Den zeigt dir, wer die Bucht eingerichtet hat, in den Einstellungen unter „Einladen“.</p>
     <div class="door-code"><input name="code" aria-label="Code" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" maxlength="40" required><button type="submit" class="main-button">An Land</button></div>
     <p class="door-small">Wohnt hier noch niemand, steht der erste Code im Protokoll des Servers.</p>
   </form>`;

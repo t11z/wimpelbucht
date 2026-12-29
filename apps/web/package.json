@@ -17,6 +17,7 @@
     "@types/three": "^0.187.0",
     "@wimpelbucht/protocol": "*",
     "@wimpelbucht/rules": "*",
+    "lean-qr": "^2.7.4",
     "three": "~0.187.0",
     "vite": "^8.4.3"
   }
