@@ -33,11 +33,15 @@ export const idSchema = z
   .refine((text) => text.split('.').every(isFree), 'is a reserved word');
 const word = wordSchema;
 const id = idSchema;
-/** Something to read. It is shown on a page, so it must not hold anything that a page could take for more than text. */
-const plain = z
+/**
+ * Something to read. It is shown on a page and in the attributes of a page, so it must not hold anything that either
+ * could take for more than text. Who quotes somebody takes the marks of print: „so“.
+ */
+export const plainSchema = z
   .string()
   .trim()
-  .regex(/^[^<>&]*$/, 'holds markup');
+  .regex(/^[^<>&"\p{Cc}]*$/u, 'holds markup or a straight quotation mark');
+const plain = plainSchema;
 const name = plain.min(1).max(40);
 const bubble = plain.min(1).max(BUBBLE_MAX);
 const count = z.int().min(1).max(999);

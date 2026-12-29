@@ -1,3 +1,4 @@
+import { plainSchema } from '@wimpelbucht/rules';
 import { z } from 'zod';
 
 /*
@@ -17,10 +18,5 @@ export const ownerOf = (id: string): string | null => (id.includes('.') ? (id.sp
 /** The name without the pack. Files are called after it. */
 export const nameOf = (id: string): string => id.slice(id.indexOf('.') + 1);
 
-/** Something to read. It is shown on a page, so it must not hold anything that a page could take for more than text. */
-export const line = (most: number) =>
-  z
-    .string()
-    .min(1)
-    .max(most)
-    .regex(/^[^<>&]*$/, 'holds markup');
+/** Something to read, at most this long. */
+export const line = (most: number) => plainSchema.min(1).max(most);
