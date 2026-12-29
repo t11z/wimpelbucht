@@ -7,6 +7,7 @@ export type { Catalogue } from './catalogue.ts';
 export { chance, pick, seedOf } from './chance.ts';
 export { type Edges, far, near } from './chart.ts';
 export { check } from './check.ts';
+export { farewell } from './farewell.ts';
 export {
   coloursOf,
   countsFor,
