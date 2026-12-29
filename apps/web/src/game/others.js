@@ -13,9 +13,11 @@ import { dressed } from '../voyage/choices.js';
 import { pennantOf } from '../voyage/emblems.js';
 import { MOORING } from '../voyage/harbour.js';
 import { recipeOf, voiceOf } from './about.js';
+import { Wicker } from './basket.js';
 import { canMade } from './can.js';
 import { Flurry } from './flurry.js';
 import { Jobs } from './jobs.js';
+import { lookOf, pieces, wareOf } from './reaping.js';
 import { ME, store } from './store.js';
 import { SILENT, TheirHand } from './theirs.js';
 import { nameOf } from './words.js';
@@ -64,9 +66,10 @@ class Friend {
   built = '';
   dressing = Promise.resolve();
   boat = null;
-  /** What they hold, and how much of the watering can is there instead of it. */
+  /** What they hold, and how much of the watering can is there instead of it, and of the basket. */
   hand = null;
   there = 0;
+  basket = 0;
   /** For how many seconds one has been near them. */
   met = 0;
   /** At a feast: where they are in the picture one sees here, and how much of the way there they have come. */
@@ -75,6 +78,7 @@ class Friend {
   did = null;
   speed = 0;
   water = 0;
+  gathers = 0;
   /** Near enough to hear a word they say. */
   close = false;
 
@@ -84,6 +88,7 @@ class Friend {
     this.can.rotation.order = 'YXZ';
     this.can.visible = false;
     this.game.scene.add(this.can);
+    this.wicker = new Wicker(this.game.scene);
     this.name = document.createElement('div');
     this.name.className = 'friend';
     others.names.append(this.name);
@@ -234,6 +239,7 @@ class Friend {
     this.walk.steps += speed * dt;
     this.jobs.move(dt);
     this.pours(dt, does);
+    this.picks(dt, does);
     actor.update(dt, {
       speed: spot.where === 'sea' ? 0 : speed,
       look:
@@ -283,6 +289,26 @@ class Friend {
     can.rotation.set((does === 'water' ? 0.7 : 0) + 0.06 * actor.stride * Math.sin(actor.phase), actor.turn, 0);
     can.scale.setScalar(Math.max(0.01, back(this.there)));
   }
+  /** The basket, for as long as they go round with it. They keep it while they pick something by hand. */
+  picks(dt, does) {
+    const { actor, wicker } = this;
+    const on = does === 'gather' || (does === 'pick' && this.gathers > 0);
+    this.gathers = on ? 1.2 : Math.max(0, this.gathers - dt);
+    if (!this.basket && this.gathers) wicker.clear();
+    this.basket = clamp(this.basket + dt * (this.gathers ? 6 : -5), 0, 1);
+    actor.carry = this.gathers ? 1 : 0;
+    wicker.hang(actor, dt, this.basket, this.gathers > 0);
+  }
+  /** What they have got just now lies in it. */
+  got(news) {
+    if (!this.gathers) return;
+    for (const { what, goods } of news)
+      if (what === 'got')
+        for (const [id] of pieces(goods, 5)) {
+          this.wicker.fill(...lookOf(wareOf(id)));
+          this.actor.caught = this.actor.t;
+        }
+  }
   /** Their name stands above them for a moment when one meets them, or while one points at them. */
   call(near, dt) {
     const { actor, game, others } = this;
@@ -301,7 +327,8 @@ class Friend {
   /** Not to be seen any more. */
   gone() {
     this.can.visible = false;
-    this.there = 0;
+    this.wicker.clear();
+    Object.assign(this, { there: 0, basket: 0, gathers: 0 });
     if (this.hand?.shown) this.hand.clear();
     this.met = 0;
     this.did = null;
@@ -487,7 +514,7 @@ export class Others {
       const { at, heading, speed } = chapter.helm;
       return { where: 'sea', x: at.x, y: 0, z: at.z, face: heading, pace: speed };
     }
-    const { walk, house, isle, jobs, can, busy } = chapter;
+    const { walk, house, isle, jobs, can, reaper, busy } = chapter;
     // Whoever builds, sews or looks after the boat stands where they stood.
     if (!walk) return last && { ...last, pace: 0, does: chapter === chapters.boat ? 'moor' : undefined };
     const through = Boolean(walk.passage) && !walk.passage.crossed;
@@ -508,13 +535,15 @@ export class Others {
                 ? jobs.job.way
                 : can?.pour
                   ? 'water'
-                  : you.waveFrom >= 0
-                    ? 'wave'
-                    : you.leap
-                      ? 'leap'
-                      : you.t - you.rollFrom < ROLL
-                        ? 'roll'
-                        : undefined;
+                  : reaper?.basket.held
+                    ? 'gather'
+                    : you.waveFrom >= 0
+                      ? 'wave'
+                      : you.leap
+                        ? 'leap'
+                        : you.t - you.rollFrom < ROLL
+                          ? 'roll'
+                          : undefined;
     return {
       where: Boolean(house) === through ? out : (home ?? out),
       x: you.at.x,

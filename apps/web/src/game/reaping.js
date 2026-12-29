@@ -85,6 +85,13 @@ export function pieces(goods, most = 24) {
   });
 }
 
+/** How it looks once it lies in a basket: [geometry, material]. */
+export function lookOf(thing) {
+  let look = null;
+  thing.traverse((o) => (look ??= o.geometry ? [o.geometry, o.material] : null));
+  return look;
+}
+
 export class Reaper {
   /** All that has been picked and has not been caught yet. */
   air = [];
@@ -155,11 +162,9 @@ export class Reaper {
   throw(thing, more) {
     thing.visible = false;
     this.game.scene.add(thing);
-    let look = null;
-    thing.traverse((o) => (look ??= o.geometry ? [o.geometry, o.material] : null));
     this.toss({
       ...more,
-      look,
+      look: lookOf(thing),
       put(o) {
         if (!o) {
           thing.removeFromParent();

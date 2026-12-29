@@ -72,51 +72,26 @@ function weave(kit) {
   for (const part of kit.parts) part.scale(FLAT, 1, 1);
 }
 
-export class Basket extends Tending {
-  /** What the button in the corner says and shows. */
-  name = 'Korb';
-  icon = 'basket';
-  /** When something fell in last, and the time since it was made. */
-  hit = -9;
-  t = 0;
-  /** That was the last one that was ripe. */
-  full = false;
-
-  /** all(kind): all that is ripe here, 'flower' or 'crop'. */
-  constructor(game, { walk, all }) {
-    super(game, { walk, all });
+/** One of them, and what looks out of it. */
+export class Wicker {
+  constructor(scene) {
     this.root = new THREE.Group();
     this.root.rotation.order = 'YXZ';
     this.root.visible = false;
     this.load = new THREE.Group();
     this.root.add(this.load);
-    game.scene.add(this.root);
+    this.scene = scene;
+    /** Seconds since something fell in last. */
+    this.fresh = 9;
   }
   /** Where something falls in. */
   get mouth() {
     const { x, y, z } = this.root.position;
     return { x, y: y + HIGH, z };
   }
-  /** While one picks something by hand it hangs from the other arm. For anything else one needs both. */
-  get free() {
-    const { you, game } = this;
-    const { job, on } = game.chapter?.jobs ?? {};
-    return super.free && you.over < 0.1 && you.waveFrom < 0 && (!on || job?.way === 'pick');
-  }
-  take(kind) {
-    if (!this.made) {
-      const kit = new Kit();
-      weave(kit);
-      this.made = kit.mesh();
-      this.root.add(this.made);
-    }
-    if (!this.there) this.load.clear();
-    if (!this.held) this.game.noise.basket();
-    super.take(kind);
-  }
   /** Something falls in, and looks out from now on. */
-  add(geometry, material) {
-    this.hit = this.t;
+  fill(geometry, material) {
+    this.fresh = 0;
     const box = geometry.boundingBox ?? (geometry.computeBoundingBox(), geometry.boundingBox);
     const long = Math.max(box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z);
     const one = new THREE.Mesh(geometry, material);
@@ -129,10 +104,65 @@ export class Basket extends Tending {
     this.load.add(one);
     if (this.load.children.length > MOST) this.load.remove(this.load.children[0]);
   }
+  clear() {
+    this.root.visible = false;
+    this.load.clear();
+  }
+  /** Hangs it from the left hand of somebody. there: how much of it is there, comes: whether it gets more. */
+  hang(actor, dt, there, comes) {
+    this.fresh += dt;
+    this.root.visible = there > 0;
+    if (!there) return;
+    if (!this.made) {
+      const kit = new Kit();
+      weave(kit);
+      this.made = kit.mesh();
+      this.root.add(this.made);
+      this.scene.add(this.root);
+    }
+    const { x, y, z } = actor.palm(true);
+    const { phase, stride } = actor;
+    const turn = actor.turn + actor.twist;
+    const dip = this.fresh < 0.22 ? Math.sin((this.fresh / 0.22) * Math.PI) : 0;
+    this.root.position.set(x - Math.cos(turn) * 0.02, y - HIGH - GRIP + 0.02 - dip * 0.035, z + Math.sin(turn) * 0.02);
+    this.root.rotation.set(0.16 * stride * Math.sin(phase + 0.7), turn, 0.09 * stride * Math.cos(phase * 0.5));
+    const size = Math.max(0.01, comes ? back(there) : there);
+    this.root.scale.set(size * (1 + dip * 0.1), size * (1 - dip * 0.12), size * (1 + dip * 0.1));
+  }
+}
+
+export class Basket extends Tending {
+  /** What the button in the corner says and shows. */
+  name = 'Korb';
+  icon = 'basket';
+  /** That was the last one that was ripe. */
+  full = false;
+
+  /** all(kind): all that is ripe here, 'flower' or 'crop'. */
+  constructor(game, { walk, all }) {
+    super(game, { walk, all });
+    this.wicker = new Wicker(game.scene);
+  }
+  get mouth() {
+    return this.wicker.mouth;
+  }
+  /** While one picks something by hand it hangs from the other arm. For anything else one needs both. */
+  get free() {
+    const { you, game } = this;
+    const { job, on } = game.chapter?.jobs ?? {};
+    return super.free && you.over < 0.1 && you.waveFrom < 0 && (!on || job?.way === 'pick');
+  }
+  take(kind) {
+    if (!this.there) this.wicker.clear();
+    if (!this.held) this.game.noise.basket();
+    super.take(kind);
+  }
+  add(geometry, material) {
+    this.wicker.fill(geometry, material);
+  }
   /** at: something is on its way into it. */
   move(dt, at) {
     const { you } = this;
-    this.t += dt;
     // Whoever needs the hand for something else puts the basket down.
     if (this.held && !this.free) this.drop();
     if (this.held) {
@@ -145,23 +175,12 @@ export class Basket extends Tending {
     }
     this.there = clamp(this.there + dt * (this.held ? 6 : -5));
     you.carry = this.held ? 1 : 0;
-    this.root.visible = this.there > 0;
-    if (!this.there) return;
-    const { x, y, z } = you.palm(true);
-    const { phase, stride } = you;
-    const turn = you.turn + you.twist;
-    const fresh = this.t - this.hit;
-    const dip = fresh < 0.22 ? Math.sin((fresh / 0.22) * Math.PI) : 0;
-    this.root.position.set(x - Math.cos(turn) * 0.02, y - HIGH - GRIP + 0.02 - dip * 0.035, z + Math.sin(turn) * 0.02);
-    this.root.rotation.set(0.16 * stride * Math.sin(phase + 0.7), turn, 0.09 * stride * Math.cos(phase * 0.5));
-    const size = Math.max(0.01, this.held ? back(this.there) : this.there);
-    this.root.scale.set(size * (1 + dip * 0.1), size * (1 - dip * 0.12), size * (1 + dip * 0.1));
+    this.wicker.hang(you, dt, this.there, this.held);
   }
   gone() {
     this.drop();
     Object.assign(this, { there: 0, full: false });
-    this.root.visible = false;
-    this.load.clear();
+    this.wicker.clear();
     this.you.carry = 0;
   }
 }

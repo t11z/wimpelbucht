@@ -145,6 +145,7 @@ export class Household {
   deed({ by, action, news }) {
     if (store.probing || this.vigil) return;
     const { game } = this;
+    this.others.all.get(by)?.got(news);
     if (news.some(night)) this.dawned();
     else if (news.some(({ what }) => what === 'time')) {
       game.weather.hurry = 2.4;
