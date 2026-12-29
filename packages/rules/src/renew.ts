@@ -1,7 +1,6 @@
 import type { Catalogue } from './catalogue.ts';
 import { tidied } from './outdoors.ts';
-import { ROWS } from './schemas.ts';
-import { type Field, newPlayer, newWorld, type Plot, type World } from './world.ts';
+import { type Field, newPlayer, newWorld, type Plot, ROWS, type World } from './world.ts';
 
 /**
  * A world that was saved a while ago gets everything that has come since: new islands, and new things to remember. If

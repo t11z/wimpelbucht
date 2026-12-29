@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { TONES } from './house/looks.ts';
-import { FEATS, idSchema as id, ROWS } from './schemas.ts';
+import { FEATS, idSchema as id } from './schemas.ts';
+import { ROWS } from './world.ts';
 
 /*
  * Everything a player can do. An action is plain data: the browser sends it, the server checks and

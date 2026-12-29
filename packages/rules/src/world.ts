@@ -126,6 +126,9 @@ export interface Player {
   gave: string[];
 }
 
+/** The rows of a field. Each of them is watered on its own. */
+export const ROWS = 5;
+
 export interface Field {
   kind: 'field';
   crop: string | null;

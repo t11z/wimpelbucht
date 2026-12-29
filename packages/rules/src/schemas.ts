@@ -81,9 +81,6 @@ export const goodSchema = z.strictObject({
 });
 export type Good = z.infer<typeof goodSchema>;
 
-/** The rows of a field. Each of them is watered on its own. */
-export const ROWS = 5;
-
 /** Islands on which something grows or works. Left out if it does so everywhere. */
 const only = z.array(id).min(1).optional();
 

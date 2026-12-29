@@ -6,10 +6,10 @@ import type { Catalogue } from './catalogue.ts';
 import { bill } from './house/bill.ts';
 import { fulfils, type HouseWish } from './house/facts.ts';
 import { makeWay } from './outdoors.ts';
-import { type Crop, ROWS, type Source } from './schemas.ts';
+import type { Crop, Source } from './schemas.ts';
 import { change, times as multiply, type Stock, sum } from './stock.ts';
 import { ashore, atHome, bring, demand, houseOf, pay, plotAt, type Turn } from './turn.ts';
-import { type Field, handsOf, type Island, type Plot, type Workshop, type World } from './world.ts';
+import { type Field, handsOf, type Island, type Plot, ROWS, type Workshop, type World } from './world.ts';
 
 export function gather(turn: Turn, { source: id, spot }: ActionOf<'gather'>): void {
   const { id: at, island, about } = ashore(turn);
