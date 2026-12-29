@@ -399,6 +399,13 @@ function checkHome(home: HomeContent, content: Catalogue, tell: (problem: string
   }
   const { inside, outside } = home.talks;
   const indoors = home.house !== undefined || moves !== undefined;
+  const furniture = home.house === undefined ? undefined : unpack(home.house)?.things.map(({ what }) => what);
+  for (const language of LANGUAGES) {
+    const { things, book } = home.texts[language];
+    for (const what of Object.keys(things))
+      if (!indoors || (furniture && !furniture.includes(what))) tell(`describes a ${what} that is not there`);
+    if (book && !indoors) tell('has written a book and has no house where one could find it');
+  }
   if (indoors !== Object.keys(inside).length > 0)
     tell(indoors ? 'says nothing in the house' : 'talks in a house and has none');
   if (!Object.keys(outside).length) tell('says nothing out of doors');

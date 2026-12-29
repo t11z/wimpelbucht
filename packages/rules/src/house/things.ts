@@ -13,17 +13,21 @@ export interface Furniture {
   tone: (typeof TONES)[number];
   /** Lies on the floor, so that other things may stand on it. */
   flat?: boolean;
+  /** In so many places something can be kept in it. A place takes one kind of goods, as many of them as one likes. */
+  places?: number;
+  /** What lies there is for everybody to see, one piece in each place. */
+  single?: boolean;
 }
 
 export const FURNITURE = {
   bed: { w: 2, d: 4, tone: 'petrol' },
-  table: { w: 2, d: 2, tone: 'berry' },
+  table: { w: 2, d: 2, tone: 'berry', places: 1, single: true },
   chair: { w: 1, d: 1, tone: 'sun' },
   sofa: { w: 3, d: 2, tone: 'berry' },
   stove: { w: 2, d: 1, tone: 'petrol' },
-  shelf: { w: 2, d: 1, tone: 'wood' },
-  wardrobe: { w: 2, d: 1, tone: 'lavender' },
-  chest: { w: 2, d: 1, tone: 'wood' },
+  shelf: { w: 2, d: 1, tone: 'wood', places: 4, single: true },
+  wardrobe: { w: 2, d: 1, tone: 'lavender', places: 8 },
+  chest: { w: 2, d: 1, tone: 'wood', places: 8 },
   tub: { w: 3, d: 2, tone: 'cream' },
   piano: { w: 3, d: 1, tone: 'ink' },
   lamp: { w: 1, d: 1, tone: 'sun' },
@@ -35,12 +39,12 @@ export const FURNITURE = {
 export type FurnitureId = keyof typeof FURNITURE;
 export const FURNITURE_IDS = Object.keys(FURNITURE) as FurnitureId[];
 
-const kindOf = (what: string): Furniture => {
+export const furnitureOf = (what: string): Furniture => {
   const found = (FURNITURE as Record<string, Furniture>)[what];
   if (!found) throw new Error(`No furniture "${what}".`);
   return found;
 };
-const isFlat = (what: string) => Boolean(kindOf(what).flat);
+const isFlat = (what: string) => Boolean(furnitureOf(what).flat);
 
 type Tile = readonly [x: number, z: number];
 const at = ([x, z]: Tile) => z * TILES + x;
@@ -48,7 +52,7 @@ const onFloor = ([x, z]: Tile) => x >= 0 && z >= 0 && x < TILES && z < TILES;
 
 /** Width and depth in tiles as the thing stands. */
 export function sizeOf({ what, turn }: Pick<Thing, 'what' | 'turn'>): [number, number] {
-  const { w, d } = kindOf(what);
+  const { w, d } = furnitureOf(what);
   return turn % 2 ? [d, w] : [w, d];
 }
 

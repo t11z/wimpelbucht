@@ -145,6 +145,30 @@
         "Danke. Nimm ein Brötchen. Nimm zwei, eins ist so allein."
       ],
       "later": "Wir haben heute schon geredet. Jetzt lassen wir es ein bisschen ruhen. Wie Teig.",
+      "yard": {
+        "wish": "Vor dem Backhaus fehlt eine Bank. Krapfen isst man im Sitzen, sonst staubt der Zucker auf die Schuhe.",
+        "note": "Bolle wünscht sich eine Bank vor dem Backhaus.",
+        "glad": "Eine Bank! Ich habe sie schon ausprobiert. Mit vier Krapfen, damit das Ergebnis stimmt."
+      },
+      "things": {
+        "bed": "Unter der Decke liegt der Teig und atmet. Er hat das größere Kissen.",
+        "stove": "Hinter der Klappe wird gerade etwas sehr Gutes noch besser.",
+        "chest": "Elf Paar Socken, ordentlich gefaltet. Ganz unten liegt ein Krümel und hält Wache.",
+        "wardrobe": "Elf gestreifte Schürzen. Die zwölfte ist kariert und hängt ein wenig abseits.",
+        "clock": "Sie darf nur ganz leise schlagen. Oben schläft jemand, der noch aufgehen muss.",
+        "table": "Mehl, und darin ein runder Abdruck. Hier hat bis eben ein Kuchen gestanden.",
+        "sofa": "Es ist ein wenig zu kurz. Dafür riecht es nach Zimt.",
+        "rug": "Unter dem Teppich knirscht es. Das sind die Krümel für schlechte Zeiten."
+      },
+      "book": {
+        "title": "Backen ohne Uhr",
+        "pages": [
+          "Der Teig. Man lernt ihn am besten kennen, indem man eine Weile gar nichts tut. Das können die wenigsten.",
+          "Die Nase. Riecht es nach nichts, dauert es noch. Riecht es gut, ist es gleich so weit. Riecht es sehr gut, hast du zu lange gerochen.",
+          "Das Loch im Krapfen. Man darf es mitessen, es macht nur nicht satt. Ich lege es trotzdem immer dazu. Aus Höflichkeit.",
+          "Wenn etwas misslingt, nenn es Brotsuppe. Fast alles Gute ist so erfunden worden. Auch dieses Buch."
+        ]
+      },
       "lines": {
         "dough.begin": "Pst. Nicht so laut. Der Teig schläft.",
         "dough.begin.1": "Wo denn?",
@@ -179,11 +203,6 @@
         "nose.where": "Ins Feuer. Da ist jeden Tag etwas anderes. Heute früh war es ein Dackel.",
         "nose.gone": "In einem Brot. Das war ein Versehen. Theo sagt, es war sehr knusprig.",
         "nose.end": "Komm wieder, wenn es riecht. Dann müssen wir beide nicht auf die Uhr gucken."
-      },
-      "yard": {
-        "wish": "Vor dem Backhaus fehlt eine Bank. Krapfen isst man im Sitzen, sonst staubt der Zucker auf die Schuhe.",
-        "note": "Bolle wünscht sich eine Bank vor dem Backhaus.",
-        "glad": "Eine Bank! Ich habe sie schon ausprobiert. Mit vier Krapfen, damit das Ergebnis stimmt."
       }
     }
   }

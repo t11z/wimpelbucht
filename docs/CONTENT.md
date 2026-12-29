@@ -16,7 +16,7 @@ Goods, islands, characters, quests and stories are JSON files in `content/`. The
 | `houses.json` | houses to copy, as short texts |
 | `islands/*.json` | what lies around, who trades, the delivery lists, a map of the ground |
 | `cast/*.json` | voices, wishes for a house, morning gifts |
-| `homes/*.json` | how somebody lives, their habits, what they talk about, which presents they love, what they wish for near their door |
+| `homes/*.json` | how somebody lives, their habits, what they talk about, which presents they love, what they wish for near their door, what one sees in their furniture, the book they have written |
 | `quests/*.json` | steps, what they need, all talks |
 | `chats/*.json` | what a passenger tells on a voyage |
 | `calendar.json` | the length of a season, the hours of the day, how long things take, the shares of the weather |
@@ -103,6 +103,7 @@ The game does not start with content that does not fit together. Besides the sha
 - every dish can be cooked and none is hidden behind one above it, and three of whatever can go into a pot make something,
 - every colour can be grown, and every flower is there in every colour,
 - no season has two feasts, whoever calls for one lives in the bay, and all that is asked for it is known,
+- nobody describes a wardrobe that does not stand in their house, and whoever has written a book has a house where one can find it,
 - whoever lives somewhere can be visited: a house that stands, a shelf in it, something to tell indoors and out of doors, and a word about every present they love,
 - every row of a map is as long as the others, and near the door of everybody who wishes for something there is room for it,
 - a drawing in the shop shows something that can be put up, and what is not meant to last costs nothing,

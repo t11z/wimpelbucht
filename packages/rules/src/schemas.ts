@@ -469,6 +469,10 @@ export const homeSchema = z.strictObject({
       later: bubble,
       /** What they wish for near their door, how the player notes that down, and what they say once it is there. */
       yard: z.strictObject({ wish: bubble, note: plain.min(3).max(60), glad: bubble }).optional(),
+      /** What one sees when one looks more closely at their furniture. */
+      things: z.partialRecord(z.enum(FURNITURE_IDS), bubble).default({}),
+      /** A book of their own. */
+      book: z.strictObject({ title: name, pages: z.array(plain.min(3).max(220)).min(2).max(8) }).optional(),
       lines: linesSchema,
     }),
   ),

@@ -123,6 +123,17 @@ Planning is free, and a plan that cannot be paid yet is a shopping list. `toward
 
 A house is saved and passed on as a short text such as `AEAd.AAAEBAABCAAHDAABHAABGAADIAADKAFH.AEAAEEED`. The order of every list behind that text is part of saved houses, so those lists only ever grow at the end.
 
+## The furniture
+
+Everything that stands in a house can be used. Most of that is for the eye and the ear and changes nothing: one sits on a chair, plays the piano, or asks the clock. Some of it the world has to remember, and that belongs to whoever owns the house.
+
+- A chest and a wardrobe have eight places, and a place takes any number of one kind. A shelf has four places and a table one, for a single piece each, and those are for everybody to see.
+- What lies in there is the owner's. Nobody else takes it out, and nothing is built, cooked or traded from it. All of that comes from the store, which belongs to everybody.
+- **Nothing in there is ever lost.** A house is a text, so nobody tells the rules which chest was pushed where. Whatever still stands in its place keeps what it had, and every other piece goes with the nearest one of its kind. What lay in a piece that is gone is back in the store. A test rebuilds a house four hundred times and counts everything after each one.
+- A lamp can be switched off. A plant blooms if it was watered today or yesterday, and does not mind if it was not.
+- Putting things away takes no time, and a day on which one did nothing else does not count as a day on which one lent a hand.
+- Eight residents have written a book. It lies somewhere in their house. Whoever has read it there has a copy on the own shelf from then on. It earns nothing. It is a book.
+
 ## Out of doors
 
 Paths, fences, lanterns, benches and more can be put up anywhere on an island. They make nothing, so they take no plot and no time.
@@ -169,7 +180,7 @@ Everybody who brought a part of an order gets all of its stars, and everybody wh
 
 ## Four at one table
 
-One household shares one world, and there is room in it for four players. The day, the clock and the weather are the same for everybody, and the more hands there are the more gets done until the evening. The store, the plots and the lists belong to everybody. The figure, the boat, the house, the garden, the stars, the pennants and the progress in a quest belong to each player.
+One household shares one world, and there is room in it for four players. The day, the clock and the weather are the same for everybody, and the more hands there are the more gets done until the evening. The store, the plots and the lists belong to everybody. The figure, the boat, the house and what lies in its furniture, the garden, the stars, the pennants and the progress in a quest belong to each player.
 
 - The bay has four homesteads of the same size, each with a lot for the house and a garden in front of it. Whoever comes first lives closest to the harbour, and everybody stays where they are for good.
 - As long as nobody lives on a lot, it is a meadow like any other. What has been put up there goes back into the store when somebody moves in.

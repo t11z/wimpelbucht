@@ -2,7 +2,16 @@
   "id": "theo",
   "loves": ["stone", "umbrella", "nutring", "stew"],
   "flower": "blue",
-  "habits": [{ "id": "beach", "when": ["day"] }, { "id": "fire", "when": ["evening"] }],
+  "habits": [
+    {
+      "id": "beach",
+      "when": ["day"]
+    },
+    {
+      "id": "fire",
+      "when": ["evening"]
+    }
+  ],
   "talks": {
     "inside": {
       "upstairs": {
@@ -90,6 +99,26 @@
       },
       "thanks": ["Danke. Ich freue mich gleich. Einen Moment. … Jetzt.", "Das hebe ich auf. Im Aufheben bin ich gut."],
       "later": "Wir haben doch gerade erst geredet. Oder war das im Frühling?",
+      "things": {
+        "bed": "Auf dem Kissen liegt ein Zettel: „Bin auf dem Weg ins Bett.“ Er ist von vorgestern.",
+        "stove": "Der Tee zieht seit Dienstag. Er ist gleich so weit.",
+        "chest": "Ein Schal, eine Mütze und ein Winter von früher. Den hebt man auf.",
+        "table": "Frühstück für zwei. Wer pünktlich zum Mittag kommt, bekommt noch etwas ab.",
+        "clock": "Den großen Zeiger schaut hier niemand an. Der war schon immer so hektisch.",
+        "sofa": "Es hat eine Kuhle. Sie ist sechzig Jahre alt und passt inzwischen sehr gut.",
+        "plant": "Sie war mal ein Samen. Angeblich ist das alles viel zu schnell gegangen.",
+        "piano": "Auf dem Pult steht ein Stück mit drei Tönen. Es dauert bis zum Abendessen.",
+        "shelf": "Lauter Reiseberichte. Die meisten handeln vom Garten."
+      },
+      "book": {
+        "title": "Meine schnellsten Reisen",
+        "pages": [
+          "Zum Briefkasten: zwei Tage. Ich hatte Rückenwind.",
+          "Zum Strand: eine Woche. Unterwegs lag ein Stein, der sah aus wie ein Kissen. Da bleibt man natürlich stehen.",
+          "Zum Nachbarn. Als ich ankam, war er umgezogen. Wir haben uns auf halbem Weg wiedergetroffen. Er hatte etwas vergessen.",
+          "Einmal bin ich gerannt. Das war im Herbst vor neunzig Jahren. Es hat sich nicht gelohnt. Das Laub lag beim Zurückgehen noch da."
+        ]
+      },
       "lines": {
         "upstairs.begin": "Setz dich. Ich komme zu dir an den Tisch. Rechne mit Viertel nach.",
         "upstairs.begin.1": "Ich komme lieber zu dir.",

@@ -151,6 +151,28 @@
         "Sauber gearbeitet. Das bekommt einen Platz mit Geländer."
       ],
       "later": "Reden ist für heute abgehakt. Als Nächstes kommt Nicken.",
+      "yard": {
+        "wish": "Vor mein Haus gehört ein Zaun, vier Stück lang. Ich würde ihn selbst bauen, aber ich plane ihn noch.",
+        "note": "Bodo wünscht sich einen Zaun, vier Stück lang.",
+        "glad": "Vier Stück, wie gewünscht. Ich habe nachgemessen. Zweimal, weil es so schön war."
+      },
+      "things": {
+        "chest": "Oben liegen Nägel, der Größe nach. Darunter liegt der Plan für eine größere Truhe.",
+        "table": "Das linke Bein ist angenagt. Das rechte ist heute Nacht dran.",
+        "bed": "Selbst gebaut. Am Fußende fehlt ein Stück. Es war Kirsche.",
+        "stove": "In dem einen Topf köchelt Leim, in dem anderen Suppe. Beide sehen sehr zufrieden aus.",
+        "shelf": "In diesem Regal stehen sieben kleinere Regale. Man weiß ja nie, was noch kommt.",
+        "lamp": "Der Schalter sitzt genau da, wo man ihn sucht. Das waren drei Pläne und ein Umbau."
+      },
+      "book": {
+        "title": "Ein Haus in vier Schritten",
+        "pages": [
+          "Schritt eins: Man nimmt ein Haus und stellt fest, dass etwas fehlt. Es fehlt immer etwas. Am Anfang meistens das Haus.",
+          "Schritt zwei: Messen. Dann noch einmal messen. Dann das Brett suchen, das man beim Messen kurz weggelegt hat.",
+          "Schritt drei: Sägen. Wer kein Werkzeug hat, nimmt die Zähne. Bitte dabei nicht reden.",
+          "Schritt vier: Zurücktreten und gucken. Wackelt es noch? Gut. Dann geht es weiter mit Schritt eins."
+        ]
+      },
       "lines": {
         "step.begin": "Komm rein. Nur nicht auf die dritte Stufe treten. Die ist noch eine Idee.",
         "step.begin.1": "Wann wird sie denn fertig?",
@@ -185,11 +207,6 @@
         "wood.silent": "Dann wird es ein Regal. Regale reden auch nicht viel.",
         "wood.last": "Ein Löffel. Der Stamm war vier Meter lang. Es ist ein sehr guter Löffel.",
         "wood.end": "Nimm dir ruhig welches mit. Morgen liegt neues da. Das Meer hat auch einen Plan."
-      },
-      "yard": {
-        "wish": "Vor mein Haus gehört ein Zaun, vier Stück lang. Ich würde ihn selbst bauen, aber ich plane ihn noch.",
-        "note": "Bodo wünscht sich einen Zaun, vier Stück lang.",
-        "glad": "Vier Stück, wie gewünscht. Ich habe nachgemessen. Zweimal, weil es so schön war."
       }
     }
   }

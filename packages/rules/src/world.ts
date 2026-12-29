@@ -51,6 +51,21 @@ export interface Garden {
   wet: boolean;
 }
 
+/** So many of a good in one place. */
+export interface Shelved {
+  good: string;
+  count: number;
+}
+/** What belongs to a piece of furniture in the own house. Whatever is not named is as it was in the beginning. */
+export interface Used {
+  /** What lies in it, by the number of the place. */
+  holds?: Record<number, Shelved>;
+  /** A lamp that has been switched off. */
+  off?: true;
+  /** The day on which a plant was watered last. */
+  watered?: number;
+}
+
 export interface Player {
   /** Which lot of the bay their house stands on, by its number on the map. It stays theirs for good. */
   lot: number;
@@ -82,6 +97,8 @@ export interface Player {
   /** The house as it stands and the one on the drawing table, both as short texts. */
   house: string;
   drawing: string | null;
+  /** What lies in the own furniture, and more like that, by where the piece stands. */
+  used: Record<string, Used>;
   garden: Garden;
   /** Flowers that were shown to whoever collects them. */
   shown: string[];
@@ -91,6 +108,8 @@ export interface Player {
   /** Creatures one has met: those who wait to be painted, and those whose picture hangs. */
   sitters: string[];
   portraits: string[];
+  /** Whose books one has read. They stand on the own shelves as well. */
+  read: string[];
   quests: Record<string, Run>;
   /** Kinds of presents that were given so far, by who got them. */
   presents: Record<string, string[]>;
@@ -252,12 +271,14 @@ export function newPlayer({ start }: Catalogue, lot: number): Player {
     feats: [],
     house: start.house,
     drawing: null,
+    used: {},
     garden: { beds: {}, wet: false },
     shown: [],
     cooked: [],
     recipes: [],
     sitters: [],
     portraits: [],
+    read: [],
     visited: [],
     quests: {},
     presents: {},

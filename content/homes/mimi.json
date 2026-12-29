@@ -2,7 +2,16 @@
   "id": "mimi",
   "loves": ["blanket", "reed", "rosehip", "berryjam"],
   "flower": "pink",
-  "habits": [{ "id": "listen", "when": ["day"] }, { "id": "fire", "when": ["evening"] }],
+  "habits": [
+    {
+      "id": "listen",
+      "when": ["day"]
+    },
+    {
+      "id": "fire",
+      "when": ["evening"]
+    }
+  ],
   "talks": {
     "inside": {
       "silence": {
@@ -93,6 +102,25 @@
         "Danke. Und es ist auch noch so schön leise."
       ],
       "later": "Für heute habe ich alle Wörter verbraucht. Aber Nebeneinandersitzen geht noch.",
+      "things": {
+        "bed": "Eine Decke, die nicht raschelt. Danach ist sie ausgesucht worden.",
+        "stove": "Der Kessel wird nur bis kurz vor dem Pfeifen erhitzt. Dann nickt man ihm zu.",
+        "chest": "Eine Schachtel, auf der steht: „Schöne Geräusche“. Darin ist es ganz still.",
+        "wardrobe": "Lauter weiche Sachen. Sie hängen so, dass sich die Bügel nicht berühren.",
+        "clock": "Sie tickt nur, wenn gerade niemand redet. Sie möchte ja nicht stören.",
+        "table": "Eine Tasse, noch eine für Besuch und eine ganz kleine für das Echo.",
+        "piano": "Auf den Tasten liegt ein Tuch. Darunter schlafen die lauten Töne.",
+        "shelf": "Hier steht nichts, was umfallen könnte."
+      },
+      "book": {
+        "title": "Leise Wörter",
+        "pages": [
+          "Diese Wörter kann man sagen, ohne jemanden zu wecken: Schnee. Samt. Halb zehn.",
+          "Diese leider nicht: Topfdeckel. Rums. Überraschung.",
+          "Das leiseste Wort heißt Hm. Es bedeutet Ja, oder Nein, oder: Erzähl ruhig weiter. Es kommt nur darauf an, wer zuhört.",
+          "Die nächste Seite ist leer. Wenn man sie ans Ohr hält, hört man … ich glaube … Papier."
+        ]
+      },
       "lines": {
         "silence.begin": "Ähm … hörst du das?",
         "silence.begin.1": "Nein, gar nichts.",

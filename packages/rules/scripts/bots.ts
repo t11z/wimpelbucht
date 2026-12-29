@@ -4,6 +4,7 @@
  */
 import {
   type Action,
+  addressOf,
   amount,
   apply,
   around,
@@ -404,6 +405,20 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     const spots = source ? spotsOf(game.world, source, game.by) : 1;
     return { do: 'gather', source: source?.id ?? '-', spot: Math.floor(roll() * spots) };
   };
+  const furniture = (): Action => {
+    const things = game.isHome ? (unpack(me.house)?.things ?? []) : [];
+    const piece = things.length ? pick(roll, things) : undefined;
+    const at = piece ? addressOf(piece) : '00000';
+    if (piece?.what === 'lamp') return { do: 'flip', at };
+    if (piece?.what === 'plant') return { do: 'tend', at };
+    const lies = Object.entries(me.used[at]?.holds ?? {});
+    if (lies.length && roll() < 0.4) {
+      const [place, { count }] = pick(roll, lies);
+      return { do: 'fetch', at, place: Number(place), count: 1 + Math.floor(roll() * count) };
+    }
+    const [good = '-', count = 1] = Object.entries(some(island.store))[0] ?? [];
+    return { do: 'stash', at, good, count: roll() < 0.5 ? 1 : count };
+  };
   const wishes: (() => Action)[] = [
     // Abroad there is less to do, and most of it at the jetty.
     ...(game.isHome ? [] : [deliver, deliver, deliver, deliver, step]),
@@ -450,6 +465,9 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     prepare,
     prepare,
     () => ({ do: 'celebrate' }),
+    furniture,
+    furniture,
+    () => ({ do: 'read', who: pick(roll, Object.keys(content.homes)) }),
     put,
     put,
     paths,

@@ -2,12 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { builder, type Farm, Game, Household, lister, quester, wayTo, whim } from '../scripts/bots.ts';
 import {
   actionSchema,
+  addressOf,
   amount,
   bedsOf,
   chance,
   colourOf,
+  contentsOf,
   cratesOf,
   type Entry,
+  furnitureOf,
   hut,
   keyOf,
   landOf,
@@ -32,6 +35,7 @@ function expectSound(world: World): void {
   const stocks = [
     ...Object.values(world.islands).map(({ store }) => store),
     ...Object.values(world.players).map(({ hold }) => hold),
+    ...Object.values(world.players).flatMap(({ used }) => Object.values(used).map(contentsOf)),
   ];
   for (const stock of stocks)
     for (const [good, count] of Object.entries(stock)) {
@@ -42,6 +46,13 @@ function expectSound(world: World): void {
     expect(cratesOf(player.hold, content.goods)).toBeLessThanOrEqual(player.crates);
     expect(player.stars).toBeGreaterThanOrEqual(0);
     expect(unpack(player.house)?.flaws()).toEqual([]);
+    const standing = unpack(player.house)?.things.filter(({ what }) => !furnitureOf(what).flat);
+    const pieces = new Map(standing?.map((thing) => [addressOf(thing), furnitureOf(thing.what)]));
+    for (const [at, { holds = {} }] of Object.entries(player.used)) {
+      const { places = 0, single = false } = pieces.get(at) ?? {};
+      if (Object.keys(holds).length) expect(Math.max(...Object.keys(holds).map(Number)), at).toBeLessThan(places);
+      if (single) for (const { count } of Object.values(holds)) expect(count).toBe(1);
+    }
     for (const [n, bed] of Object.entries(player.garden.beds)) {
       expect(Number(n)).toBeLessThan(bedsOf(content, player));
       expect(bed.grown >= 0 && bed.grown <= content.garden.bloom, `${bed.plant} ${bed.grown}`).toBe(true);

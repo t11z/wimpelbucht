@@ -131,6 +131,15 @@ export function greet(turn: Turn, { who, answers }: ActionOf<'greet'>): void {
   told(player, `${who}.${next.id}`);
 }
 
+/** Reads what somebody has written. It lies in their house, and from then on a copy of it stands on the own shelf. */
+export function read(turn: Turn, { who }: ActionOf<'read'>): void {
+  const { content, world, player } = turn;
+  const { id } = ashore(turn);
+  demand(homeOf(content, world, who)?.island === id, 'away');
+  demand(content.homes[who]?.texts.de?.book, 'unknown');
+  if (!player.read.includes(who)) player.read.push(who);
+}
+
 /** A present, one a day. It stands on the shelf from now on, and nobody has to be awake for that. What somebody loves earns a star the first time. */
 export function give(turn: Turn, { who, good }: ActionOf<'give'>): void {
   const { loves, flower } = visit(turn, who);

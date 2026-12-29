@@ -1,5 +1,6 @@
 /* What is done on an island: gathering, fields, workshops and houses. */
 import type { ActionOf } from './actions.ts';
+import { moveAlong } from './belongings.ts';
 import { inSeason, skyOver } from './calendar.ts';
 import type { Catalogue } from './catalogue.ts';
 import { bill } from './house/bill.ts';
@@ -205,7 +206,9 @@ export function draw(turn: Turn, { house }: ActionOf<'draw'>): void {
 export function build(turn: Turn, { house }: ActionOf<'build'>): void {
   const island = atHome(turn);
   const { building } = turn.content;
-  exchange(turn, bill(houseOf(turn.player.house), building), bill(houseOf(house), building));
+  const [before, after] = [houseOf(turn.player.house), houseOf(house)];
+  exchange(turn, bill(before, building), bill(after, building));
+  moveAlong(turn, before, after);
   turn.player.house = house;
   if (turn.player.drawing === house) turn.player.drawing = null;
   makeWay(turn, turn.content.start.home, island);
