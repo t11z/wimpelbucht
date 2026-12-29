@@ -348,10 +348,10 @@ function kites({ game, colours }) {
     mesh.add(bow);
     const line = new Strip(STRING, { wide: 0.008, rows: 10 });
     group.add(mesh, line.mesh);
-    // On the ground it lies in front of whoever flies it, face up, so that nobody steps on it.
-    const flat = beachAt({ z: spot.z + 0.05 }, 0.42 + (n % 2) * 0.35);
-    // Every one of them has its own piece of the sky.
+    // On the ground it lies in front of whoever flies it, face up, so that nobody steps on it. That of a child lies beside it.
     const child = mates.indexOf(who);
+    const flat = child < 0 ? beachAt({ z: spot.z + 0.05 }, 0.42 + (n % 2) * 0.35) : beachAt({ z: spot.z + 0.5 }, 3.4);
+    // Every one of them has its own piece of the sky.
     const [far, tall, side] =
       child < 0
         ? {
@@ -399,6 +399,8 @@ function kites({ game, colours }) {
   const turn = new THREE.Matrix4();
   const up = V(0, 1, 0);
   let [joins, gusts] = [false, 0];
+  /** Those whose turn is still to come. */
+  const turns = new Set();
 
   return {
     group,
@@ -433,10 +435,14 @@ function kites({ game, colours }) {
       const starts = [CHILD, ...mates, 'hugo', 'bodo', 'pixel', 'bolle', 'funki']
         .filter((who, n, list) => list.indexOf(who) === n && fly(who))
         .map((who) => all.find((one) => one.who === who));
-      for (const one of starts) Object.assign(one, { k: 0, up: false });
+      for (const one of starts) {
+        Object.assign(one, { k: 0, up: false });
+        turns.add(one.who);
+      }
       await wait(0.7);
       for (const one of starts) {
         one.up = true;
+        turns.delete(one.who);
         noise.swish();
         await wait(0.45);
       }
@@ -453,10 +459,13 @@ function kites({ game, colours }) {
     end() {
       joins = false;
       gusts = 0;
+      turns.clear();
     },
     move(t, dt, { on, folk, kids, wind, holding }) {
       for (const one of all) {
         const { who, n, mesh, bow, line, flat, high, hand, foot } = one;
+        // Whoever comes in while the others are at it lets the kite go right away.
+        if (kids.has(who) && !turns.has(who)) one.up = true;
         const there =
           who === CHILD ? joins : foot ? kids.has(who) : on && folk.here.get(who) && !folk.here.get(who).track;
         one.k = clamp(one.k + (one.up ? dt : -dt) / 2.9, 0, 1);
@@ -553,7 +562,7 @@ function stars({ game, colours }) {
 
   return {
     group,
-    solid: [{ ...FIRE, r: 1.12 }],
+    solid: [{ ...FIRE, r: 1.12, tall: true }],
     place: { ...FIRE, stop: 2.95, r: 3.9, tall: 3.3, wide: 1.2 },
     lamp,
     later: 110,
@@ -563,9 +572,15 @@ function stars({ game, colours }) {
         ...around(FIRE.x, floor + SIZE.high + 0.5, FIRE.z, 0.3, 4),
         ...around(FIRE.x, floor, FIRE.z, 2.35, 8),
         ...around(FIRE.x, floor + 1.45, FIRE.z, 2.35, 8),
+        ...['pixel', 'flora'].map((who) => beside(who)).map(({ x, z }) => [x, floor + 1, z]),
       ],
       middle: V(FIRE.x, floor + 1.6, FIRE.z),
-      yaws: [-1.1, -1.32, -0.75],
+      // It looks over the shoulders of all the children, and none of them hides another one.
+      yaws: [
+        [-1.1, -1.32, -0.75],
+        [-0.8, -1.1, -0.5],
+        [-0.5, -0.75, -0.25],
+      ][Math.min(children().length, 3) - 1],
       pitch: 0.14,
       nearest: 5,
       drift: 0.02,

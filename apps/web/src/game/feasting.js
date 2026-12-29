@@ -5,7 +5,7 @@
 import * as rules from '@wimpelbucht/rules/play';
 import { world } from '../kit.js';
 import { heightAt, PLACES } from '../land.js';
-import { CHILD } from './crowd.js';
+import { CHILD, children } from './crowd.js';
 import { feastPanel } from './panels.js';
 import { around, STAGES, strike } from './stages.js';
 import { content, ME, store } from './store.js';
@@ -15,6 +15,8 @@ import { count, inNights, nameOf, text } from './words.js';
 
 /** From how far away one hears the band, and what happens there. */
 const [EARSHOT, NEAR] = [24, 15];
+/** Here there is a ribbon or a kite for every child, so it takes notice when one of them comes. */
+const EACH = new Set(['blossom', 'kites']);
 /** Nobody of the others joins in. */
 const NOBODY = new Map();
 
@@ -62,8 +64,8 @@ export function feasting(game, chapter) {
 
   async function celebrate() {
     if (!on || !stage) return;
-    const { about, feast } = now;
-    const first = !feast.joined.includes(store.by);
+    const { about } = now;
+    const first = !now.feast.joined.includes(store.by);
     const { walk } = chapter();
     chapter().shut();
     joins = true;
@@ -121,6 +123,7 @@ export function feasting(game, chapter) {
     mine.end();
     takesPart = false;
     joins = false;
+    feast.refresh();
     if (outcome?.ok)
       game.hint(
         `Im Lager liegt jetzt ${count(Object.keys(about.gift)[0], 1)}. Mit dem Zaun oben neben den Sternen findet er einen Platz.`,
@@ -157,6 +160,7 @@ export function feasting(game, chapter) {
       if (over !== mine) throw over;
     }
     if (shown === mine) shown = null;
+    feast.refresh();
   }
 
   /** Brings something for the feast. Whoever has brought the last of it hears what comes next. */
@@ -214,8 +218,11 @@ export function feasting(game, chapter) {
       now = next?.stage === 'ready' && STAGES[next.about.id] ? next : null;
       on = Boolean(now) && Boolean(rules.feastOn(content, store.world));
       const colours = now ? rules.coloursOf(content, now.feast) : [];
-      const key = now ? `${now.about.id} ${store.world.seed} ${colours.join()}` : null;
+      const each = now && EACH.has(now.about.id) ? children().join() : '';
+      const key = now ? `${now.about.id} ${store.world.seed} ${colours.join()} ${each}` : null;
       if (stage?.key === key) return;
+      // Whoever comes in the middle of it gets one when it is over.
+      if (now && now.about.id === stage?.id && (joins || shown)) return;
       if (stage) strike(stage);
       stage = null;
       if (!now) return;

@@ -382,7 +382,12 @@ export function onFoot(game, place) {
     walk.stop();
     walk.held = true;
     walk.turnTo = towards(you.at, actor.at);
-    game.stageTalk(() => walk.beside(actor, { ...game.room(), ...place.staging, ...more }));
+    const all = [...(place.folk?.here.values() ?? []), ...(game.household?.others?.all.values() ?? [])];
+    const crowd = [
+      ...all.map((one) => one.actor).filter(Boolean),
+      ...(game.feast?.solid ?? []).filter(({ tall }) => tall).map((one) => ({ at: one, r: one.r + 0.2, much: 3 })),
+    ];
+    game.stageTalk(() => walk.beside(actor, { ...game.room(), ...place.staging, crowd, ...more }));
     return actor;
   }
   function finish() {

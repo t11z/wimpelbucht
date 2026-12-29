@@ -16,7 +16,6 @@ export class Hud {
       store.self.folded = folded;
       store.save();
       this.note(this.goal);
-      this.game.settleHint();
     };
     // Whoever asks the note is shown the way, and whoever asks for a good gets the map. Folded away, it only opens again.
     $('note').addEventListener('click', (e) => {
@@ -42,7 +41,6 @@ export class Hud {
     const fresh = box.dataset.text !== goal.text;
     Object.assign(box.dataset, { html, text: goal.text });
     box.innerHTML = html;
-    this.game.settleHint();
     if (!fresh || folded) return;
     // In the first days a new idea shows by itself where it leads.
     if (store.world.day < 3 && !box.hidden) this.game.where({ quiet: true });

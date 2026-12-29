@@ -434,9 +434,10 @@ export class Walk {
 
   /**
    * Turns the camera so that two who talk are both in the picture, from the side with the clearest view.
-   * more: points that have to be seen as well. pitch: how far from above, where the place wants it.
+   * more: points that have to be seen as well. pitch: how far from above, where the place wants it. crowd: everybody
+   * and everything that may stand in the way, as { at, r, much }. much: how bad that is.
    */
-  beside(actor, { more = [], beside = 0, low = 30, pitch = null, nearest = 4.2 } = {}) {
+  beside(actor, { more = [], beside = 0, low = 30, pitch = null, nearest = 4.2, crowd = [] } = {}) {
     const { eye, stage } = this.game;
     const [w, h] = stage.size;
     const [a, b] = [this.child, actor];
@@ -456,6 +457,18 @@ export class Walk {
     const middle = new THREE.Vector3().lerpVectors(a.at, b.at, 0.5);
     middle.y += 1.05;
     const across = towards(b.at, a.at);
+    /** How much of that stands right in front of one of the two. */
+    const backs = (yaw) => {
+      const [x, z] = [middle.x + 6.4 * Math.sin(yaw), middle.z + 6.4 * Math.cos(yaw)];
+      const hides = ({ at, r = 0.6 }) =>
+        [a, b].some((one) => {
+          const [u, v] = [one.at.x - x, one.at.z - z];
+          const k = ((at.x - x) * u + (at.z - z) * v) / (u * u + v * v);
+          return k > 0 && k < 0.94 && Math.hypot(x + k * u - at.x, z + k * v - at.z) < r;
+        });
+      const inFront = crowd.filter((one) => one !== a && one !== b && hides(one));
+      return inFront.reduce((sum, { much = 1.3 }) => sum + much, 0);
+    };
     const [best] = [1.15, 0.85, 1.45, -1.15, -0.85, -1.45]
       .map((side) => {
         const yaw = across + side;
@@ -464,7 +477,12 @@ export class Walk {
         return {
           yaw,
           pitch: blocked[0] && !blocked[1] ? 0.5 : 0.16,
-          cost: blocked[0] * 2 + blocked[1] * 4 + Math.abs(wrap(yaw - eye.now.yaw)) * 0.9 + (1 - Math.cos(yaw)) * 0.5,
+          cost:
+            blocked[0] * 2 +
+            blocked[1] * 4 +
+            Math.min(backs(yaw), 4) +
+            Math.abs(wrap(yaw - eye.now.yaw)) * 0.9 +
+            (1 - Math.cos(yaw)) * 0.5,
         };
       })
       .sort((p, q) => p.cost - q.cost);

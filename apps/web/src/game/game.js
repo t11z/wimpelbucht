@@ -170,19 +170,8 @@ export const game = {
   hint(text, seconds = 0) {
     if (text) $('hint').textContent = text;
     $('hint').classList.toggle('is-gone', !text);
-    game.settleHint();
     clearTimeout(faded);
     if (seconds) faded = setTimeout(() => game.hint(), seconds * 1000);
-  },
-  /** On a narrow screen the hint steps down below the note with the next idea. */
-  settleHint() {
-    const box = $('hint');
-    box.style.top = '';
-    const note = $('note').getBoundingClientRect();
-    if (box.classList.contains('is-gone') || !note.height || !box.closest('.is-ashore, .is-inside')) return;
-    const top = Number.parseFloat(getComputedStyle(box).top);
-    if ((innerWidth - box.offsetWidth) / 2 < note.right + 8 && top < note.bottom + 8)
-      box.style.top = `${Math.round(note.bottom + 10)}px`;
   },
   /** Is there enough to pay with? What is bought is paid for by the rules, once it is owned. */
   pay: (stars) => state.stars + stars >= 0,
@@ -318,6 +307,21 @@ function undo() {
   chapter.undone?.();
   store.save();
 }
+
+/** On a narrow screen the hint steps down below the note with the next idea, whichever of the two changes. */
+const makeRoom = () => {
+  const box = $('hint');
+  box.style.top = '';
+  if (!$('note').offsetHeight || !box.closest('.is-ashore, .is-inside')) return;
+  // The note itself slides in. What it stands in stays where it is.
+  const note = $('note').parentElement.getBoundingClientRect();
+  const top = Number.parseFloat(getComputedStyle(box).top);
+  if ((innerWidth - box.offsetWidth) / 2 < note.right + 8 && top < note.bottom + 8)
+    box.style.top = `${Math.round(note.bottom + 10)}px`;
+};
+const sizes = new ResizeObserver(makeRoom);
+for (const id of ['hint', 'note']) sizes.observe($(id));
+addEventListener('resize', makeRoom);
 
 /** Where bubbles may be while one is on foot: below the buttons at the top, and beside the bench. */
 const onLand = () => {
