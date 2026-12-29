@@ -21,6 +21,7 @@ export { creatureOf, type Guest, guestsOn, hauntOf, isKnown } from './gallery.ts
 export {
   bedsOf,
   blooms,
+  colourKnown,
   colourOf,
   flowerOf,
   flowersOf,

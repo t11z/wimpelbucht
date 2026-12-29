@@ -48,6 +48,9 @@ export const bedsOf = ({ garden, shop }: Catalogue, { owned }: Player): number =
 /** Is it in bloom, or does it bear fruit? */
 export const blooms = ({ garden }: Catalogue, { grown }: Bed): boolean => grown >= garden.bloom;
 
+/** Has anybody been able to see its colour yet? */
+export const colourKnown = (content: Catalogue, bed: Bed): boolean => bed.known === true || blooms(content, bed);
+
 export const growsNow = (content: Catalogue, { plant }: Bed, season: Season): boolean =>
   inSeason(plantOf(content, plant)?.seasons, season);
 
@@ -112,7 +115,9 @@ export function growAll({ content, world, news }: Turn): void {
     for (const bed of Object.values(garden.beds)) {
       if (blooms(content, bed) || !growsNow(content, bed, season)) continue;
       bed.grown = Math.min(bed.grown + (garden.wet ? 2 : 1), about.bloom);
-      if (blooms(content, bed)) opened += 1;
+      if (!blooms(content, bed)) continue;
+      bed.known = true;
+      opened += 1;
     }
     Object.assign(garden.beds, young);
     garden.wet = rain;
@@ -171,6 +176,7 @@ export function pluck(turn: Turn, { bed: n }: ActionOf<'pluck'>): void {
   demand(blooms(content, bed), 'unripe');
   bring(turn, cropOf(content, bed));
   bed.grown = Math.max(0, content.garden.bloom - content.garden.again);
+  bed.known = true;
 }
 
 /** Plants do not mind being moved, whatever they are doing. Two of them change places. */

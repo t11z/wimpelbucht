@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { bedsOf, blooms, type Catalogue, flowersOf, nightsLeft, parentsOf, plantOf, renew } from '../src/index.ts';
+import {
+  bedsOf,
+  blooms,
+  type Catalogue,
+  colourKnown,
+  flowersOf,
+  nightsLeft,
+  parentsOf,
+  plantOf,
+  renew,
+} from '../src/index.ts';
 import { content, Table, weather } from './world.ts';
 
 const { garden } = content;
@@ -77,10 +87,32 @@ describe('a bed', () => {
       goods: { 'tulip-red': 1 },
       where: 'store',
     });
-    expect(inBed(table, 0)).toEqual({ plant: 'tulip', colour: 'red', grown: garden.bloom - garden.again });
+    expect(inBed(table, 0)).toMatchObject({ plant: 'tulip', colour: 'red', grown: garden.bloom - garden.again });
     table.do({ do: 'sprinkle' });
     table.sleep();
     expect(table.why({ do: 'pluck', bed: 0 })).toBeNull();
+  });
+
+  it('has no secrets once it has bloomed', () => {
+    const table = new Table();
+    const known = () => {
+      const now = inBed(table, 0);
+      return now && colourKnown(content, now);
+    };
+    table.do({ do: 'plant', bed: 0, seed: 'tulipbulb' });
+    expect(known()).toBe(false);
+    for (let night = 0; night < garden.bloom; night += 1) table.sleep();
+    expect(known()).toBe(true);
+    // Its colour stays known although nothing of it is to be seen any more, and wherever it is moved.
+    table.do({ do: 'pluck', bed: 0 });
+    expect(known()).toBe(true);
+    table.do({ do: 'shift', bed: 0, to: 5 });
+    table.do({ do: 'shift', bed: 5, to: 0 });
+    expect(known()).toBe(true);
+    // A new one in its place is a riddle again.
+    table.do({ do: 'uproot', bed: 0 });
+    table.do({ do: 'plant', bed: 0, seed: 'tulipbulb' });
+    expect(known()).toBe(false);
   });
 
   it('can bear what grows wild elsewhere', () => {

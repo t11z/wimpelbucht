@@ -41,6 +41,8 @@ export interface Bed {
   /** Flowers have one from the start. It shows once they bloom. */
   colour: string | null;
   grown: number;
+  /** It has bloomed before, so its colour is no secret any more. */
+  known?: boolean;
 }
 export interface Garden {
   /** By number, row after row. What is not named is free. */
