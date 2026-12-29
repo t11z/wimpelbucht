@@ -43,11 +43,13 @@ export interface Bed {
   grown: number;
   /** It has bloomed before, so its colour is no secret any more. */
   known?: boolean;
+  /** Somebody has watered it today. */
+  wet?: true;
 }
 export interface Garden {
   /** By number, row after row. What is not named is free. */
   beds: Record<number, Bed>;
-  /** It has been watered today, by somebody or by the rain. */
+  /** The rain has watered all of it today, and whatever is still planted. */
   wet: boolean;
 }
 
@@ -83,6 +85,8 @@ export interface Player {
   /** Everything one was told, the latest last: chats, and talks as "bolle.oven". */
   heard: string[];
   hold: Stock;
+  /** One thing they have in their hand. It is still theirs to build, plant or trade with. */
+  hand: string | null;
   /** Crates that fit into the boat. */
   crates: number;
   stars: number;
@@ -122,13 +126,20 @@ export interface Player {
   gave: string[];
 }
 
+/** The rows of a field. Each of them is watered on its own. */
+export const ROWS = 5;
+
 export interface Field {
   kind: 'field';
   crop: string | null;
-  /** Days on which it was watered since it was sown or harvested, and how many hands there were on all of them. */
+  /**
+   * Days on which it was watered since it was sown or harvested, and how many hands there were on all of them. A day on
+   * which only some of the rows were watered counts by their share.
+   */
   grown: number;
   tended: number;
-  wet: boolean;
+  /** The rows that have been watered today. */
+  wet: number[];
   fed: boolean;
 }
 export interface Workshop {
@@ -158,6 +169,8 @@ export interface Piece {
   turn: number;
   tone: string | null;
   flower: string | null;
+  /** Somebody has put out its light. */
+  off?: true;
 }
 export interface Outdoors {
   /** Both by the metre on which something lies or stands, as "x,z". A piece counts from its north-western corner. */
@@ -262,6 +275,7 @@ export function newPlayer({ start }: Catalogue, lot: number): Player {
     trips: 0,
     heard: [],
     hold: {},
+    hand: null,
     crates: start.crates,
     stars: 0,
     owned: [],

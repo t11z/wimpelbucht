@@ -1,11 +1,10 @@
 /* Coming, going, and the night in between. */
 
 import { morning, skyOver } from './calendar.ts';
-import type { Catalogue } from './catalogue.ts';
 import { clearUp } from './feasts.ts';
 import { growAll } from './garden.ts';
 import { isWorkedOff, listAt } from './jetty.ts';
-import { isThere, yieldOf } from './land.ts';
+import { growField, isThere, soak, yieldOf } from './land.ts';
 import { fade, makeWay } from './outdoors.ts';
 import { plus, type Stock } from './stock.ts';
 import { demand, type Turn } from './turn.ts';
@@ -71,11 +70,7 @@ function overnight(turn: Turn, id: string, island: Island): void {
     if (use?.kind === 'workshop') use.made = 0;
     if (use?.kind !== 'field') continue;
     fields.push(use);
-    if (use.wet && isThirsty(use, content)) {
-      use.grown += 1;
-      use.tended += handsOf(world);
-    }
-    use.wet = false;
+    growField(content, use, handsOf(world));
   }
   // The residents are up early.
   for (const { use } of island.plots) {
@@ -83,16 +78,13 @@ function overnight(turn: Turn, id: string, island: Island): void {
     const gift = who === null ? undefined : content.cast[who]?.moves?.gift;
     if (who === null || !gift) continue;
     let found: Stock = {};
-    if ('waters' in gift) for (const field of fields) field.wet = isThirsty(field, content);
+    if ('waters' in gift) for (const field of fields) soak(content, field);
     if ('picks' in gift) found = pickUp(turn, id, gift.picks, gift.spots);
     news.push({ what: 'gift', who, island: id, goods: found });
   }
-  if (skyOver(content, world, id).weather === 'rain') for (const field of fields) field.wet = isThirsty(field, content);
+  if (skyOver(content, world, id).weather === 'rain') for (const field of fields) soak(content, field);
   fade(turn, id, island);
 }
-
-const isThirsty = ({ crop, grown }: Field, { crops }: Catalogue): boolean =>
-  crop !== null && grown < (crops[crop]?.days ?? 0);
 
 function pickUp({ content, world }: Turn, at: string, id: string, most: number): Stock {
   const found: Stock = {};

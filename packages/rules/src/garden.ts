@@ -54,10 +54,11 @@ export const colourKnown = (content: Catalogue, bed: Bed): boolean => bed.known 
 export const growsNow = (content: Catalogue, { plant }: Bed, season: Season): boolean =>
   inSeason(plantOf(content, plant)?.seasons, season);
 
-/** Is there anything that would be glad of some water today? */
-export function isThirsty(content: Catalogue, world: World, { beds, wet }: Garden): boolean {
+/** The beds in which something would be glad of some water today, by number. */
+export function thirstyIn(content: Catalogue, world: World, { beds, wet }: Garden): number[] {
   const { season } = skyOver(content, world, content.start.home);
-  return !wet && Object.values(beds).some((bed) => !blooms(content, bed) && growsNow(content, bed, season));
+  const isThirsty = (bed: Bed) => !wet && !bed.wet && !blooms(content, bed) && growsNow(content, bed, season);
+  return Object.entries(beds).flatMap(([n, bed]) => (isThirsty(bed) ? [Number(n)] : []));
 }
 
 /** Nights until it blooms if it gets water every day from now on, or if it never does. */
@@ -113,8 +114,10 @@ export function growAll({ content, world, news }: Turn): void {
     }
     let opened = 0;
     for (const bed of Object.values(garden.beds)) {
+      const wet = garden.wet || bed.wet;
+      delete bed.wet;
       if (blooms(content, bed) || !growsNow(content, bed, season)) continue;
-      bed.grown = Math.min(bed.grown + (garden.wet ? 2 : 1), about.bloom);
+      bed.grown = Math.min(bed.grown + (wet ? 2 : 1), about.bloom);
       if (!blooms(content, bed)) continue;
       bed.known = true;
       opened += 1;
@@ -152,18 +155,14 @@ export function plant(turn: Turn, { bed: n, seed }: ActionOf<'plant'>): void {
   player.garden.beds[n] = { plant: about.id, colour: about.fruit ? null : pick(roll, seeds), grown: 0 };
 }
 
-/** One can is enough for all of the beds. */
-export function sprinkle(turn: Turn): void {
-  atHome(turn);
-  const { garden } = turn.player;
-  const beds = Object.values(garden.beds);
-  demand(beds.length, 'empty');
-  demand(!garden.wet, 'wet');
-  demand(
-    isThirsty(turn.content, turn.world, garden),
-    beds.every((bed) => blooms(turn.content, bed)) ? 'ripe' : 'season',
-  );
-  garden.wet = true;
+/** Waters one plant. What blooms or rests has no use for it. */
+export function sprinkle(turn: Turn, { bed: n }: ActionOf<'sprinkle'>): void {
+  const bed = bedAt(turn, n);
+  const { content, world, player } = turn;
+  demand(!player.garden.wet && !bed.wet, 'wet');
+  demand(!blooms(content, bed), 'ripe');
+  demand(growsNow(content, bed, skyOver(content, world, content.start.home).season), 'season');
+  bed.wet = true;
 }
 
 /** What can be picked. */

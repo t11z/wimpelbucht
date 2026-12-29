@@ -1,7 +1,16 @@
 /* What all tests need: the real content, a world with somebody in it, and short words for doing things. */
 import { fileURLToPath } from 'node:url';
 import { readContent } from '../src/files.ts';
-import { type Action, apply, type Catalogue, type News, newWorld, type Reason, type World } from '../src/index.ts';
+import {
+  type Action,
+  apply,
+  type Catalogue,
+  type News,
+  newWorld,
+  type Reason,
+  ROWS,
+  type World,
+} from '../src/index.ts';
 
 export const content: Catalogue = readContent(fileURLToPath(new URL('../../../content', import.meta.url)));
 
@@ -62,6 +71,10 @@ export class Table {
       store[good] = (store[good] ?? 0) + count;
     }
     return this;
+  }
+  /** Waters a whole field, one row after the other. */
+  water(plot: number, by = 'mia'): void {
+    for (let row = 0; row < ROWS; row += 1) this.do({ do: 'water', plot, row }, by);
   }
   sleep(...names: string[]): News[] {
     return (names.length ? names : ['mia']).flatMap((name) => this.do({ do: 'sleep' }, name));

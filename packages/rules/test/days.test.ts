@@ -236,7 +236,7 @@ describe('the logbook', () => {
       { do: 'dig', plot: 0 },
       { do: 'sow', plot: 0, crop: 'flax' },
       { do: 'gather', source: 'stones', spot: 0 },
-      { do: 'water', plot: 0 },
+      { do: 'water', plot: 0, row: 0 },
     ] as const;
     const log = deeds.map((action) => ({ by: 'mia', action }));
     const { world, dropped } = without(content, from, log, 2);

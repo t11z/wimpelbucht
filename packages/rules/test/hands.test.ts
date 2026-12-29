@@ -48,7 +48,7 @@ describe('the hands of a day', () => {
     const table = new Table(['mia', 'ben']).give({ driftwood: 9, meltwater: 9 });
     const grow = (...days: string[][]) => {
       for (const names of days) {
-        table.do({ do: 'water', plot: 0 }, names[0]);
+        table.water(0, names[0]);
         for (const name of names.slice(1)) table.do(pick(table.world.day % spots), name);
         table.sleep('mia', 'ben');
       }
@@ -74,7 +74,7 @@ describe('the hands of a day', () => {
     table.do({ do: 'dig', plot: 0 });
     table.do({ do: 'sow', plot: 0, crop: 'flax' });
     for (let day = 0; day < 2; day += 1) {
-      table.do({ do: 'water', plot: 0 });
+      table.water(0);
       table.sleep();
     }
     const { today: _, ...old } = structuredClone(table.world);

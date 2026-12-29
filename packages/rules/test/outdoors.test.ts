@@ -66,6 +66,20 @@ describe('a piece out of doors', () => {
     expect(table.why({ do: 'lift', x, z })).toBe('empty');
   });
 
+  it('has a light that anybody may put out, and it stays out wherever the lantern goes', () => {
+    const table = rich();
+    const [x, z] = find(table, 'meadow', [3, 3]);
+    table.do(put('lantern', [x, z]));
+    table.do(put('stump', [x + 2, z]));
+    expect(table.why({ do: 'flick', x: x + 2, z })).toBe('unknown');
+    expect(table.why({ do: 'flick', x: x + 1, z })).toBe('empty');
+    table.do({ do: 'flick', x, z }, 'leo');
+    table.do({ do: 'adjust', x, z, to: [x, z + 1], turn: 1, tone: null });
+    expect(table.bay.outdoors.pieces[metre(x, z + 1)]?.off).toBe(true);
+    table.do({ do: 'flick', x, z: z + 1 });
+    expect(table.bay.outdoors.pieces[metre(x, z + 1)]).toEqual({ what: 'lantern', turn: 1, tone: null, flower: null });
+  });
+
   it('needs room for all of it, whichever way it is turned', () => {
     const table = rich();
     const [x, z] = find(table, 'meadow', [3, 3]);

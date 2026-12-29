@@ -9,6 +9,7 @@
     {
       "id": "lantern",
       "size": [1, 1],
+      "lights": true,
       "cost": { "driftwood": 2, "glass": 1 },
       "texts": { "de": { "name": "Laterne" } }
     },

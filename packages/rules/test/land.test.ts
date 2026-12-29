@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bill, unpack } from '../src/index.ts';
+import { bill, dryRows, ROWS, unpack } from '../src/index.ts';
 import { content, Table } from './world.ts';
 
 const PLENTY = {
@@ -55,25 +55,46 @@ describe('a field', () => {
 
   it('grows on days on which it was watered, and only on those', () => {
     const table = sown();
-    table.do({ do: 'water', plot: 0 });
-    expect(table.why({ do: 'water', plot: 0 })).toBe('wet');
+    table.water(0);
+    expect(table.why({ do: 'water', plot: 0, row: 0 })).toBe('wet');
     table.sleep();
     expect(table.why({ do: 'harvest', plot: 0 })).toBe('unripe');
     table.sleep();
     expect(table.why({ do: 'harvest', plot: 0 })).toBe('unripe');
-    table.do({ do: 'water', plot: 0 });
+    table.water(0);
     table.sleep();
     expect(table.why({ do: 'harvest', plot: 0 })).toBeNull();
+  });
+
+  it('is watered row by row, and gives as much as its rows have been given', () => {
+    const flax = content.crops.flax?.gives.flax ?? 0;
+    const cut = (...rows: number[]) => {
+      const table = sown();
+      const before = table.bay.store.flax ?? 0;
+      for (const many of rows) {
+        for (let row = 0; row < many; row += 1) table.do({ do: 'water', plot: 0, row });
+        const { use } = table.bay.plots[0] ?? {};
+        expect(use?.kind === 'field' && dryRows(content, use)).toHaveLength(ROWS - many);
+        table.sleep();
+      }
+      expect(table.why({ do: 'water', plot: 0, row: 0 })).toBe('ripe');
+      table.do({ do: 'harvest', plot: 0 });
+      return (table.bay.store.flax ?? 0) - before;
+    };
+    expect(cut(ROWS, ROWS)).toBe(flax);
+    expect(cut(ROWS, 1)).toBe(Math.round((flax * (1 + 1 / ROWS)) / 2));
+    // Nobody goes home with nothing.
+    expect(cut(1, 1)).toBe(1);
   });
 
   it('waits when it is ripe, however long nobody comes', () => {
     const table = sown();
     for (let day = 0; day < 2; day += 1) {
-      table.do({ do: 'water', plot: 0 });
+      table.water(0);
       table.sleep();
     }
     for (let day = 0; day < 60; day += 1) table.sleep();
-    expect(table.why({ do: 'water', plot: 0 })).toBe('ripe');
+    expect(table.why({ do: 'water', plot: 0, row: 0 })).toBe('ripe');
     table.do({ do: 'harvest', plot: 0 });
     expect(table.bay.store.flax).toBe(content.crops.flax?.gives.flax);
   });
@@ -83,7 +104,7 @@ describe('a field', () => {
     table.do({ do: 'feed', plot: 0 });
     expect(table.why({ do: 'feed', plot: 0 })).toBe('fed');
     for (let day = 0; day < 2; day += 1) {
-      table.do({ do: 'water', plot: 0 });
+      table.water(0);
       table.sleep();
     }
     table.do({ do: 'harvest', plot: 0 });
@@ -95,7 +116,7 @@ describe('a field', () => {
     const table = sown();
     for (let round = 0; round < 3; round += 1) {
       for (let day = 0; day < 2; day += 1) {
-        table.do({ do: 'water', plot: 0 });
+        table.water(0);
         table.sleep();
       }
       table.do({ do: 'harvest', plot: 0 });
@@ -175,7 +196,7 @@ describe('a plot', () => {
     table.do({ do: 'dig', plot: 6 });
     table.do({ do: 'sow', plot: 6, crop: 'flax' });
     expect(table.why({ do: 'clear', plot: 6 }, 'ben')).toBe('not-yours');
-    expect(table.why({ do: 'water', plot: 6 }, 'ben')).toBeNull();
+    expect(table.why({ do: 'water', plot: 6, row: 0 }, 'ben')).toBeNull();
   });
 });
 

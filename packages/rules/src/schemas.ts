@@ -71,8 +71,13 @@ export const goodSchema = z.strictObject({
   id,
   /** How many fit into one crate of a boat. Left out for what goes into a pocket and takes no room. */
   crate: z.int().min(1).max(99).optional(),
-  /** "from" tells where to look for it. It stands on the shopping list. */
-  texts: perLanguage(z.strictObject({ one: name, many: name, from: plain.min(3).max(60) })),
+  /** How it is eaten. Left out for what nobody should put into their mouth. */
+  eaten: z.enum(['bite', 'spoon', 'sip', 'lick']).optional(),
+  /**
+   * "from" tells where to look for it. Behind the name it makes a sentence: "Schilf wächst im Watt". The name is "many",
+   * or "name" for what is counted in bundles, buckets and jars.
+   */
+  texts: perLanguage(z.strictObject({ one: name, many: name, name: name.optional(), from: plain.min(3).max(60) })),
 });
 export type Good = z.infer<typeof goodSchema>;
 
@@ -620,6 +625,8 @@ export const outdoorsSchema = z.strictObject({
         cost: goods,
         /** Takes a flower as well and shows its colour. */
         flower: z.literal(true).optional(),
+        /** Shines after dark, unless somebody has put it out. */
+        lights: z.literal(true).optional(),
         /** Can be painted in the colours of the furniture. */
         tones: z.literal(true).optional(),
         /** Stands on this kind of ground only. */

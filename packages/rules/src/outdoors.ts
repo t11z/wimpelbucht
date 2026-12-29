@@ -171,6 +171,17 @@ export function adjust(turn: Turn, { x, z, to, turn: round, tone }: ActionOf<'ad
   please(turn, island);
 }
 
+/** Puts out a lantern, or lights it again. Whoever is there may do that, and all the others see it. */
+export function flick(turn: Turn, { x, z }: ActionOf<'flick'>): void {
+  const { pieces } = ashore(turn).island.outdoors;
+  const at = metre(x, z);
+  const piece = pieces[at];
+  demand(piece, 'empty');
+  demand(pieceOf(turn.content, piece.what)?.lights, 'unknown');
+  const { off, ...lit } = piece;
+  pieces[at] = off ? lit : { ...lit, off: true };
+}
+
 export function lift(turn: Turn, { x, z }: ActionOf<'lift'>): void {
   const { island } = openAir(turn);
   const { pieces } = island.outdoors;

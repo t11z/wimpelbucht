@@ -9,7 +9,7 @@ import { makeWay } from './outdoors.ts';
 import type { Crop, Source } from './schemas.ts';
 import { change, times as multiply, type Stock, sum } from './stock.ts';
 import { ashore, atHome, bring, demand, houseOf, pay, plotAt, type Turn } from './turn.ts';
-import { type Field, handsOf, type Island, type Plot, type Workshop, type World } from './world.ts';
+import { type Field, handsOf, type Island, type Plot, ROWS, type Workshop, type World } from './world.ts';
 
 export function gather(turn: Turn, { source: id, spot }: ActionOf<'gather'>): void {
   const { id: at, island, about } = ashore(turn);
@@ -50,7 +50,7 @@ export const suits = (only: readonly string[] | undefined, island: string): bool
 export function dig(turn: Turn, { plot: n }: ActionOf<'dig'>): void {
   const plot = emptyPlot(turn, n);
   pay(turn, turn.content.start.field);
-  plot.use = { kind: 'field', crop: null, grown: 0, tended: 0, wet: false, fed: false };
+  plot.use = { kind: 'field', crop: null, grown: 0, tended: 0, wet: [], fed: false };
 }
 
 export function install(turn: Turn, { plot: n, craft: id }: ActionOf<'install'>): void {
@@ -136,11 +136,35 @@ export function sow(turn: Turn, { plot, crop: id }: ActionOf<'sow'>): void {
   if (before) bring(turn, { [before]: 1 });
 }
 
-export function water(turn: Turn, { plot }: ActionOf<'water'>): void {
+/** Waters one row. A field is only as good as its rows, but whoever forgets one still gets something out of the rest. */
+export function water(turn: Turn, { plot, row }: ActionOf<'water'>): void {
   const { field, ripe } = sown(turn, plot);
   demand(!ripe, 'ripe');
-  demand(!field.wet, 'wet');
-  field.wet = true;
+  demand(!field.wet.includes(row), 'wet');
+  field.wet.push(row);
+}
+
+/** Is there something on this field that is not ripe yet? */
+const isGrowing = ({ crops }: Catalogue, { crop, grown }: Field): boolean =>
+  crop !== null && grown < (crops[crop]?.days ?? 0);
+
+/** The rows of a field that would be glad of some water today. */
+export const dryRows = (content: Catalogue, field: Field): number[] =>
+  isGrowing(content, field) ? all.filter((row) => !field.wet.includes(row)) : [];
+const all: readonly number[] = Array.from({ length: ROWS }, (_, row) => row);
+
+/** Waters all rows at once, as the rain does. */
+export function soak(content: Catalogue, field: Field): void {
+  if (isGrowing(content, field)) field.wet = [...all];
+}
+
+/** What a night does to a field: it grows if anybody has watered it. */
+export function growField(content: Catalogue, field: Field, hands: number): void {
+  if (isGrowing(content, field) && field.wet.length) {
+    field.grown += 1;
+    field.tended += (hands * field.wet.length) / ROWS;
+  }
+  field.wet = [];
 }
 
 export function feed(turn: Turn, { plot }: ActionOf<'feed'>): void {
@@ -162,7 +186,8 @@ export function harvest(turn: Turn, { plot }: ActionOf<'harvest'>): void {
 /** What stands on a field. Those who were there while it grew count, not those who are there to cut it. */
 export function harvestOf({ grown, tended, fed }: Field, { gives, fed: more }: Crop): Stock {
   const hands = grown ? tended / grown : 1;
-  return Object.fromEntries(Object.entries(fed ? more : gives).map(([good, n]) => [good, Math.round(n * hands)]));
+  const each = Object.entries(fed ? more : gives);
+  return Object.fromEntries(each.map(([good, n]) => [good, Math.max(1, Math.round(n * hands))]));
 }
 
 /* ------------------------------------------------------------------ workshops */
