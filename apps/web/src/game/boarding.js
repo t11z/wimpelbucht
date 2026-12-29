@@ -5,7 +5,7 @@
 
 import * as rules from '@wimpelbucht/rules/play';
 import { towards } from '../actors.js';
-import { rowOf, seatOf } from './party.js';
+import { seatOf } from './party.js';
 import { ME, store } from './store.js';
 import { nameOf, whose } from './words.js';
 
@@ -72,6 +72,7 @@ export function boarding(game, { island, chapter, edge, over }) {
     const { goal, ride } = walk;
     if (!ride || jumps) return;
     walk.ride = null;
+    game.hint();
     const quay = { ...ride.from, y: walk.terrain.floorAt(ride.from.x, ride.from.z) };
     // Meanwhile they may have cast off, and then one travels with them after all.
     if (!(await jump([...steps(ride.seat.boat).reverse(), quay]))) return;
@@ -84,22 +85,10 @@ export function boarding(game, { island, chapter, edge, over }) {
       const { walk } = chapter();
       const own = seatOf(ME);
       if (walk.ride && own) {
+        // Whoever walks on gets out. The key that does things does the same.
         const { x, z } = walk.at;
-        const { lead } = own;
-        const words = `${nameOf(lead)} legt ab, und du fährst mit. Dein eigenes Boot kommt am Seil hinterher.`;
-        yield {
-          id: 'aboard',
-          x,
-          z,
-          r: 3,
-          lead: 12,
-          flat: true,
-          offer: () => ({
-            title: `In ${whose(lead)} Boot`,
-            words,
-            buttons: [{ act: 'alight', label: 'Aussteigen', icon: 'sail' }],
-          }),
-        };
+        const buttons = [{ act: 'alight', label: 'Aussteigen', icon: 'sail', main: true }];
+        yield { id: 'aboard', x, z, r: 3, lead: 12, offer: () => ({ title: `In ${whose(own.lead)} Boot`, buttons }) };
         return;
       }
       for (const [n, id] of lying().entries()) {
@@ -130,7 +119,10 @@ export function boarding(game, { island, chapter, edge, over }) {
         if (!seat || !(await jump([...steps(seat.boat), () => fleet().place(seat)]))) return;
         if (!seatOf(ME)) return;
         sit(seat);
-        game.hint(`Sobald ${nameOf(seat.lead)} ablegt, geht es los. Zum Aussteigen lauf einfach weiter.`, 7);
+        game.hint(
+          `Sobald ${nameOf(seat.lead)} ablegt, geht es los. Dein Boot kommt am Seil mit. Zum Aussteigen lauf einfach weiter.`,
+          9,
+        );
       },
       alight: leave,
     },
@@ -150,10 +142,6 @@ export function boarding(game, { island, chapter, edge, over }) {
         walk.ride = null;
         if (await jump([() => fleet().place(seat)])) sit(seat);
       }
-    },
-    /** How many boats are tied together with one's own, for whoever wants to know. */
-    get row() {
-      return rowOf(ME);
     },
   };
 }

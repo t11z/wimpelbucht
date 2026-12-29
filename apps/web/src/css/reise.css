@@ -657,6 +657,10 @@
 .is-sailing .hint.is-gone {
   transform: translate(-50%, -12px);
 }
+/* What somebody has found comes first, and a hint finds room below it. */
+.is-sailing .signs:has(.find:not(.is-gone)) ~ .hint {
+  top: max(192px, calc(env(safe-area-inset-top) + 182px));
+}
 .is-sailing #undo,
 .is-sailing #dice,
 .is-telling #undo,
@@ -1285,6 +1289,12 @@
   }
   .is-sailing .hint {
     top: 66px;
+  }
+  .is-sailing .signs:has(.find:not(.is-gone)) ~ .hint {
+    left: 14px;
+    top: 66px;
+    max-width: calc(100vw - 390px);
+    transform: none;
   }
   .is-sewing .hint,
   .is-mooring .hint {

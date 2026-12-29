@@ -83,7 +83,6 @@ class Hull {
       this.rope = new Rope();
       this.game.scene.add(this.rope.mesh);
     }
-    this.rope.mesh.visible = true;
     this.rope.tie(before.end(-1), this.end(1));
   }
   /** Where a rope is made fast: 1 at the bow, -1 at the stern. */
@@ -222,15 +221,22 @@ export class Fleet {
         how = { speed: 0, sails: false };
       }
     }
+    // One's own boat waits until one has got over there.
+    if (id === ME && !own) return;
     if (!how || !first.boat) {
       for (const hull of row) hull.hide();
       return;
     }
     if (id !== ME) this.#draw(first, t, dt, { ...how, speed: Math.max(0.6, how.speed) });
+    // Whoever steers is not tied to anybody any more.
+    first.hang = null;
+    first.loose();
     let before = first;
     for (const hull of behind) {
       if (!hull.boat) continue;
       const { length } = hull.boat.plan;
+      // Where nothing is in the way it is simply pulled along from where it lies.
+      if (lane === undefined) hull.hang ??= hull.keel.at && { ...hull.keel.at };
       hull.hang = pulled(hull.hang, { ...before.keel.at, length: before.boat.plan.length }, length, dt);
       hull.keel.sail(hull.hang, 'hang', lane);
       this.#draw(hull, t, dt, { speed: Math.max(0.6, how.speed * 0.8), sails: false });

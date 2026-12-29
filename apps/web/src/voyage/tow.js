@@ -9,6 +9,8 @@ import { limb, paint, SHARED } from '../kit.js';
 
 /** Metres of rope between two boats. */
 const ROPE = 2.9;
+/** Half as wide as a boat is, with a little water beside it. */
+const BEAM = 1.42;
 /** Whatever is further away than this has not sailed there. Metres. */
 const LEAP = 60;
 /** Out of the harbour one goes straight ahead for so many metres, and is on one's own way after so many. */
@@ -93,6 +95,7 @@ export class Keel {
         from: { ...this.at },
         last: { x: to.x, z: to.z },
         gone: 0,
+        waits: leaves && lane !== undefined,
         lane: leaves ? lane : undefined,
         range: leaves ? [STRAIGHT, JOINED] : [0, 9],
       };
@@ -106,20 +109,41 @@ export class Keel {
     }
     const [dx, dz] = [to.x - way.last.x, to.z - way.last.z];
     way.last = { x: to.x, z: to.z };
-    way.gone += Math.hypot(dx, dz);
     if (way.lane === undefined) {
       way.from.x += dx;
       way.from.z += dz;
     } else {
+      // Straight out, but never ahead of where it belongs: a boat that is towed waits until it is pulled.
       const [s, c] = [Math.sin(way.lane), Math.cos(way.lane)];
-      const on = Math.max(0, dx * s + dz * c);
+      const on = Math.max(0, (to.x - way.from.x) * s + (to.z - way.from.z) * c);
+      if (on) way.waits = false;
       way.from.x += s * on;
       way.from.z += c * on;
     }
+    if (!way.waits) way.gone += Math.hypot(dx, dz);
     const k = smooth(...way.range, way.gone);
     this.at = between(way.from, to, k);
     if (k === 1) this.#way = null;
   }
+}
+
+/** How far a boat has to go so that it does not lie in another one: { x, z }. Both are { x, z, turn, length }. */
+function aside(one, other) {
+  const [s, c] = [Math.sin(other.turn), Math.cos(other.turn)];
+  const half = other.length / 2 - BEAM;
+  const push = { x: 0, z: 0 };
+  let most = 0;
+  for (const k of [-1, 0, 1]) {
+    const on = k * (one.length / 2 - BEAM);
+    const [x, z] = [one.x + Math.sin(one.turn) * on - other.x, one.z + Math.cos(one.turn) * on - other.z];
+    const along = clamp(x * s + z * c, -half, half);
+    const [dx, dz] = [x - s * along, z - c * along];
+    const far = Math.hypot(dx, dz);
+    if (2 * BEAM - far <= most) continue;
+    most = 2 * BEAM - far;
+    Object.assign(push, far > 0.01 ? { x: (dx / far) * most, z: (dz / far) * most } : { x: c * most, z: -s * most });
+  }
+  return push;
 }
 
 /**
@@ -135,11 +159,16 @@ export function pulled(hang, before, length, dt) {
   const far = Math.hypot(dx, dz) || 1;
   // The rope does not push. Only when the other one comes too close it moves out of the way.
   const go = far > reach ? far - reach : far < length / 2 + 0.7 ? far - length / 2 - 0.7 : 0;
-  return {
+  const next = {
     x: hang.x + (dx / far) * go,
     z: hang.z + (dz / far) * go,
     turn: hang.turn + wrap(Math.atan2(dx, dz) - hang.turn) * (1 - Math.exp(-2.4 * dt)),
   };
+  // Whoever turns round on the spot has it beside them for a while.
+  const push = aside({ ...next, length }, before);
+  next.x += push.x;
+  next.z += push.z;
+  return next;
 }
 
 const HEMP = ['#D9BC8A', '#B08F5E'];
@@ -158,6 +187,9 @@ export class Rope {
     const { position } = shape.attributes;
     const [dx, dy, dz] = [to.x - from.x, to.y - from.y, to.z - from.z];
     const long = Math.max(0.1, Math.hypot(dx, dz));
+    // Nobody has tied it yet, as long as they have not come together.
+    mesh.visible = long < ROPE * 2;
+    if (!mesh.visible) return;
     const sag = clamp(0.14 + (ROPE + 0.3 - long) * 0.45, 0.14, 0.75);
     for (let n = 0; n < position.count; n += 1) {
       const [y, z] = [rest[n * 3 + 1], clamp(rest[n * 3 + 2], 0, 1)];

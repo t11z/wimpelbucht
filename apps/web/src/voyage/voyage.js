@@ -539,6 +539,7 @@ export function voyage(game, { home, north }) {
     } else if (shot === 'behind') {
       const { heading } = helm;
       const front = upright ? 2.4 : 3;
+      const towed = party().length;
       high.x += Math.sin(heading) * front;
       high.z += Math.cos(heading) * front;
       // An upright picture is narrow. There the boat keeps to the right, and the course to the left of it.
@@ -549,9 +550,9 @@ export function voyage(game, { home, north }) {
           (upright ? 0.2 : 0.24) +
           glance.yaw +
           towardsThing(heading - (upright ? 0.2 : 0.24), upright),
-        pitch: clamp((upright ? 0.33 : 0.27) + glance.pitch, 0.1, 1.05),
         // The boats that are towed belong into the picture as well.
-        dist: (upright ? 15.5 : 13.6) + 2.6 * party().length,
+        pitch: clamp((upright ? 0.33 : 0.27) + 0.06 * towed + glance.pitch, 0.1, 1.05),
+        dist: (upright ? 15.5 : 13.6) + 3.2 * towed,
         frame: upright ? [-w * (small ? 0.3 : 0.4), -70] : [0, 10],
         pace: turning() ? 11 : 2,
       };
@@ -970,9 +971,13 @@ export function voyage(game, { home, north }) {
     return picked;
   }
 
-  /** Lies alongside the piano, with a gull that has not said anything yet. */
+  /** Lies alongside the piano, with a gull that has not said anything yet. Seen from another page a boat never lies quite still. */
   const lies = () =>
-    helm.speed < 0.3 && far(SITES.piano) < 8 && !away() && !store.me.voyage?.met.includes('gull') && !trip.over;
+    helm.speed < (lead ? 1 : 0.3) &&
+    far(SITES.piano) < 8 &&
+    !away() &&
+    !store.me.voyage?.met.includes('gull') &&
+    !trip.over;
 
   /* ---------------------------------------------------------------- the others on board */
 
@@ -981,8 +986,15 @@ export function voyage(game, { home, north }) {
   /** Shows whoever steers something out there. */
   function point({ x, z }) {
     pointed = { x, z, until: game.clock + 4 };
-    foam.drop(game.clock, x, z, { size: 1.1, life: 1.6 });
+    rings(x, z);
+  }
+  /** Circles on the water, where somebody points. */
+  async function rings(x, z) {
     sound.tone(520, { to: 660, seconds: 0.07, level: 0.03 });
+    for (let n = 0; n < 3; n += 1) {
+      game.splash.at(x, z, 1.5);
+      await game.wait(0.75);
+    }
   }
   /** What the others on board point at. */
   function points() {
@@ -991,8 +1003,7 @@ export function voyage(game, { home, north }) {
       const sign = sees?.what === 'there' ? `${sees.x} ${sees.z}` : null;
       if (sign && seen.get(id) !== sign && view === 'behind') {
         const { x, z } = chart.near(sees, at);
-        foam.drop(game.clock, x, z, { size: 1.6, life: 2.6 });
-        sound.tone(520, { to: 660, seconds: 0.07, level: 0.03 });
+        rings(x, z);
         show(x, z, 3);
         game.hint(`${nameOf(id)} zeigt dorthin.`, 4);
       }
@@ -1150,8 +1161,9 @@ export function voyage(game, { home, north }) {
     await ask([['on', 'Weiterfahren', true]], () => (talking().length ? null : 'on'));
     game.hint();
   }
-  /** The whale comes up, looks around and goes down again. */
-  function surface(x, z) {
+  /** The whale comes up, looks around and goes down again. all: does everybody on board see it? */
+  function surface(x, z, all = false) {
+    giant.userData.all = all;
     giant.position.set(x, -3, z);
     giant.rotation.y = eye.now.yaw + 0.16;
     dive = game.clock;
@@ -1198,6 +1210,15 @@ export function voyage(game, { home, north }) {
       }
       await until(() => !sea.opened && helm.sailed > 190 && free() && !busy);
       game.hint(`${tap} auf den Kompass, dann öffnet sich die große Seekarte.`);
+      await game.wait(8);
+      game.hint();
+    },
+    /** What there is to do for whoever does not steer. */
+    async ride() {
+      await game.wait(3.2);
+      if (store.me.trips > 3 || !others()?.all.get(lead)?.here) return;
+      const tap = game.phone ? 'Ein Tipp' : 'Ein Klick';
+      game.hint(`${nameOf(lead)} steuert. ${tap} aufs Wasser zeigt, wohin du möchtest.`);
       await game.wait(8);
       game.hint();
     },
@@ -1271,16 +1292,17 @@ export function voyage(game, { home, north }) {
     /** Norwegen comes in sight, and whoever wants to makes fast there. */
     async norway() {
       if (trip.from === 'norway') await until(() => far(SITES.norway) > 60);
+      const lands = () => Boolean(helm.goal) && helm.target === SITES.norway;
       for (;;) {
-        await turn(() => far(SITES.norway) < 88);
-        if (!trip.norway && !reached('norway')) {
+        // Whoever has got there while others were still talking makes fast all the same.
+        await until(() => lands() || (!busy && free() && far(SITES.norway) < 88));
+        if (!trip.norway && !reached('norway') && !lands()) {
           remark(TALKS[who]?.land, who, 'amazed');
           show(SITES.norway.x, SITES.norway.z, 5);
         }
         trip.norway = true;
-        busy = false;
-        await until(() => (helm.goal && helm.target === SITES.norway) || far(SITES.norway) > 110);
-        if (!helm.goal) continue;
+        await until(() => lands() || far(SITES.norway) > 110);
+        if (!lands()) continue;
         busy = true;
         await until(() => far(helm.goal) < 20);
         view = 'door';
@@ -1329,7 +1351,7 @@ export function voyage(game, { home, north }) {
       );
       const p = ahead(27, upright() ? -4 : -9);
       if (chart.clear(p.x, p.z) < 9) return;
-      surface(p.x, p.z);
+      surface(p.x, p.z, true);
       await game.wait(2.1);
       aside('whale', 'amazed');
     },
@@ -1432,8 +1454,8 @@ export function voyage(game, { home, north }) {
     }
   }
 
-  /** What becomes of the sea, and who has a part in it. Whoever steers has more of them than somebody who sits in the bow. */
-  const RIDES = ['round', 'world', 'haven'];
+  /** Of all that happens out there this is for whoever only travels along. The rest is up to whoever steers. */
+  const RIDES = ['ride', 'round', 'world', 'haven'];
   function begin(which) {
     for (const id of which) STORIES[id]();
   }
@@ -1450,7 +1472,7 @@ export function voyage(game, { home, north }) {
     showSails();
     company();
     setFlag(sea.flag);
-    begin(Object.keys(STORIES).filter((id) => id !== 'out'));
+    begin(Object.keys(STORIES).filter((id) => !['out', 'ride'].includes(id)));
     game.hint(game.phone ? 'Jetzt steuerst du. Tipp aufs Wasser.' : 'Jetzt steuerst du. Klick aufs Wasser.', 6);
   }
   /** Where the guests get off: beside whoever has steered. */
@@ -1480,7 +1502,7 @@ export function voyage(game, { home, north }) {
       if (!party().length) return undefined;
       const [thing_] = things.filter(({ taken }) => taken === null);
       if (thing_) return { what: thing_.find, x: thing_.x, z: thing_.z };
-      if (giant.visible && view !== 'piano') return { what: 'whale', x: giant.position.x, z: giant.position.z };
+      if (giant.visible && giant.userData.all) return { what: 'whale', x: giant.position.x, z: giant.position.z };
       return undefined;
     },
     /** Is somebody talking to the gull here? */
@@ -1596,7 +1618,7 @@ export function voyage(game, { home, north }) {
       if (sea.flag) sailThere([away]);
       else own.steer(from === 'bay' ? WEST : Math.atan2(38, 7));
       look();
-      begin(Object.keys(STORIES));
+      begin(Object.keys(STORIES).filter((id) => id !== 'ride'));
     },
     leave() {
       clear();
