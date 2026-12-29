@@ -1,0 +1,45 @@
+{
+  "parts": [
+    {
+      "shape": "turned",
+      "profile": [[0.1, 0], [0.09, 1.57], [0.06, 1.6]],
+      "fine": 12,
+      "tone": "dark"
+    },
+    {
+      "shape": "joint",
+      "id": "bell",
+      "at": [0, 1.5, 0.2],
+      "parts": [
+        {
+          "shape": "turned",
+          "profile": [[0.11, 0], [0.08, 0.08], [0.03, 0.15]],
+          "fine": 16,
+          "tone": "lamp"
+        }
+      ]
+    }
+  ],
+  "moves": [
+    {
+      "joint": "bell",
+      "does": "swing",
+      "turn": [0, 0, 25]
+    }
+  ],
+  "lamps": [
+    {
+      "at": [0, 1.5, 0.2],
+      "r": 4
+    }
+  ],
+  "solid": {
+    "round": [
+      {
+        "x": 0,
+        "z": 0,
+        "r": 0.15
+      }
+    ]
+  }
+}

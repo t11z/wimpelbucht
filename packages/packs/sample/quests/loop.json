@@ -1,0 +1,50 @@
+{
+  "format": 0,
+  "id": "sample.loop",
+  "island": "sample.isle",
+  "steps": [
+    {
+      "id": "letter",
+      "talk": "letter"
+    },
+    {
+      "id": "bring",
+      "takes": {
+        "sample.rope": 3
+      },
+      "talk": "thanks",
+      "wait": "wait"
+    }
+  ],
+  "reward": {
+    "stars": 2
+  },
+  "leaves": "sample.loop",
+  "talks": {
+    "letter": {
+      "begin": {
+        "who": "gull"
+      }
+    },
+    "wait": {
+      "begin": {
+        "who": "gull"
+      }
+    },
+    "thanks": {
+      "begin": {
+        "who": "gull"
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "title": "Eine Schlaufe",
+      "lines": {
+        "letter.begin": "Gesucht: drei Seile. Geboten: ein Knoten, der bleibt.",
+        "wait.begin": "Drei Seile, bitte.",
+        "thanks.begin": "So. Der geht nie wieder auf."
+      }
+    }
+  }
+}

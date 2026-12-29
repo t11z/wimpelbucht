@@ -1,0 +1,108 @@
+{
+  "id": "sample.isle",
+  "place": {
+    "x": 640,
+    "z": -300
+  },
+  "plots": 0,
+  "earned": 1,
+  "full": {
+    "sample.rope": 2
+  },
+  "sources": [
+    {
+      "id": "sample.coil",
+      "gives": {
+        "sample.rope": 1
+      },
+      "spots": 2,
+      "every": 1
+    }
+  ],
+  "trades": [
+    {
+      "id": "stone",
+      "by": "gull",
+      "takes": {
+        "sample.rope": 2
+      },
+      "gives": {
+        "stone": 4
+      },
+      "perDay": 3,
+      "texts": {
+        "de": {
+          "text": "Zwei Seile gegen vier Steine. Die Steine lagen mir im Weg."
+        }
+      }
+    }
+  ],
+  "lists": [
+    {
+      "id": "first",
+      "orders": [
+        {
+          "id": "pole",
+          "good": "sample.rope",
+          "count": 4,
+          "stars": 2,
+          "texts": {
+            "de": {
+              "text": "Vier Seile, damit der Pfosten Gesellschaft hat."
+            }
+          }
+        },
+        {
+          "id": "floor",
+          "good": "plank",
+          "count": 6,
+          "stars": 2,
+          "texts": {
+            "de": {
+              "text": "Sechs Bretter, zum Sitzen und Schauen."
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "talks": {
+    "hello": {
+      "begin": {
+        "who": "gull"
+      }
+    },
+    "still": {
+      "begin": {
+        "who": "gull"
+      }
+    },
+    "lived": {
+      "begin": {
+        "who": "gull"
+      }
+    },
+    "hoisted": {
+      "begin": {
+        "who": "gull"
+      }
+    },
+    "again": {
+      "begin": {
+        "who": "gull"
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "name": "Probierinsel",
+      "lines": {
+        "hello.begin": "Hier ist nicht viel. Aber alles davon ist echt.",
+        "still.begin": "Noch immer nicht viel.",
+        "lived.begin": "Dein Wimpel darf an den Pfosten.",
+        "hoisted.begin": "Jetzt ist es schon mehr.",
+        "again.begin": "Du kennst ja alles."
+      }
+    }
+  }
+}

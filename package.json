@@ -12,12 +12,13 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build -w @wimpelbucht/rules",
-    "typecheck": "npm run typecheck -w @wimpelbucht/rules",
+    "build": "npm run build -w @wimpelbucht/rules && npm run build -w @wimpelbucht/packs",
+    "typecheck": "npm run build -w @wimpelbucht/rules && npm run typecheck --workspaces --if-present",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "test": "npm run test -w @wimpelbucht/rules",
-    "days": "node packages/rules/scripts/days.ts"
+    "test": "npm run build -w @wimpelbucht/rules && npm run test --workspaces --if-present",
+    "days": "node packages/rules/scripts/days.ts",
+    "check-pack": "node packages/packs/scripts/check.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

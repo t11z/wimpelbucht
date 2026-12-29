@@ -1,0 +1,14 @@
+{
+  "format": 0,
+  "id": "sample",
+  "version": 1,
+  "chart": {
+    "stars": 12
+  },
+  "texts": {
+    "de": {
+      "name": "Probierinsel",
+      "about": "Eine kleine Scholle mit einem Pfosten. An ihr sieht man, wie ein Pack gebaut ist."
+    }
+  }
+}

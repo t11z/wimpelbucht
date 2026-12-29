@@ -12,10 +12,11 @@ The look and most of the characters come from [Plauderkiste](https://github.com/
 
 - [The rules](docs/RULES.md): what the game does, and how the code is put together
 - [The content](docs/CONTENT.md): how goods, islands, quests and talks are written
+- [Content packs](docs/PACKS.md): how islands and stories that come later are put together, and what they look like
 
 ## Development
 
-Node.js 22.18 or newer. The repository is an npm workspace. `packages/rules` holds the rules of the game, which know no graphics, no clock and no network. `content` holds goods, islands, characters and stories as data.
+Node.js 22.18 or newer. The repository is an npm workspace. `packages/rules` holds the rules of the game, which know no graphics, no clock and no network. `content` holds goods, islands, characters and stories as data. `packages/packs` reads and checks content packs, which add to them.
 
 ```sh
 npm ci
@@ -24,6 +25,7 @@ npm run typecheck
 npm test
 npm run build
 npm run days   # lets a few simple players play and prints how long everything takes
+npm run check-pack packages/packs/sample   # says what is wrong with a content pack
 ```
 
 ## License

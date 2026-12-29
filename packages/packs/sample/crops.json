@@ -1,0 +1,18 @@
+[
+  {
+    "id": "sample.moss",
+    "only": ["sample.isle"],
+    "days": 2,
+    "gives": {
+      "sample.moss": 6
+    },
+    "fed": {
+      "sample.moss": 9
+    },
+    "texts": {
+      "de": {
+        "name": "Moos"
+      }
+    }
+  }
+]

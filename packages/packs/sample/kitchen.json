@@ -1,0 +1,21 @@
+{
+  "ingredients": [
+    {
+      "id": "sample.moss"
+    }
+  ],
+  "dishes": [
+    {
+      "id": "sample.mosssoup",
+      "of": ["sample.moss", "sample.moss", "any"],
+      "stars": 1,
+      "texts": {
+        "de": {
+          "name": "Moossuppe",
+          "hint": "Zweimal grün von der Probierinsel, und irgendwas dazu.",
+          "note": "Schmeckt nach Wald, der sich Mühe gibt."
+        }
+      }
+    }
+  ]
+}
