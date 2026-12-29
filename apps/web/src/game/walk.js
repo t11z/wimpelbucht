@@ -20,7 +20,7 @@ const VIEWS = { free: { pitch: 0.36, dist: 10.6 }, behind: { pitch: 0.29, dist: 
 const TURN = 2.5;
 const SWING = 2.8;
 const FAR = [5, 19];
-const STEEP = [0.12, 1.15];
+export const STEEP = [0.12, 1.15];
 const MOVES = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
 const ray = new THREE.Raycaster();
 

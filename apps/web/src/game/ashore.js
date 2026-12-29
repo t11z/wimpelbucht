@@ -7,23 +7,27 @@ import * as rules from '@wimpelbucht/rules/play';
 import * as THREE from 'three';
 import { wrap } from '../actors.js';
 import { pack, unpack } from '../house/share.js';
+import { Bag } from './bag.js';
 import { Can } from './can.js';
 import { doorOf, standing } from './dwelling.js';
 import { Folk } from './folk.js';
 import { roofed } from './goals.js';
 import { burning } from './hearth.js';
 import { Jobs } from './jobs.js';
-import { atDoor, atHome, atPerson, atPlot, atSeat } from './offers.js';
+import { atDoor, atHome, atPerson, atPlot, atSeat, hasTools } from './offers.js';
 import { onFoot } from './onfoot.js';
 import { boardPanel, housesPanel, plotPanel, readNotice, swapPanel } from './panels.js';
 import { Reaper } from './reaping.js';
 import { content, ME, store } from './store.js';
+import { Round } from './tending.js';
 import { local, outward } from './terrain.js';
 import { Walk } from './walk.js';
 import { because, count, text } from './words.js';
 import { AT_WORK, BED, rowAt } from './works.js';
 
 const EARTH = ['#A2703F', '#83562F'];
+/** How high the ridges of a field are. Metres. */
+const RIDGE = 0.16;
 const DUST = ['#F1E2C6', '#D8C3A0'];
 /** What flies when somebody moves in. */
 const PETALS = [
@@ -38,11 +42,12 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
   const { you } = game.actors;
   const walk = new Walk(game, { terrain, child: you });
   const folk = new Folk(game, isle);
-  const reaper = new Reaper(game, { isle, walk, ripe, gained: (outcome, at) => chapter.gained(outcome, at) });
-  const { basket } = reaper;
-  const can = new Can(game, { walk, all: dry, flurry: reaper.flurry });
-  can.other = basket;
-  basket.other = can;
+  const reaper = new Reaper(game, { isle, walk, gained: (outcome, at) => chapter.gained(outcome, at) });
+  const { basket, flurry } = reaper;
+  const can = new Can(game, { walk, flurry });
+  const bag = new Bag(game, { walk, flurry });
+  const needs = { can: dry, basket: ripe, bag: free };
+  const round = new Round(game, { walk, tools: { can, basket, bag }, all: (tool, what) => [...needs[tool](what)] });
   const jobs = new Jobs(game, { walk, flurry: reaper.flurry });
   let placed = false;
 
@@ -216,7 +221,7 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
     offer: () => (who ? atDoor(who, key) : atHome(key)),
   });
 
-  /** The rows of all fields that need something, by the rule that knows which. give(plot, row): does it. */
+  /** The rows of all fields that need something, by the rule that knows which, see tending.js. give(plot, row): does it. */
   function* rows(which, give) {
     for (const plot of isle.plots) {
       const { n, kind, lot } = plot;
@@ -224,14 +229,20 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
       if (kind !== 'field' || (owner && owner !== store.by)) continue;
       const [u, v] = local(lot, walk.at.x, walk.at.z);
       for (const row of which(content, use)) {
-        const [dx, dz] = outward(lot, 0, rowAt(row));
+        const at = onPlot(plot, 0, rowAt(row));
         yield {
           id: `row ${n} ${row}`,
-          x: lot.x + dx,
-          y: isle.site.height(lot.x, lot.z) + 0.24,
-          z: lot.z + dz,
-          wide: outward(lot, BED.wide / 2 - 0.2, 0),
+          patch: `field ${n}`,
+          ...at,
+          y: at.y + 0.24,
+          low: at.y + RIDGE,
+          tall: 0.9,
+          turn: lot.turn ?? 0,
+          wide: outward(lot, BED.wide / 2 - 0.1, 0),
+          deep: outward(lot, 0, BED.deep / BED.rows / 2),
           far: Math.hypot(Math.max(0, Math.abs(u) - BED.wide / 2), v - rowAt(row)),
+          // In the row, there where one comes past it.
+          spot: () => onPlot(plot, Math.min(1.7, Math.max(-1.7, u)), rowAt(row)),
           give: () => give(plot, row),
           last: () => !which(content, isle.state.plots[n].use).length,
         };
@@ -242,60 +253,74 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
   function* dry() {
     yield* own.dry?.() ?? [];
     yield* rows(rules.dryRows, ({ n }, row) => {
-      const { ok } = store.act({ do: 'water', plot: n, row });
+      const { ok } = chapter.attempt({ do: 'water', plot: n, row });
       if (ok) noise.water();
       return ok;
     });
   }
-  /** The same for all that is ripe. Flowers grow in the garden only. */
-  function* ripe(kind) {
-    yield* own.ripe?.(kind) ?? [];
-    if (kind === 'crop')
-      yield* rows(rules.ripeRows, (plot, row) => {
-        const outcome = store.act({ do: 'harvest', plot: plot.n, row });
-        if (outcome.ok) reaper.reap(plot, row, outcome);
-        return outcome.ok;
-      });
-  }
-  /** What a field needs now, if it needs anything: the rows, the deed, and what one takes along for it. */
-  function needs(n) {
-    const { use } = isle.state.plots[n] ?? {};
-    if (use?.kind !== 'field') return null;
-    const thirsty = rules.dryRows(content, use);
-    if (thirsty.length) return { rows: thirsty, deed: 'water', take: () => can.take() };
-    const standing = rules.ripeRows(content, use);
-    return standing.length ? { rows: standing, deed: 'harvest', take: () => basket.take('crop') } : null;
-  }
-  /** The way over a field, past all of these rows: in at the end that is nearer, and out at the other one. */
-  function across(n, rows) {
-    const { lot } = isle.plots[n];
-    const [u, v] = local(lot, walk.at.x, walk.at.z);
-    const ends = [rowAt(rows[0]), rowAt(rows.at(-1))];
-    if (Math.abs(v - ends[1]) < Math.abs(v - ends[0])) ends.reverse();
-    const on = Math.sign(ends[1] - ends[0]) || (v > ends[0] ? -1 : 1);
-    return [ends[0] - on * 0.6, ends[1] + on * 0.55].map((to) => {
-      const [dx, dz] = outward(lot, Math.min(1.5, Math.max(-1.5, u)), to);
-      return { x: lot.x + dx, z: lot.z + dz };
+  /** The same for all that is ripe. */
+  function* ripe() {
+    yield* own.ripe?.() ?? [];
+    yield* rows(rules.ripeRows, (plot, row) => {
+      const outcome = chapter.attempt({ do: 'harvest', plot: plot.n, row });
+      if (outcome.ok) reaper.reap(plot, row, outcome);
+      return outcome.ok;
     });
   }
-  /** With the can or the basket from one end to the other. The rows get what they need in passing. */
-  async function cross(n) {
-    const need = needs(n);
-    if (!need) return;
-    const action = { do: need.deed, plot: n, row: need.rows[0] };
+  /** Where there is room for something out of a bag: beds in the garden for one kind of seeds, and whole fields for a crop. */
+  function* free(what) {
+    yield* own.free?.(what) ?? [];
+    if (!content.crops[what]) return;
+    for (const plot of isle.plots) {
+      const { n, lot } = plot;
+      const { use } = isle.state.plots[n] ?? {};
+      if (use?.kind !== 'field' || use.crop || !store.can({ do: 'sow', plot: n, crop: what })) continue;
+      const at = onPlot(plot, 0, 0);
+      yield {
+        id: `field ${n}`,
+        patch: `field ${n}`,
+        ...at,
+        low: at.y + RIDGE,
+        tall: 0,
+        turn: lot.turn ?? 0,
+        wide: outward(lot, BED.wide / 2 - 0.05, 0),
+        deep: outward(lot, 0, BED.deep / 2 - 0.05),
+        far: Math.hypot(lot.x - walk.at.x, lot.z - walk.at.z),
+        work: (done) => sow(plot, what, done),
+      };
+    }
+  }
+  /** Seeds for a whole field are thrown by hand, in wide arcs. done(ok): they lie in the ground. */
+  function sow(plot, crop, done = () => {}) {
+    const action = { do: 'sow', plot: plot.n, crop };
     if (!store.can(action)) {
-      chapter.attempt(action);
+      done(chapter.attempt(action).ok);
       return;
     }
-    need.take();
-    for (const { x, z } of across(n, need.rows)) if (!(await walk.to(x, z, 0.12))) return;
+    const tone = { flax: ['#D9A95C', '#B07F38'], frostflower: ['#DDF3FF', '#9CCBEA'] }[crop];
+    chapter.work(action, ['sow', { ...onField(plot), tone, spots: () => allOver(plot, 20) }], ({ ok }) => {
+      if (ok) noise.sow();
+      done(ok);
+    });
   }
+  /** All rows that need this tool, for whoever does not draw it over them: from the one that is nearer to the other end. */
+  function whole(tool, n) {
+    const rows = [...needs[tool]()].filter(({ patch }) => patch === `field ${n}`);
+    if (rows.length > 1 && rows.at(-1).far < rows[0].far) rows.reverse();
+    for (const { id } of rows) round.add(tool, id);
+  }
+  /** The name of a field, if there is something for a tool to do. */
+  const fieldAt = (n) => {
+    const { owner, use } = isle.state.plots[n] ?? {};
+    return use?.kind === 'field' && (!owner || owner === store.by) && hasTools(atPlot(n)) ? `field ${n}` : null;
+  };
 
   const place = {
     walk,
     folk,
     isle,
     jobs,
+    round,
     outside: true,
     /** The doors one can walk against. */
     *doors() {
@@ -365,23 +390,43 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
     under(x, z) {
       const plot = isle.plotAt(x, z);
       if (!plot || plot.kind === 'home') return null;
-      const need = needs(plot.n);
       return {
         id: `plot ${plot.n}`,
+        patch: fieldAt(plot.n),
         x: plot.lot.x,
         z: plot.lot.z,
-        // One begins at the edge of a field that needs something, and not in the middle of it.
-        ...(need && { stop: 3.1, stand: () => across(plot.n, need.rows)[0] }),
         // While the harvest flies about, the field has nothing to say.
         offer: () => (reaper.busy ? {} : atPlot(plot.n)),
       };
+    },
+    /** The garden or the field somebody means who points there, as long as there is something for a tool to do, see strokes.js. */
+    patch(p) {
+      for (const { n, lot } of isle.plots) {
+        const [u, v] = local(lot, p.x, p.z);
+        if (Math.abs(u) > BED.wide / 2 + 0.2 || Math.abs(v) > BED.deep / 2 + 0.2) continue;
+        const patch = fieldAt(n);
+        return (
+          patch && {
+            id: patch,
+            patch,
+            x: lot.x,
+            z: lot.z,
+            r: 3.4,
+            stop: 3,
+            at: p,
+            area: { ...onPlot({ lot }, 0, 0), wide: BED.wide / 2, deep: BED.deep / 2, turn: lot.turn },
+            offer: () => atPlot(n),
+          }
+        );
+      }
+      return own.patch?.(p) ?? null;
     },
     /** Whoever points at a house wants to get to its door, and whoever points at plants means those. */
     hit(p) {
       for (const { n, lot } of isle.plots) {
         const [u, v] = local(lot, p.x, p.z);
         const inside = Math.abs(u) < BED.wide / 2 && Math.abs(v) < BED.deep / 2;
-        if (inside && p.y < isle.site.height(lot.x, lot.z) + 1.1 && needs(n))
+        if (inside && p.y < isle.site.height(lot.x, lot.z) + 1 && isle.state.plots[n].use?.crop && fieldAt(n))
           return { ...place.under(lot.x, lot.z), r: 3.4, top: 1.2, large: true };
       }
       for (const [who, home] of [...isle.doors, ...isle.friends, ...(isle.home ? [[ME, isle.home]] : [])]) {
@@ -406,9 +451,11 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
         const { x, z } = walk.led.at(1);
         walk.put(x, z);
       }
+      round.clear();
       jobs.clear();
       reaper.clear();
       can.gone();
+      bag.gone();
       own.leave?.();
     },
     refresh() {
@@ -416,9 +463,8 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
       folk.refresh();
       own.refresh?.();
     },
-    /** Is there a crop close by that waits to be picked, or more to water for whoever has begun? */
-    ripe: () => [...ripe('crop')].some(({ far }) => far < 3),
-    thirst: () => can.more,
+    /** Is there something close by that waits to be picked? */
+    ripe: () => [...ripe()].some(({ far }) => far < 3),
     /** Picks up whatever lies or grows wild within reach. Nobody has planted it, so nobody has to be asked. */
     pass() {
       for (const one of isle.near(walk.at.x, walk.at.z)) {
@@ -433,7 +479,9 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
     move(t, dt, { partner, here, busy }) {
       const nearest = folk.move(t, dt, you, partner);
       isle.move(t, dt, walk.at, game.stage.camera.position, game.wind);
+      round.move(dt);
       can.move(dt);
+      bag.move(dt);
       reaper.move(dt);
       own.move?.(t, dt, { here: busy ? null : here });
       return nearest;
@@ -506,17 +554,9 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
           down,
         );
       },
-      sow(n, crop) {
-        const plot = isle.plots[Number(n)];
-        const seeds = { flax: ['#D9A95C', '#B07F38'], frostflower: ['#DDF3FF', '#9CCBEA'] }[crop];
-        chapter.work(
-          { do: 'sow', plot: plot.n, crop },
-          ['sow', { ...onField(plot), tone: seeds, spots: () => allOver(plot, 20) }],
-          ({ ok }) => ok && noise.sow(),
-        );
-      },
-      water: (n) => cross(Number(n)),
-      harvest: (n) => cross(Number(n)),
+      sow: (n, crop) => sow(isle.plots[Number(n)], crop),
+      water: (n) => whole('can', n),
+      harvest: (n) => whole('basket', n),
       feed(n) {
         const plot = isle.plots[Number(n)];
         chapter.work(
@@ -627,6 +667,7 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
     isle,
     reaper,
     can,
+    round,
     jobs,
     /** Where a seed in the hand would go, and how it gets there. */
     bed: (seed) => own.bed?.(seed) ?? null,

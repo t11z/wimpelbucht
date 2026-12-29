@@ -1,5 +1,5 @@
 /* The first steps on land: how one walks, and whom one asks for the way. Whoever knows it already is not told. */
-import { store } from './store.js';
+import { content, store } from './store.js';
 
 const touch = () => matchMedia('(pointer: coarse)').matches;
 /** done: has it been understood? said: how it is put. */
@@ -25,15 +25,22 @@ const PICK = {
   id: 'pick',
   far: Infinity,
   soon: 0.4,
-  said: () =>
-    `Das ist reif. ${touch() ? 'Tipp' : 'Klick'} es an, dann nimmst du den Korb. Beim Weiterlaufen pflückst du alles Reife am Weg.`,
+  said: () => `Hier ist etwas reif. ${touch() ? 'Tipp' : 'Klick'} es an, dann liegt der Korb für dich bereit.`,
 };
-/** And this one until the watering can is out, and more than one plant is thirsty. */
-const CAN = {
-  id: 'can',
+/** And this one until the tools lie there for the first time. draws: which of them. */
+const DRAW = {
+  id: 'draw',
   far: Infinity,
-  soon: 0.2,
-  said: () => 'Beim Weiterlaufen gießt du jede durstige Pflanze am Weg, solange du die Kanne hältst.',
+  soon: 0,
+  draws: 'can',
+  said() {
+    return {
+      can: 'Zieh die Kanne über alles, was Durst hat.',
+      basket: 'Zieh den Korb über alles, was reif ist.',
+      bag: 'Zieh den Samen über freie Beete.',
+      field: 'Zieh den Samen über das Feld.',
+    }[this.draws];
+  },
 };
 /** This one comes last, also to those who have been here for a while. */
 const MAP = {
@@ -47,7 +54,7 @@ export class Lessons {
     this.game = game;
     this.quiet = 0;
   }
-  /** Learned by doing, by what: 'walk', 'point', 'note', 'pick', 'can' or 'map'. */
+  /** Learned by doing, by what: 'walk', 'point', 'note', 'pick', 'draw' or 'map'. */
   knows(id) {
     const { seen } = store.self;
     if (seen.lessons?.includes(id)) return;
@@ -60,17 +67,29 @@ export class Lessons {
     if (document.getElementById('hint').textContent === this.now.said()) this.game.hint();
     this.now = null;
   }
+  /** Whoever has clicked on something that is ripe need not be told to. tool: they have only touched it, and not drawn it. */
+  shows(tool = null) {
+    this.knows(PICK.id);
+    if (!tool) return;
+    DRAW.draws = tool;
+    this.game.hint(DRAW.said(), 5);
+  }
   /**
    * Only in the first days, and never in the middle of something. walked: how far one has come so far. ripe(): something
-   * close by waits to be picked. can(): the watering can is out, and close by there is more that is thirsty.
+   * close by waits to be picked. asks(): the signs of a garden or a field that somebody has asked about.
    */
-  move(dt, { walked, busy, ripe, can }) {
+  move(dt, { walked, busy, ripe, asks }) {
     const { game } = this;
     const learned = store.self.seen.lessons ?? [];
     const first = store.world.day < 3 ? LESSONS.find(({ id }) => !learned.includes(id)) : null;
+    const tools = learned.includes(DRAW.id) ? [] : (asks()?.buttons ?? []).filter(({ tool }) => tool);
+    if (tools.length && this.now !== DRAW) {
+      const [name, what] = (tools.find(({ main }) => main) ?? tools[0]).tool.split(':');
+      DRAW.draws = content.crops[what] ? 'field' : name;
+    }
     const lesson =
-      !learned.includes(CAN.id) && can()
-        ? CAN
+      tools.length > 0
+        ? DRAW
         : !learned.includes(PICK.id) && ripe()
           ? PICK
           : (first ?? (learned.includes(MAP.id) ? null : MAP));

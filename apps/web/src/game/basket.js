@@ -1,9 +1,10 @@
 /*
- * The basket on the left arm. How one goes round with it is in tending.js: whatever is ripe on the way comes along, but
- * only flowers if one has begun with a flower, and only fruit and crops if one has begun with those. It hangs straight
- * down from the hand however fast one runs, and whatever has fallen into it last looks out over the rim.
+ * The basket on the left arm. How one goes round with it is in tending.js: the right hand reaches out for whatever is marked,
+ * and pulls it up. It hangs straight down from the hand however fast one runs, and whatever has fallen into it last looks
+ * out over the rim.
  */
 import * as THREE from 'three';
+import { towards, wrap } from '../actors.js';
 import { ball, Kit, ring, sweep, turned } from '../kit.js';
 import { BERRY, CREAM, WOOD } from './goods.js';
 import { Tending } from './tending.js';
@@ -19,6 +20,8 @@ const WICKER = [
   ['#D9AE6E', '#B98A4C'],
   ['#C6975A', '#A3773E'],
 ];
+/** So long it takes to pick a plant, or a whole row, and that much of it until it comes loose. */
+const [GRAB, SWEEP, LOOSE] = [0.3, 0.42, 0.42];
 const back = (t) => 1 + 2.6 * (t - 1) ** 3 + 1.6 * (t - 1) ** 2;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
@@ -135,27 +138,42 @@ export class Basket extends Tending {
   /** What the button in the corner says and shows. */
   name = 'Korb';
   icon = 'basket';
+  /** What the others see of it. */
+  shows = 'gather';
+  /** What the right hand reaches for just now: { one, s, long, done }. */
+  grab = null;
   /** That was the last one that was ripe. */
   full = false;
+  side = 1;
 
-  /** all(kind): all that is ripe here, 'flower' or 'crop'. */
-  constructor(game, { walk, all }) {
-    super(game, { walk, all });
+  constructor(game, { walk }) {
+    super(game, { walk });
     this.wicker = new Wicker(game.scene);
   }
   get mouth() {
     return this.wicker.mouth;
   }
-  /** While one picks something by hand it hangs from the other arm. For anything else one needs both. */
+  /** One arm for the basket, and the other one to pick with. */
   get free() {
     const { you, game } = this;
-    const { job, on } = game.chapter?.jobs ?? {};
-    return super.free && you.over < 0.1 && you.waveFrom < 0 && (!on || job?.way === 'pick');
+    return super.free && !game.chapter?.jobs?.on && you.over < 0.1 && you.waveFrom < 0;
   }
-  take(kind) {
+  get busy() {
+    return Boolean(this.grab);
+  }
+  /** How fast one gets along meanwhile. */
+  get gait() {
+    return 0.6;
+  }
+  take() {
     if (!this.there) this.wicker.clear();
     if (!this.held) this.game.noise.basket();
-    super.take(kind);
+    super.take();
+  }
+  /** Picks this one. done(ok): it has come loose. */
+  serve(one, { done }) {
+    this.grab = { one, s: 0, long: one.wide ? SWEEP : GRAB, done };
+    this.side = -this.side;
   }
   add(geometry, material) {
     this.wicker.fill(geometry, material);
@@ -163,19 +181,52 @@ export class Basket extends Tending {
   /** at: something is on its way into it. */
   move(dt, at) {
     const { you } = this;
+    this.waits = at;
     // Whoever needs the hand for something else puts the basket down.
     if (this.held && !this.free) this.drop();
-    if (this.held) {
-      const all = [...this.all(this.kind)];
-      const some = this.passed(all).filter((one) => one.give());
-      if (some.length) this.game.lessons.knows('pick');
-      this.many += some.length;
-      this.full ||= some.some((one) => one.last());
-      this.stay(dt, all, at || some.length > 0);
-    }
+    if (this.grab) this.bend(dt);
     this.there = clamp(this.there + dt * (this.held ? 6 : -5));
     you.carry = this.held ? 1 : 0;
     this.wicker.hang(you, dt, this.there, this.held);
+  }
+  /** Down to it, and up with it. Along a row the arm swings from one side to the other. */
+  bend(dt) {
+    const { grab, you, walk, side } = this;
+    const { one, long } = grab;
+    grab.s += dt;
+    const k = clamp(grab.s / long);
+    const down = Math.sin(k * Math.PI) ** 0.8;
+    you.brisk = true;
+    if (one.wide) {
+      you.arms[1] = { x: -0.9 * down - 0.1, z: 0.15 + side * 1.1 * (k - 0.5), quick: 30 };
+      you.twist = side * 0.7 * Math.sin((k - 0.5) * Math.PI) * down;
+      you.lean = 0.55 * down;
+    } else {
+      const face = towards(you.at, one);
+      if (walk.speed < 0.5) walk.turnTo = face;
+      you.twist = clamp(wrap(face - you.turn), -0.8, 0.8) * down;
+      you.arms[1] = { x: -(0.1 + 0.8 * down), z: -0.12, quick: 30 };
+      you.lean = 0.85 * down;
+    }
+    if (k > LOOSE && grab.done) {
+      const { done } = grab;
+      grab.done = null;
+      const ok = one.give();
+      if (ok && one.last()) this.full = true;
+      done(ok);
+    }
+    if (k === 1 && this.grab) this.rest();
+  }
+  rest() {
+    if (!this.grab) return;
+    this.grab = null;
+    this.you.arms[1] = null;
+    Object.assign(this.you, { twist: 0, lean: 0, brisk: false });
+  }
+  drop() {
+    if (!super.drop()) return false;
+    this.rest();
+    return true;
   }
   gone() {
     this.drop();

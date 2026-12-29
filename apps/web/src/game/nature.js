@@ -11,18 +11,12 @@ import { ball, Kit, VEIL } from '../kit.js';
 import { fromShore, heightAt, ISLAND, PLACES } from '../land.js';
 import { MOORING } from '../voyage/harbour.js';
 import { mix, NEAR, smooth } from './doings.js';
-import { RING } from './greenery.js';
+import { inTree, RING, SHAPES } from './greenery.js';
 import { card } from './offers.js';
 import { content, store } from './store.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const TAU = Math.PI * 2;
-/** For each kind: where the leaves begin and end, how far they reach, and how thick the trunk is, all at size 1. */
-const SHAPES = {
-  fruit: { low: 1.7, high: 4.3, wide: 1.5, trunk: 0.34 },
-  birch: { low: 2.4, high: 4.8, wide: 1.05, trunk: 0.22 },
-  fir: { low: 0.7, high: 4.5, wide: 1.3, trunk: 0.5 },
-};
 /** What comes down, by season: which kind, in which colours, and how many. */
 const FALLS = {
   spring: {
@@ -88,17 +82,7 @@ export function nature(game, doings, chapterOf) {
 
   /* ---------------------------------------------------------------- trees and bushes */
 
-  /** The trunk and the thick of the leaves. */
-  function isTree({ x, z, s, kind }, p) {
-    const { low, high, wide, trunk } = SHAPES[kind];
-    const y = p.y - doings.floor(x, z);
-    if (y < 0 || y > high * s) return false;
-    const r =
-      y < low * s
-        ? trunk * s + 0.1
-        : wide * s * 0.8 * Math.sin(Math.PI * clamp((y / s - low) / (high - low), 0.08, 0.92)) ** 0.5;
-    return Math.hypot(p.x - x, p.z - z) < r;
-  }
+  const isTree = (tree, p) => inTree(tree, p, doings.floor(tree.x, tree.z));
   /** What stands between the camera and the child is faded, and one points through it. */
   const isVeiled = ({ x, z }) => {
     const { camera } = game.stage;

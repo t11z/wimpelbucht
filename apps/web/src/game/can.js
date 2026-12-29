@@ -1,6 +1,6 @@
 /*
- * The watering can, in the right hand. How one goes round with it is in tending.js: every plant gets its share, and a row
- * of a field gets it in one swing from one side to the other. The can never runs empty, and nobody has asked yet how it
+ * The watering can, in the right hand. How one goes round with it is in tending.js: every marked plant gets its share, and a
+ * row of a field gets it in one swing from one side to the other. The can never runs empty, and nobody has asked yet how it
  * does that.
  */
 import * as THREE from 'three';
@@ -15,12 +15,10 @@ const back = (t) => 1 + 2.6 * (t - 1) ** 3 + 1.6 * (t - 1) ** 2;
 /** Where the hand takes hold of it, and where the water comes out. Metres, seen from the middle of its bottom. */
 const GRIP = 0.262;
 const ROSE = V(0, 0.205, 0.292);
-/** How long a plant gets water if somebody has asked for it, if one only comes past, and how long the swing over a row takes. */
+/** How long a plant gets water if it is the last one, if more are waiting, and how long the swing over a row takes. */
 const [CARE, PASS, SWING] = [0.85, 0.3, 0.42];
 /** When the water has got there, as a part of that time. */
 const SOAKED = 0.42;
-/** So far beside a plant one stands to water it, and from so far away the water still gets there. */
-const [BESIDE, FAR] = [0.68, 1.52];
 const WATER = ['#D6F2FC', '#8FCDEE', 1];
 
 function shape(kit) {
@@ -119,17 +117,18 @@ export class Can extends Tending {
   /** What the button in the corner says and shows. */
   name = 'Kanne';
   icon = 'can';
-  /** Who gets water right now: { one, s, long, given, mine }. */
+  /** What the others see of it. */
+  get shows() {
+    return this.pour ? 'water' : undefined;
+  }
+  /** Who gets water right now: { one, s, long, done }. */
   pour = null;
-  /** What somebody has asked for, before all that one only comes past. */
-  asked = null;
   tilt = 0;
   way = 0;
   side = 1;
 
-  /** all(): all that is thirsty here. */
-  constructor(game, { walk, all, flurry }) {
-    super(game, { walk, all });
+  constructor(game, { walk, flurry }) {
+    super(game, { walk });
     this.flurry = flurry;
     this.root = new THREE.Group();
     this.root.rotation.order = 'YXZ';
@@ -140,6 +139,13 @@ export class Can extends Tending {
   get free() {
     const { you, walk, game } = this;
     return super.free && !walk.away && !game.chapter?.jobs?.on && you.held < 0.1 && you.aimed < 0.1 && you.over < 0.1;
+  }
+  get busy() {
+    return Boolean(this.pour);
+  }
+  /** How fast one gets along meanwhile. */
+  get gait() {
+    return this.pour?.one.wide ? 0.42 : 0.5;
   }
   take() {
     if (!this.made) {
@@ -152,47 +158,9 @@ export class Can extends Tending {
     }
     super.take();
   }
-  /** Waters this one, by its id. Resolves once it has drunk, or if nothing comes of it. */
-  async water(id) {
-    this.take();
-    this.asked?.done();
-    this.asked = null;
-    const one = [...this.all()].find((next) => next.id === id);
-    if (!one) return;
-    // Whoever stands in front of it hides it from whoever looks on, and takes a step to the side.
-    const { walk, game } = this;
-    if (Math.abs(wrap(towards(walk.at, one) - game.eye.now.yaw)) > 2.3) {
-      const { x, z } = this.spot(one);
-      if (!(await walk.to(x, z))) return;
-    }
-    await new Promise((done) => {
-      this.asked = { id, done };
-    });
-  }
-  get more() {
-    return !this.pour && super.more;
-  }
-  /** Where one stands to water it: to the right of it, as the camera sees it, because the can is in the nearer hand then. */
-  spot({ x, z }) {
-    const { yaw } = this.game.eye.now;
-    return { x: x + Math.cos(yaw) * BESIDE, z: z - Math.sin(yaw) * BESIDE };
-  }
-
-  /** Who is next. What one has asked for goes first, then whatever is close enough while one walks past. */
-  next(all) {
-    const { asked } = this;
-    const meant = asked && all.find(({ id }) => id === asked.id);
-    if (asked && !meant) {
-      asked.done();
-      this.asked = null;
-    }
-    if (meant && meant.far < FAR) return meant;
-    return this.passed(all)[0] ?? null;
-  }
-  begin(one) {
-    const { walk } = this;
-    const mine = this.asked?.id === one.id;
-    this.pour = { one, s: 0, long: one.wide ? SWING : mine && walk.speed < 0.5 ? CARE : PASS, given: false, mine };
+  /** Waters this one. more: others are waiting, so nobody stops for it. done(ok): it has drunk. */
+  serve(one, { more, done }) {
+    this.pour = { one, s: 0, long: one.wide ? SWING : more ? PASS : CARE, done };
     this.side = -this.side;
     if (one.wide) this.game.noise.toss();
   }
@@ -203,20 +171,9 @@ export class Can extends Tending {
   }
 
   move(dt) {
-    const { you, walk, game } = this;
+    const { you } = this;
     // Whoever needs the hand for something else puts the can down.
     if (this.held && !this.free) this.drop();
-    if (this.held) {
-      const all = [...this.all()];
-      if (!this.pour) {
-        const one = this.next(all);
-        if (one) this.begin(one);
-      }
-      this.stay(dt, all, Boolean(this.pour || this.asked));
-    }
-    // Whoever waters wants to see that, and no signs in front of it.
-    if (this.pour) game.chapter.hush?.();
-    walk.gait = this.pour ? (this.pour.one.wide ? 0.42 : 0.5) : 1;
     this.there = clamp(this.there + dt * (this.held ? 6 : -6));
     this.root.visible = this.there > 0;
     if (!this.there) return;
@@ -287,16 +244,12 @@ export class Can extends Tending {
         flurry.send('drop', from, to, { tone: WATER, seconds, size: one.wide ? 1.15 : 0.95, stays: 0.12 });
       }
     }
-    if (k > SOAKED && !pour.given) {
-      pour.given = true;
-      if (one.give(pour.mine)) this.many += 1;
-      if (!pour.mine && !one.wide) this.game.lessons.knows('can');
-      if (pour.mine) {
-        this.asked?.done();
-        this.asked = null;
-      }
+    if (k > SOAKED && pour.done) {
+      const { done } = pour;
+      pour.done = null;
+      done(one.give());
     }
-    if (k < 1) return;
+    if (k < 1 || !this.pour) return;
     this.pour = null;
     if (one.last?.()) {
       you.hop(1);
@@ -306,11 +259,8 @@ export class Can extends Tending {
   drop() {
     if (!super.drop()) return false;
     this.pour = null;
-    this.asked?.done();
-    this.asked = null;
     this.you.arms[1] = null;
     this.you.twist = 0;
-    this.walk.gait = 1;
     return true;
   }
   gone() {

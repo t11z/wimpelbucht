@@ -3,9 +3,10 @@
  * and what comes of it, and the ways there are. Everything asks the rules first. signs() writes it on the thing
  * itself, card() on the card at the lower edge, for a small game that goes on.
  *
- * A way is { act, label, say, icon, ware, main, off, asks, now }. say is the short word below its sign, ware a picture of
+ * A way is { act, label, say, icon, ware, main, off, asks, tool }. say is the short word below its sign, ware a picture of
  * goods instead of an icon, mark a few letters. asks: it costs something or ends the day, so nobody does it by accident.
- * now: nobody ever regrets it, so the first tap of a finger does it at once instead of showing what else there is.
+ * tool: 'can', 'basket' or 'bag:' and what is in it. One draws it over all that are to get something (strokes.js), and what
+ * act says is only for whoever does not draw it.
  * told: title and words are what the thing has just said, and not what there is to know about it.
  */
 import * as rules from '@wimpelbucht/rules/play';
@@ -42,14 +43,27 @@ export function wayOf({ swap = null, buttons = [] }) {
   const way = buttons.length === 1 ? buttons[0] : mains.length === 1 ? mains[0] : null;
   return way && !way.off && !way.asks && !swap ? way : null;
 }
+/** Is there a tool among the signs that one can draw over the plants? */
+export const hasTools = ({ buttons = [] }) => buttons.some(({ tool }) => tool);
 /**
- * Whatever has only one way needs no sign, because a click does it. There are signs where one has a choice, and where
- * one has to see the price first. ground: a click only means to walk there, so there even a single way is offered.
+ * Whatever has only one way needs no sign, because a click does it. There are signs where one has a choice, where one has
+ * to see the price first, and where a tool lies. ground: a click only means to walk there, so there even a single way is
+ * offered.
  */
 export const isChoice = (offer, ground = false) =>
-  offer.buttons?.length > 1 || (offer.buttons?.length === 1 && (ground || !wayOf(offer)));
-const round = ({ act, label, say = label, icon = null, ware: good = null, mark = '', main = false, off = false }) =>
-  `<button type="button" class="option${main ? ' is-main' : ''}" data-do="${act}"${off ? ' aria-disabled="true"' : ''} aria-label="${label}" title="${label}"><i>${mark || (good ? ware(good) : sign(icon ?? 'hand'))}</i><span>${say}</span></button>`;
+  offer.buttons?.length > 1 || (offer.buttons?.length === 1 && (ground || hasTools(offer) || !wayOf(offer)));
+const round = ({
+  act,
+  label,
+  say = label,
+  icon = null,
+  ware: good = null,
+  mark = '',
+  main = false,
+  off = false,
+  tool = null,
+}) =>
+  `<button type="button" class="option${main ? ' is-main' : ''}${tool ? ` is-tool is-${tool.split(':')[0]}` : ''}" data-do="${act}"${tool ? ` data-tool="${tool}"` : ''}${off ? ' aria-disabled="true"' : ''} aria-label="${label}"${tool ? '' : ` title="${label}"`}><i>${mark || (good ? ware(good) : sign(icon ?? 'hand'))}</i><span>${say}</span></button>`;
 /** One way is only a word. Several, or one that has its price, are round signs. */
 export function signs({ title = '', words = '', swap = null, buttons = [] }) {
   const said = title || words || swap;
@@ -57,7 +71,7 @@ export function signs({ title = '', words = '', swap = null, buttons = [] }) {
     ? `<span class="swap">${row(swap[0], { need: true, seek: true })}${swap[1] ? `<svg viewBox="0 0 24 16" aria-hidden="true"><path d="M2 8h18m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>${row(swap[1])}` : ''}</span>`
     : '';
   const [one] = buttons;
-  const single = buttons.length === 1 && wayOf({ swap, buttons });
+  const single = buttons.length === 1 && !one.tool && wayOf({ swap, buttons });
   const ways = single
     ? `<button type="button" class="word" data-do="${one.act}">${one.label}</button>`
     : buttons.length
@@ -134,14 +148,18 @@ const more = (n) => ({ act: `plot:${n}`, label: 'Mehr', icon: 'list', plain: tru
 function atField(n, use) {
   const crops = Object.values(content.crops).filter((crop) => rules.suits(crop.only, store.me.at));
   if (!use.crop) {
-    const buttons = crops.map((crop) => ({
-      act: `sow:${n}:${crop.id}`,
-      label: `${text(crop).name} säen`,
-      say: text(crop).name,
-      ware: Object.keys(crop.gives)[0],
-      main: true,
-      off: !store.can({ do: 'sow', plot: n, crop: crop.id }),
-    }));
+    const buttons = crops.map((crop) => {
+      const off = !store.can({ do: 'sow', plot: n, crop: crop.id });
+      return {
+        act: `sow:${n}:${crop.id}`,
+        label: `${text(crop).name} säen`,
+        say: text(crop).name,
+        ware: Object.keys(crop.gives)[0],
+        main: true,
+        off,
+        tool: off ? null : `bag:${crop.id}`,
+      };
+    });
     const [crop] = crops;
     return { ...(crop?.seed ? { swap: [{ [crop.seed]: 1 }] } : {}), buttons: [...buttons, more(n)] };
   }
@@ -150,7 +168,7 @@ function atField(n, use) {
     const label = use.reaped ? 'Weiter ernten' : `${count(...Object.entries(rules.harvestOf(use, crop))[0])} ernten`;
     return {
       title: `${text(crop).name} ist reif.`,
-      buttons: [{ act: `harvest:${n}`, label, icon: 'basket', main: true, now: true }, more(n)],
+      buttons: [{ act: `harvest:${n}`, label, say: 'Ernten', icon: 'basket', main: true, tool: 'basket' }, more(n)],
     };
   }
   const feed = { act: `feed:${n}`, label: 'Düngen', ware: 'meltwater' };
@@ -162,9 +180,10 @@ function atField(n, use) {
         {
           act: `water:${n}`,
           label: dry < rules.ROWS ? 'Weiter gießen' : 'Gießen',
-          icon: 'drop',
+          say: 'Gießen',
+          icon: 'can',
           main: true,
-          now: true,
+          tool: 'can',
         },
         ...offers,
         more(n),

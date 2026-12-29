@@ -102,6 +102,12 @@ export function noises(sound) {
     bubble: () =>
       sound.tone(260 + Math.random() * 240, { to: 520 + Math.random() * 300, seconds: 0.06, level: 0.035, type: tri }),
     lid: () => [1175, 1480].forEach((hz, n) => sound.bell(hz, n * 0.05, 0.03)),
+    /** One more plant is marked, and each of them sounds higher than the last one. */
+    mark(n) {
+      const step = Math.min(n, 14);
+      const hz = 523 * 2 ** ([0, 2, 4, 7, 9][step % 5] / 12 + Math.floor(step / 5));
+      sound.tone(hz, { seconds: 0.09, level: 0.045, type: tri });
+    },
     /** Wicker creaks a little when one takes it on one's arm. */
     basket: () =>
       [330, 410, 370].forEach((hz, n) =>

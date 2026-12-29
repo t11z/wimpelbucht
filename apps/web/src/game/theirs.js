@@ -14,12 +14,9 @@ function around(friend, walk) {
   const { game } = friend;
   const chapter = {
     walk,
-    can: {
-      get held() {
-        return friend.water > 0;
-      },
-      get there() {
-        return Number(this.held);
+    round: {
+      get tool() {
+        return friend.water > 0 ? friend : null;
       },
     },
     get jobs() {

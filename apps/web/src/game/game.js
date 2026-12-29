@@ -308,16 +308,19 @@ function undo() {
   store.save();
 }
 
-/** On a narrow screen the hint steps down below the note with the next idea, whichever of the two changes. */
+/** On a narrow screen the hint steps down below the note with the next idea and below the buttons, whatever changes. */
 const makeRoom = () => {
   const box = $('hint');
   box.style.top = '';
-  if (!$('note').offsetHeight || !box.closest('.is-ashore, .is-inside')) return;
-  // The note itself slides in. What it stands in stays where it is.
-  const note = $('note').parentElement.getBoundingClientRect();
+  if (!box.closest('.is-ashore, .is-inside')) return;
   const top = Number.parseFloat(getComputedStyle(box).top);
-  if ((innerWidth - box.offsetWidth) / 2 < note.right + 8 && top < note.bottom + 8)
-    box.style.top = `${Math.round(note.bottom + 10)}px`;
+  const [left, right] = [-1, 1].map((side) => (innerWidth + side * box.offsetWidth) / 2);
+  // The note itself slides in. What it stands in stays where it is.
+  const below = [$('note').offsetHeight ? $('note').parentElement : null, $('tools')]
+    .map((one) => one?.getBoundingClientRect())
+    .filter((one) => one && one.left < right + 8 && one.right > left - 8 && one.bottom + 8 > top)
+    .map(({ bottom }) => bottom);
+  if (below.length) box.style.top = `${Math.round(Math.max(...below) + 10)}px`;
 };
 const sizes = new ResizeObserver(makeRoom);
 for (const id of ['hint', 'note']) sizes.observe($(id));
@@ -360,13 +363,23 @@ game.bench = bench;
 for (const id of ['act', 'tools'])
   $(id).addEventListener('click', (e) => {
     const button = e.target.closest('[data-do]');
-    // A key of a piano has sounded already when the finger came down. A click without a finger comes from the keyboard.
-    if (button && !(button.matches('[data-now]') && e.detail)) act(...button.dataset.do.split(':'));
+    // A key of a piano has sounded already when the finger came down, and a tool has been taken. A click without a finger
+    // comes from the keyboard.
+    if (button && !(button.matches('[data-now], [data-tool]') && e.detail)) act(...button.dataset.do.split(':'));
   });
 $('act').addEventListener('pointerdown', (e) => {
-  const button = e.target.closest('[data-now]');
-  if (button) act(...button.dataset.do.split(':'));
+  const button = e.target.closest('[data-now], [data-tool]');
+  if (!button || e.button) return;
+  if (button.matches('[data-now]')) {
+    act(...button.dataset.do.split(':'));
+    return;
+  }
+  sound.unlock();
+  // The box keeps hold of the finger, wherever that goes. The sign itself may be gone by then.
+  if (chapter.strokes?.press(button, e)) $('act').setPointerCapture(e.pointerId);
 });
+$('act').addEventListener('pointermove', (e) => chapter.strokes?.draw(e));
+for (const end of ['pointerup', 'pointercancel']) $('act').addEventListener(end, (e) => chapter.strokes?.lift(e));
 $('undo').addEventListener('click', undo);
 $('redo').addEventListener('click', () => chapter.redo?.());
 /** What the settings say about the household. Whoever plays alone finds out there how to get to one. */
@@ -470,9 +483,11 @@ addEventListener('keydown', (e) => {
   }
   const inPage = e.target.tagName === 'BUTTON';
   if ((e.key === 'Enter' || e.key === ' ') && !inPage && !e.repeat) {
+    game.enter = true;
     if (onward() || chapter.enterKey?.()) e.preventDefault();
     return;
   }
+  if (letter === 'e') game.enter = true;
   if (!e.repeat && chapter.key?.(letter)) {
     e.preventDefault();
     return;
@@ -489,8 +504,14 @@ addEventListener('keydown', (e) => {
     e.preventDefault();
   }
 });
-addEventListener('keyup', (e) => keys.delete(ARROWS[e.key.toLowerCase()] ?? e.key));
-addEventListener('blur', () => keys.clear());
+addEventListener('keyup', (e) => {
+  if (['enter', ' ', 'e'].includes(e.key.toLowerCase())) game.enter = false;
+  keys.delete(ARROWS[e.key.toLowerCase()] ?? e.key);
+});
+addEventListener('blur', () => {
+  game.enter = false;
+  keys.clear();
+});
 
 /* ------------------------------------------------------------------ the clock */
 

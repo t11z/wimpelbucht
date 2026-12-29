@@ -2,7 +2,7 @@
  * What one holds in the hand: one of the goods, taken out of the store. It is there wherever one goes, and each thing can
  * do something, most of it for fun. What it does is in uses.js, and how one holds it in held.js. While both hands are
  * needed for something else it is put away for a moment, and comes back by itself. The button in the corner also puts away
- * the can or the basket, as long as one goes round with either of them.
+ * the can, the basket or the seeds, as long as one goes round with any of them.
  */
 import * as THREE from 'three';
 import { ease } from '../actors.js';
@@ -70,10 +70,9 @@ export class Hand {
   get flurry() {
     return this.doings.flurry;
   }
-  /** The can or the basket, while one has it along. */
+  /** The can, the basket or the seeds, while one goes round with them. */
   get tool() {
-    const { can, reaper } = this.game.chapter ?? {};
-    return [can, reaper?.basket].find((one) => one?.held) ?? null;
+    return this.game.chapter?.round?.tool ?? null;
   }
   /** On foot, and nothing else to do. */
   get isHere() {
@@ -93,7 +92,7 @@ export class Hand {
   }
   stow() {
     if (this.tool) {
-      this.tool.drop();
+      this.game.chapter.round.stop();
       this.game.noise.put();
       return;
     }
@@ -207,7 +206,7 @@ export class Hand {
   get free() {
     const { you, game } = this;
     const { chapter } = game;
-    const { walk, can, reaper, busy } = chapter;
+    const { walk, reaper, busy } = chapter;
     if (
       walk.away ||
       busy === 'talk' ||
@@ -229,8 +228,9 @@ export class Hand {
       you.rollFrom > you.t - 1.2
     )
       return false;
-    if (can?.there > 0 && can.held) return false;
-    // The basket hangs from the left arm.
+    // The basket hangs from the left arm, and everything else needs the right one too.
+    const { tool } = this;
+    if (tool && (tool !== reaper?.basket || tool.busy)) return false;
     return !(reaper?.basket.there > 0 && this.wants?.[0]);
   }
   move(dt) {
@@ -281,11 +281,8 @@ export class Hand {
   /** The arms are ours only as long as we hold something, and nobody else gets to keep them that way. */
   leave() {
     this.owns = false;
-    Object.assign(this.you, {
-      arms: [null, this.game.chapter?.can?.held ? this.you.arms[1] : null],
-      twist: 0,
-      rise: 0,
-    });
+    // Whoever has a tool by now has got their arms from that.
+    Object.assign(this.you, { arms: this.tool ? this.you.arms : [null, null], twist: 0, rise: 0 });
   }
   hold(dt) {
     const { you, model, mine } = this;

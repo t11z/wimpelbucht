@@ -514,7 +514,7 @@ export class Others {
       const { at, heading, speed } = chapter.helm;
       return { where: 'sea', x: at.x, y: 0, z: at.z, face: heading, pace: speed };
     }
-    const { walk, house, isle, jobs, can, reaper, busy } = chapter;
+    const { walk, house, isle, jobs, round, busy } = chapter;
     // Whoever builds, sews or looks after the boat stands where they stood.
     if (!walk) return last && { ...last, pace: 0, does: chapter === chapters.boat ? 'moor' : undefined };
     const through = Boolean(walk.passage) && !walk.passage.crossed;
@@ -533,17 +533,15 @@ export class Others {
                 : 'sit'
               : jobs?.job && jobs.job.s !== null
                 ? jobs.job.way
-                : can?.pour
-                  ? 'water'
-                  : reaper?.basket.held
-                    ? 'gather'
-                    : you.waveFrom >= 0
-                      ? 'wave'
-                      : you.leap
-                        ? 'leap'
-                        : you.t - you.rollFrom < ROLL
-                          ? 'roll'
-                          : undefined;
+                : round?.tool
+                  ? round.tool.shows
+                  : you.waveFrom >= 0
+                    ? 'wave'
+                    : you.leap
+                      ? 'leap'
+                      : you.t - you.rollFrom < ROLL
+                        ? 'roll'
+                        : undefined;
     return {
       where: Boolean(house) === through ? out : (home ?? out),
       x: you.at.x,

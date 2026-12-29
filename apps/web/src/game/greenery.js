@@ -3,6 +3,7 @@
  * the houses, a wood of firs on the hill, birches on the eastern shore, and an old lime tree on the green.
  */
 import * as THREE from 'three';
+import { clamp } from '../actors.js';
 import { dice, planted, treeShape } from '../bay.js';
 import { ball, grid, Kit, limb, OPEN, put, quality, slab, sweep, toon, turned, VEIL } from '../kit.js';
 import { fromShore, heightAt, ISLAND, isMeadow, PLACES, PLOTS, strand, toPaths, YARDS } from '../land.js';
@@ -20,6 +21,24 @@ const [LEAF, DEEP, SPOT] = [
   ['#4BAA6B', '#33855B'],
   ['#76CC8C', '#4FAE6E'],
 ];
+
+/** For each kind: where the leaves begin and end, how far they reach, and how thick the trunk is, all at size 1. */
+export const SHAPES = {
+  fruit: { low: 1.7, high: 4.3, wide: 1.5, trunk: 0.34 },
+  birch: { low: 2.4, high: 4.8, wide: 1.05, trunk: 0.22 },
+  fir: { low: 0.7, high: 4.5, wide: 1.3, trunk: 0.5 },
+};
+/** Is p in the trunk or in the thick of the leaves? floor: how high the ground is where the tree stands. more: or so close. */
+export function inTree({ x, z, s, kind }, p, floor, more = 0) {
+  const { low, high, wide, trunk } = SHAPES[kind];
+  const y = p.y - floor;
+  if (y < 0 || y > high * s + more) return false;
+  const r =
+    y < low * s
+      ? trunk * s + 0.1
+      : wide * s * 0.8 * Math.sin(Math.PI * clamp((y / s - low) / (high - low), 0.08, 0.92)) ** 0.5;
+  return Math.hypot(p.x - x, p.z - z) < r + more;
+}
 
 /* ---------------------------------------------------------------- where the trees stand: x, z, size */
 

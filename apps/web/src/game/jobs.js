@@ -37,7 +37,7 @@ function swing(p) {
 /* ------------------------------------------------------------------ the tools */
 
 /** Each of them is held at the origin, points upwards, and works towards +z. */
-const TOOLS = {
+export const TOOLS = {
   hoe: (kit) =>
     kit
       .add(limb([0, -0.24, 0], [0, 0.5, 0], 0.017, 0.019, 9), WOOD[0])

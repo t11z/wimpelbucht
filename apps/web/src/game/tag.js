@@ -62,9 +62,9 @@ export class Tag {
   get held() {
     return Boolean(this.one) && this.box.matches(':hover');
   }
-  /** Is this one of the ways the signs show? */
-  has(deed) {
-    return Boolean(this.offer?.buttons?.some(({ act }) => act === deed));
+  /** The way among the signs that does this, if there is one. */
+  way(deed) {
+    return this.offer?.buttons?.find(({ act }) => act === deed) ?? null;
   }
   /** Called once the camera stands where it will be drawn from. */
   hang() {

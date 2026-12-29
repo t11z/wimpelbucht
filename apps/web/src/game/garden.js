@@ -25,7 +25,7 @@ const { columns: COLUMNS, most: MOST } = content.garden;
 /** From one plant to the next, and from one row to the next. */
 const STEP = { x: 1.12, z: 1.42 };
 /** How wide, deep and high a row is. */
-const [WIDE, DEEP, HIGH] = [COLUMNS * STEP.x + 0.04, 0.94, 0.17];
+export const [WIDE, DEEP, HIGH] = [COLUMNS * STEP.x + 0.04, 0.94, 0.17];
 const rowIn = (garden, r) => garden.z + (r - (MOST - 1) / 2) * STEP.z;
 /** The middle of a bed, counted as the rules count them: along the rows, the first one nearest to the house. */
 export const placeIn = (garden, n) => ({
@@ -386,6 +386,18 @@ export class Garden {
   /** Water comes down on one of them. */
   splash(n) {
     if (this.plants[n]) this.plants[n].shaken = 1;
+  }
+  /** Somebody has marked it, and it says that it has understood. */
+  nod(n) {
+    if (this.plants[n]) this.plants[n].shaken = Math.max(this.plants[n].shaken ?? 0, 0.55);
+  }
+  /** How high a plant stands above its bed, 0 if nothing grows there. */
+  tall(n) {
+    const { one, size = 1 } = this.plants[n] ?? {};
+    const { geometry } = one ?? {};
+    if (!geometry) return 0;
+    if (!geometry.boundingBox) geometry.computeBoundingBox();
+    return Math.max(0, geometry.boundingBox.max.y * size);
   }
 
   /** here: the bed that is meant, if one is. child: who walks here. mine: they can take a plant along. */

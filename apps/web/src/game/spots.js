@@ -80,12 +80,22 @@ export function together(...parts) {
     *things() {
       for (const part of parts) if (part.things) yield* part.things();
     },
-    /** What is thirsty, for the can, and what is ripe, for the basket. */
+    patch(p) {
+      for (const part of parts) {
+        const patch = part.patch?.(p);
+        if (patch) return patch;
+      }
+      return null;
+    },
+    /** What is thirsty, for the can, what is ripe, for the basket, and where this seed could go, for the bag. */
     *dry() {
       for (const part of parts) if (part.dry) yield* part.dry();
     },
-    *ripe(kind) {
-      for (const part of parts) if (part.ripe) yield* part.ripe(kind);
+    *ripe() {
+      for (const part of parts) if (part.ripe) yield* part.ripe();
+    },
+    *free(seed) {
+      for (const part of parts) if (part.free) yield* part.free(seed);
     },
     guest: parts.find(({ guest }) => guest)?.guest,
     bed: parts.find(({ bed }) => bed)?.bed,

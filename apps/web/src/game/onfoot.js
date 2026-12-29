@@ -1,8 +1,9 @@
 /*
  * On foot, outside and inside alike. A click on a thing goes there and does the one thing there is, or the obvious
  * one. Only where there is a choice the thing shows it on itself as soon as one points at it or stands at it (tag.js).
- * A finger cannot point, so there the first tap only shows the ways, unless the obvious one is marked with now: then
- * nobody loses anything by it. What is flat is there to be walked on: whatever it offers appears when one stands on it.
+ * A finger cannot point, so there the first tap only shows the ways. What is flat is there to be walked on: whatever it
+ * offers appears when one stands on it. In a garden or on a field that needs something a click lays out the tools for it,
+ * there where one has clicked, and one draws them over the plants (strokes.js). Until then nobody walks anywhere.
  * A card on the bench says more, and people talk and take presents.
  * A door opens for whoever walks against it.
  * Where one is, and what there is, comes from a place:
@@ -19,6 +20,9 @@
  *               goes(deed): does this deed lead there by itself?
  *               stand(): where one has to stand for it, if any place within reach will not do
  *               idle: it is only for fun, so it steps back where there is something to do on the ground below
+ *               patch: the name of the garden or the field it is part of, if there is something for a tool to do in it
+ *   patch(p)    the garden or the field in which p lies as a thing of its own, if there is something for a tool to do in it
+ *   round       what is done there one after the other (tending.js)
  *   doors()     the doors one can walk against: { id: of the thing, sill, leads, wide }, see Walk.presses
  *   route(goal) what has to be done on the way there, as [{ x, z, near, deed: [verb, …], ends }]: stairs and doors.
  *               ends: this one leads into another chapter
@@ -35,9 +39,10 @@ import * as rules from '@wimpelbucht/rules/play';
 import { towards } from '../actors.js';
 import { Flights } from './flights.js';
 import { goal } from './goals.js';
-import { isChoice, wayOf } from './offers.js';
+import { hasTools, isChoice, wayOf } from './offers.js';
 import { dayPanel, giftPanel, storePanel } from './panels.js';
 import { content, store } from './store.js';
+import { Strokes } from './strokes.js';
 import { Tag } from './tag.js';
 import { tell } from './tales.js';
 import { whereIs } from './where.js';
@@ -54,8 +59,14 @@ export function onFoot(game, place) {
   let here = null;
   /** What one has tapped last. In a crowd it goes before what happens to be nearer. */
   let chosen = null;
+  /** The garden or the field one has clicked on last. Its tools hang there until one does something else. */
+  let asked = null;
+  /** Has one come here with the keys? Whoever clicks gets to see the tools only where they have clicked. */
+  let keyed = false;
   /** The signs on what one points at, or stands at. */
   const tag = new Tag(game, place);
+  const { round = null } = place;
+  const strokes = round ? new Strokes(game, { walk: place.walk, round, tag, done: () => answered() }) : null;
   /** What there was to show on each thing when it was last looked at. */
   const looked = new Map();
   /** Where the mouse is, and what it points at. next: what it points at by now, for so many seconds. */
@@ -163,8 +174,36 @@ export function onFoot(game, place) {
     looked.set(one.id, { offer, since: game.clock });
     return offer;
   }
-  /** The signs hang on what one points at, else on what one has tapped, else on what one stands at. */
+  /** Lays out the tools for a garden or a field, there where one has clicked. One stays where one is. */
+  function ask(patch, touch) {
+    errand += 1;
+    if (!round.on) place.walk.stop();
+    chosen = null;
+    asked = patch;
+    stale = true;
+    // They pop up again even if it is the same garden.
+    tag.hide();
+    tag.hush = 0;
+    strokes.open(patch, touch);
+    game.lessons.shows();
+  }
+  /** The tools have been used, or nobody wants them any more. */
+  function answered() {
+    if (!asked) return;
+    asked = null;
+    stale = true;
+    strokes.close();
+  }
+  /** One does something else now, so nobody has to do the rest of what is marked. */
+  function drops() {
+    answered();
+    strokes?.loosen();
+    round?.stop();
+  }
+  /** The signs hang on what one has asked about, on what one points at, else on what one has tapped, else on what one stands at. */
   function offer(dt) {
+    // Whoever draws has the tool in the hand, and the signs wait until that is over.
+    if (strokes?.now) return;
     const { walk } = place;
     const free = !busy && !place.carried && !walk.away && !place.jobs?.on;
     const all = free ? things() : [];
@@ -179,12 +218,14 @@ export function onFoot(game, place) {
     if (stale) looked.clear();
     stale = false;
     // Whatever has nothing to show leaves the signs to the next in line. People move on, and their signs with them.
-    const line = free ? [meant, chosen?.shows ? chosen : null, still > 0.12 ? here : null] : [];
+    if (asked && !(free && hasTools(asked.offer()))) answered();
+    const stands = still > 0.12 && (keyed || !here?.patch) ? here : null;
+    const line = free ? [asked, meant?.patch ? null : meant, chosen?.shows ? chosen : null, stands] : [];
     const one = line
       .map((next) => next && (all.find(({ id }) => id === next.id) ?? next))
       .find((next) => next && shown(next));
     const isMeant = Boolean(one) && one.id === meant?.id;
-    const isAsked = chosen?.shows && one?.id === chosen.id;
+    const isAsked = Boolean(one) && (one === asked || (chosen?.shows && one.id === chosen.id));
     if (!one || tag.quiet(one, isMeant || isAsked)) {
       tag.hide();
       return;
@@ -193,7 +234,7 @@ export function onFoot(game, place) {
     const now = shown(one);
     if (tag.one?.id !== one.id || tag.offer !== now)
       tag.show(one, now, {
-        at: isMeant ? mouse.at : null,
+        at: one === asked ? asked.at : isMeant ? mouse.at : null,
         brief: Math.hypot(one.x - walk.at.x, one.z - walk.at.z) > Math.max(one.r ?? 1.5, 3),
       });
     else tag.one = one;
@@ -204,6 +245,7 @@ export function onFoot(game, place) {
    */
   async function go(one, deed = null, { look: only = false, sure = false } = {}) {
     place.jobs?.finish();
+    drops();
     const mine = (errand += 1);
     const { walk } = place;
     const stop = one.stop ?? 1.5;
@@ -237,6 +279,7 @@ export function onFoot(game, place) {
   }
   /** Walks there. Where stairs and doors lie in between, one takes those. */
   async function travel(goal, stop) {
+    drops();
     const mine = (errand += 1);
     chosen = null;
     const { walk } = place;
@@ -287,6 +330,7 @@ export function onFoot(game, place) {
 
   function open(make) {
     place.jobs?.finish();
+    drops();
     panel = { make };
     busy = 'panel';
     place.walk.stop();
@@ -400,6 +444,7 @@ export function onFoot(game, place) {
   /** Something happens here, and nobody walks away in the middle of it. look holds the camera. */
   async function scene(look, happens) {
     place.jobs?.finish();
+    drops();
     shut();
     busy = 'talk';
     clear();
@@ -417,6 +462,7 @@ export function onFoot(game, place) {
    */
   async function play(look, happens) {
     place.jobs?.finish();
+    drops();
     shut();
     busy = 'play';
     clear();
@@ -541,6 +587,7 @@ export function onFoot(game, place) {
   /** The day ends in one's own bed, and the next one begins. wake: puts the child where it gets up. first: what happens before it gets dark. */
   async function sleep(wake, first = null) {
     place.jobs?.finish();
+    drops();
     shut();
     busy = 'night';
     place.walk.held = true;
@@ -629,6 +676,7 @@ export function onFoot(game, place) {
       travel({ x, z }, stop);
     },
     jobs: place.jobs ?? null,
+    strokes,
     shut,
     open,
     attempt,
@@ -660,6 +708,7 @@ export function onFoot(game, place) {
     /** Begins anew, after somebody has come here. */
     begin() {
       chosen = null;
+      asked = null;
       Object.assign(mouse, { on: false, one: null, next: null });
       busy = null;
       playing = null;
@@ -680,6 +729,8 @@ export function onFoot(game, place) {
       game.pointer.hide();
       clear();
       here = null;
+      asked = null;
+      strokes?.clear();
       place.leave?.();
       flights.clear();
       game.hand.clear();
@@ -714,10 +765,15 @@ export function onFoot(game, place) {
       place.jobs?.finish();
       const deed = [verb, ...rest].join(':');
       const { one } = tag;
+      const way = tag.way(deed);
+      // A tool finds its way by itself, and what is marked already comes first.
+      if (way?.tool) answered();
+      else drops();
       // A sign works from wherever one reads it.
       if (
         one &&
-        tag.has(deed) &&
+        way &&
+        !way.tool &&
         !one.goes?.(deed) &&
         Math.hypot(one.x - place.walk.at.x, one.z - place.walk.at.z) > (one.r ?? 1.5)
       ) {
@@ -741,6 +797,11 @@ export function onFoot(game, place) {
         chosen = null;
         errand += 1;
         place.jobs?.finish();
+        keyed = true;
+        answered();
+        strokes?.loosen();
+        // Whoever keeps the Enter key down goes on with what they are at.
+        if (!game.enter) round?.clear();
       }
       press(dt);
       if (busy !== 'night') place.pass?.();
@@ -753,7 +814,8 @@ export function onFoot(game, place) {
         }
         for (const fn of playing.moves) fn(t, dt);
       }
-      const nearest = place.move(t, dt, { busy, partner, here });
+      const meant = asked ?? (keyed || !here?.patch ? here : null);
+      const nearest = place.move(t, dt, { busy, partner, here: meant });
       const eyes = nearest && {
         x: nearest.actor.at.x,
         y: nearest.actor.at.y + nearest.actor.figure.height * 0.72,
@@ -764,26 +826,36 @@ export function onFoot(game, place) {
       game.hand.move(dt);
       place.jobs?.move(dt);
       flights.move(dt);
-      if (!game.directed) walk.look(dt);
+      if (!game.directed && !strokes?.holds) walk.look(dt);
       offer(dt);
+      strokes?.move(dt, t);
       if (place.isle)
-        game.lessons.move(dt, { walked: walk.steps, busy, ripe: () => place.ripe?.(), can: () => place.thirst?.() });
+        game.lessons.move(dt, {
+          walked: walk.steps,
+          busy: busy || round?.on || round?.tool || strokes?.now,
+          ripe: () => place.ripe?.(),
+          asks: () => asked?.offer(),
+        });
       document.body.classList.toggle('is-talking', busy === 'talk');
       if (panel && walk.speed > 1) shut();
     },
     drag(dx, dy) {
       mouse.on = false;
+      // A second finger does not turn the picture below the first one.
+      if (strokes?.now) return;
       if (busy === 'play') played('drag');
-      else if (busy !== 'talk') place.walk.drag(dx, dy);
+      else if (busy !== 'talk') (strokes?.holds ? strokes : place.walk).drag(dx, dy);
     },
-    zoom: (k) => place.walk.zoom(k),
+    zoom(k) {
+      if (!strokes?.now) (strokes?.holds ? strokes : place.walk).zoom(k);
+    },
     /** touch: it was a finger, which could not point at anything before. */
     tap(x, y, touch = false) {
       if (busy === 'play') {
         played('tap');
         return;
       }
-      if (busy === 'talk' || busy === 'night' || place.carried || place.walk.away) return;
+      if (busy === 'talk' || busy === 'night' || place.carried || place.walk.away || strokes?.now) return;
       place.jobs?.finish();
       if (panel) {
         shut();
@@ -791,12 +863,17 @@ export function onFoot(game, place) {
       }
       const hit = under(x, y);
       if (!hit) return;
+      keyed = false;
       const { thing } = hit;
+      const patch = !thing || thing.patch ? place.patch?.(thing ? hit.at : hit) : null;
+      if (patch) {
+        ask(patch, touch);
+        return;
+      }
       if (thing) {
         const { buttons = [] } = thing.offer?.() ?? {};
-        // A finger cannot point before it touches, so it gets to see a choice first. What costs nobody anything is done at once.
-        const asks = touch && buttons.length > 1 && !buttons.some(({ now }) => now);
-        go(thing, null, { look: asks && chosen?.id !== thing.id });
+        // A finger cannot point before it touches, so it gets to see a choice first.
+        go(thing, null, { look: touch && buttons.length > 1 && chosen?.id !== thing.id });
         return;
       }
       game.mark(hit);
@@ -810,7 +887,7 @@ export function onFoot(game, place) {
       }
       const main =
         document.querySelector('#act :is(.main-button, .is-main):not([aria-disabled])') ??
-        document.querySelector('#act button:not(.is-sought, .is-aside)');
+        document.querySelector('#act button:not(.is-sought, .is-aside, .is-tool)');
       main?.click();
       if (main || busy || !here) return Boolean(main);
       const way = wayOf(here.offer());
@@ -820,8 +897,9 @@ export function onFoot(game, place) {
       return true;
     },
     key(letter) {
-      if (letter === 'escape' && panel) {
-        shut();
+      if (letter === 'escape' && (panel || asked)) {
+        if (panel) shut();
+        else answered();
         return true;
       }
       if (letter === 'e') return chapter.enterKey();

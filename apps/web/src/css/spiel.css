@@ -125,8 +125,16 @@
   }
 }
 .is-telling .way,
+.is-tending .way,
 .is-away .way {
   display: none;
+}
+/* Whoever draws over the plants on a small page needs all of it. */
+@media (max-width: 720px), (max-height: 520px) {
+  .is-tending #note,
+  .is-tending #fold {
+    display: none;
+  }
 }
 #undo,
 #redo,
@@ -2067,6 +2075,86 @@ button.leaf.is-asked:not(.is-sheet) {
 }
 .option[aria-disabled="true"] > span {
   color: #6b7096;
+}
+/* A tool lies there to be taken, and wears the colour of the rings around all that wait for it. */
+.is-ashore .deed.is-there:has(.is-tool) {
+  max-width: min(480px, calc(100vw - 16px));
+}
+.option.is-tool {
+  --tone: #8ccb5e;
+  cursor: grab;
+  touch-action: none;
+}
+.option.is-can,
+.draws.is-can {
+  --tone: #5dbbe8;
+}
+.option.is-basket,
+.draws.is-basket {
+  --tone: #ffb62a;
+}
+.option.is-tool > i {
+  border: 4px solid var(--tone);
+}
+.option.is-tool:hover > i,
+.option.is-tool:focus-visible > i {
+  background: #fff;
+  color: inherit;
+}
+.is-there.is-drawn > * {
+  visibility: hidden;
+}
+.draws {
+  --tone: #8ccb5e;
+  position: absolute;
+  left: -31px;
+  top: -31px;
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  border: 5px solid var(--tone);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 5px 12px rgb(30 36 82 / 34%);
+}
+.draws[hidden] {
+  display: none;
+}
+.draws > i {
+  display: grid;
+  place-items: center;
+}
+.draws svg {
+  width: 36px;
+  height: 36px;
+}
+.draws .pic {
+  width: 46px;
+  height: auto;
+  background-color: transparent;
+  box-shadow: none;
+  border-radius: 0;
+}
+.draws > b {
+  position: absolute;
+  right: -10px;
+  bottom: -6px;
+  min-width: 26px;
+  padding: 3px 6px 4px;
+  border-radius: 13px;
+  background: var(--ink);
+  color: #fff;
+  font: 800 15px / 1 var(--display);
+  text-align: center;
+}
+.draws.is-hit > i {
+  animation: hit 0.24s ease-out;
+}
+@keyframes hit {
+  40% {
+    transform: rotate(-16deg) scale(1.24);
+  }
 }
 @media (pointer: coarse) {
   .word {

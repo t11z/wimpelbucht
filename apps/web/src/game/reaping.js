@@ -100,11 +100,11 @@ export class Reaper {
   /** When something was heard last, so that a whole field does not rattle. */
   heard = { up: 0, home: 0 };
 
-  /** ripe(kind): all that is ripe here. gained(outcome, at): shows what has come in, there where it has landed. */
-  constructor(game, { isle, walk, ripe, gained }) {
+  /** gained(outcome, at): shows what has come in, there where it has landed. */
+  constructor(game, { isle, walk, gained }) {
     Object.assign(this, { game, isle, walk, gained });
     this.flurry = new Flurry(game.scene);
-    this.basket = new Basket(game, { walk, all: ripe });
+    this.basket = new Basket(game, { walk });
   }
   get busy() {
     return this.air.length > 0;
