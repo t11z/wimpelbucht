@@ -9,11 +9,13 @@
     "node": ">=22.18"
   },
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "scripts": {
-    "build": "npm run build -w @wimpelbucht/rules",
-    "typecheck": "npm run typecheck -w @wimpelbucht/rules",
+    "build": "npm run build -w @wimpelbucht/rules && npm run build -w @wimpelbucht/web",
+    "dev:web": "npm run build -w @wimpelbucht/rules && npm run dev -w @wimpelbucht/web",
+    "typecheck": "npm run build -w @wimpelbucht/rules && npm run typecheck --workspaces --if-present",
     "lint": "biome check .",
     "format": "biome check --write .",
     "test": "npm run test -w @wimpelbucht/rules",

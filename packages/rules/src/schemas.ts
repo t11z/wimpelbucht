@@ -595,6 +595,11 @@ export const wareSchema = z.strictObject({
   rows: z.int().min(1).max(4).optional(),
   /** A piece for out of doors that nobody can put up without its drawing. */
   draws: id.optional(),
+  /** Something to put on or a part of the boat: its place and what it is, like "hat krone". */
+  piece: z
+    .string()
+    .regex(/^[a-z]+ [a-z]+$/, 'names no piece')
+    .optional(),
   texts: perLanguage(z.strictObject({ name })),
 });
 export type Ware = z.infer<typeof wareSchema>;

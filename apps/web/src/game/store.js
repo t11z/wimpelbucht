@@ -2,11 +2,13 @@
  * The world in this browser. Whatever happens to it goes through the rules: the page asks, the rules
  * answer, and what has changed comes back as news. A server can take the place of this module later.
  */
-import { content as shipped } from 'virtual:content';
 import * as rules from '@wimpelbucht/rules/play';
-import { PRICES, START } from '../voyage/boat.js';
-import { SHOP, washed } from '../voyage/choices.js';
+import { content } from '../content.js';
+import { START } from '../voyage/boat.js';
+import { washed } from '../voyage/choices.js';
 import { furnished, turned } from './probe.js';
+
+export { content };
 
 const KEY = 'wimpelbucht.ausschnitt';
 /** The bay to look around in is kept beside the own one. */
@@ -16,15 +18,7 @@ export const ME = 'me';
 
 /** Clothes and parts of the boat are wares like any other: "hat krone" is sold as "hat-krone". */
 export const wareOf = (piece) => piece.replace(' ', '-');
-const pieces = [
-  ...SHOP.map(([place, kind, name, price]) => [`${place} ${kind}`, name.replaceAll('\u00AD', ''), price]),
-  ...Object.entries(PRICES).map(([piece, price]) => [piece, piece, price]),
-];
-const wares = pieces.map(([piece, name, price]) => ({ id: wareOf(piece), price, texts: { de: { name } } }));
-export const content = {
-  ...shipped,
-  shop: { ...shipped.shop, ...Object.fromEntries(wares.map((ware) => [ware.id, ware])) },
-};
+const pieces = Object.values(content.shop).flatMap(({ piece }) => (piece ? [piece] : []));
 
 /** What belongs to the player but not to the rules: how one looks, what one is called, and the boat. */
 const nobody = () => ({
@@ -201,7 +195,7 @@ export const store = {
   owns: (piece) => world.players[ME].owned.includes(wareOf(piece)),
   /** All clothes and parts of the boat that have been bought. */
   get pieces() {
-    return pieces.map(([piece]) => piece).filter((piece) => this.owns(piece));
+    return pieces.filter((piece) => this.owns(piece));
   },
 
   /** How much of a crossing has gone by, 0 to 1. The rules count its hours when the boat lands. */

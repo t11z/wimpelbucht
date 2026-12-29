@@ -163,14 +163,12 @@ const krebse = {
           secs: 6,
           play: (t) => {
             // Everybody wants to see something, and somebody stands in front of everybody.
-            crabs
-              .slice(0, 4)
-              .forEach((one, n) =>
-                Object.assign(one, {
-                  y: n ? 0.045 * Math.abs(arc(t, 1 + n * 0.7, 1.5 + n * 0.7)) : 0,
-                  wild: n ? arc(t, 0.9 + n * 0.7, 1.7 + n * 0.7) : 0,
-                }),
-              );
+            crabs.slice(0, 4).forEach((one, n) =>
+              Object.assign(one, {
+                y: n ? 0.045 * Math.abs(arc(t, 1 + n * 0.7, 1.5 + n * 0.7)) : 0,
+                wild: n ? arc(t, 0.9 + n * 0.7, 1.7 + n * 0.7) : 0,
+              }),
+            );
           },
         },
         {
@@ -227,15 +225,13 @@ const krebse = {
           say: 'Alle eine Nummer größer. Ein Haus bleibt übrig.',
           secs: 5.6,
           play: (t) =>
-            crabs
-              .slice(0, 4)
-              .forEach((one, n) =>
-                Object.assign(one, {
-                  face: -0.25 - n * 0.05,
-                  y: 0.05 * arc(t, 0.8 + n * 0.35, 1.2 + n * 0.35),
-                  wild: arc(t, 0.6 + n * 0.35, 1.6 + n * 0.35),
-                }),
-              ),
+            crabs.slice(0, 4).forEach((one, n) =>
+              Object.assign(one, {
+                face: -0.25 - n * 0.05,
+                y: 0.05 * arc(t, 0.8 + n * 0.35, 1.2 + n * 0.35),
+                wild: arc(t, 0.6 + n * 0.35, 1.6 + n * 0.35),
+              }),
+            ),
         },
         {
           say: 'Nicht lange.',

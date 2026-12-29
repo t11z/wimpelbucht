@@ -4,6 +4,7 @@
  * child looks like is free, and so are plain clothes, glasses and hearing aids. Dressing up costs
  * stars, at a price that stands on the card.
  */
+import { content } from '../content.js';
 import { child, EYES, HAIRS, SKINS } from '../recipes.js';
 
 /* Pieces of the picture an option is shown in: [x0, y0, x1, y1] in units of the drawings. */
@@ -242,32 +243,37 @@ export const GROUPS = {
   },
 };
 
-/** What hangs in the shop: place, piece, name, price in stars. */
-export const SHOP = [
-  ['mask', 'hase', 'Hasen\u00ADohren', 3],
-  ['mask', 'spitz', 'Fuchs\u00ADohren', 3],
-  ['mask', 'fuehler', 'Fühler', 2],
-  ['mask', 'kiemen', 'Kiemen', 4],
-  ['mask', 'einhorn', 'Einhorn', 5],
-  ['mask', 'geweih', 'Geweih', 4],
-  ['hat', 'papier', 'Papierhut', 1],
-  ['hat', 'topf', 'Kochtopf', 2],
-  ['hat', 'krone', 'Krone', 5],
-  ['eyewear', 'klappe', 'Augen\u00ADklappe', 1],
-  ['eyewear', 'taucher', 'Taucher\u00ADbrille', 2],
-  ['eyewear', 'stern', 'Stern\u00ADbrille', 3],
-  ['back', 'falter', 'Falter\u00ADflügel', 5],
-  ['back', 'federn', 'Schwingen', 5],
-  ['back', 'drache', 'Drachen\u00ADflügel', 5],
-  ['back', 'panzer', 'Panzer', 4],
-  ['neck', 'umhang', 'Umhang', 3],
-  ['tail', 'busch', 'Fuchs\u00ADschwanz', 3],
-  ['tail', 'stummel', 'Puschel', 2],
-  ['tail', 'drache', 'Drachen\u00ADschwanz', 4],
-  ['tail', 'flosse', 'Flosse', 4],
-  ['bottom', 'tutu', 'Tutu', 3],
-  ['shoes', 'hasen', 'Hasen\u00ADpantoffeln', 3],
+/** What hangs in the shop, in the order of the pictures. Its name and its price say the content. */
+const HUNG = [
+  ['mask', 'hase'],
+  ['mask', 'spitz'],
+  ['mask', 'fuehler'],
+  ['mask', 'kiemen'],
+  ['mask', 'einhorn'],
+  ['mask', 'geweih'],
+  ['hat', 'papier'],
+  ['hat', 'topf'],
+  ['hat', 'krone'],
+  ['eyewear', 'klappe'],
+  ['eyewear', 'taucher'],
+  ['eyewear', 'stern'],
+  ['back', 'falter'],
+  ['back', 'federn'],
+  ['back', 'drache'],
+  ['back', 'panzer'],
+  ['neck', 'umhang'],
+  ['tail', 'busch'],
+  ['tail', 'stummel'],
+  ['tail', 'drache'],
+  ['tail', 'flosse'],
+  ['bottom', 'tutu'],
+  ['shoes', 'hasen'],
 ];
+/** Place, piece, name, price in stars. */
+export const SHOP = HUNG.map(([place, kind]) => {
+  const { price, texts } = content.shop[`${place}-${kind}`];
+  return [place, kind, texts.de.name, price];
+});
 const SHOWN = {
   mask: { box: [-190, 214, 190, 594], view: 'head' },
   hat: { box: [-150, 226, 150, 526], view: 'head' },

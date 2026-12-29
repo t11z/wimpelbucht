@@ -3,8 +3,10 @@
  * all of it. What it looks like never changes how fast it is.
  * Metres. The bow points to +z, y = 0 is the surface of the water.
  */
+
 import * as THREE from 'three';
 import { dice, picture, sheet, write } from '../bay.js';
+import { content } from '../content.js';
 import { clothMaterial, deep, dyeWith, Pieces } from '../dye.js';
 import { ball, grid, Kit, limb, plate, ring, slab, sweep, through, toon, turned } from '../kit.js';
 
@@ -759,16 +761,11 @@ export const BOWS = {
 };
 
 /** What costs stars on the market. Everything else comes with the crate. */
-export const PRICES = {
-  'hull wanne': 3,
-  'hull schuh': 4,
-  'hull schirm': 5,
-  'sail hemd': 2,
-  'sail blatt': 2,
-  'bow stern': 1,
-  'bow ente': 2,
-  'bow moewe': 2,
-};
+export const PRICES = Object.fromEntries(
+  Object.values(content.shop).flatMap(({ piece = '', price }) =>
+    /^(hull|sail|bow) /.test(piece) ? [[piece, price]] : [],
+  ),
+);
 /** The order of the pictures on img/boot.webp. */
 export const PICTURES = [
   ['hull', HULLS],
