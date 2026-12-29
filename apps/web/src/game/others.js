@@ -12,7 +12,7 @@ import { SITES } from '../voyage/chart.js';
 import { dressed } from '../voyage/choices.js';
 import { pennantOf } from '../voyage/emblems.js';
 import { MOORING } from '../voyage/harbour.js';
-import { recipeOf } from './about.js';
+import { recipeOf, voiceOf } from './about.js';
 import { canMade } from './can.js';
 import { Flurry } from './flurry.js';
 import { held, holdAt, WAYS } from './held.js';
@@ -28,22 +28,24 @@ const LEAP = 12;
 const [SEEN, SAILS] = [90, 190];
 /** So near one reads a name, and for so many seconds. */
 const [NAMED, READS] = [13, 4.5];
+/** Closer than this somebody stands inside somebody else, and so far apart they are after a step. Metres. */
+const [INSIDE, APART] = [0.5, 0.85];
 /** Whoever is waved at waves back, but not for ever. Seconds. */
 const [WAVES, AGAIN] = [1.7, 5];
 /**
- * Where the boats of the others lie while they are ashore: next to each other on the far side of the jetty, and beside
- * the own one at a quay. Seen from the own berth: so far across, and so far along.
+ * Where the boats of the others lie while they are ashore: next to each other behind the cutter, and beside the own one
+ * at a quay. Seen from the own berth: so far across, and so far along.
  */
 const BESIDE = {
   bay: [
-    [-5.3, 0],
-    [-7.95, 0.25],
-    [-10.6, -0.2],
+    [-8.3, 0],
+    [-11, 0.3],
+    [-13.7, -0.2],
   ],
   norway: [
-    [2.75, 0.2],
-    [5.5, -0.15],
-    [8.25, 0.1],
+    [-2.9, 0.2],
+    [-5.7, -0.15],
+    [-8.5, 0.1],
   ],
 };
 const back = (t) => 1 + 2.6 * (t - 1) ** 3 + 1.6 * (t - 1) ** 2;
@@ -67,8 +69,9 @@ class Friend {
   there = 0;
   /** For how many seconds one has been near them. */
   met = 0;
-  /** What they were doing in the last picture. */
+  /** What they were doing in the last picture, and how fast they were. */
   did = null;
+  speed = 0;
   water = 0;
 
   constructor(others, id) {
@@ -120,7 +123,7 @@ class Friend {
           return nameOf(id);
         },
         get voice() {
-          return friend.about.voice;
+          return voiceOf(friend.about);
         },
         actor,
         head: () => ({ x: actor.at.x, y: actor.at.y + avatar.height, z: actor.at.z }),
@@ -190,7 +193,7 @@ class Friend {
     const nods = this.player && !this.player.present;
     actor.doze += ((nods ? 1 : 0) - actor.doze) * Math.min(1, dt * 3);
     if (does !== this.did) this.begins(does);
-    this.did = does;
+    Object.assign(this, { did: does, speed });
     this.jobs.move(dt);
     this.grasp(dt, does);
     const near = Math.hypot(actor.at.x - you.at.x, actor.at.z - you.at.z);
@@ -333,6 +336,8 @@ export class Others {
   /** What was said last of oneself, and when. */
   #told = { at: 0, last: null };
   #waved = -99;
+  /** For how many seconds one has been standing about. */
+  #idle = 0;
 
   constructor(game, { link, chapters }) {
     Object.assign(this, { game, link, chapters });
@@ -554,12 +559,39 @@ export class Others {
     this.#wave();
   }
 
+  /** Nobody stays standing inside somebody else, as after the same door: whoever has nothing to do takes a step aside. */
+  #room(dt) {
+    const { chapter, keys } = this.game;
+    const { walk, busy, jobs } = chapter;
+    const idle =
+      walk && !busy && !walk.away && !walk.chair && !walk.goal && !jobs?.on && !keys.size && walk.speed < 0.1;
+    this.#idle = idle ? this.#idle + dt : Math.min(0, this.#idle);
+    if (this.#idle < 0.4) return;
+    const { at, terrain } = walk;
+    for (const { id, actor, speed } of this.all.values()) {
+      if (!actor?.figure.root.visible || speed > 0.3 || Math.abs(actor.at.y - at.y) > 0.6) continue;
+      const far = Math.hypot(at.x - actor.at.x, at.z - actor.at.z);
+      if (far > INSIDE) continue;
+      const away = far > 0.05 ? towards(actor.at, at) : ME < id ? 0 : Math.PI;
+      const spot = [0, 0.9, -0.9, 1.8, -1.8]
+        .map((off) => ({
+          x: actor.at.x + Math.sin(away + off) * APART,
+          z: actor.at.z + Math.cos(away + off) * APART,
+        }))
+        .find(({ x, z }) => terrain.free(x, z));
+      if (spot) walk.to(spot.x, spot.z, 0.08);
+      this.#idle = -1.5;
+      return;
+    }
+  }
+
   move(t, dt) {
     const now = performance.now() - LATE;
     const { id = '' } = this.game.chapter.aimed ?? {};
     this.meant = id.startsWith('friend ') ? id.slice(7) : null;
     for (const friend of this.all.values()) friend.move(t, dt, now);
     this.flurry.move(dt, this.game.wind);
+    this.#room(dt);
     this.tell();
   }
 }

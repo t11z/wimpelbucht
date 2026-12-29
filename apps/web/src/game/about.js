@@ -1,5 +1,5 @@
 /* What the others in the household see of a player, short enough to be sent around whenever it changes. */
-import { washed } from '../voyage/choices.js';
+import { TIMBRES, washed } from '../voyage/choices.js';
 import { codeOf, readCode } from '../voyage/pattern.js';
 
 const LONGEST = 12;
@@ -22,13 +22,19 @@ export const aboutOf = ({ name, recipe, flag, boat }) => ({
   boat: some(boat, ['hull', 'a', 'b', 'sail', 'c', 'd', 'print', 'bow']),
 });
 
+/** Their voice. One that this page does not know yet sounds bright. */
+export const voiceOf = ({ voice }) => ({
+  ...voice,
+  timbre: TIMBRES.some(([id]) => id === voice.timbre) ? voice.timbre : 'bright',
+});
+
 /** The recipe of somebody who was described that way. Whatever cannot be read looks like somebody new. */
-export function recipeOf({ look, voice }) {
+export function recipeOf(about) {
   let recipe = null;
   try {
-    ({ recipe } = readCode(look) ?? {});
+    ({ recipe } = readCode(about.look) ?? {});
   } catch {
     // It comes from a later version of the page.
   }
-  return { ...washed(), ...recipe, voice };
+  return { ...washed(), ...recipe, voice: voiceOf(about) };
 }

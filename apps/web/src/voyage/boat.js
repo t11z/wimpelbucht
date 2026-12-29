@@ -786,6 +786,15 @@ export const START = {
   bow: 'keine',
 };
 
+/** Whatever somebody with a later version of the page has on their boat looks like the first one here. */
+const known = (all, part, recipe) => (Object.hasOwn(all, recipe[part]) ? recipe[part] : START[part]);
+const fitting = (recipe) => ({
+  ...recipe,
+  hull: known(HULLS, 'hull', recipe),
+  sail: known(SAILS, 'sail', recipe),
+  bow: known(BOWS, 'bow', recipe),
+});
+
 export class Boat {
   constructor() {
     this.group = new THREE.Group();
@@ -813,7 +822,8 @@ export class Boat {
     this.parts[name] = make().filter(Boolean);
     for (const mesh of this.parts[name]) parent.add(mesh);
   }
-  set(recipe) {
+  set(wanted) {
+    const recipe = fitting(wanted);
     this.recipe = recipe;
     this.swap('hull', recipe.hull, this.hull, () => {
       const [kit, dyed, extras] = [new Kit(), new Pieces(), []];

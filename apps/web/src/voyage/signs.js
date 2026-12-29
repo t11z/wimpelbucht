@@ -40,7 +40,7 @@ export const EMBLEMS = {
 };
 
 /** The layers of a sign. Whoever has one that this page does not know yet gets a star for the time being. */
-export const layersOf = (id) => (EMBLEMS[id] ?? EMBLEMS.stern)[1];
+export const layersOf = (id) => (Object.hasOwn(EMBLEMS, id) ? EMBLEMS[id] : EMBLEMS.stern)[1];
 
 /** A sign as a picture for a button. */
 export function emblem(id, on, own = 'none') {
