@@ -13,7 +13,7 @@ import { give, greet, show } from './people.ts';
 import * as sea from './sea.ts';
 import type { Stock } from './stock.ts';
 import { type News, type Reason, Refused, type Turn } from './turn.ts';
-import { newPlayer, type World } from './world.ts';
+import { freeLot, newPlayer, type World } from './world.ts';
 
 const DEEDS: { [D in Deed]: (turn: Turn, action: ActionOf<D>) => void } = {
   come,
@@ -78,7 +78,11 @@ export type Outcome =
  */
 export function apply(content: Catalogue, before: World, by: string, action: Action): Outcome {
   const world = structuredClone(before);
-  if (action.do === 'come') world.players[by] ??= newPlayer(content);
+  if (action.do === 'come' && !world.players[by]) {
+    const lot = freeLot(content, world);
+    if (lot === null) return { ok: false, reason: 'full' };
+    world.players[by] = newPlayer(content, lot);
+  }
   const player = world.players[by];
   if (!player) return { ok: false, reason: 'unknown' };
   const turn: Turn = { content, world, by, player, news: [] };

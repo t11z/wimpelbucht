@@ -63,6 +63,7 @@ export {
   wishesOn,
 } from './outdoors.ts';
 export { homeTalk, SHELF, type Whereabouts, whereabouts } from './people.ts';
+export { renew } from './renew.ts';
 export * from './schemas.ts';
 export { seaTalk } from './sea.ts';
 export * from './stock.ts';

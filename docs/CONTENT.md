@@ -51,7 +51,7 @@ An island where something can be put up out of doors has a `map`. Every letter i
 | `^` | somebody's lot: a meadow until there is a house on it |
 | `#` | nothing: water, a slope, a plot, a garden, a house |
 
-`lots` names the middle of every lot. `doors` says where the residents come out, because what they wish for has to stand near it.
+`lots` names the middle of every lot, up to four of them, in the order in which they are given to the players. `garden` is the bed that comes with each lot: how far its middle lies from the middle of the lot, and how wide and deep it is. The ground of a garden is drawn as a meadow, because as long as nobody lives there it is one. `doors` says where the residents come out, because what they wish for has to stand near it.
 
 ## Dishes
 

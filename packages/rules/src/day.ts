@@ -6,13 +6,17 @@ import { clearUp } from './feasts.ts';
 import { growAll } from './garden.ts';
 import { isWorkedOff, listAt } from './jetty.ts';
 import { isThere, yieldOf } from './land.ts';
-import { fade } from './outdoors.ts';
+import { fade, makeWay } from './outdoors.ts';
 import { plus, type Stock } from './stock.ts';
 import { demand, type Turn } from './turn.ts';
 import type { Field, Island } from './world.ts';
 
-export function come({ player }: Turn): void {
+/** Whoever comes for the first time finds their lot empty: what the others have put up there is in the store. */
+export function come(turn: Turn): void {
+  const { content, player, world } = turn;
   player.present = true;
+  const home = world.islands[content.start.home];
+  if (home && player.at === content.start.home) makeWay(turn, content.start.home, home);
 }
 
 export function leave(turn: Turn): void {

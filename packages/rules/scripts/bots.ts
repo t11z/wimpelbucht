@@ -8,6 +8,7 @@ import {
   apply,
   bedsOf,
   bill,
+  blooms,
   type Catalogue,
   change,
   countsFor,
@@ -311,6 +312,10 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
   }
   const plot = Math.floor(roll() * (island.plots.length + 1));
   const bed = () => Math.floor(roll() * (bedsOf(content, me) + 1));
+  // A flower of the one colour that can be changed is rare. Whoever has one in bloom finds it.
+  const ripe = Object.entries(me.garden.beds).find(
+    ([, one]) => one.colour === content.garden.tint.of && blooms(content, one),
+  );
   const some = (stock: Stock): Stock => {
     const goods = Object.entries(stock);
     if (!goods.length) return {};
@@ -402,7 +407,7 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     () => ({ do: 'pluck', bed: bed() }),
     () => ({ do: 'pluck', bed: bed() }),
     () => (roll() < 0.2 ? { do: 'uproot', bed: bed() } : { do: 'shift', bed: bed(), to: bed() }),
-    () => ({ do: 'tint', bed: bed() }),
+    () => ({ do: 'tint', bed: Number(ripe?.[0] ?? bed()) }),
     () => ({ do: 'show', good: pick(roll, flowersOf(content)).good }),
     () => ({ do: 'coax', haunt: pick(roll, Object.keys(about.haunts)), spot: Math.floor(roll() * 2) }),
     () => ({ do: 'coax', haunt: pick(roll, Object.keys(about.haunts)), spot: Math.floor(roll() * 2) }),

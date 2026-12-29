@@ -52,6 +52,8 @@ export interface Garden {
 }
 
 export interface Player {
+  /** Which lot of the bay their house stands on, by its number on the map. It stays theirs for good. */
+  lot: number;
   /** Plays right now. The day ends when everybody who is present has gone to sleep. */
   present: boolean;
   asleep: boolean;
@@ -225,8 +227,9 @@ export function newWorld(content: Catalogue, seed: number): World {
   };
 }
 
-export function newPlayer({ start }: Catalogue): Player {
+export function newPlayer({ start }: Catalogue, lot: number): Player {
   return {
+    lot,
     present: true,
     asleep: false,
     resting: null,
@@ -261,15 +264,10 @@ export function newPlayer({ start }: Catalogue): Player {
   };
 }
 
-/** A world that was saved a while ago gets everything that has come since: new islands, and new things to remember. */
-export function renew(content: Catalogue, saved: World): World {
-  const fresh = newWorld(content, saved.seed);
-  const all = <T extends object>(table: Record<string, T>, blank: (id: string) => T | undefined): Record<string, T> =>
-    Object.fromEntries(Object.entries(table).map(([id, entry]) => [id, { ...blank(id), ...entry }]));
-  return {
-    ...fresh,
-    ...saved,
-    islands: { ...fresh.islands, ...all(saved.islands, (id) => fresh.islands[id]) },
-    players: all(saved.players, () => newPlayer(content)),
-  };
+/** The first lot that nobody lives on, or null if the bay is full. */
+export function freeLot({ islands, start }: Catalogue, { players }: World): number | null {
+  const taken = new Set(Object.values(players).map(({ lot }) => lot));
+  const lots = islands[start.home]?.map?.lots.length ?? 0;
+  const free = Array.from({ length: lots }, (_, n) => n).find((n) => !taken.has(n));
+  return free ?? null;
 }

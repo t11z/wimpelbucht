@@ -124,7 +124,7 @@ Paths, fences, lanterns, benches and more can be put up anywhere on an island. T
 - A way stays free. It may be paved, but nothing can stand on it, so nobody can ever be shut in and every door stays in reach.
 - At home everybody may put things up, move them and take them away. On another island one's own pennant has to be there first.
 - Moving, turning and painting cost nothing, and whatever is taken away comes back whole. A flower that stood in a tub is as fresh as before.
-- The house goes first. When it grows, whatever stands in its way goes back into the store.
+- The house goes first. When it grows, whatever stands in its way goes back into the store. The same goes for a world that was saved before an island was laid out anew: what no longer fits is in the store, and nothing is lost.
 - A sand castle and a snowman are free, and they are not meant to last: the one is gone after the rain, the other after the winter.
 - A few pieces need a drawing, which costs stars once.
 - Eight residents have a wish: a bench in front of the bakery, a fence four pieces long, two masts for a finishing line. Whoever puts it up near their door earns two or three stars. It counts once, and it may be moved again the day after.
@@ -160,9 +160,13 @@ Norwegen trades glass, meltwater and paint for blankets. At its jetty hangs a de
 
 Everybody who brought a part of an order gets all of its stars, and everybody who helped with a list may hoist a pennant. Sharing never makes anything smaller. Stars buy crates for the boat and, later, things to wear. No plot, no island and no quest can be bought with them.
 
-## Two at one table
+## Four at one table
 
-One household shares one world. The day, the clock and the weather are the same for everybody, and the more hands there are the more gets done until the evening. The store, the plots and the lists belong to everybody. The figure, the boat, the house, the garden, the stars, the pennants and the progress in a quest belong to each player.
+One household shares one world, and there is room in it for four players. The day, the clock and the weather are the same for everybody, and the more hands there are the more gets done until the evening. The store, the plots and the lists belong to everybody. The figure, the boat, the house, the garden, the stars, the pennants and the progress in a quest belong to each player.
+
+- The bay has four homesteads of the same size, each with a lot for the house and a garden in front of it. Whoever comes first lives closest to the harbour, and everybody stays where they are for good.
+- As long as nobody lives on a lot, it is a meadow like any other. What has been put up there goes back into the store when somebody moves in.
+- A fifth player finds no room. The answer is `full`, and nothing has happened.
 
 ## How the code is put together
 

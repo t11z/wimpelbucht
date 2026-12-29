@@ -333,11 +333,13 @@ const mapSchema = z.strictObject({
     .array(z.string().regex(/^[.~+^#]+$/))
     .min(1)
     .max(400),
-  /** Where the houses of the players stand, by the middle of their nine fields. */
+  /** Where the houses of the players stand, by the middle of their nine fields. There is room for so many of them. */
   lots: z
     .array(z.strictObject({ x: z.number(), z: z.number() }))
-    .max(6)
+    .max(4)
     .default([]),
+  /** The garden that comes with every lot: its middle, seen from the middle of the house, and half its width and depth. */
+  garden: z.strictObject({ x: z.number(), z: z.number(), wide: z.number(), deep: z.number() }).optional(),
   /** The metre in front of the door of whoever lives there, or in front of the place where they work. */
   doors: z.record(id, z.strictObject({ x: metre, z: metre })).default({}),
 });
