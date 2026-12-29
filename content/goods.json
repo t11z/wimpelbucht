@@ -25,6 +25,19 @@
     "texts": { "de": { "one": "Brett", "many": "Bretter", "from": "macht die Säge aus Treibholz" } }
   },
   {
+    "id": "beam",
+    "crate": 3,
+    "texts": {
+      "de": { "one": "Balken", "many": "Balken", "from": "hat Norwegen von einem Schiff, das nicht auswich" }
+    }
+  },
+  {
+    "id": "screw",
+    "texts": {
+      "de": { "one": "Schraube", "many": "Schrauben", "from": "sind in Norwegen übrig, der Schrank steht trotzdem" }
+    }
+  },
+  {
     "id": "blanket",
     "crate": 4,
     "texts": { "de": { "one": "Decke", "many": "Decken", "from": "macht der Webstuhl aus Flachs" } }

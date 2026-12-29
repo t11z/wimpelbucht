@@ -2,23 +2,26 @@
 import type { ActionOf } from './actions.ts';
 import { inSeason, skyOver } from './calendar.ts';
 import { fulfils, type HouseWish } from './house/facts.ts';
-import type { DeliveryList, IslandContent, Need, Order, Quest, Step } from './schemas.ts';
+import type { DeliveryList, IslandContent, Need, Order, Quest, Step, Trade } from './schemas.ts';
 import { times as multiply } from './stock.ts';
 import { hear } from './talk.ts';
 import { ashore, bring, demand, earnStars, houseOf, pay, remember, type Turn } from './turn.ts';
-import type { Island, Player, Run } from './world.ts';
+import { handsOf, type Island, type Player, type Run, type World } from './world.ts';
 
 export function trade(turn: Turn, { trade: id, times }: ActionOf<'trade'>): void {
   const { id: at, island, about } = ashore(turn);
   const offer = about.trades.find((t) => t.id === id);
   demand(offer, 'unknown');
   demand(inSeason(offer.seasons, skyOver(turn.content, turn.world, at).season), 'season');
-  const made = island.traded[id] ?? 0;
-  demand(made + times <= offer.perDay, 'enough');
+  demand(times <= tradesLeft(turn.world, island, offer, turn.by), 'enough');
   pay(turn, multiply(offer.takes, times));
-  island.traded[id] = made + times;
+  island.traded[id] = (island.traded[id] ?? 0) + times;
   bring(turn, multiply(offer.gives, times));
 }
+
+/** How often somebody can still be traded with today. */
+export const tradesLeft = (world: World, { traded }: Island, { id, perDay }: Trade, by?: string): number =>
+  perDay * handsOf(world, by) - (traded[id] ?? 0);
 
 /* ------------------------------------------------------------------ delivery lists */
 

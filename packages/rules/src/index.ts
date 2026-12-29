@@ -40,9 +40,9 @@ export { pack, TASTES, unpack } from './house/share.ts';
 export { surprise } from './house/surprise.ts';
 export * from './house/things.ts';
 export { isSame, partOf, towards } from './house/towards.ts';
-export { isMet, isWorkedOff, listAt, missingOf, newRun, stepOf } from './jetty.ts';
+export { isMet, isWorkedOff, listAt, missingOf, newRun, stepOf, tradesLeft } from './jetty.ts';
 export { dishCalled, dishOf, guestsAtFire, hasStove } from './kitchen.ts';
-export { goesLeft, isThere, suits, worthOf, yieldOf } from './land.ts';
+export { goesLeft, harvestOf, isThere, spotsOf, suits, worthOf, yieldOf } from './land.ts';
 export { type Entry, replay, without } from './log.ts';
 export {
   canDraw,

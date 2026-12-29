@@ -11,7 +11,7 @@ Goods, islands, characters, quests and stories are JSON files in `content/`. The
 | `kitchen.json` | what can go into a pot, every dish with its name, its three slots, its stars, a hint and a note |
 | `feasts.json` | one feast in every season: who calls for it, what it takes, what is left of it |
 | `gallery.json` | who lives in the wild, where, when and in which weather, and what they bring along |
-| `building.json` | the price of every part of a house |
+| `building.json` | the price of every part of a house, and of a room by its storey |
 | `outdoors.json` | what can be put up out of doors, what it costs and how many metres it takes |
 | `houses.json` | houses to copy, as short texts |
 | `islands/*.json` | what lies around, who trades, the delivery lists, a map of the ground |
@@ -21,6 +21,8 @@ Goods, islands, characters, quests and stories are JSON files in `content/`. The
 | `chats/*.json` | what a passenger tells on a voyage |
 | `calendar.json` | the length of a season, the hours of the day, how long things take, the shares of the weather |
 | `sea.json`, `shop.json`, `start.json` | the edges of the chart, finds and encounters, wares, the first day |
+
+The number of `spots` of a source and the goes `perDay` of a workshop or a trade are meant for one player. The rules multiply them by the number of those who play that day.
 
 A source or a trade can name its `seasons`, and a source the weather that gives `more`. An island with a `climate` has the same season all year round.
 

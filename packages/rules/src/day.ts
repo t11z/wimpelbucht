@@ -9,7 +9,7 @@ import { isThere, yieldOf } from './land.ts';
 import { fade, makeWay } from './outdoors.ts';
 import { plus, type Stock } from './stock.ts';
 import { demand, type Turn } from './turn.ts';
-import type { Field, Island } from './world.ts';
+import { type Field, handsOf, type Island } from './world.ts';
 
 /** Whoever comes for the first time finds their lot empty: what the others have put up there is in the store. */
 export function come(turn: Turn): void {
@@ -52,6 +52,7 @@ function endOfDay(turn: Turn): void {
     });
   news.push({ what: 'night', day: world.day });
   for (const [id, island] of Object.entries(world.islands)) overnight(turn, id, island);
+  world.today = [];
   growAll(turn);
 }
 
@@ -70,7 +71,10 @@ function overnight(turn: Turn, id: string, island: Island): void {
     if (use?.kind === 'workshop') use.made = 0;
     if (use?.kind !== 'field') continue;
     fields.push(use);
-    if (use.wet && use.crop !== null) use.grown = Math.min(use.grown + 1, content.crops[use.crop]?.days ?? 0);
+    if (use.wet && isThirsty(use, content)) {
+      use.grown += 1;
+      use.tended += handsOf(world);
+    }
     use.wet = false;
   }
   // The residents are up early.

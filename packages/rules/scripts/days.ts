@@ -8,7 +8,7 @@
 import { fileURLToPath } from 'node:url';
 import { readContent } from '../src/files.ts';
 import { chance, newWorld, type Stock, sum, towards, unpack } from '../src/index.ts';
-import { builder, collector, Game, lister, quester, rounds, whim } from './bots.ts';
+import { builder, collector, Game, Household, lister, quester, rounds, wayTo, whim } from './bots.ts';
 
 const content = readContent(fileURLToPath(new URL('../../../content', import.meta.url)));
 
@@ -53,7 +53,7 @@ for (const { id, house } of Object.values(content.houses))
     while (game.world.day < 200) {
       const now = unpack(game.me.house);
       if (!now || !target || !towards(now, target)) break;
-      builder(game, fields, house);
+      builder(game, { fields }, wayTo(house), house);
       for (const more = unpack(game.me.house)?.rooms().length ?? 0; rooms < more; rooms += 1)
         days.push(game.world.day - 1);
     }
@@ -62,6 +62,26 @@ for (const { id, house } of Object.values(content.houses))
         ` ${minutes(game.seconds / (game.world.day - 1))} minutes a day, to bed at ${bedtime(game)}; left over: ${show(game.world.islands.bay?.store ?? {})}`,
     );
   }
+
+console.log(
+  '\nHouseholds in which everybody builds all 27 rooms: the days on which room 2, 9, 18 and 27 were finished',
+);
+for (const [names, farm] of [
+  [['mia'], { fields: 1 }],
+  [['mia'], { fields: 2 }],
+  [['mia'], { fields: 2, saws: 2 }],
+  [['mia', 'ben'], { fields: 2 }],
+  [['mia', 'ben', 'ida', 'tom'], { fields: 2 }],
+] as const) {
+  const household = new Household(content, names);
+  while (!household.isFull && household.day < 200) household.play(farm);
+  const days = household.rooms.map((all) => [2, 9, 18, 27].map((n) => all[n - 1] ?? '-').join(' '));
+  const spent = household.games.map(({ seconds }) => minutes(seconds / (household.day - 1))).join(' ');
+  console.log(
+    `  players ${names.length}, fields ${farm.fields}, saws ${'saws' in farm ? farm.saws : 1}: ${days.join(' | ')}; ${spent} minutes a day` +
+      `; left over: ${show(household.games[0]?.world.islands.bay?.store ?? {})}`,
+  );
+}
 
 console.log(
   '\nSomebody who drops in on everybody every day: the day on which there was nothing new for the first time',

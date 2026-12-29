@@ -15,6 +15,9 @@ import type { Stock } from './stock.ts';
 import { type News, type Reason, Refused, type Turn } from './turn.ts';
 import { freeLot, newPlayer, type World } from './world.ts';
 
+/** Whoever only does this has not lent a hand yet. */
+const IDLE: readonly Deed[] = ['come', 'leave', 'sleep'];
+
 const DEEDS: { [D in Deed]: (turn: Turn, action: ActionOf<D>) => void } = {
   come,
   leave,
@@ -91,6 +94,7 @@ export function apply(content: Catalogue, before: World, by: string, action: Act
     player.resting = null;
     (DEEDS[action.do] as (turn: Turn, action: Action) => void)(turn, action);
     pass(turn, action);
+    if (!IDLE.includes(action.do) && !world.today.includes(by)) world.today.push(by);
   } catch (error) {
     if (error instanceof Refused) return { ok: false, reason: error.reason, goods: error.goods };
     throw error;

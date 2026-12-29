@@ -105,6 +105,38 @@
           "text": "Ein Eimer Farbe, übrig von meiner Flagge. Die ist dann doch weiß geworden."
         }
       }
+    },
+    {
+      "id": "beams",
+      "by": "norway",
+      "takes": {
+        "tile": 8
+      },
+      "gives": {
+        "beam": 3
+      },
+      "perDay": 4,
+      "texts": {
+        "de": {
+          "text": "Acht Ziegel, drei Balken. Von einem Schiff, das nicht ausweichen wollte. Ich auch nicht."
+        }
+      }
+    },
+    {
+      "id": "screws",
+      "by": "norway",
+      "takes": {
+        "reed": 8
+      },
+      "gives": {
+        "screw": 8
+      },
+      "perDay": 2,
+      "texts": {
+        "de": {
+          "text": "Acht Bündel Schilf, acht Schrauben. Der Hering hat einen Schrank gebaut. Die hier waren übrig."
+        }
+      }
     }
   ],
   "lists": [
@@ -321,6 +353,66 @@
           "texts": {
             "de": {
               "text": "Zwei Schüsseln Kartoffelbrei. Ich möchte wissen, wie es ist, wenn der Berg weich ist."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "annex",
+      "orders": [
+        {
+          "id": "annex",
+          "good": "plank",
+          "count": 18,
+          "stars": 3,
+          "texts": {
+            "de": {
+              "text": "Achtzehn Bretter für einen Anbau. Der Hering nennt ihn jetzt schon Dänemark."
+            }
+          }
+        },
+        {
+          "id": "roof",
+          "good": "tile",
+          "count": 16,
+          "stars": 2,
+          "texts": {
+            "de": {
+              "text": "Sechzehn Ziegel. Dänemark bekommt ein Dach. Sonst schneit es hinein und wird Norwegen."
+            }
+          }
+        },
+        {
+          "id": "soft",
+          "good": "blanket",
+          "count": 6,
+          "stars": 3,
+          "texts": {
+            "de": {
+              "text": "Sechs Decken. Dänemark soll weich werden und vor allem flach."
+            }
+          }
+        },
+        {
+          "id": "coast",
+          "good": "stone",
+          "count": 12,
+          "stars": 2,
+          "texts": {
+            "de": {
+              "text": "Zwölf Steine für eine eigene Küste. Meine ist so rutschig."
+            }
+          }
+        },
+        {
+          "id": "beams",
+          "good": "beam",
+          "count": 3,
+          "stars": 2,
+          "texts": {
+            "de": {
+              "text": "Drei Balken. Ja, die sind von mir. Ich habe sie sofort vermisst."
             }
           }
         }

@@ -1,4 +1,5 @@
 {
+  "frame": [{ "plank": 8, "stone": 2 }, { "plank": 6, "beam": 3 }, { "plank": 6, "beam": 3, "screw": 4 }],
   "wall": {
     "plaster": [{ "plank": 4 }, { "plank": 3 }, { "plank": 2 }],
     "boards": [{ "plank": 5 }, { "plank": 3 }, { "plank": 2 }],

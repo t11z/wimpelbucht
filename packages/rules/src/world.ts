@@ -106,8 +106,9 @@ export interface Player {
 export interface Field {
   kind: 'field';
   crop: string | null;
-  /** Days on which it was watered since it was sown or harvested. */
+  /** Days on which it was watered since it was sown or harvested, and how many hands there were on all of them. */
   grown: number;
+  tended: number;
   wet: boolean;
   fed: boolean;
 }
@@ -191,6 +192,8 @@ export interface World {
   day: number;
   /** Minutes since midnight. The clock only moves when somebody does something. */
   time: number;
+  /** Who has done something today. */
+  today: string[];
   players: Record<string, Player>;
   islands: Record<string, Island>;
   /** By whose shelf it is, the latest present last. */
@@ -205,6 +208,7 @@ export function newWorld(content: Catalogue, seed: number): World {
     seed,
     day: 1,
     time: morning(content),
+    today: [],
     players: {},
     islands: Object.fromEntries(
       Object.values(islands).map(({ id, plots }): [string, Island] => [
@@ -263,6 +267,13 @@ export function newPlayer({ start }: Catalogue, lot: number): Player {
     gave: [],
   };
 }
+
+/**
+ * How many hands there are today. Whatever the sea, the workshops and the traders give on a day is meant for one
+ * of them, so that a household of four builds as fast as somebody on their own. Whoever asks counts as well.
+ */
+export const handsOf = ({ today }: World, by?: string): number =>
+  Math.max(1, today.length + (by !== undefined && !today.includes(by) ? 1 : 0));
 
 /** The first lot that nobody lives on, or null if the bay is full. */
 export function freeLot({ islands, start }: Catalogue, { players }: World): number | null {

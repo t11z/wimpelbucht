@@ -180,6 +180,15 @@ describe('the bill', () => {
     const total = (plan: Plan) => Object.values(bill(plan, content.building)).reduce((a, b) => a + b, 0);
     expect(two && total(two)).toBeGreaterThan(total(hut()));
   });
+
+  it('asks for something new on every storey', () => {
+    const goods = (plan: Plan | null) => Object.keys(plan ? bill(plan, content.building) : {});
+    const [one, two, three] = [hut(), hut().add(1, 1), hut().add(1, 1)?.add(1, 1) ?? null];
+    expect(goods(one)).not.toContain('beam');
+    expect(goods(two)).toContain('beam');
+    expect(goods(two)).not.toContain('screw');
+    expect(goods(three)).toEqual(expect.arrayContaining(['beam', 'screw']));
+  });
 });
 
 describe('the way from one house to another', () => {

@@ -635,6 +635,7 @@ export type PieceContent = OutdoorsContent['pieces'][number];
 
 const prices = z.tuple([goods, goods, goods]);
 export const buildingSchema = z.strictObject({
+  frame: z.tuple([goods, goods, goods]),
   wall: z.record(z.enum(COVERS), prices),
   base: prices,
   inner: prices,

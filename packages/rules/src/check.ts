@@ -115,8 +115,8 @@ export function check(content: Catalogue): string[] {
   twice(say('sea'), sea.finds);
   twice(say('sea'), sea.encounters);
 
-  const { wall, base, inner, ceiling, roofing, cap, terrace, window, paint, furniture } = building;
-  priced('building', ...Object.values(wall).flat(), ...base, ...inner, ...ceiling, cap, terrace);
+  const { frame, wall, base, inner, ceiling, roofing, cap, terrace, window, paint, furniture } = building;
+  priced('building', ...frame, ...Object.values(wall).flat(), ...base, ...inner, ...ceiling, cap, terrace);
   priced('building', ...[roofing, window, paint, furniture].flatMap((prices) => Object.values(prices)));
 
   checkGarden(content, say('garden'));
@@ -154,7 +154,7 @@ export function check(content: Catalogue): string[] {
   wanted('garden', ...garden.plants.map(({ seed }) => ({ [seed]: 1 })), garden.tint.takes);
   wanted('outdoors', ...[...outdoors.paving, ...outdoors.pieces].map(({ cost }) => cost));
   wanted('kitchen', ...content.kitchen.dishes.map(({ id }) => ({ [id]: 1 })));
-  wanted('building', ...Object.values(wall).flat(), ...base, ...inner, ...ceiling, cap, terrace);
+  wanted('building', ...frame, ...Object.values(wall).flat(), ...base, ...inner, ...ceiling, cap, terrace);
   wanted('building', ...[roofing, window, paint, furniture].flatMap((prices) => Object.values(prices)));
   return out;
 }

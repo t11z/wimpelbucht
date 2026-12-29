@@ -146,15 +146,15 @@ describe('a piece out of doors', () => {
 describe('paving', () => {
   it('may lie on the ways and under whatever stands there', () => {
     const table = rich();
-    const before = { ...table.bay.store };
+    const before: Stock = { ...table.bay.store };
     const [x, z] = find(table, 'way', [3, 1]);
     const metres: [number, number][] = [0, 1, 2].map((n) => [x + n, z]);
     table.do({ do: 'pave', what: 'stepping', metres });
-    expect(table.bay.store.stone).toBe(PLENTY.stone - 3);
+    expect(table.bay.store.stone).toBe((before.stone ?? 0) - 3);
     expect(table.why({ do: 'pave', what: 'stepping', metres })).toBe('taken');
     // Only what is new is paid, and what lay there comes back.
     table.do({ do: 'pave', what: 'bricks', metres: metres.slice(1) });
-    expect([table.bay.store.stone, table.bay.store.tile]).toEqual([PLENTY.stone - 1, PLENTY.tile - 2]);
+    expect([table.bay.store.stone, table.bay.store.tile]).toEqual([(before.stone ?? 0) - 1, PLENTY.tile - 2]);
     table.do({ do: 'bare', metres });
     expect(table.bay.store).toEqual(before);
     expect(table.why({ do: 'bare', metres })).toBe('empty');

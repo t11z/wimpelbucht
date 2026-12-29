@@ -13,6 +13,8 @@ export type Prices = readonly [shut: Stock, way: Stock, open: Stock];
 
 /** Prices of all parts. They are balance, so they live in the content and not here. */
 export interface Building {
+  /** What every room needs before it has a single wall, by the storey it is on. */
+  frame: readonly [ground: Stock, first: Stock, second: Stock];
   /** Outer walls by what covers them. */
   wall: Record<(typeof COVERS)[number], Prices>;
   /** What an outer wall on the ground needs below it. */
@@ -55,6 +57,7 @@ export function bill(plan: Plan, prices: Building): Stock {
     }
   }
   for (const room of plan.rooms()) {
+    plus(out, prices.frame[room[2] as 0 | 1 | 2]);
     const place = roomKey(...room);
     if (plan.wish('cover', place) === 'clinker') continue;
     plus(out, prices.paint[(plan.wish('wall', place) ?? DEFAULTS.wall) as keyof Building['paint']]);

@@ -13,6 +13,7 @@ Everybody arrives in a crate at the beach. It has no roof, because the lid is th
 | Reed | in the mudflat, every other day | roofs, the loom |
 | Flax | grows on a field, two watered days | blankets |
 | Plank | the saw, from driftwood | nearly everything |
+| Beam, screw | Norwegen, for tiles and for reed | rooms upstairs |
 | Blanket | the loom, from flax | trading, beds, sofas |
 | Tile | Bolle's oven, for stones and driftwood | roofs, clinker walls |
 | Glass, meltwater, paint | Norwegen, for blankets | windows, fertilizer, walls |
@@ -21,6 +22,8 @@ Everybody arrives in a crate at the beach. It has no roof, because the lid is th
 | Potatoes, peas, tomatoes, pumpkins, kale | the own garden, from Gigi's seeds | the pot on the own stove |
 | Dishes | the own stove | presents, the evening fire, Norwegen's board |
 | Portraits | whoever one meets at the jetty, on the meadow and at the beach | Okto's gallery |
+
+All of this is meant for one pair of hands, and it grows with them: when two play on a day, twice as much lies on the beach, the saw runs twice as often, and Norwegen trades twice as much. Whoever has done something that day counts, and somebody who is only asleep in the next house does not. A field remembers how many there were on the days on which it grew, so it does not matter who cuts it, or when.
 
 Nothing spoils. A ripe field waits, a delivery list stays until it is worked off, a quest can be left in the middle and picked up a month later. The day ends when everybody who is present has gone to sleep.
 
@@ -112,7 +115,11 @@ The own house stands on a lot of its own and takes no plot. Its rules are fixed 
 - Every room can be reached on foot, the house has a front door, and whatever is offered keeps it that way. A test builds all 199,260 bodies the lot has room for.
 - Looks never decide whether a house stands: walls, roofs, windows, colours, paper, floors and furniture are taste.
 
-Every part has a price in goods. The price of a change is the difference between two bills, and what is left over comes back. Planning is free, and a plan that cannot be paid yet is a shopping list. `towards()` finds the way from the house that stands to the one on the drawing table, one small house after the other. `partOf()` says how much of the drawing can be had with what is in the store.
+Every part has a price in goods. The price of a change is the difference between two bills, and what is left over comes back. A room costs the same however many there are already, but not on every storey: on the ground the bay has everything it takes, one flight up it needs beams, and two flights up screws as well. So a large house is a reason to go to sea.
+
+Somebody who does nothing but build has a second room on the second day, then one about every other day, and all 27 of them after a year. A household of four does not take longer, although everybody builds a house of their own. A second saw makes it a good deal faster. It takes a plot on which somebody could have lived.
+
+Planning is free, and a plan that cannot be paid yet is a shopping list. `towards()` finds the way from the house that stands to the one on the drawing table, one small house after the other. `partOf()` says how much of the drawing can be had with what is in the store.
 
 A house is saved and passed on as a short text such as `AEAd.AAAEBAABCAAHDAABHAABGAADIAADKAFH.AEAAEEED`. The order of every list behind that text is part of saved houses, so those lists only ever grow at the end.
 
@@ -176,4 +183,4 @@ A world that was saved a while ago goes through `renew()` first, which gives it 
 
 Chance only ever comes from seeds. The same world and the same actions lead to the same place, so a list of actions is a logbook, and `without()` can take one of them back and say what no longer works without it.
 
-`npm run days` lets a few simple players play. It prints how long the list and the quest take, on which day a house is finished and what piles up. Its minutes are estimates until real people have played.
+`npm run days` lets a few simple players play. It prints how long the list and the quest take, on which day a house is finished, how long a household needs for houses with all their rooms, and what piles up. Its minutes are estimates until real people have played.

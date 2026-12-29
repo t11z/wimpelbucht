@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { builder, Game, lister, quester, whim } from '../scripts/bots.ts';
+import { builder, type Farm, Game, Household, lister, quester, wayTo, whim } from '../scripts/bots.ts';
 import {
   actionSchema,
   amount,
@@ -106,7 +106,7 @@ describe('the first days', () => {
       const game = new Game(content);
       while (game.me.house !== house && game.world.day < 60) {
         const before = game.me.house;
-        builder(game, 2, house);
+        builder(game, { fields: 2 }, wayTo(house), house);
         if (game.me.house === before && game.priceOf(house).due && pack(unpack(before) ?? hut()) === house) break;
         const [now, then] = [unpack(game.me.house), unpack(house)];
         if (now && then && now.rooms().length === then.rooms().length && !Object.keys(game.priceOf(house).due).length)
@@ -114,6 +114,39 @@ describe('the first days', () => {
       }
       expect(game.world.day, id).toBeLessThanOrEqual(30);
     }
+  });
+});
+
+describe('a house with all its rooms', () => {
+  const YEAR = 4 * content.calendar.season;
+  /** On which day everybody has built all of it, the fastest first. */
+  const finished = (names: readonly string[], farm: Farm): number[] => {
+    const household = new Household(content, names);
+    while (!household.isFull && household.day <= 2 * YEAR) household.play(farm);
+    return household.rooms.map((days) => days.at(-1) ?? 0).sort((a, b) => a - b);
+  };
+
+  it('takes somebody on their own about a year, one room every other day', () => {
+    const household = new Household(content, ['mia']);
+    while (!household.isFull && household.day <= 2 * YEAR) household.play({ fields: 2 });
+    const days = household.rooms[0] ?? [];
+    expect(days).toHaveLength(27);
+    expect(days.at(-1)).toBeGreaterThan(YEAR * 0.8);
+    expect(days.at(-1)).toBeLessThan(YEAR * 1.2);
+    // Nobody ever waits for more than a week.
+    for (const [n, day] of days.entries()) expect(day - (days[n - 1] ?? 0), `room ${n + 1}`).toBeLessThanOrEqual(7);
+  });
+
+  it('takes a household of four no longer, although everybody builds their own', { timeout: 30_000 }, () => {
+    const days = finished(['mia', 'ben', 'ida', 'tom'], { fields: 2 });
+    expect(days[0]).toBeGreaterThan(YEAR * 0.6);
+    expect(days.at(-1)).toBeLessThan(YEAR * 1.2);
+  });
+
+  it('is done sooner with a second saw, for the price of a plot, and still not in a season', () => {
+    const [days = 0] = finished(['mia'], { fields: 2, saws: 2 });
+    expect(days).toBeGreaterThan(2 * content.calendar.season);
+    expect(days).toBeLessThan(YEAR * 0.8);
   });
 });
 
@@ -199,7 +232,7 @@ describe('the logbook', () => {
     expect(dropped).toEqual([3, 5]);
     const store: Stock = world.islands.bay?.store ?? {};
     expect(amount(store, 'driftwood')).toBe((content.start.store.driftwood ?? 0) + 1);
-    expect(amount(store, 'stone')).toBe(1);
+    expect(amount(store, 'stone')).toBe((content.start.store.stone ?? 0) + 1);
     expect(world.islands.bay?.plots[0]?.use).toBeNull();
   });
 
