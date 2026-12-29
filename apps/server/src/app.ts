@@ -2,10 +2,12 @@ import cookie from '@fastify/cookie';
 import rateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
 import websocket from '@fastify/websocket';
-import { type AppState, BEAT, type DeviceCard, type Hear, type Invitation } from '@wimpelbucht/protocol';
-import { numberSchema, pairInput, playQuery, saySchema } from '@wimpelbucht/protocol/schemas';
+import { type AppState, BEAT, BOX_MAX, type DeviceCard, type Hear, type Invitation } from '@wimpelbucht/protocol';
+import { boxInput, numberSchema, pairInput, playQuery, saySchema } from '@wimpelbucht/protocol/schemas';
+import { unboxed } from '@wimpelbucht/rules';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest, LogController } from 'fastify';
 import { ZodError } from 'zod';
+import { openBox } from './box.ts';
 import type { Config } from './config.ts';
 import type { Db } from './db.ts';
 import type { Library } from './library.ts';
@@ -248,6 +250,28 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
       throw new HttpError(404, 'not_found', 'There is no such player.');
     tables.of(household).remove(id);
     store.removePlayer(db, household, id);
+    return { ok: true };
+  });
+
+  /**
+   * Somebody has played alone and moves in with all they have: their bay takes the place of the one in which nobody lives
+   * yet.
+   */
+  app.post('/api/world', { ...limit(10), bodyLimit: BOX_MAX + 1024 }, async (request) => {
+    const { household } = requireHost(request);
+    const box = openBox(boxInput.parse(request.body).box);
+    const brought = unboxed(library.volumeFor(household).content, box?.world);
+    if (!brought.ok && brought.why === 'strange')
+      throw new HttpError(409, 'strange_box', 'There is something in this box that this server does not know.');
+    const people = Object.entries(box?.players ?? {});
+    const isWhole = brought.ok && people.length === Object.keys(brought.world.players).length;
+    if (!isWhole || !people.every(([id]) => Object.hasOwn(brought.world.players, id)))
+      throw new HttpError(400, 'broken_box', 'This is no box, or a part of it is missing.');
+    if (store.listPlayers(db, household).length)
+      throw new HttpError(409, 'lived_in', 'Somebody lives in this bay already.');
+    tables.of(household).exchange(brought.world, 'brought', () => {
+      for (const [id, { about, notes }] of people) store.moveIn(db, household, { id, about, notes }, now());
+    });
     return { ok: true };
   });
 

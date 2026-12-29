@@ -26,6 +26,7 @@ import {
   type World,
   whyNotThere,
   without,
+  worldSchema,
 } from '../src/index.ts';
 import { content } from './world.ts';
 
@@ -72,7 +73,8 @@ function expectSound(world: World): void {
       ).toBe(null);
     for (const at of Object.keys(outdoors.paving)) expect(['house', null], at).not.toContain(land(...placeOf(at)));
   }
-  expect(JSON.parse(JSON.stringify(world))).toEqual(world);
+  // It can be sent, and whoever takes it along to another server finds it as it was.
+  expect(worldSchema.parse(JSON.parse(JSON.stringify(world)))).toEqual(world);
 }
 
 /** Days until the own pennant hangs over Norwegen. */

@@ -149,3 +149,15 @@ export interface DeviceCard {
   /** The day it was last seen, like "2027-01-05". */
   seen: string;
 }
+
+/** A bay that somebody has played alone and takes along to a household. Packed, it is a text one can copy. */
+export interface Box {
+  format: 1;
+  world: unknown;
+  /** Everybody who lives in it, by the ids they have there. */
+  players: Record<string, { about: About; notes: string }>;
+}
+/** What every such text begins with. After it comes the box as JSON, packed with gzip and written in base64url. */
+export const BOX_SIGN = 'WIMPELBUCHT1.';
+/** So long it may be. A year in the bay takes about a tenth of it. */
+export const BOX_MAX = 900_000;

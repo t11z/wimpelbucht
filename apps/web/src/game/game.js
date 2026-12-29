@@ -365,12 +365,13 @@ $('act').addEventListener('pointerdown', (e) => {
 });
 $('undo').addEventListener('click', undo);
 $('redo').addEventListener('click', () => chapter.redo?.());
-/** Whoever plays alone has no household, and their page does not know that there is such a thing. */
-const { Hosting } = import.meta.env.MODE === 'alone' ? {} : await import('../door/hosting.js');
+/** What the settings say about the household. Whoever plays alone finds out there how to get to one. */
+const { Hosting: Home } =
+  import.meta.env.MODE === 'alone' ? await import('./moving.js') : await import('../door/hosting.js');
 const menu = new Menu($('menu'), {
   sound,
   changed: (name) => name === 'camera' && retake(),
-  home: Hosting && ((sheet) => new Hosting(sheet)),
+  home: (sheet) => new Home(sheet),
 });
 $('gear').addEventListener('click', () => menu.show());
 document.addEventListener('visibilitychange', () => sound.pause(document.hidden));

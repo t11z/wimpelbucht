@@ -2202,6 +2202,37 @@ button.leaf.is-asked:not(.is-sheet) {
   accent-color: var(--berry);
   cursor: pointer;
 }
+.menu-moving p {
+  margin: 0 0 12px;
+  text-wrap: pretty;
+}
+.menu-moving textarea {
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border: 3px solid #c9cff2;
+  border-radius: 18px;
+  background: #fff;
+  color: inherit;
+  font:
+    15px / 1.4 ui-monospace,
+    Consolas,
+    monospace;
+  resize: none;
+}
+.menu-moving .menu-says {
+  min-height: 1.4em;
+  margin: 10px 0;
+  font-weight: 700;
+}
+.menu-moving .menu-small {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+.menu-page > .menu-moving {
+  margin-top: 14px;
+}
 .menu-keys {
   margin: 0;
   display: grid;

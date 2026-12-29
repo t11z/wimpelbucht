@@ -2,6 +2,7 @@
 export { type Action, type ActionOf, actionSchema, DEEDS, type Deed } from './actions.ts';
 export { apply, type Outcome, why } from './apply.ts';
 export { addressOf, contentsOf, movedAlong, roomIn } from './belongings.ts';
+export { type Brought, unboxed, worldSchema } from './box.ts';
 export { inSeason, morning, phaseOf, type Sky, skyOver } from './calendar.ts';
 export type { Catalogue } from './catalogue.ts';
 export { chance, pick, seedOf } from './chance.ts';

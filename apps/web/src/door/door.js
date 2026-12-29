@@ -15,6 +15,9 @@ const WORDS = {
   invalid_code: 'Dieser Code gilt nicht. Jeder funktioniert nur einmal, und nur eine Viertelstunde lang.',
   rate_limited: 'Das waren viele Versuche. In einer Minute geht es wieder.',
   full: 'Alle Grundstücke der Bucht sind vergeben.',
+  broken_box: 'Das ist kein Umzugskarton, oder ein Stück davon fehlt.',
+  strange_box: 'Dieser Karton stammt aus einer neueren Wimpelbucht. Der Server braucht erst ein Update.',
+  lived_in: 'Hier wohnt schon jemand.',
   offline: 'Die Bucht ist gerade nicht zu erreichen. Ich versuche es weiter.',
 };
 const because = ({ code }) => WORDS[code] ?? 'Das hat nicht geklappt. Versuch es bitte noch einmal.';
@@ -111,8 +114,37 @@ async function pair(code) {
   );
 }
 
-/** Everybody's pennant on the line. Returns who somebody is, or null for somebody new. */
-async function choose({ players, room: lots }) {
+/** Takes in a bay that somebody has played alone. moved: called once it is there. */
+function takeIn(moved) {
+  const sheet = document.createElement('form');
+  sheet.className = 'door-sheet is-asking';
+  sheet.innerHTML =
+    '<p>In der Wimpelbucht für einen allein steht in den Einstellungen „Umzug“. Dort wird aus deiner Bucht ein langer Text. Füge ihn hier ein.</p><textarea name="box" aria-label="Der Text aus dem Umzugskarton" rows="4" spellcheck="false" autocomplete="off" required></textarea><div class="door-ways"><button type="button" class="plain-button">Doch nicht</button><button type="submit" class="main-button">Einziehen</button></div>';
+  const [text, no, yes] = sheet.querySelectorAll('textarea, button');
+  no.addEventListener('click', () => {
+    sheet.remove();
+    say();
+  });
+  sheet.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    yes.disabled = true;
+    say();
+    try {
+      await ask('world', { method: 'POST', body: { box: text.value } });
+      moved();
+    } catch (refused) {
+      say(because(refused));
+    }
+    yes.disabled = false;
+  });
+  text.addEventListener('input', () => say());
+  room.querySelector('.is-asking')?.remove();
+  room.append(sheet);
+  text.focus();
+}
+
+/** Everybody's pennant on the line. Returns who somebody is, null for somebody new, and nothing if one has to look again. */
+async function choose({ host, players, room: lots }) {
   let shown = '';
   let done;
   const chosen = new Promise((resolve) => (done = resolve));
@@ -153,6 +185,14 @@ async function choose({ players, room: lots }) {
       hang(flag, about?.name ?? 'Noch namenlos', on ? 'spielt gerade' : '', () => (on ? sure(player) : done(id)));
     }
     if (all.length < lots) hang(null, all.length ? 'Ich bin neu' : 'Ich ziehe ein', '', () => done(null));
+    if (all.length || !host) return;
+    const other = Object.assign(document.createElement('button'), {
+      type: 'button',
+      className: 'plain-button door-other',
+      textContent: 'Ich bringe meine Bucht mit',
+    });
+    other.addEventListener('click', () => takeIn(() => done()));
+    room.append(other);
   }
   draw(players);
   // Whoever begins or stops playing meanwhile is to be seen.
@@ -198,6 +238,7 @@ export async function enter() {
     }
     let player = ours.players.some(({ id }) => id === last) ? last : await choose(ours);
     last = null;
+    if (player === undefined) continue;
     try {
       player ??= (await ask('players', { method: 'POST' })).id;
       sessionStorage.setItem(LAST, player);

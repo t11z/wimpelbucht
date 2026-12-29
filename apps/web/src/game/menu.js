@@ -67,7 +67,7 @@ export class Menu {
     this.main = element.querySelector('.menu-main');
     this.top = element.querySelector('.menu-page');
     this.home = home?.(this) ?? null;
-    if (this.home) this.main.prepend(this.home.section);
+    if (this.home) this.main[this.home.isLast ? 'append' : 'prepend'](this.home.section);
     const [slider, mute] = [element.querySelector('input'), element.querySelector('#sound')];
     element.addEventListener('click', (e) => {
       const card = e.target.closest('[data-camera]');

@@ -300,13 +300,14 @@ export class Table {
     for (const seat of this.#seats.values()) this.#greet(seat);
   }
 
-  /** Puts another world in the place of this one. */
-  exchange(world: World, why: store.Occasion): void {
+  /** Puts another world in the place of this one. also: what has to be written down together with it. */
+  exchange(world: World, why: store.Occasion, also: () => void = () => {}): void {
     const { db, household, volume } = this.#ctx;
     this.#save();
     tx(db, () => {
       const seq = store.lastSeq(db, household) + 1;
       store.exchangeWorld(db, household, { seq, world, version: volume.version }, why);
+      also();
     });
     this.refresh();
   }

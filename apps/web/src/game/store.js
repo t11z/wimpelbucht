@@ -148,6 +148,15 @@ export const store = {
     this.begin();
   },
 
+  /** The own bay as it moves in with a household (door/box.js), or null if there is nothing to pack. */
+  get moves() {
+    if (link) return null;
+    const mine = probing ? JSON.parse(waits ?? storage?.getItem(KEY) ?? 'null') : { world, self };
+    if (!mine?.self.ready) return null;
+    const me = { ...nobody(), ...mine.self };
+    return { format: 1, world: mine.world, players: { [ME]: { about: aboutOf(me), notes: JSON.stringify(me) } } };
+  },
+
   get probing() {
     return probing;
   },

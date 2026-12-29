@@ -56,6 +56,14 @@ There are no accounts and no passwords. A device is let in with a code that work
 - On the device one taps the figure one is. Everybody in a household trusts everybody else in it: a device may play any of its figures, but only one page at a time plays the same one.
 - `code` prints a new code for a host, in case the last device of a host is lost.
 
+## Moving in with a bay of one's own
+
+Whoever has played alone in the browser (`build:alone`) finds a removal box in the settings there: the whole bay as a text of a few kilobytes. At the entrance of a server on which nobody lives yet, the host can put it in, and the household goes on where that player has stopped.
+
+The rules trust every world they are given, so this one is looked at from all sides first (`unboxed()`): its shape, every name in it, every house, and one night on trial.
+
+## Several households
+
 One server can hold several households. They share nothing, not even a hint that there are others.
 
 The server only listens to pages it has delivered itself, which is why it has to know its address (`PUBLIC_URL`). Without encryption it only works for addresses within a home.

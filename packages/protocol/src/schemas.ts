@@ -1,6 +1,6 @@
 import { actionSchema, idSchema } from '@wimpelbucht/rules';
 import { z } from 'zod';
-import { NAME_MAX, NOTES_MAX, type Say } from './messages.ts';
+import { BOX_MAX, type Box, NAME_MAX, NOTES_MAX, type Say } from './messages.ts';
 
 /*
  * What the server lets in. Everything here comes from a browser and goes to the others in the household, so nothing
@@ -83,6 +83,18 @@ export const pairInput = z.strictObject({
   code: z.string().min(1).max(40),
   /** What the device is called in the list of devices. */
   label: z.string().trim().max(60).default(''),
+});
+/** It becomes a key of the world, so it must not look like a number, or like something every object answers to. */
+const playerId = z
+  .string()
+  .regex(/^[A-Za-z_-][A-Za-z0-9_-]{0,30}$/)
+  .refine((text) => !(text in {}), 'is a reserved word');
+export const boxInput = z.strictObject({ box: z.string().max(BOX_MAX) });
+/** The world in it is looked at by the rules. */
+export const boxSchema: z.ZodType<Box> = z.strictObject({
+  format: z.literal(1),
+  world: z.unknown(),
+  players: z.record(playerId, z.strictObject({ about: aboutSchema, notes: notesSchema })),
 });
 export const playQuery = z.strictObject({
   player: z.string().regex(/^[A-Za-z0-9_-]{1,31}$/),

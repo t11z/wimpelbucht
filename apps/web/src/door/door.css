@@ -142,6 +142,27 @@
   border-color: var(--navy);
   outline: 0;
 }
+.door-other {
+  margin: 14px auto 0;
+}
+.door-sheet textarea {
+  width: 100%;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border: 3px solid #c9cff2;
+  border-radius: 18px;
+  background: #fff;
+  color: inherit;
+  font:
+    15px / 1.4 ui-monospace,
+    Consolas,
+    monospace;
+  resize: vertical;
+}
+.door-sheet textarea:focus {
+  border-color: var(--navy);
+  outline: 0;
+}
 .door-ways {
   display: flex;
   flex-wrap: wrap;

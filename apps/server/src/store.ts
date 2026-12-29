@@ -164,6 +164,17 @@ export function createPlayer(db: Db, household: string, room: number, now: numbe
   });
 }
 
+/** Somebody who has lived elsewhere before, with the id they had there. */
+export function moveIn(db: Db, household: string, { id, about, notes }: Required<PlayerRow>, now: number): void {
+  db.prepare('INSERT INTO players (id, household, about, notes, created_at) VALUES (?, ?, ?, ?, ?)').run(
+    id,
+    household,
+    JSON.stringify(about),
+    notes,
+    now,
+  );
+}
+
 export function removePlayer(db: Db, household: string, id: string): boolean {
   return db.prepare('DELETE FROM players WHERE household = ? AND id = ?').run(household, id).changes > 0;
 }
