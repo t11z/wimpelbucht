@@ -20,6 +20,7 @@
       "stars": 1,
       "texts": {
         "de": {
+          "name": "Rhabarbermarmelade",
           "hint": "Dreimal dasselbe, und es wächst im Frühling. Sauer macht lustig, süß macht Marmelade.",
           "note": "Erst zieht sie den Mund zusammen, dann zieht sie ihn wieder auseinander."
         }
@@ -31,6 +32,7 @@
       "stars": 1,
       "texts": {
         "de": {
+          "name": "Brombeermarmelade",
           "hint": "Dreimal das, woran man im Sommer mit dem Ärmel hängen bleibt.",
           "note": "Hält ein ganzes Jahr. Theoretisch."
         }
@@ -42,6 +44,7 @@
       "stars": 1,
       "texts": {
         "de": {
+          "name": "Hagebuttenmus",
           "hint": "Dreimal das Rote, das im Winter an den Hecken leuchtet.",
           "note": "Viel Arbeit, wenig Mus. Die Kerne sind außerdem ganz hervorragendes Juckpulver."
         }
@@ -53,6 +56,7 @@
       "stars": 1,
       "texts": {
         "de": {
+          "name": "Erbsensuppe",
           "hint": "Dreimal Gemüse, das zu fünft in einer Hülse wohnt.",
           "note": "Pixel hat mitgezählt. Es sind 214. Eine ist weggerollt, die gilt nicht."
         }
@@ -64,6 +68,7 @@
       "stars": 1,
       "texts": {
         "de": {
+          "name": "Tomatensuppe",
           "hint": "Dreimal das rote Gemüse, das behauptet, es sei Obst.",
           "note": "Vorsicht bei weißen Pullovern. Und bei allen anderen auch."
         }
@@ -75,6 +80,7 @@
       "stars": 1,
       "texts": {
         "de": {
+          "name": "Kürbissuppe",
           "hint": "Dreimal das Dickste, was im Herbst auf einem Beet sitzt.",
           "note": "Macht den Teller orange, den Löffel orange und den Herbst kürzer."
         }
@@ -86,6 +92,7 @@
       "stars": 1,
       "texts": {
         "de": {
+          "name": "Grünkohl",
           "hint": "Dreimal das Krause, das erst schmeckt, wenn es gefroren hat.",
           "note": "Sieht aus wie ein Wald nach dem Regen und schmeckt jedes Mal besser, als man dachte."
         }
@@ -97,6 +104,7 @@
       "stars": 1,
       "texts": {
         "de": {
+          "name": "Bratkartoffeln",
           "hint": "Dreimal das, was unter der Erde wartet, bis jemand gräbt.",
           "note": "Die knusprigen zuerst. Das ist kein Vorschlag, das passiert einfach."
         }
@@ -108,6 +116,7 @@
       "stars": 1,
       "texts": {
         "de": {
+          "name": "Gebrannte Nüsse",
           "hint": "Dreimal das, was Hugo auch gerade sucht.",
           "note": "Riecht nach Jahrmarkt. Das Karussell muss man sich dazudenken."
         }
@@ -119,6 +128,7 @@
       "stars": 2,
       "texts": {
         "de": {
+          "name": "Hagebuttentee",
           "hint": "Zweimal Rotes von der Winterhecke und ein Eimer, der aus Norwegen tropft.",
           "note": "Man muss nur warten, bis er abgekühlt ist. Das hat noch niemand geschafft."
         }
@@ -130,6 +140,7 @@
       "stars": 2,
       "texts": {
         "de": {
+          "name": "Eis am Stiel",
           "hint": "Zweimal Obst und Wasser, das es sich in Norwegen anders überlegt hat.",
           "note": "Wurde Norwegen vorgestellt. Die beiden sind über drei Ecken verwandt."
         }
@@ -141,6 +152,7 @@
       "stars": 2,
       "texts": {
         "de": {
+          "name": "Kokosmakronen",
           "hint": "Etwas, das von sehr weit her geschwommen kam, und zwei Nüsse von hier.",
           "note": "Keine einzige Rosine darin. Bolle hat es schriftlich."
         }
@@ -152,6 +164,7 @@
       "stars": 2,
       "texts": {
         "de": {
+          "name": "Kokoscurry",
           "hint": "Etwas, das von sehr weit her geschwommen kam, und zweimal Gemüse.",
           "note": "Gelb, warm und weit gereist. Nur der Reis fehlt, der hat das Boot verpasst."
         }
@@ -163,6 +176,7 @@
       "stars": 2,
       "texts": {
         "de": {
+          "name": "Gefüllter Kürbis",
           "hint": "Der Dickste vom Beet, eine Nuss und noch irgendetwas, das gerade da ist.",
           "note": "Schüssel und Essen in einem. Wer aufisst, hat schon abgewaschen."
         }
@@ -174,6 +188,7 @@
       "stars": 1,
       "texts": {
         "de": {
+          "name": "Himmel und Erde",
           "hint": "Zweimal etwas von unten aus der Erde, einmal etwas von oben aus dem Strauch.",
           "note": "Heißt wirklich so. Das Meer dazwischen ist Soße."
         }
@@ -185,6 +200,7 @@
       "stars": 1,
       "texts": {
         "de": {
+          "name": "Kartoffelbrei",
           "hint": "Zweimal etwas aus der Erde und irgendein anderes Gemüse.",
           "note": "Man baut einen Berg, macht einen See hinein und isst zuletzt das Ufer."
         }
@@ -196,6 +212,7 @@
       "stars": 1,
       "texts": {
         "de": {
+          "name": "Klecksplätzchen",
           "hint": "Zwei Nüsse und ein Klecks Obst.",
           "note": "Der Klecks sitzt in der Mitte. Bei den meisten jedenfalls."
         }
@@ -207,6 +224,7 @@
       "stars": 1,
       "texts": {
         "de": {
+          "name": "Streuselobst",
           "hint": "Zweimal Obst, und obendrauf etwas Geknacktes.",
           "note": "Unter den Streuseln ist Obst. Man muss es allerdings finden wollen."
         }
@@ -218,6 +236,7 @@
       "stars": 1,
       "texts": {
         "de": {
+          "name": "Rote Grütze",
           "hint": "Nur Obst, aber nicht nur eine Sorte.",
           "note": "Gibt es in Rot, in Rot und in Rot. Über die Farbe wurde nie abgestimmt."
         }
@@ -229,6 +248,7 @@
       "stars": 1,
       "texts": {
         "de": {
+          "name": "Eintopf",
           "hint": "Nur Gemüse, aber nicht nur eine Sorte.",
           "note": "Jeder findet darin etwas, das er nicht mag, und isst es aus Versehen mit."
         }
@@ -240,6 +260,7 @@
       "stars": 1,
       "texts": {
         "de": {
+          "name": "Topf Überraschung",
           "hint": "Alles, was sonst nicht zusammenpasst.",
           "note": "Es schmeckt. Niemand weiß, wonach, aber alle nehmen noch einen Löffel."
         }

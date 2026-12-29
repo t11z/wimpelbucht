@@ -164,8 +164,8 @@ const dishSchema = z.strictObject({
   of: z.tuple([id, id, id]),
   /** For cooking it for the first time. */
   stars: z.int().min(1).max(3),
-  /** "hint" stands in the book as long as nobody has cooked it, "note" from then on. */
-  texts: perLanguage(z.strictObject({ hint: bubble, note: bubble })),
+  /** "hint" stands in the book as long as nobody has cooked it, "name" and "note" from then on. */
+  texts: perLanguage(z.strictObject({ name, hint: bubble, note: bubble })),
 });
 export type Dish = z.infer<typeof dishSchema>;
 

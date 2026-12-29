@@ -8,7 +8,7 @@ Goods, islands, characters, quests and stories are JSON files in `content/`. The
 | --- | --- |
 | `goods.json`, `crops.json`, `crafts.json` | what there is, what grows, what a workshop makes |
 | `garden.json`, `flowers.json` | beds, plants, colours and what comes of two of them; every flower as a good of its own |
-| `kitchen.json` | what can go into a pot, every dish with its three slots, its stars, a hint and a note |
+| `kitchen.json` | what can go into a pot, every dish with its name, its three slots, its stars, a hint and a note |
 | `gallery.json` | who lives in the wild, where, when and in which weather, and what they bring along |
 | `building.json` | the price of every part of a house |
 | `outdoors.json` | what can be put up out of doors, what it costs and how many metres it takes |
