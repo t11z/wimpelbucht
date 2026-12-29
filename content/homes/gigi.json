@@ -1,8 +1,79 @@
 {
   "id": "gigi",
-  "loves": ["frostseed", "meltwater"],
+  "loves": ["frostseed", "meltwater", "rosehip", "kalestew"],
+  "yard": {
+    "what": "tub",
+    "count": 2,
+    "stars": 2
+  },
   "talks": {
-    "inside": {
+    "outside": {
+      "cross": {
+        "begin": {
+          "who": "gigi",
+          "ask": ["third", "night"]
+        },
+        "third": {
+          "who": "gigi",
+          "mood": "happy",
+          "go": "colour"
+        },
+        "night": {
+          "who": "gigi",
+          "mood": "thinking",
+          "go": "colour"
+        },
+        "colour": {
+          "who": "gigi",
+          "ask": ["black", "wrong"]
+        },
+        "black": {
+          "who": "gigi",
+          "mood": "caring",
+          "go": "end"
+        },
+        "wrong": {
+          "who": "gigi",
+          "mood": "happy",
+          "go": "end"
+        },
+        "end": {
+          "who": "gigi",
+          "mood": "caring"
+        }
+      },
+      "view": {
+        "begin": {
+          "who": "gigi",
+          "ask": ["weather", "more"]
+        },
+        "weather": {
+          "who": "gigi",
+          "go": "field"
+        },
+        "more": {
+          "who": "gigi",
+          "mood": "caring",
+          "go": "field"
+        },
+        "field": {
+          "who": "gigi",
+          "ask": ["twice", "thanks"]
+        },
+        "twice": {
+          "who": "gigi",
+          "mood": "thinking",
+          "go": "end"
+        },
+        "thanks": {
+          "who": "gigi",
+          "mood": "happy",
+          "go": "end"
+        },
+        "end": {
+          "who": "gigi"
+        }
+      },
       "feet": {
         "begin": {
           "who": "gigi",
@@ -36,49 +107,15 @@
           "mood": "caring"
         }
       }
-    },
-    "outside": {
-      "view": {
-        "begin": {
-          "who": "gigi",
-          "ask": ["weather", "more"]
-        },
-        "weather": {
-          "who": "gigi",
-          "go": "field"
-        },
-        "more": {
-          "who": "gigi",
-          "mood": "caring",
-          "go": "field"
-        },
-        "field": {
-          "who": "gigi",
-          "ask": ["twice", "thanks"]
-        },
-        "twice": {
-          "who": "gigi",
-          "mood": "thinking",
-          "go": "end"
-        },
-        "thanks": {
-          "who": "gigi",
-          "mood": "happy",
-          "go": "end"
-        },
-        "end": {
-          "who": "gigi"
-        }
-      }
     }
   },
   "texts": {
     "de": {
-      "out": "Bin im Garten. Einfach mal nach oben gucken.",
-      "away": "Bin drüben, wo es heute regnet. Morgen erzähle ich, wie es war.",
       "loved": {
         "frostseed": "Eisblumensamen! Die gieße ich mit Geduld. Alles andere friert ja ein.",
-        "meltwater": "Zweihundert Jahre altes Wasser. Meine Bohnen werden gar nicht wissen, was sie sagen sollen."
+        "meltwater": "Zweihundert Jahre altes Wasser. Meine Bohnen werden gar nicht wissen, was sie sagen sollen.",
+        "rosehip": "Hagebutten. Das sind Rosen, die zu Ende gedacht haben.",
+        "kalestew": "Grünkohl. Krause Blätter, weicher Kern. Davon habe ich schon als kleine Giraffe geträumt."
       },
       "thanks": [
         "Wie schön. Halt es ein bisschen höher, ich bin gleich mit dem Kopf da.",
@@ -86,28 +123,44 @@
       ],
       "later": "Das Gespräch von heute muss erst anwachsen. Morgen schauen wir nach.",
       "lines": {
-        "feet.begin": "Komm herein. Vorsicht, da unten müssten meine Füße stehen.",
-        "feet.begin.1": "Stehen sie. Alle vier.",
-        "feet.begin.2": "Wie ist die Luft da oben?",
-        "feet.feet": "Danke, dass du nachsiehst. Auf die Entfernung lebt man sich so leicht auseinander.",
-        "feet.air": "Etwas wärmer als bei dir. Und sie riecht nach dem, was es gestern zu essen gab.",
-        "feet.beans": "Oben an der Decke ziehe ich Bohnen. Sie wachsen mir entgegen, dann ist der Weg nicht so weit.",
-        "feet.beans.1": "Redest du mit ihnen?",
-        "feet.beans.2": "Wachsen sie dann schneller?",
-        "feet.talk": "Nur abends. Tagsüber haben sie zu tun.",
-        "feet.fast": "Nein. Aber wir gucken uns dabei zu, und dann kommt es uns beiden kürzer vor.",
-        "feet.end": "Bleib ruhig sitzen. Mein Tee braucht auch eine Weile, bis er unten ist.",
+        "cross.begin": "Stell zwei gleiche Blumen nebeneinander, daneben ein freies Beet. Und dann geh schlafen.",
+        "cross.begin.1": "Und was ist am Morgen?",
+        "cross.begin.2": "Was machen die denn nachts?",
+        "cross.third": "Mit etwas Glück steht da eine dritte. Ganz klein und ein bisschen verlegen.",
+        "cross.night": "Das frage ich sie nicht. Ich sehe von hier oben alles. Da schaue ich extra woanders hin.",
+        "cross.colour": "Aus Rot und Gelb wird Orange. Das steht in jedem Malkasten, und den haben sie gelesen.",
+        "cross.colour.1": "Welche Farbe fehlt dir?",
+        "cross.colour.2": "Und wenn es schiefgeht?",
+        "cross.black": "Schwarz. Dafür braucht man zwei Farben, die sich nie einig werden. Ich habe nur nette.",
+        "cross.wrong": "Schief gibt es nicht. Es gibt nur Farben, nach denen noch keiner gefragt hat.",
+        "cross.end": "Wenn dir eine neue aufgeht, bring mir eine vorbei. Ich drücke sie in mein Buch. Ganz sanft.",
         "view.begin": "Von hier oben sehe ich bis übermorgen.",
         "view.begin.1": "Und wie wird es?",
         "view.begin.2": "Was siehst du noch?",
         "view.weather": "Erst feucht, dann hell. Für Flachs ist das genau die richtige Reihenfolge.",
         "view.more": "Eine Schnecke auf deiner Gießkanne. Sie hält sie für einen Berg. Sag ihr bitte nichts.",
-        "view.field": "Dein Feld habe ich heute früh gegossen. Alles einmal. Und eine Stelle zweimal.",
+        "view.field": "Heute früh habe ich in meinem Beet alles einmal gegossen. Und eine Stelle zweimal.",
         "view.field.1": "Warum die zweimal?",
         "view.field.2": "Danke!",
         "view.twice": "Da kommt etwas, das wir gar nicht gesät haben. Ich möchte wissen, wer es ist.",
         "view.thanks": "Bedank dich beim Regen. Ich mache ihn nur nach.",
-        "view.end": "Gutes wächst langsam. Nur das Unkraut hat keine Geduld."
+        "view.end": "Gutes wächst langsam. Nur das Unkraut hat keine Geduld.",
+        "feet.begin": "Schaust du bitte kurz nach? Da unten müssten meine Füße stehen.",
+        "feet.begin.1": "Stehen sie. Alle vier.",
+        "feet.begin.2": "Wie ist die Luft da oben?",
+        "feet.feet": "Danke, dass du nachsiehst. Auf die Entfernung lebt man sich so leicht auseinander.",
+        "feet.air": "Etwas wärmer als bei dir. Und sie riecht nach dem, was es gestern zu essen gab.",
+        "feet.beans": "Hinter dem Stand ziehe ich Bohnen. Sie wachsen mir entgegen, dann ist der Weg nicht so weit.",
+        "feet.beans.1": "Redest du mit ihnen?",
+        "feet.beans.2": "Wachsen sie dann schneller?",
+        "feet.talk": "Nur abends. Tagsüber haben sie zu tun.",
+        "feet.fast": "Nein. Aber wir gucken uns dabei zu, und dann kommt es uns beiden kürzer vor.",
+        "feet.end": "Bleib ruhig sitzen. Mein Tee braucht auch eine Weile, bis er unten ist."
+      },
+      "yard": {
+        "wish": "Zwei Blumenkübel neben dem Stand, das wäre was. Von hier oben sehe ich sonst nur Markise.",
+        "note": "Gigi wünscht sich zwei Blumenkübel neben dem Stand.",
+        "glad": "Blumen von oben! Kaum jemand kennt diese Seite an ihnen. Es ist die schönste."
       }
     }
   }

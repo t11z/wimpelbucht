@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { answersFor } from '../scripts/bots.ts';
-import { homeTalk, SHELF, whereabouts } from '../src/index.ts';
+import { homeTalk, SHELF, skyOver, whereabouts } from '../src/index.ts';
 import { content, Table } from './world.ts';
 
 const RESIDENTS = Object.values(content.cast).filter(({ lives }) => lives === 'bay');
@@ -16,22 +16,26 @@ const until = (table: Table, who: string, place: string) => {
     if (whereabouts(table.content, table.world, who)?.place === place) return;
   throw new Error(`${who} is never ${place}.`);
 };
+/** Morning, evening and night of many days in many worlds. */
+const [DAY, EVENING, NIGHT] = [6, 18, 21].map((hour) => hour * 60);
+function* days(table: Table, worlds = 30, length = 20) {
+  for (let seed = 0; seed < worlds; seed += 1)
+    for (let day = 1; day <= length; day += 1) yield Object.assign(table.world, { seed, day, time: DAY });
+}
 
 describe('the people of the bay', () => {
-  it('are at home about half of the time, and never gone on the first day or for two days running', () => {
+  it('are at home about half of the day, and never gone on the first day or for two days running', () => {
     const table = new Table();
     const count: Record<string, number> = { inside: 0, outside: 0, away: 0 };
-    for (let seed = 0; seed < 30; seed += 1)
-      for (const { id } of HOUSED) {
-        let before = '';
-        for (let day = 1; day <= 20; day += 1) {
-          Object.assign(table.world, { seed, day });
-          const place = whereabouts(content, table.world, id)?.place ?? '';
-          count[place] = (count[place] ?? 0) + 1;
-          if (day === 1 || before === 'away') expect(place).not.toBe('away');
-          before = place;
-        }
+    for (const { id } of HOUSED) {
+      let before = '';
+      for (const { day } of days(table)) {
+        const place = whereabouts(content, table.world, id)?.place ?? '';
+        count[place] = (count[place] ?? 0) + 1;
+        if (day === 1 || before === 'away') expect(place).not.toBe('away');
+        before = place;
       }
+    }
     const all = 30 * 20 * HOUSED.length;
     expect((count.inside ?? 0) / all).toBeGreaterThan(0.4);
     expect((count.outside ?? 0) / all).toBeGreaterThan(0.3);
@@ -39,7 +43,54 @@ describe('the people of the bay', () => {
     expect((count.away ?? 0) / all).toBeLessThan(0.2);
   });
 
-  it('are where they are for everybody, all day long', () => {
+  it('can be met indoors and out of doors on every day on which they are there and it stays dry', () => {
+    const table = new Table();
+    for (const world of days(table, 10, 28)) {
+      if (skyOver(content, world, 'bay').weather === 'rain') continue;
+      for (const { id } of HOUSED) {
+        const seen = [DAY, EVENING].map((time) => whereabouts(content, { ...world, time: time ?? 0 }, id)?.place);
+        if (seen[0] === 'inside') expect(seen[1]).toBe('outside');
+        expect(seen.filter((place) => place === 'away')).toHaveLength(seen.includes('away') ? 2 : 0);
+      }
+    }
+  });
+
+  it('do something out of doors that suits the time of day, the season and the weather', () => {
+    const table = new Table();
+    const seen = new Set<string>();
+    for (const world of days(table, 6, 56))
+      for (const [phase, time] of [
+        ['day', DAY],
+        ['evening', EVENING],
+        ['night', NIGHT],
+      ] as const)
+        for (const { id } of RESIDENTS) {
+          const where = whereabouts(content, { ...world, time: time ?? 0 }, id);
+          if (!where?.habit) continue;
+          expect(where).toMatchObject({ place: 'outside', asleep: false });
+          const habit = content.homes[id]?.habits.find((one) => one.id === where.habit);
+          const { season, weather } = skyOver(content, world, 'bay');
+          expect(habit?.when).toContain(phase);
+          expect(habit?.seasons ?? [season]).toContain(season);
+          expect(habit?.weathers ?? [weather]).toContain(weather);
+          seen.add(`${id}.${where.habit}`);
+        }
+    const all = RESIDENTS.flatMap(({ id }) => content.homes[id]?.habits.map((habit) => `${id}.${habit.id}`) ?? []);
+    expect([...seen].sort()).toEqual(all.sort());
+  });
+
+  it('sleep at night, all but those who like it better than the day', () => {
+    const table = new Table();
+    for (const world of days(table, 4, 28))
+      for (const { id } of HOUSED) {
+        world.time = NIGHT ?? 0;
+        const { place, asleep } = whereabouts(content, world, id) ?? {};
+        if (content.homes[id]?.nocturnal) expect(asleep).toBe(false);
+        else expect([place, asleep]).toEqual(['inside', true]);
+      }
+  });
+
+  it('are where they are for everybody, until the evening comes', () => {
     const table = new Table(['mia', 'ben']);
     const seen = () => RESIDENTS.map(({ id }) => whereabouts(content, table.world, id));
     const before = seen();
@@ -51,7 +102,7 @@ describe('the people of the bay', () => {
   it('stay out of doors if they have no house', () => {
     const table = new Table();
     for (let day = 0; day < 30; day += 1, table.sleep())
-      expect(whereabouts(content, table.world, 'flora')).toEqual({ island: 'bay', plot: null, place: 'outside' });
+      expect(whereabouts(content, table.world, 'flora')).toMatchObject({ plot: null, place: 'outside', asleep: false });
   });
 
   it('move into the house that somebody built for them', () => {
@@ -97,6 +148,16 @@ describe('a visit', () => {
     until(table, 'hugo', 'away');
     expect(table.why({ do: 'greet', who: 'hugo', answers: [] })).toBe('away');
     expect(table.why({ do: 'give', who: 'hugo', good: 'driftwood' })).toBe('away');
+  });
+
+  it('finds nobody to talk to at night, but the door is open and a present is welcome', () => {
+    const table = new Table().give({ rhubarb: 1 });
+    table.world.time = NIGHT ?? 0;
+    expect(next(table, 'bolle')).toBeUndefined();
+    expect(table.why({ do: 'greet', who: 'bolle', answers: [] })).toBe('sleeps');
+    table.do({ do: 'give', who: 'bolle', good: 'rhubarb' });
+    expect(table.world.shelves.bolle).toHaveLength(1);
+    expect(table.who().stars).toBe(1);
   });
 
   it('takes a boat to those who live elsewhere', () => {

@@ -1,0 +1,168 @@
+{
+  "id": "okto",
+  "loves": ["paint", "coconut", "glass", "redgrits"],
+  "yard": {
+    "what": "stump",
+    "count": 3,
+    "stars": 2
+  },
+  "talks": {
+    "outside": {
+      "models": {
+        "begin": {
+          "who": "okto",
+          "ask": ["who", "where"]
+        },
+        "who": {
+          "who": "okto",
+          "mood": "happy",
+          "go": "send"
+        },
+        "where": {
+          "who": "okto",
+          "mood": "thinking",
+          "go": "send"
+        },
+        "send": {
+          "who": "okto",
+          "ask": ["after", "keep"]
+        },
+        "after": {
+          "who": "okto",
+          "mood": "happy",
+          "go": "end"
+        },
+        "keep": {
+          "who": "okto",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "end": {
+          "who": "okto",
+          "mood": "caring"
+        }
+      },
+      "arms": {
+        "begin": {
+          "who": "okto",
+          "mood": "happy",
+          "ask": ["hold", "rest"]
+        },
+        "hold": {
+          "who": "okto",
+          "go": "sound"
+        },
+        "rest": {
+          "who": "okto",
+          "go": "sound"
+        },
+        "sound": {
+          "who": "okto",
+          "mood": "thinking",
+          "ask": ["giggle", "trumpet"]
+        },
+        "giggle": {
+          "who": "okto",
+          "mood": "happy",
+          "go": "end"
+        },
+        "trumpet": {
+          "who": "okto",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "end": {
+          "who": "okto"
+        }
+      },
+      "wrong": {
+        "begin": {
+          "who": "okto",
+          "ask": ["now", "great"]
+        },
+        "now": {
+          "who": "okto",
+          "mood": "happy",
+          "go": "best"
+        },
+        "great": {
+          "who": "okto",
+          "mood": "happy",
+          "go": "best"
+        },
+        "best": {
+          "who": "okto",
+          "ask": ["yes", "any"]
+        },
+        "yes": {
+          "who": "okto",
+          "go": "end"
+        },
+        "any": {
+          "who": "okto",
+          "mood": "caring",
+          "go": "end"
+        },
+        "end": {
+          "who": "okto",
+          "mood": "happy"
+        }
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "loved": {
+        "paint": "Farbe! Sag nicht, welche. Ich rate sie am Deckel.",
+        "coconut": "Eine Kokosnuss! Zwei Hälften, und schon galoppiert das Orchester.",
+        "glass": "Glas! Davor sieht alles gerahmt aus. Sogar der Regen.",
+        "redgrits": "Rot! Davon male ich erst ein Bild. Bis es fertig ist, ist sie kalt. So gehört sie auch."
+      },
+      "thanks": [
+        "Für mich? Moment, ich lege schnell alle Pinsel weg. So viele Arme wollen sich freuen.",
+        "Danke! Das klingt nach Orange mit einem kleinen Tusch."
+      ],
+      "later": "Geredet haben wir heute schon. Arm sechs hat mitgeschrieben.",
+      "lines": {
+        "models.begin": "Nicht bewegen! Ach, du bist es. Ich dachte, du wärst schon ein Motiv.",
+        "models.begin.1": "Wen malst du denn?",
+        "models.begin.2": "Warum hängt da leeres Papier?",
+        "models.who": "Alle, die stillhalten. Bisher war das ein Stein. Der war fantastisch.",
+        "models.where": "Das sind Bilder von Leuten, die ich noch nicht kenne. Sie sind schon sehr ähnlich.",
+        "models.send": "Wenn du unterwegs jemanden triffst, im Wasser, in der Luft, im Sand: Schick ihn her!",
+        "models.send.1": "Und was passiert dann?",
+        "models.send.2": "Behältst du sie?",
+        "models.after": "Dann male ich ihn, er geht nach Hause, und ich wasche sieben Pinsel. Der achte Arm winkt.",
+        "models.keep": "Behalten? Nein! Das Bild bleibt hier. Der Fisch hat doch noch Termine.",
+        "models.end": "Fang am Steg an. Da unten wohnen Leute, die noch nie jemand gefragt hat.",
+        "arms.begin": "Arm eins malt, Arm zwei trommelt, und Arm drei hält Arm vier fest.",
+        "arms.begin.1": "Warum hält er ihn fest?",
+        "arms.begin.2": "Und die anderen vier?",
+        "arms.hold": "Arm vier wollte dem Bild einen Schnurrbart malen. Es war eine Qualle.",
+        "arms.rest": "Zwei klatschen, einer sucht den Deckel vom Blau, und einer hat heute frei.",
+        "arms.sound": "Sag mal, wie klingt für dich Gelb?",
+        "arms.sound.1": "Wie ein Kichern.",
+        "arms.sound.2": "Wie eine Trompete.",
+        "arms.giggle": "Ein Kichern! Das male ich sofort. Dafür brauche ich nur einen viel kleineren Pinsel.",
+        "arms.trumpet": "Eine Trompete! Dann ist Gigis Sonnenblume ja ein ganzes Orchester.",
+        "arms.end": "Blau ist eine Trommel unter Wasser. Frag nicht mich, woher ich das weiß. Frag Arm zwei.",
+        "wrong.begin": "Mir ist ein ganzer Topf Rot ins Meer gefallen. Also in das gemalte.",
+        "wrong.begin.1": "Oje. Und jetzt?",
+        "wrong.begin.2": "Das sieht bestimmt toll aus.",
+        "wrong.now": "Jetzt ist es ein Sonnenuntergang. Es war Vormittag, aber das sagt dem Bild ja keiner.",
+        "wrong.great": "Genau! Ich habe sofort „Absicht“ daruntergeschrieben. Dann stimmt es wieder.",
+        "wrong.best": "Willst du wissen, was mein schönster Fehler war?",
+        "wrong.best.1": "Ja!",
+        "wrong.best.2": "Gibt es denn schöne Fehler?",
+        "wrong.yes": "Grün. Ich wollte Blau malen, und Gelb stand im Weg.",
+        "wrong.any": "Fast alle! Grün zum Beispiel. Ich wollte Blau malen, und Gelb stand im Weg.",
+        "wrong.end": "Seitdem stelle ich das Gelb immer in den Weg. Man weiß ja nie."
+      },
+      "yard": {
+        "wish": "Meine Gäste stehen beim Malen. Drei Baumstümpfe wären höflich. Ich selbst sitze schon, auf acht Arten.",
+        "note": "Okto wünscht sich drei Baumstümpfe für die Gäste.",
+        "glad": "Drei Plätze! Die Schnecke ist unterwegs zum ersten. Ich habe die Farben schon wieder eingepackt."
+      }
+    }
+  }
+}

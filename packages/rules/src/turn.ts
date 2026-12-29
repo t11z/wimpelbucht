@@ -4,13 +4,15 @@ import { unpack } from './house/share.ts';
 import type { Good, IslandContent } from './schemas.ts';
 import { amount, isEmpty, lacking, minus, plus, type Stock } from './stock.ts';
 import type { Island, Player, Plot, World } from './world.ts';
+import type { Phase } from './year.ts';
 
 /** Why something does not work. The game has a sentence for each of them and shows it before the click. */
 // biome-ignore format: one list
 export const REASONS = [
-  'unknown', 'asleep', 'at-sea', 'on-land', 'elsewhere', 'not-yours', 'taken', 'empty', 'picked', 'climate',
+  'unknown', 'asleep', 'at-sea', 'on-land', 'elsewhere', 'not-yours', 'taken', 'empty', 'picked', 'climate', 'season',
   'missing', 'no-room', 'enough', 'ripe', 'unripe', 'wet', 'fed', 'no-house', 'wish', 'housed', 'stars', 'owned',
-  'not-yet', 'over', 'broken-off', 'nothing-lived', 'hoisted', 'away',
+  'not-yet', 'over', 'broken-off', 'nothing-lived', 'hoisted', 'away', 'sleeps', 'colour', 'shown', 'way', 'ground',
+  'house', 'drawing', 'pennant', 'flower', 'stove', 'fire',
 ] as const;
 export type Reason = (typeof REASONS)[number];
 
@@ -39,7 +41,26 @@ export type News =
   | { what: 'lived'; who: string; island: string; id: string }
   | { what: 'plot'; island: string; plot: number }
   | { what: 'gift'; who: string; island: string; goods: Stock }
-  | { what: 'night'; day: number };
+  | { what: 'garden'; who: string; blooms: number; sprouts: number }
+  | { what: 'creature'; who: string; id: string; fresh: boolean }
+  | { what: 'portraits'; who: string; ids: string[] }
+  | { what: 'pleased'; who: string; island: string }
+  | { what: 'dish'; who: string; id: string; fresh: boolean }
+  | {
+      what: 'meal';
+      who: string;
+      good: string;
+      /** Who sat there, whose favourite it was, and who told which recipe. */
+      guests: string[];
+      glad: string[];
+      teller: string;
+      recipe: string | null;
+    }
+  /** All that was missing for a feast is there, and in so many days there is a dry evening. */
+  | { what: 'ready'; id: string; nights: number }
+  | { what: 'feast'; who: string; id: string }
+  | { what: 'night'; day: number }
+  | { what: 'time'; phase: Phase };
 
 /** One action as it is carried out. The world is a copy that may be changed freely. */
 export interface Turn {

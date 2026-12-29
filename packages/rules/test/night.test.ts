@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { content, Table } from './world.ts';
+import type { Catalogue } from '../src/index.ts';
+import { content, Table, weather } from './world.ts';
 
 const PLENTY = {
   driftwood: 90,
@@ -12,8 +13,8 @@ const PLENTY = {
   paint: 30,
   flax: 40,
 };
-const settled = (who: string, house: string) => {
-  const table = new Table().give(PLENTY);
+const settled = (who: string, house: string, from?: Catalogue) => {
+  const table = new Table(['mia'], from).give(PLENTY);
   table.do({ do: 'settle', plot: 0, house: content.houses[house]?.house ?? '' });
   table.do({ do: 'invite', plot: 0, who });
   return table;
@@ -75,7 +76,12 @@ describe('whoever comes', () => {
 
 describe('residents', () => {
   it('water the fields in the morning', () => {
-    const table = settled('gigi', 'tall');
+    // So far nobody who is looking for a home does it. A content pack may bring somebody who does.
+    const clear = weather('sun');
+    const { mimi } = clear.cast;
+    if (!mimi?.moves) throw new Error('Mimi is not looking for a home.');
+    const eager = { ...mimi, moves: { ...mimi.moves, gift: { waters: true as const } } };
+    const table = settled('mimi', 'booth', { ...clear, cast: { ...clear.cast, mimi: eager } });
     table.do({ do: 'dig', plot: 1 });
     table.do({ do: 'sow', plot: 1, crop: 'flax' });
     for (let day = 0; day < 3; day += 1) table.sleep();

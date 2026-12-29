@@ -1,7 +1,27 @@
 {
   "id": "bolle",
   "house": "AGAyp.AAAABAAACAADHAABGAAEIAADJAABKAEAKAFFLAFDKANB.EEAAEECBFEEGBEOGHEXeDDSLNDEGKDDDAMDAOMTDGMSJ",
-  "loves": ["coconut", "blanket"],
+  "loves": ["coconut", "blanket", "rhubarb", "friedpotatoes"],
+  "flower": "yellow",
+  "habits": [
+    {
+      "id": "oven",
+      "when": ["day"]
+    },
+    {
+      "id": "rounds",
+      "when": ["day"]
+    },
+    {
+      "id": "fire",
+      "when": ["evening"]
+    }
+  ],
+  "yard": {
+    "what": "bench",
+    "count": 1,
+    "stars": 2
+  },
   "talks": {
     "inside": {
       "dough": {
@@ -109,9 +129,16 @@
     "de": {
       "out": "Bin draußen am Ofen. Immer dem Geruch nach.",
       "away": "Bin Mehl holen. Bis morgen. Bitte nicht klopfen, der Teig schläft.",
+      "habits": {
+        "rounds": "Trage Brötchen aus. Es waren elf, jetzt sind es zehn. Das elfte war nicht ganz gerade.",
+        "fire": "Bin am Feuer, es gibt Stockbrot. Bitte nur das Brot essen. Das stand letztes Mal nicht dabei."
+      },
       "loved": {
         "coconut": "Eine Kokosnuss! Daraus mache ich Makronen. Da passt keine einzige Rosine hinein.",
-        "blanket": "Eine Decke! Für den Teig. Er hat schon gefragt, wann mal jemand an ihn denkt."
+        "blanket": "Eine Decke! Für den Teig. Er hat schon gefragt, wann mal jemand an ihn denkt.",
+        "rhubarb": "Rhabarber! So sauer, dass der Zucker weint. Setz dich, das wird was.",
+        "friedpotatoes": "Bratkartoffeln! Endlich etwas, das ich nicht selbst gebacken habe. Riech mal. Riech noch mal.",
+        "flower": "Gelb wie Butter. Die kommt neben den Teig, dann gibt er sich mehr Mühe."
       },
       "thanks": [
         "Für mich? Das stelle ich dahin, wo der Dampf nicht hinkommt.",
@@ -152,6 +179,11 @@
         "nose.where": "Ins Feuer. Da ist jeden Tag etwas anderes. Heute früh war es ein Dackel.",
         "nose.gone": "In einem Brot. Das war ein Versehen. Theo sagt, es war sehr knusprig.",
         "nose.end": "Komm wieder, wenn es riecht. Dann müssen wir beide nicht auf die Uhr gucken."
+      },
+      "yard": {
+        "wish": "Vor dem Backhaus fehlt eine Bank. Krapfen isst man im Sitzen, sonst staubt der Zucker auf die Schuhe.",
+        "note": "Bolle wünscht sich eine Bank vor dem Backhaus.",
+        "glad": "Eine Bank! Ich habe sie schon ausprobiert. Mit vier Krapfen, damit das Ergebnis stimmt."
       }
     }
   }

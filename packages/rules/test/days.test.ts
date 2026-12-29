@@ -3,17 +3,24 @@ import { builder, Game, lister, quester, whim } from '../scripts/bots.ts';
 import {
   actionSchema,
   amount,
+  bedsOf,
   chance,
+  colourOf,
   cratesOf,
   type Entry,
   hut,
   keyOf,
+  landOf,
   newWorld,
   pack,
+  placeOf,
+  plantOf,
   replay,
   type Stock,
+  takenBy,
   unpack,
   type World,
+  whyNotThere,
   without,
 } from '../src/index.ts';
 import { content } from './world.ts';
@@ -35,10 +42,23 @@ function expectSound(world: World): void {
     expect(cratesOf(player.hold, content.goods)).toBeLessThanOrEqual(player.crates);
     expect(player.stars).toBeGreaterThanOrEqual(0);
     expect(unpack(player.house)?.flaws()).toEqual([]);
+    for (const [n, bed] of Object.entries(player.garden.beds)) {
+      expect(Number(n)).toBeLessThan(bedsOf(content, player));
+      expect(bed.grown >= 0 && bed.grown <= content.garden.bloom, `${bed.plant} ${bed.grown}`).toBe(true);
+      const colour = plantOf(content, bed.plant)?.fruit ? null : (colourOf(content, bed.colour ?? '')?.id ?? '?');
+      expect(bed.colour).toBe(colour);
+    }
   }
-  for (const [id, { plots }] of Object.entries(world.islands)) {
+  for (const [id, { plots, outdoors }] of Object.entries(world.islands)) {
     const about = content.islands[id];
     expect(plots.length).toBeLessThanOrEqual((about?.plots ?? 0) + (about?.earned ?? 0));
+    const [taken, land] = [takenBy(content, outdoors), landOf(content, world, id)];
+    for (const [at, piece] of Object.entries(outdoors.pieces))
+      expect(
+        whyNotThere(content, world, id, piece, placeOf(at), { ignore: at, taken, land }),
+        `${at} ${piece.what}`,
+      ).toBe(null);
+    for (const at of Object.keys(outdoors.paving)) expect(['house', null], at).not.toContain(land(...placeOf(at)));
   }
   expect(JSON.parse(JSON.stringify(world))).toEqual(world);
 }

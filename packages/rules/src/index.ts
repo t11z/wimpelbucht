@@ -1,10 +1,36 @@
 /* The rules of Wimpelbucht. They know no graphics, no clock and no network. */
-export { type Action, type ActionOf, actionSchema, type Deed } from './actions.ts';
+export { type Action, type ActionOf, actionSchema, DEEDS, type Deed } from './actions.ts';
 export { apply, type Outcome, why } from './apply.ts';
+export { inSeason, morning, phaseOf, type Sky, skyOver } from './calendar.ts';
 export type { Catalogue } from './catalogue.ts';
 export { chance, pick, seedOf } from './chance.ts';
 export { type Edges, far, near } from './chart.ts';
 export { check } from './check.ts';
+export {
+  coloursOf,
+  countsFor,
+  DISH,
+  FEAST,
+  type FeastNow,
+  feastNow,
+  feastOn,
+  nightsToFeast,
+  stillNeeded,
+} from './feasts.ts';
+export { creatureOf, type Guest, guestsOn, hauntOf, isKnown } from './gallery.ts';
+export {
+  bedsOf,
+  blooms,
+  colourKnown,
+  colourOf,
+  flowerOf,
+  flowersOf,
+  growsNow,
+  isThirsty,
+  nightsLeft,
+  parentsOf,
+  plantOf,
+} from './garden.ts';
 export { type Building, bill } from './house/bill.ts';
 export { COUNTABLE, type Count, type Facts, facts, fulfils, type HouseWish } from './house/facts.ts';
 export * from './house/looks.ts';
@@ -13,10 +39,29 @@ export * from './house/shape.ts';
 export { pack, TASTES, unpack } from './house/share.ts';
 export { surprise } from './house/surprise.ts';
 export * from './house/things.ts';
-export { isSame, towards } from './house/towards.ts';
+export { isSame, partOf, towards } from './house/towards.ts';
 export { isMet, isWorkedOff, listAt, missingOf, newRun, stepOf } from './jetty.ts';
-export { goesLeft, isThere, suits, worthOf } from './land.ts';
+export { dishCalled, dishOf, guestsAtFire, hasStove } from './kitchen.ts';
+export { goesLeft, isThere, suits, worthOf, yieldOf } from './land.ts';
 export { type Entry, replay, without } from './log.ts';
+export {
+  canDraw,
+  costOf,
+  drawingOf,
+  type Ground,
+  groundAt,
+  landOf,
+  type Metre,
+  metre,
+  metresOf,
+  NEAR,
+  pavingOf,
+  pieceOf,
+  placeOf,
+  takenBy,
+  whyNotThere,
+  wishesOn,
+} from './outdoors.ts';
 export { homeTalk, SHELF, type Whereabouts, whereabouts } from './people.ts';
 export * from './schemas.ts';
 export { seaTalk } from './sea.ts';
@@ -24,3 +69,4 @@ export * from './stock.ts';
 export { after, type Heard, hear, longest, nextOf } from './talk.ts';
 export { cratesOf, type News, REASONS, type Reason, roomFor } from './turn.ts';
 export * from './world.ts';
+export * from './year.ts';

@@ -1,0 +1,270 @@
+{
+  "fire": "fire",
+  "ingredients": [
+    { "id": "rhubarb", "kind": "fruit" },
+    { "id": "berry", "kind": "fruit" },
+    { "id": "rosehip", "kind": "fruit" },
+    { "id": "potato", "kind": "vegetable" },
+    { "id": "pea", "kind": "vegetable" },
+    { "id": "tomato", "kind": "vegetable" },
+    { "id": "pumpkin", "kind": "vegetable" },
+    { "id": "kale", "kind": "vegetable" },
+    { "id": "nut" },
+    { "id": "coconut" },
+    { "id": "meltwater" }
+  ],
+  "dishes": [
+    {
+      "id": "rhubarbjam",
+      "of": ["rhubarb", "rhubarb", "rhubarb"],
+      "stars": 1,
+      "texts": {
+        "de": {
+          "name": "Rhabarbermarmelade",
+          "hint": "Dreimal dasselbe, und es wächst im Frühling. Sauer macht lustig, süß macht Marmelade.",
+          "note": "Erst zieht sie den Mund zusammen, dann zieht sie ihn wieder auseinander."
+        }
+      }
+    },
+    {
+      "id": "berryjam",
+      "of": ["berry", "berry", "berry"],
+      "stars": 1,
+      "texts": {
+        "de": {
+          "name": "Brombeermarmelade",
+          "hint": "Dreimal das, woran man im Sommer mit dem Ärmel hängen bleibt.",
+          "note": "Hält ein ganzes Jahr. Theoretisch."
+        }
+      }
+    },
+    {
+      "id": "rosehipjam",
+      "of": ["rosehip", "rosehip", "rosehip"],
+      "stars": 1,
+      "texts": {
+        "de": {
+          "name": "Hagebuttenmus",
+          "hint": "Dreimal das Rote, das im Winter an den Hecken leuchtet.",
+          "note": "Viel Arbeit, wenig Mus. Die Kerne sind außerdem ganz hervorragendes Juckpulver."
+        }
+      }
+    },
+    {
+      "id": "peasoup",
+      "of": ["pea", "pea", "pea"],
+      "stars": 1,
+      "texts": {
+        "de": {
+          "name": "Erbsensuppe",
+          "hint": "Dreimal Gemüse, das zu fünft in einer Hülse wohnt.",
+          "note": "Pixel hat mitgezählt. Es sind 214. Eine ist weggerollt, die gilt nicht."
+        }
+      }
+    },
+    {
+      "id": "tomatosoup",
+      "of": ["tomato", "tomato", "tomato"],
+      "stars": 1,
+      "texts": {
+        "de": {
+          "name": "Tomatensuppe",
+          "hint": "Dreimal das rote Gemüse, das behauptet, es sei Obst.",
+          "note": "Vorsicht bei weißen Pullovern. Und bei allen anderen auch."
+        }
+      }
+    },
+    {
+      "id": "pumpkinsoup",
+      "of": ["pumpkin", "pumpkin", "pumpkin"],
+      "stars": 1,
+      "texts": {
+        "de": {
+          "name": "Kürbissuppe",
+          "hint": "Dreimal das Dickste, was im Herbst auf einem Beet sitzt.",
+          "note": "Macht den Teller orange, den Löffel orange und den Herbst kürzer."
+        }
+      }
+    },
+    {
+      "id": "kalestew",
+      "of": ["kale", "kale", "kale"],
+      "stars": 1,
+      "texts": {
+        "de": {
+          "name": "Grünkohl",
+          "hint": "Dreimal das Krause, das erst schmeckt, wenn es gefroren hat.",
+          "note": "Sieht aus wie ein Wald nach dem Regen und schmeckt jedes Mal besser, als man dachte."
+        }
+      }
+    },
+    {
+      "id": "friedpotatoes",
+      "of": ["potato", "potato", "potato"],
+      "stars": 1,
+      "texts": {
+        "de": {
+          "name": "Bratkartoffeln",
+          "hint": "Dreimal das, was unter der Erde wartet, bis jemand gräbt.",
+          "note": "Die knusprigen zuerst. Das ist kein Vorschlag, das passiert einfach."
+        }
+      }
+    },
+    {
+      "id": "roastednuts",
+      "of": ["nut", "nut", "nut"],
+      "stars": 1,
+      "texts": {
+        "de": {
+          "name": "Gebrannte Nüsse",
+          "hint": "Dreimal das, was Hugo auch gerade sucht.",
+          "note": "Riecht nach Jahrmarkt. Das Karussell muss man sich dazudenken."
+        }
+      }
+    },
+    {
+      "id": "rosehiptea",
+      "of": ["rosehip", "rosehip", "meltwater"],
+      "stars": 2,
+      "texts": {
+        "de": {
+          "name": "Hagebuttentee",
+          "hint": "Zweimal Rotes von der Winterhecke und ein Eimer, der aus Norwegen tropft.",
+          "note": "Man muss nur warten, bis er abgekühlt ist. Das hat noch niemand geschafft."
+        }
+      }
+    },
+    {
+      "id": "ice",
+      "of": ["fruit", "fruit", "meltwater"],
+      "stars": 2,
+      "texts": {
+        "de": {
+          "name": "Eis am Stiel",
+          "hint": "Zweimal Obst und Wasser, das es sich in Norwegen anders überlegt hat.",
+          "note": "Wurde Norwegen vorgestellt. Die beiden sind über drei Ecken verwandt."
+        }
+      }
+    },
+    {
+      "id": "macaroons",
+      "of": ["coconut", "nut", "nut"],
+      "stars": 2,
+      "texts": {
+        "de": {
+          "name": "Kokosmakronen",
+          "hint": "Etwas, das von sehr weit her geschwommen kam, und zwei Nüsse von hier.",
+          "note": "Keine einzige Rosine darin. Bolle hat es schriftlich."
+        }
+      }
+    },
+    {
+      "id": "curry",
+      "of": ["coconut", "vegetable", "vegetable"],
+      "stars": 2,
+      "texts": {
+        "de": {
+          "name": "Kokoscurry",
+          "hint": "Etwas, das von sehr weit her geschwommen kam, und zweimal Gemüse.",
+          "note": "Gelb, warm und weit gereist. Nur der Reis fehlt, der hat das Boot verpasst."
+        }
+      }
+    },
+    {
+      "id": "stuffedpumpkin",
+      "of": ["pumpkin", "nut", "any"],
+      "stars": 2,
+      "texts": {
+        "de": {
+          "name": "Gefüllter Kürbis",
+          "hint": "Der Dickste vom Beet, eine Nuss und noch irgendetwas, das gerade da ist.",
+          "note": "Schüssel und Essen in einem. Wer aufisst, hat schon abgewaschen."
+        }
+      }
+    },
+    {
+      "id": "heaven",
+      "of": ["potato", "potato", "fruit"],
+      "stars": 1,
+      "texts": {
+        "de": {
+          "name": "Himmel und Erde",
+          "hint": "Zweimal etwas von unten aus der Erde, einmal etwas von oben aus dem Strauch.",
+          "note": "Heißt wirklich so. Das Meer dazwischen ist Soße."
+        }
+      }
+    },
+    {
+      "id": "mash",
+      "of": ["potato", "potato", "vegetable"],
+      "stars": 1,
+      "texts": {
+        "de": {
+          "name": "Kartoffelbrei",
+          "hint": "Zweimal etwas aus der Erde und irgendein anderes Gemüse.",
+          "note": "Man baut einen Berg, macht einen See hinein und isst zuletzt das Ufer."
+        }
+      }
+    },
+    {
+      "id": "cookies",
+      "of": ["nut", "nut", "fruit"],
+      "stars": 1,
+      "texts": {
+        "de": {
+          "name": "Klecksplätzchen",
+          "hint": "Zwei Nüsse und ein Klecks Obst.",
+          "note": "Der Klecks sitzt in der Mitte. Bei den meisten jedenfalls."
+        }
+      }
+    },
+    {
+      "id": "crumble",
+      "of": ["nut", "fruit", "fruit"],
+      "stars": 1,
+      "texts": {
+        "de": {
+          "name": "Streuselobst",
+          "hint": "Zweimal Obst, und obendrauf etwas Geknacktes.",
+          "note": "Unter den Streuseln ist Obst. Man muss es allerdings finden wollen."
+        }
+      }
+    },
+    {
+      "id": "redgrits",
+      "of": ["fruit", "fruit", "fruit"],
+      "stars": 1,
+      "texts": {
+        "de": {
+          "name": "Rote Grütze",
+          "hint": "Nur Obst, aber nicht nur eine Sorte.",
+          "note": "Gibt es in Rot, in Rot und in Rot. Über die Farbe wurde nie abgestimmt."
+        }
+      }
+    },
+    {
+      "id": "stew",
+      "of": ["vegetable", "vegetable", "vegetable"],
+      "stars": 1,
+      "texts": {
+        "de": {
+          "name": "Eintopf",
+          "hint": "Nur Gemüse, aber nicht nur eine Sorte.",
+          "note": "Jeder findet darin etwas, das er nicht mag, und isst es aus Versehen mit."
+        }
+      }
+    },
+    {
+      "id": "surprise",
+      "of": ["any", "any", "any"],
+      "stars": 1,
+      "texts": {
+        "de": {
+          "name": "Topf Überraschung",
+          "hint": "Alles, was sonst nicht zusammenpasst.",
+          "note": "Es schmeckt. Niemand weiß, wonach, aber alle nehmen noch einen Löffel."
+        }
+      }
+    }
+  ]
+}

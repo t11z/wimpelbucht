@@ -1,7 +1,32 @@
 {
   "id": "bodo",
   "house": "AJEk9r.AAAIBAACCAAHHAAAGAAFIAAFFAACDAICKAFHKAEHKAOGLAEB.HHLeHHXcBEVGEEBEFDAGFDCGHDMOBDUDANUcKNgT",
-  "loves": ["plank", "box"],
+  "loves": ["plank", "box", "rhubarbcake", "mash"],
+  "flower": "white",
+  "habits": [
+    {
+      "id": "wood",
+      "when": ["day"]
+    },
+    {
+      "id": "measure",
+      "when": ["day"]
+    },
+    {
+      "id": "shovel",
+      "when": ["day"],
+      "weathers": ["snow"]
+    },
+    {
+      "id": "fire",
+      "when": ["evening"]
+    }
+  ],
+  "yard": {
+    "what": "fence",
+    "count": 4,
+    "stars": 2
+  },
   "talks": {
     "inside": {
       "step": {
@@ -109,9 +134,17 @@
     "de": {
       "out": "Bin draußen beim Holz. Die Tür klemmt. Das ist Schritt vier.",
       "away": "Bin einen Damm angucken. Nur angucken. Bis morgen.",
+      "habits": {
+        "measure": "Messe die Bauplätze nach. Sie sind noch alle da. Das war Schritt eins.",
+        "shovel": "Schippe Schnee. Schritt eins ist fertig. Leider schneit es gerade auf Schritt eins.",
+        "fire": "Bin am Feuer. Das Holz daneben ist kein Brennholz. Das ist ein Entwurf."
+      },
       "loved": {
         "plank": "Ein Brett! Gerade, trocken und ohne eigene Meinung. So eins findet man selten.",
-        "box": "Eine Kiste in einer Kiste. Das nenne ich Innenausbau."
+        "box": "Eine Kiste in einer Kiste. Das nenne ich Innenausbau.",
+        "rhubarbcake": "Rhabarberkuchen. Drei Schichten, sauber verfugt. Bolle kann was.",
+        "mash": "Berg, See, Damm. Alles aus Kartoffelbrei. Und wenn er hält, wird er gegessen. So baut man.",
+        "flower": "Weiß. Also noch nicht gestrichen. Gut so. Die lasse ich, wie sie ist."
       },
       "thanks": [
         "Danke. Ich baue sofort ein Brett darunter.",
@@ -152,6 +185,11 @@
         "wood.silent": "Dann wird es ein Regal. Regale reden auch nicht viel.",
         "wood.last": "Ein Löffel. Der Stamm war vier Meter lang. Es ist ein sehr guter Löffel.",
         "wood.end": "Nimm dir ruhig welches mit. Morgen liegt neues da. Das Meer hat auch einen Plan."
+      },
+      "yard": {
+        "wish": "Vor mein Haus gehört ein Zaun, vier Stück lang. Ich würde ihn selbst bauen, aber ich plane ihn noch.",
+        "note": "Bodo wünscht sich einen Zaun, vier Stück lang.",
+        "glad": "Vier Stück, wie gewünscht. Ich habe nachgemessen. Zweimal, weil es so schön war."
       }
     }
   }

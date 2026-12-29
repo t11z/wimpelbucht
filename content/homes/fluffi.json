@@ -1,7 +1,33 @@
 {
   "id": "fluffi",
   "house": "AJAIuB.AAADBAAACAAGDAOEHAAAGAAGIAAGFAADKAEBKAFFLAEFKAODLAOC.BDNFCDPAGDAAGDCBHDSOKDGLFEAGHEXYINZVLNCBKNiT",
-  "loves": ["flax", "meltwater"],
+  "loves": ["flax", "meltwater", "doughnut", "rosehiptea"],
+  "flower": "purple",
+  "habits": [
+    {
+      "id": "walk",
+      "when": ["day"]
+    },
+    {
+      "id": "swim",
+      "when": ["day"],
+      "seasons": ["summer"]
+    },
+    {
+      "id": "rain",
+      "when": ["day", "evening"],
+      "weathers": ["rain"]
+    },
+    {
+      "id": "fire",
+      "when": ["evening"]
+    }
+  ],
+  "yard": {
+    "what": "birdbath",
+    "count": 1,
+    "stars": 3
+  },
   "talks": {
     "inside": {
       "plug": {
@@ -110,9 +136,17 @@
     "de": {
       "out": "Bin an der Luft. Höchstens zehn Minuten. Falls es länger dauert, bitte gießen.",
       "away": "Bin Garn holen. Falls jemand meine Nadel findet: Sie heißt Renate.",
+      "habits": {
+        "swim": "Bin im Wasser. Im Sommer wohne ich eigentlich dort. Post bitte in eine Flasche.",
+        "rain": "Es regnet! Bin draußen. Endlich mal Wetter, das an mich denkt.",
+        "fire": "Bin am Feuer. Mit Abstand und mit Eimer. Der Eimer ist für mich."
+      },
       "loved": {
         "flax": "Flachs! Das wird erst Garn, dann Hemd, dann Lieblingshemd.",
-        "meltwater": "Süßwasser! Ganz ohne Suppe! Das kommt sofort in mein Bett."
+        "meltwater": "Süßwasser! Ganz ohne Suppe! Das kommt sofort in mein Bett.",
+        "doughnut": "Ein Krapfen mit Füllung! Fast ein Kissen. Ich nähe ihm sofort einen Bezug.",
+        "rosehiptea": "Eine ganze Kanne! Darin ist es fast so schön wie in meiner Wanne. Ich trinke nur den Rand.",
+        "flower": "Lila! Das ist genau mein Faden. Nein, andersherum. Mein Faden ist ab heute genau sie."
       },
       "thanks": [
         "Oh! Dem nähe ich eine Hülle, dann friert es nicht im Regal.",
@@ -153,6 +187,11 @@
         "dry.suits": "Weiß mit Grau, ja, zeitlos. Aber hinten fehlt ihr eine Tasche für geklaute Brötchen.",
         "dry.sew": "Habe ich. Eine Weste. Sie hat sie gegessen. Der Schnitt sei gut gewesen, sagt sie.",
         "dry.end": "Oh. Es knistert schon hinter den Kiemen. Ich gehe rein, nass werden."
+      },
+      "yard": {
+        "wish": "Ein Vogelbad vor der Tür wäre wunderbar, Liebes. Für die Vögel. Und ein bisschen für meine Kiemen.",
+        "note": "Fluffi wünscht sich ein Vogelbad vor der Tür.",
+        "glad": "Ach du liebe Kieme, ist das schön! Das Rotkehlchen und ich haben schon einen Badeplan gemacht."
       }
     }
   }

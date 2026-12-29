@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { COVERS, ROOFINGS, WALLS, WINDOWS } from './house/looks.ts';
 import { FURNITURE_IDS } from './house/things.ts';
+import { PHASES, SEASONS, WEATHERS } from './year.ts';
 
 /*
  * The shape of everything the game ships as data instead of code. A quest or an island from
@@ -24,16 +25,45 @@ export const idSchema = z
   .regex(/^[a-z][a-z0-9-]{0,30}$/)
   .refine((text) => !(text in {}), 'is a reserved word');
 const id = idSchema;
-const name = z.string().trim().min(1).max(40);
-const bubble = z.string().trim().min(1).max(BUBBLE_MAX);
+/** Something to read. It is shown on a page, so it must not hold anything that a page could take for more than text. */
+const plain = z
+  .string()
+  .trim()
+  .regex(/^[^<>&]*$/, 'holds markup');
+const name = plain.min(1).max(40);
+const bubble = plain.min(1).max(BUBBLE_MAX);
 const count = z.int().min(1).max(999);
 const goods = z.record(id, count);
 const someGoods = goods.refine((stock) => Object.keys(stock).length > 0, 'names no goods');
 const perDay = z.int().min(1).max(50);
+/** A metre of an island, counted to the east and to the south of its middle. */
+const metre = z.int().min(-200).max(200);
 /** A place on the sea chart, in metres to the east and to the south of home. */
 const place = z.strictObject({ x: z.int().min(-9999).max(9999), z: z.int().min(-9999).max(9999) });
 export type Place = z.infer<typeof place>;
 const perLanguage = <T extends z.ZodType>(texts: T) => z.record(z.enum(LANGUAGES), texts);
+/** Seasons in which there is something. Left out if there is all year round. */
+const seasons = z.array(z.enum(SEASONS)).min(1).max(3).optional();
+
+/* ------------------------------------------------------------------ the calendar */
+
+const hour = z.int().min(0).max(24);
+export const calendarSchema = z.strictObject({
+  /** Days in one season. Everything else follows from this number. */
+  season: z.int().min(2).max(90),
+  /** The hour at which everybody wakes up, the hours at which it gets dusk and dark, and the one at which the clock stops. */
+  hours: z
+    .strictObject({ morning: hour, evening: hour, night: hour, late: hour })
+    .refine((h) => h.morning < h.evening && h.evening < h.night && h.night < h.late, 'are not in their order'),
+  /** Minutes that something takes. What is not named takes none: talking, planning and building the own house. */
+  takes: z.record(id, z.int().min(1).max(600)),
+  /** How often each kind of weather comes in a season, as shares. Every season gets its full share of each. */
+  weather: z.record(
+    z.enum(SEASONS),
+    z.partialRecord(z.enum(WEATHERS), z.int().min(1).max(90)).refine((shares) => shares.sun, 'has no sunny day'),
+  ),
+});
+export type Calendar = z.infer<typeof calendarSchema>;
 
 /* ------------------------------------------------------------------ goods and what makes them */
 
@@ -42,7 +72,7 @@ export const goodSchema = z.strictObject({
   /** How many fit into one crate of a boat. Left out for what goes into a pocket and takes no room. */
   crate: z.int().min(1).max(99).optional(),
   /** "from" tells where to look for it. It stands on the shopping list. */
-  texts: perLanguage(z.strictObject({ one: name, many: name, from: z.string().trim().min(3).max(60) })),
+  texts: perLanguage(z.strictObject({ one: name, many: name, from: plain.min(3).max(60) })),
 });
 export type Good = z.infer<typeof goodSchema>;
 
@@ -75,6 +105,157 @@ export const craftSchema = z.strictObject({
   texts: perLanguage(z.strictObject({ name })),
 });
 export type Craft = z.infer<typeof craftSchema>;
+
+/* ------------------------------------------------------------------ the garden */
+
+const plantSchema = z.strictObject({
+  id,
+  /** It grows in these seasons and rests in the others. */
+  seasons: z.array(z.enum(SEASONS)).min(1).max(4),
+  /** What it is planted from, and what one gets back for digging it up. */
+  seed: id,
+  /** What it bears. Left out for flowers: each of their colours is a good of its own, such as "tulip-red". */
+  fruit: someGoods.optional(),
+  texts: perLanguage(z.strictObject({ one: name, many: name })),
+});
+export type Plant = z.infer<typeof plantSchema>;
+
+const colourSchema = z.strictObject({
+  id,
+  /** For showing it for the first time, once for every kind of flower. */
+  stars: z.int().min(1).max(5),
+  /** "hint" helps on without giving it away. */
+  texts: perLanguage(z.strictObject({ name, hint: bubble })),
+});
+export type Colour = z.infer<typeof colourSchema>;
+
+export const gardenSchema = z.strictObject({
+  /** Who collects the colours. */
+  by: id,
+  /** Beds in one row, rows at the start, and the most there can ever be. The rows in between are for sale. */
+  columns: z.int().min(2).max(12),
+  rows: z.int().min(1).max(6),
+  most: z.int().min(1).max(6),
+  /** So much has to grow until it blooms or bears, and so much of it once more after it was picked. A night brings one, a watered one two. */
+  bloom: z.int().min(1).max(20),
+  again: z.int().min(1).max(20),
+  /** How often a free bed between two flowers of a kind has a seedling in the morning, and how many there are at most. */
+  sprouts: z.strictObject({ chance: z.number().min(0).max(1), most: z.int().min(0).max(9) }),
+  plants: z.array(plantSchema).min(1).max(60),
+  colours: z.array(colourSchema).min(1).max(20),
+  /** The colours that come out of a bag of seeds. */
+  seeds: z.array(id).min(1),
+  /** What comes of two colours. A pair that is not named takes after one of the parents. */
+  mixes: z.array(z.strictObject({ of: z.tuple([id, id]), gives: id })),
+  /** The colour that comes out of a bucket: it is poured over a flower that has another one. */
+  tint: z.strictObject({ of: id, takes: someGoods, gives: id }),
+});
+export type GardenContent = z.infer<typeof gardenSchema>;
+
+/* ------------------------------------------------------------------ the kitchen */
+
+/** What a recipe can ask for without saying which. "any" takes everything that can go into a pot. */
+export const KINDS = ['fruit', 'vegetable'] as const;
+
+const dishSchema = z.strictObject({
+  /** The good that comes out of the pot. */
+  id,
+  /** Three ingredients. Each is a good, one of a kind, or "any". */
+  of: z.tuple([id, id, id]),
+  /** For cooking it for the first time. */
+  stars: z.int().min(1).max(3),
+  /** "hint" stands in the book as long as nobody has cooked it, "name" and "note" from then on. */
+  texts: perLanguage(z.strictObject({ name, hint: bubble, note: bubble })),
+});
+export type Dish = z.infer<typeof dishSchema>;
+
+export const kitchenSchema = z.strictObject({
+  /** The habit for which everybody sits around the fire. A pot that is put up there is for all of them. */
+  fire: id,
+  /** What goes into a pot. */
+  ingredients: z
+    .array(z.strictObject({ id, kind: z.enum(KINDS).optional() }))
+    .min(1)
+    .max(60),
+  /** The pages of the cookbook. Of all dishes that three things fit into, the first one counts. */
+  dishes: z.array(dishSchema).min(1).max(120),
+});
+export type KitchenContent = z.infer<typeof kitchenSchema>;
+
+/* ------------------------------------------------------------------ feasts */
+
+const feastOrderSchema = z.strictObject({
+  id,
+  /** What counts for it: goods, a flower in any colour by its plant, or "dish" for whatever comes out of a pot. */
+  takes: z.array(id).min(1).max(12),
+  count,
+  texts: perLanguage(z.strictObject({ name, text: bubble })),
+});
+export type FeastOrder = z.infer<typeof feastOrderSchema>;
+
+/** A feast for everybody on the home island, once a year in its season. */
+export const feastSchema = z.strictObject({
+  id,
+  season: z.enum(SEASONS),
+  /** Who hangs up the note, and says a word when it begins. */
+  host: id,
+  orders: z.array(feastOrderSchema).min(2).max(6),
+  /** For everybody who is there. */
+  stars: z.int().min(1).max(9),
+  gift: someGoods,
+  texts: perLanguage(z.strictObject({ name, note: bubble, ready: bubble, begin: bubble, end: bubble })),
+});
+export type FeastContent = z.infer<typeof feastSchema>;
+export const feastsSchema = z.array(feastSchema).max(12);
+
+/* ------------------------------------------------------------------ who can be met, and painted */
+
+/**
+ * How one gets to know somebody who lives in the wild: with a biscuit on a string, by holding still until
+ * they come, or by knocking. The picture makes something of it, the rules only want to know that it worked.
+ */
+export const WAYS = ['lure', 'still', 'knock'] as const;
+export type Way = (typeof WAYS)[number];
+
+/** A kind of place where somebody may turn up. Islands say which of them they have. */
+const hauntSchema = z.strictObject({
+  id,
+  way: z.enum(WAYS),
+  /** There are only as many guests as there are flowers in bloom in the garden. */
+  blooms: z.literal(true).optional(),
+  texts: perLanguage(z.strictObject({ name })),
+});
+export type Haunt = z.infer<typeof hauntSchema>;
+
+const creatureSchema = z.strictObject({
+  id,
+  /** The haunts where they turn up, on every island that has them. */
+  at: z.array(id).min(1).max(6),
+  seasons,
+  /** Times of day and kinds of weather in which they are about. Left out if they do not mind. */
+  phases: z.array(z.enum(PHASES)).min(1).max(2).optional(),
+  weather: z.array(z.enum(WEATHERS)).min(1).max(5).optional(),
+  /** For the portrait. Whoever is worth more turns up less often. */
+  stars: z.int().min(1).max(3),
+  /** What they bring along as soon as their picture hangs, every time they are met. */
+  gives: someGoods,
+  texts: perLanguage(z.strictObject({ name, note: bubble })),
+});
+export type Creature = z.infer<typeof creatureSchema>;
+
+export const gallerySchema = z.strictObject({
+  /** Who paints them all. */
+  by: id,
+  /** After so many portraits it is the player's turn to be painted. */
+  you: z.int().min(1).max(99),
+  /** Lots for a creature worth one, two and three stars, and for nobody being there. */
+  often: z.tuple([count, count, count]),
+  nobody: z.int().min(0).max(99),
+  haunts: z.array(hauntSchema).min(1).max(30),
+  /** The pictures hang in this order. */
+  creatures: z.array(creatureSchema).min(1).max(200),
+});
+export type GalleryContent = z.infer<typeof gallerySchema>;
 
 /* ------------------------------------------------------------------ talks */
 
@@ -110,6 +291,9 @@ const sourceSchema = z.strictObject({
   spots: z.int().min(1).max(60),
   /** Days until a spot that was picked has something again. */
   every: z.int().min(1).max(9),
+  seasons,
+  /** On a day with this weather every spot gives twice as much. */
+  more: z.enum(WEATHERS).optional(),
 });
 export type Source = z.infer<typeof sourceSchema>;
 
@@ -120,6 +304,7 @@ const tradeSchema = z.strictObject({
   takes: someGoods,
   gives: someGoods,
   perDay,
+  seasons,
   texts: perLanguage(z.strictObject({ text: bubble })),
 });
 export type Trade = z.infer<typeof tradeSchema>;
@@ -136,10 +321,34 @@ const listSchema = z.strictObject({ id, orders: z.array(orderSchema).min(2).max(
 export type Order = z.infer<typeof orderSchema>;
 export type DeliveryList = z.infer<typeof listSchema>;
 
+/**
+ * Where there is room for something out of doors, metre by metre and row after row from the north-western corner:
+ * a full stop is a meadow, ~ is sand, + is a way that has to stay free, ^ is the lot of an own house, which is a
+ * meadow as far as the house does not reach, and # is anything else.
+ */
+const mapSchema = z.strictObject({
+  x: metre,
+  z: metre,
+  rows: z
+    .array(z.string().regex(/^[.~+^#]+$/))
+    .min(1)
+    .max(400),
+  /** Where the houses of the players stand, by the middle of their nine fields. */
+  lots: z
+    .array(z.strictObject({ x: z.number(), z: z.number() }))
+    .max(6)
+    .default([]),
+  /** The metre in front of the door of whoever lives there, or in front of the place where they work. */
+  doors: z.record(id, z.strictObject({ x: metre, z: metre })).default({}),
+});
+export type IslandMap = z.infer<typeof mapSchema>;
+
 export const islandSchema = z.strictObject({
   id,
   /** It stays there for good. Whoever has found the way once knows it by heart. */
   place,
+  /** The season it has all year round. Left out if the seasons come and go there. */
+  climate: z.enum(SEASONS).optional(),
   /** Plots that are there from the start and belong to everybody. */
   plots: z.int().min(0).max(12),
   /** Plots that come with a pennant, one for each until the island is full. */
@@ -147,11 +356,26 @@ export const islandSchema = z.strictObject({
   /** What a pennant brings on a full island. */
   full: goods,
   sources: z.array(sourceSchema).max(12),
-  trades: z.array(tradeSchema).max(12),
+  /** Left out where nothing can be put up. */
+  map: mapSchema.optional(),
+  /** Kinds of places where somebody may turn up, and how many can be there at the same time. */
+  haunts: z.record(id, z.int().min(1).max(12)).default({}),
+  trades: z.array(tradeSchema).max(24),
   /** Worked off one after the other and then again, so that whoever comes later finds something to deliver. */
   lists: z.array(listSchema).max(12),
-  /** What is said on the first landing and under the new pennant. The home island needs neither. */
-  talks: z.strictObject({ hello: talkSchema, hoisted: talkSchema }).optional(),
+  /**
+   * What is said there: on the first visit, as long as nothing has been lived, once the pennant may go up,
+   * under it, and ever after. The home island needs none of it.
+   */
+  talks: z
+    .strictObject({
+      hello: talkSchema,
+      still: talkSchema,
+      lived: talkSchema,
+      hoisted: talkSchema,
+      again: talkSchema,
+    })
+    .optional(),
   texts: perLanguage(z.strictObject({ name, lines: linesSchema.default({}) })),
 });
 export type IslandContent = z.infer<typeof islandSchema>;
@@ -198,6 +422,16 @@ export const characterSchema = z.strictObject({
 });
 export type Character = z.infer<typeof characterSchema>;
 
+/** Something somebody does out of doors, and what it takes. */
+const habitSchema = z.strictObject({
+  id,
+  /** The times of day at which they do it. */
+  when: z.array(z.enum(PHASES)).min(1),
+  /** In these seasons and in this weather only. In the rain nobody is out who does not ask for it. */
+  seasons: z.array(z.enum(SEASONS)).min(1).optional(),
+  weathers: z.array(z.enum(WEATHERS)).min(1).optional(),
+});
+
 /** What it is like to come and see somebody. */
 export const homeSchema = z.strictObject({
   /** Whose home it is. */
@@ -209,6 +443,14 @@ export const homeSchema = z.strictObject({
   house: z.string().min(1).max(6000).optional(),
   /** Presents that make their day. */
   loves: z.array(id).min(1).max(4),
+  /** The colour of flowers they love, whatever kind they are. */
+  flower: id.optional(),
+  /** What they do out of doors. Whoever has a roof stays in as long as there is nothing to do. */
+  habits: z.array(habitSchema).max(12).default([]),
+  /** Up and about while everybody else is asleep. */
+  nocturnal: z.boolean().default(false),
+  /** What they would like to have near their door, and the stars for whoever puts it up. */
+  yard: z.strictObject({ what: id, count: z.int().min(1).max(9), stars: z.int().min(1).max(3) }).optional(),
   /** What they talk about in their house and what they talk about out of doors. */
   talks: z.strictObject({ inside: z.record(id, talkSchema).default({}), outside: z.record(id, talkSchema) }),
   texts: perLanguage(
@@ -216,16 +458,21 @@ export const homeSchema = z.strictObject({
       /** The note on the door while they are somewhere on the island, and while they are gone for the day. */
       out: bubble.optional(),
       away: bubble.optional(),
-      /** What they say to a present: a line for each they love, and one after the other for the rest. */
+      /** The note that belongs to a habit, by its id. Without one "out" has to do. */
+      habits: z.record(id, bubble).default({}),
+      /** What they say to a present: a line for each they love, one for "flower", and one after the other for the rest. */
       loved: z.record(id, bubble),
       thanks: z.array(bubble).min(1).max(4),
       /** What they say to whoever has talked to them today already. */
       later: bubble,
+      /** What they wish for near their door, how the player notes that down, and what they say once it is there. */
+      yard: z.strictObject({ wish: bubble, note: plain.min(3).max(60), glad: bubble }).optional(),
       lines: linesSchema,
     }),
   ),
 });
 export type HomeContent = z.infer<typeof homeSchema>;
+export type Habit = z.infer<typeof habitSchema>;
 
 /* ------------------------------------------------------------------ quests */
 
@@ -333,6 +580,10 @@ export const wareSchema = z.strictObject({
   price: z.int().min(1).max(99),
   /** More room in the boat. Everything else is for looks and makes nothing easier. */
   crates: z.int().min(1).max(4).optional(),
+  /** More rows of beds in the garden. */
+  rows: z.int().min(1).max(4).optional(),
+  /** A piece for out of doors that nobody can put up without its drawing. */
+  draws: id.optional(),
   texts: perLanguage(z.strictObject({ name })),
 });
 export type Ware = z.infer<typeof wareSchema>;
@@ -344,6 +595,41 @@ export const modelSchema = z.strictObject({
   texts: perLanguage(z.strictObject({ name })),
 });
 export type Model = z.infer<typeof modelSchema>;
+
+/** What can be put up out of doors. None of it makes anything, and all of it comes back when it is taken away. */
+export const outdoorsSchema = z.strictObject({
+  /** How much of it an island can hold, so that a world stays small enough to be sent. */
+  most: z.strictObject({ pieces: z.int().min(1).max(2000), paving: z.int().min(1).max(5000) }),
+  /** What lies on the ground, by the metre. */
+  paving: z
+    .array(z.strictObject({ id, cost: someGoods, texts: perLanguage(z.strictObject({ name })) }))
+    .min(1)
+    .max(20),
+  pieces: z
+    .array(
+      z.strictObject({
+        id,
+        /** Metres from west to east and from north to south, as long as it is not turned. */
+        size: z.tuple([z.int().min(1).max(6), z.int().min(1).max(6)]),
+        cost: goods,
+        /** Takes a flower as well and shows its colour. */
+        flower: z.literal(true).optional(),
+        /** Can be painted in the colours of the furniture. */
+        tones: z.literal(true).optional(),
+        /** Stands on this kind of ground only. */
+        on: z.enum(['meadow', 'sand']).optional(),
+        /** It can only be made then, and it is gone once that is over. */
+        seasons,
+        /** The rain takes it away. */
+        washes: z.literal(true).optional(),
+        texts: perLanguage(z.strictObject({ name })),
+      }),
+    )
+    .min(1)
+    .max(80),
+});
+export type OutdoorsContent = z.infer<typeof outdoorsSchema>;
+export type PieceContent = OutdoorsContent['pieces'][number];
 
 const prices = z.tuple([goods, goods, goods]);
 export const buildingSchema = z.strictObject({

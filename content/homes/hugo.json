@@ -1,7 +1,33 @@
 {
   "id": "hugo",
   "house": "AKAOYRS.AAACBAAECAAAHAABGAABIAABFAABKAEGKAFAKANDKAOF.FDAGFDCGFDMOHDYIHDgRBDNDFEAGHEXbAMADHMCGHMgVMMYOFNAGHNXZLNfQ",
-  "loves": ["boot", "stone"],
+  "loves": ["boot", "stone", "nutring", "roastednuts"],
+  "flower": "orange",
+  "habits": [
+    {
+      "id": "collect",
+      "when": ["day"]
+    },
+    {
+      "id": "nuts",
+      "when": ["day"],
+      "seasons": ["autumn"]
+    },
+    {
+      "id": "fire",
+      "when": ["evening"]
+    },
+    {
+      "id": "night",
+      "when": ["night"]
+    }
+  ],
+  "nocturnal": true,
+  "yard": {
+    "what": "lantern",
+    "count": 1,
+    "stars": 2
+  },
   "talks": {
     "inside": {
       "words": {
@@ -115,9 +141,17 @@
     "de": {
       "out": "Bin sammeln. Erstens am Strand, zweitens im Schilf. Drittens ist eine Überraschung.",
       "away": "Bin auf Tauschreise. Morgen zurück. Bitte nichts umsortieren. Auch nicht schöner.",
+      "habits": {
+        "nuts": "Sammle Nüsse für den Winter. Meine Backen sind voll, darum schreibe ich das hier auf.",
+        "fire": "Bin am Feuer und sammle Funken. Erstens gibt es viele. Zweitens ist mein Glas immer noch leer.",
+        "night": "Bin unterwegs. Hamster sind nachts wach. Erstens ist es ruhiger, zweitens funkeln die Sachen."
+      },
       "loved": {
         "boot": "Ein linker! Rechte habe ich elf. Jetzt kann endlich einer davon loslaufen.",
-        "stone": "Ein Stein! Genau den hatte ich noch nicht. Ich hatte nur alle anderen."
+        "stone": "Ein Stein! Genau den hatte ich noch nicht. Ich hatte nur alle anderen.",
+        "nutring": "Ein Nusskranz! Die Nüsse zähle ich zu den Nüssen, den Kranz zu den Kränzen.",
+        "roastednuts": "Gebrannte Nüsse! Erstens zählen, zweitens in die Backe. Für drittens ist da kein Platz mehr.",
+        "flower": "Orange! Darauf reimt sich nichts. Dafür mache ich eine eigene Liste auf!"
       },
       "thanks": [
         "Das kommt auf die Liste! Erstens schön, zweitens von dir.",
@@ -160,6 +194,11 @@
         "cheeks.basket": "Einen Korb habe ich. Der gehört zur Sammlung. Den kann man doch nicht einfach benutzen.",
         "cheeks.snail": "Die steigt hinten beim Schilf aus. Zu Fuß wäre sie am Dienstag da gewesen, sagt sie.",
         "cheeks.end": "Falls du etwas Rundes findest: Ich nehme alles. Erstens. Ein Zweitens gibt es da nicht."
+      },
+      "yard": {
+        "wish": "Nachts suche ich vor der Tür meine Sachen. Mit einer Laterne fände ich sie. Oder die von jemand anderem.",
+        "note": "Hugo wünscht sich eine Laterne vor der Tür.",
+        "glad": "Es ist hell! Ich habe sofort drei Knöpfe gefunden. Einer davon gehört sogar mir."
       }
     }
   }

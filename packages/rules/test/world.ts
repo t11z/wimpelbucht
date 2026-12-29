@@ -5,12 +5,22 @@ import { type Action, apply, type Catalogue, type News, newWorld, type Reason, t
 
 export const content: Catalogue = readContent(fileURLToPath(new URL('../../../content', import.meta.url)));
 
+/** The same content under a clear sky, so that a test about a field is not about the weather. */
+export const weather = (kind: 'sun' | 'rain' | 'wind' | 'fog'): Catalogue => ({
+  ...content,
+  calendar: {
+    ...content.calendar,
+    weather: { spring: { [kind]: 1 }, summer: { [kind]: 1 }, autumn: { [kind]: 1 }, winter: { [kind]: 1 } },
+  },
+});
+const clear = weather('sun');
+
 /** A world and the people in it. Every deed answers with what happened or throws the reason why not. */
 export class Table {
   world: World;
   readonly content: Catalogue;
 
-  constructor(names: readonly string[] = ['mia'], from: Catalogue = content) {
+  constructor(names: readonly string[] = ['mia'], from: Catalogue = clear) {
     this.content = from;
     this.world = newWorld(from, 7);
     for (const name of names) this.do({ do: 'come' }, name);

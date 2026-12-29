@@ -6,11 +6,17 @@ import {
   type Action,
   amount,
   apply,
+  bedsOf,
   bill,
   type Catalogue,
   change,
+  countsFor,
   FEATS,
+  feastNow,
+  flowersOf,
   goesLeft,
+  guestsOn,
+  hauntOf,
   homeTalk,
   isEmpty,
   isMet,
@@ -26,6 +32,7 @@ import {
   type Player,
   pack,
   pick,
+  placeOf,
   plus,
   type Stock,
   seaTalk,
@@ -43,7 +50,10 @@ const SECONDS: Partial<Record<Action['do'], number>> = {
   gather: 3, water: 3, feed: 3, harvest: 3, sow: 4, dig: 8, install: 10, settle: 60, clear: 8, make: 5, load: 6, unload: 4,
   sail: 100, land: 20, catch: 4, meet: 30, trade: 6, deliver: 8, build: 45, invite: 20, hoist: 20, buy: 10, sleep: 6,
   greet: 12, give: 6,
+  plant: 4, sprinkle: 8, pluck: 2, shift: 4, tint: 4, uproot: 4, show: 6, portray: 15,
 };
+/** Meeting somebody takes longer or shorter, by the way it is done. */
+const SECONDS_TO_MEET = { lure: 14, still: 10, knock: 8 };
 const SECONDS_PER_BUBBLE = 4;
 
 export class Game {
@@ -54,6 +64,8 @@ export class Game {
   /** What was gained and spent over all days. */
   readonly got: Stock = {};
   readonly paid: Stock = {};
+  /** The hour at which every day ended. */
+  readonly evenings: number[] = [];
 
   constructor(content: Catalogue, by = 'mia', world: World = newWorld(content, 1)) {
     this.content = content;
@@ -84,8 +96,10 @@ export class Game {
   try(action: Action): boolean {
     const outcome = apply(this.content, this.world, this.by, action);
     if (!outcome.ok) return false;
+    if (action.do === 'sleep') this.evenings.push(this.world.time / 60);
     this.world = outcome.world;
     this.seconds += SECONDS[action.do] ?? 0;
+    if (action.do === 'coax') this.seconds += SECONDS_TO_MEET[hauntOf(this.content, action.haunt)?.way ?? 'lure'];
     for (const news of outcome.news) {
       if (news.what === 'got' || news.what === 'gift') plus(this.got, news.goods);
       if (news.what === 'paid') plus(this.paid, news.goods);
@@ -105,10 +119,16 @@ export class Game {
   /* -------------------------------------------------------------- chores */
 
   gatherAll(): void {
-    const { island, about } = this.island;
-    for (const source of about.sources)
+    for (const source of this.island.about.sources)
       for (let spot = 0; spot < source.spots; spot += 1)
-        if (isThere(island, source, spot, this.world.day)) this.must({ do: 'gather', source: source.id, spot });
+        if (isThere(this.content, this.world, this.me.at, source, spot))
+          this.must({ do: 'gather', source: source.id, spot });
+  }
+
+  /** Everybody who is about right now. */
+  meetAll(): void {
+    for (const { haunt, spot } of guestsOn(this.content, this.world, this.me, this.me.at))
+      this.try({ do: 'coax', haunt, spot });
   }
 
   /** Harvests, waters and feeds everything on the island. */
@@ -157,8 +177,9 @@ export class Game {
   dig(count: number, crop: string): void {
     while (this.fields().length < count) {
       const plot = this.freePlot();
-      if (plot < 0 || !this.try({ do: 'dig', plot }) || !this.try({ do: 'sow', plot, crop })) return;
+      if (plot < 0 || !this.try({ do: 'dig', plot })) break;
     }
+    for (const plot of this.fields()) this.try({ do: 'sow', plot, crop });
   }
 
   /* -------------------------------------------------------------- the sea */
@@ -289,12 +310,14 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     return { do: 'land', at: pick(roll, [content.start.home, ...content.start.charted]) };
   }
   const plot = Math.floor(roll() * (island.plots.length + 1));
+  const bed = () => Math.floor(roll() * (bedsOf(content, me) + 1));
   const some = (stock: Stock): Stock => {
     const goods = Object.entries(stock);
     if (!goods.length) return {};
     const [good, count] = pick(roll, goods);
     return { [good]: 1 + Math.floor(roll() * count) };
   };
+  const ingredient = () => pick(roll, content.kitchen.ingredients).id;
   const source = about.sources.length ? pick(roll, about.sources) : undefined;
   const orders = listAt(island, about)?.orders ?? [];
   const movers = Object.values(content.cast).flatMap(({ id, moves }) => (moves ? [id] : []));
@@ -308,6 +331,41 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     const talk = step && content.quests[quest]?.talks[step.talk];
     const known = [...(me.quests[quest]?.notes ?? []), ...island.traces];
     return { do: 'step', quest, answers: answersFor(talk ?? {}, known) };
+  };
+  // Out of doors most of what one points at is water or somebody's house, so everybody gets some help.
+  const { map } = about;
+  const spot = (): [number, number] => {
+    const at: [number, number] = [map?.x ?? 0, map?.z ?? 0];
+    for (let n = 0; map && n < 9; n += 1) {
+      const row = Math.floor(roll() * map.rows.length);
+      const column = Math.floor(roll() * (map.rows[row]?.length ?? 1));
+      [at[0], at[1]] = [map.x + column, map.z + row];
+      if (map.rows[row]?.[column] !== '#') break;
+    }
+    return at;
+  };
+  const put = (): Action => {
+    const piece = pick(roll, content.outdoors.pieces);
+    const [x, z] = spot();
+    const flower = piece.flower ? pick(roll, flowersOf(content)).good : null;
+    return { do: 'put', what: piece.id, x, z, turn: Math.floor(roll() * 4), tone: null, flower };
+  };
+  const paths = (): Action => {
+    const [x, z] = roll() < 0.4 ? placeOf(pick(roll, [...Object.keys(island.outdoors.paving), '0,0'])) : spot();
+    const metres = Array.from({ length: 1 + Math.floor(roll() * 5) }, (_, n): [number, number] => [x + n, z]);
+    return roll() < 0.3 ? { do: 'bare', metres } : { do: 'pave', what: pick(roll, content.outdoors.paving).id, metres };
+  };
+  const rearrange = (): Action => {
+    const [x, z] = placeOf(pick(roll, [...Object.keys(island.outdoors.pieces), '0,0']));
+    if (roll() < 0.4) return { do: 'lift', x, z };
+    const to: [number, number] = [x + Math.floor(roll() * 3) - 1, z + Math.floor(roll() * 3) - 1];
+    return { do: 'adjust', x, z, to, turn: Math.floor(roll() * 4), tone: null };
+  };
+  const prepare = (): Action => {
+    const orders = feastNow(content, game.world)?.about.orders;
+    const order = orders && pick(roll, orders);
+    const good = Object.keys(island.store).find((one) => order && countsFor(content, order, one));
+    return { do: 'prepare', order: order?.id ?? '-', good: good ?? '-', count: 1 };
   };
   const wishes: (() => Action)[] = [
     // Abroad there is less to do, and most of it at the jetty.
@@ -338,7 +396,29 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     () => ({ do: 'sail', crew: roll() < 0.3 ? null : pick(roll, Object.keys(content.cast)) }),
     () => game.greeting(pick(roll, Object.keys(content.homes))),
     () => ({ do: 'give', who: pick(roll, Object.keys(content.homes)), good: pick(roll, Object.keys(content.goods)) }),
+    () => ({ do: 'plant', bed: bed(), seed: pick(roll, content.garden.plants).seed }),
+    () => ({ do: 'plant', bed: bed(), seed: pick(roll, content.garden.plants).seed }),
+    () => ({ do: 'sprinkle' }),
+    () => ({ do: 'pluck', bed: bed() }),
+    () => ({ do: 'pluck', bed: bed() }),
+    () => (roll() < 0.2 ? { do: 'uproot', bed: bed() } : { do: 'shift', bed: bed(), to: bed() }),
+    () => ({ do: 'tint', bed: bed() }),
+    () => ({ do: 'show', good: pick(roll, flowersOf(content)).good }),
+    () => ({ do: 'coax', haunt: pick(roll, Object.keys(about.haunts)), spot: Math.floor(roll() * 2) }),
+    () => ({ do: 'coax', haunt: pick(roll, Object.keys(about.haunts)), spot: Math.floor(roll() * 2) }),
+    () => ({ do: 'portray' }),
+    () => ({ do: 'cook', of: [ingredient(), ingredient(), ingredient()] }),
+    () => ({ do: 'cook', of: [ingredient(), ingredient(), ingredient()] }),
+    () => ({ do: 'serve', good: pick(roll, content.kitchen.dishes).id }),
+    prepare,
+    prepare,
+    () => ({ do: 'celebrate' }),
+    put,
+    put,
+    paths,
+    rearrange,
     () => ({ do: roll() < 0.3 ? 'sleep' : 'hoist' }),
+    () => ({ do: 'rest', until: roll() < 0.5 ? 'evening' : 'night' }),
   ];
   return pick(roll, wishes)();
 }
@@ -371,8 +451,31 @@ function abroad(game: Game, wanted: readonly (readonly [string, number])[], erra
   game.unload();
 }
 
+/** Somebody who only wants to fill the gallery. "late" is how long they stay up, "abroad" how often they sail. */
+export function collector(game: Game, late: 'day' | 'evening' | 'night', often: number): void {
+  const { home } = game.content.start;
+  if (often && game.world.day % often === 0) {
+    game.sail(ABROAD);
+    game.meetAll();
+    game.sail(home);
+  }
+  game.meetAll();
+  for (const until of late === 'day'
+    ? []
+    : late === 'evening'
+      ? (['evening'] as const)
+      : (['evening', 'night'] as const))
+    if (game.try({ do: 'rest', until })) game.meetAll();
+  game.try({ do: 'portray' });
+  game.must({ do: 'sleep' });
+}
+
 /** Drops in on everybody who is about, with a present if there is one that they would love. */
 export function rounds(game: Game): void {
+  game.gatherAll();
+  // Whatever grows this season goes into the oven first.
+  for (const { id } of game.island.about.trades)
+    while (id !== 'oven' && game.try({ do: 'trade', trade: id, times: 1 }));
   for (const { id, loves } of Object.values(game.content.homes)) {
     const next = homeTalk(game.content, game.world, game.me, id);
     if (!game.try(game.greeting(id))) continue;

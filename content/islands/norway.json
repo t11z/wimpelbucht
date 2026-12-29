@@ -4,6 +4,7 @@
     "x": -455,
     "z": -215
   },
+  "climate": "winter",
   "plots": 0,
   "earned": 2,
   "full": {
@@ -16,9 +17,46 @@
         "glass": 1
       },
       "spots": 4,
-      "every": 2
+      "every": 2,
+      "more": "snow"
     }
   ],
+  "map": {
+    "x": -16,
+    "z": 2,
+    "rows": [
+      "#######.###########++########",
+      "#####..#.#########.+++#######",
+      "###....#..######.#..++#######",
+      "##.....##.##.#####++++#######",
+      "#.....####...#.++++++++++++##",
+      ".......##........+++++++.++##",
+      "............##+++++++.....++#",
+      "##############++++...........",
+      "###########.++++.....##.....#",
+      "###########..........##.....#",
+      "###########..........##....##",
+      "###########.##.............##",
+      "###########.##.###########.##",
+      "###########....###########.##",
+      "###########....###########.##",
+      "###########....###########.##",
+      "###########....###########.##",
+      "###########....###########..#",
+      "###########.#..###########..#",
+      "##.........###.###########..#",
+      "#####...######.###########.##",
+      "#############..###########.##",
+      "##############.###########.##",
+      "##############.##############",
+      "################.........####",
+      "##################.....######"
+    ]
+  },
+  "haunts": {
+    "icehole": 2,
+    "snow": 1
+  },
   "trades": [
     {
       "id": "glass",
@@ -238,6 +276,55 @@
           }
         }
       ]
+    },
+    {
+      "id": "supper",
+      "orders": [
+        {
+          "id": "table",
+          "good": "plank",
+          "count": 6,
+          "stars": 1,
+          "texts": {
+            "de": {
+              "text": "Sechs Bretter für einen Tisch. Bisher essen wir auf dem Hering. Er sagt nichts, aber er sagt es laut."
+            }
+          }
+        },
+        {
+          "id": "fried",
+          "good": "friedpotatoes",
+          "count": 2,
+          "stars": 2,
+          "texts": {
+            "de": {
+              "text": "Zwei Pfannen Bratkartoffeln. Eine zum Essen und eine, damit es hier so riecht."
+            }
+          }
+        },
+        {
+          "id": "weight",
+          "good": "stone",
+          "count": 6,
+          "stars": 1,
+          "texts": {
+            "de": {
+              "text": "Sechs Steine auf den Tisch. Bei Wind geht er sonst schon mal vor."
+            }
+          }
+        },
+        {
+          "id": "mash",
+          "good": "mash",
+          "count": 2,
+          "stars": 2,
+          "texts": {
+            "de": {
+              "text": "Zwei Schüsseln Kartoffelbrei. Ich möchte wissen, wie es ist, wenn der Berg weich ist."
+            }
+          }
+        }
+      ]
     }
   ],
   "texts": {
@@ -261,9 +348,21 @@
         "hello.g.2": "Ich habe zufällig einen dabei.",
         "hello.h": "Im Ernst? Dann musst du hier erst etwas erleben. Sonst hängt er da und weiß nicht, warum.",
         "hello.ways": "Am Steg hängt eine Liste, was mir fehlt. Und im Briefkasten steckt Post. Such dir aus, was du magst.",
+        "still.begin": "Norwegen, guten Tag. Ach, du bist es. Ich habe inzwischen nichts verändert.",
+        "still.begin.1": "Das sieht man.",
+        "still.begin.2": "Was fehlt dir denn noch?",
+        "still.same": "Danke. Das war auch Arbeit.",
+        "still.list": "Steht alles auf der Liste. Der Hering hat sie geschrieben, darum riecht sie so.",
+        "lived.begin": "Siehst du den Mast? Er hat sich extra gerade hingestellt. Deinetwegen.",
         "hoisted.begin": "Oh. Jetzt bin ich offiziell. Warte, ich muss kurz tropfen.",
         "hoisted.plots": "Du darfst hier bauen. Zwei Plätze habe ich. Einer davon schmilzt.",
-        "hoisted.rule": "Und bitte die Schuhe ausziehen. Ach nein. Bitte anlassen."
+        "hoisted.rule": "Und bitte die Schuhe ausziehen. Ach nein. Bitte anlassen.",
+        "again.begin": "Norwegen, guten Tag. Ach, du! Der Wimpel hängt noch. Ich habe vierzigmal nachgesehen.",
+        "again.begin.1": "Und wie läuft es so als Land?",
+        "again.begin.2": "Was macht der andere Bauplatz?",
+        "again.paper": "Viel Papierkram. Heute früh musste ich mir selbst einen Brief schreiben.",
+        "again.pond": "Der ist jetzt ein Teich. Sehr gefragt. Der Hering hat schon zweimal angerufen.",
+        "again.stay": "Bleib, solange du willst. Ich laufe nicht weg. Höchstens ein bisschen aus."
       }
     }
   },
@@ -310,6 +409,25 @@
         "who": "norway"
       }
     },
+    "still": {
+      "begin": {
+        "who": "norway",
+        "ask": ["same", "list"]
+      },
+      "same": {
+        "who": "norway",
+        "mood": "happy"
+      },
+      "list": {
+        "who": "norway"
+      }
+    },
+    "lived": {
+      "begin": {
+        "who": "norway",
+        "mood": "happy"
+      }
+    },
     "hoisted": {
       "begin": {
         "who": "norway",
@@ -324,6 +442,25 @@
       "rule": {
         "who": "norway",
         "mood": "happy"
+      }
+    },
+    "again": {
+      "begin": {
+        "who": "norway",
+        "mood": "happy",
+        "ask": ["paper", "pond"]
+      },
+      "paper": {
+        "who": "norway",
+        "go": "stay"
+      },
+      "pond": {
+        "who": "norway",
+        "go": "stay"
+      },
+      "stay": {
+        "who": "norway",
+        "mood": "caring"
       }
     }
   }

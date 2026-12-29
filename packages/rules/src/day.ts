@@ -1,8 +1,12 @@
 /* Coming, going, and the night in between. */
 
+import { morning, skyOver } from './calendar.ts';
 import type { Catalogue } from './catalogue.ts';
+import { clearUp } from './feasts.ts';
+import { growAll } from './garden.ts';
 import { isWorkedOff, listAt } from './jetty.ts';
-import { isThere } from './land.ts';
+import { isThere, yieldOf } from './land.ts';
+import { fade } from './outdoors.ts';
 import { plus, type Stock } from './stock.ts';
 import { demand, type Turn } from './turn.ts';
 import type { Field, Island } from './world.ts';
@@ -29,14 +33,26 @@ function endOfDay(turn: Turn): void {
   const { news, world } = turn;
   const here = Object.values(world.players).filter((player) => player.present);
   if (!here.length || !here.every((player) => player.asleep)) return;
+  clearUp(turn);
   world.day += 1;
+  world.time = morning(turn.content);
   for (const player of Object.values(world.players))
-    Object.assign(player, { asleep: false, caught: 0, met: false, greeted: [], gave: [] });
+    Object.assign(player, {
+      asleep: false,
+      resting: null,
+      visited: [],
+      caught: 0,
+      met: false,
+      greeted: [],
+      gave: [],
+    });
   news.push({ what: 'night', day: world.day });
   for (const [id, island] of Object.entries(world.islands)) overnight(turn, id, island);
+  growAll(turn);
 }
 
-function overnight({ content, world, news }: Turn, id: string, island: Island): void {
+function overnight(turn: Turn, id: string, island: Island): void {
+  const { content, world, news } = turn;
   const about = content.islands[id];
   const list = about && listAt(island, about);
   if (list && isWorkedOff(island, list)) {
@@ -44,6 +60,7 @@ function overnight({ content, world, news }: Turn, id: string, island: Island): 
     island.given = {};
   }
   island.traded = {};
+  island.pot = null;
   const fields: Field[] = [];
   for (const { use } of island.plots) {
     if (use?.kind === 'workshop') use.made = 0;
@@ -59,28 +76,25 @@ function overnight({ content, world, news }: Turn, id: string, island: Island): 
     if (who === null || !gift) continue;
     let found: Stock = {};
     if ('waters' in gift) for (const field of fields) field.wet = isThirsty(field, content);
-    if ('picks' in gift) found = pickUp(island, gift.picks, gift.spots, world.day, content.islands[id]?.sources ?? []);
+    if ('picks' in gift) found = pickUp(turn, id, gift.picks, gift.spots);
     news.push({ what: 'gift', who, island: id, goods: found });
   }
+  if (skyOver(content, world, id).weather === 'rain') for (const field of fields) field.wet = isThirsty(field, content);
+  fade(turn, id, island);
 }
 
 const isThirsty = ({ crop, grown }: Field, { crops }: Catalogue): boolean =>
   crop !== null && grown < (crops[crop]?.days ?? 0);
 
-function pickUp(
-  island: Island,
-  id: string,
-  most: number,
-  day: number,
-  sources: Catalogue['islands'][string]['sources'],
-): Stock {
+function pickUp({ content, world }: Turn, at: string, id: string, most: number): Stock {
   const found: Stock = {};
-  const source = sources.find((s) => s.id === id);
-  if (!source) return found;
+  const source = content.islands[at]?.sources.find((s) => s.id === id);
+  const island = world.islands[at];
+  if (!source || !island) return found;
   for (let spot = 0, n = 0; spot < source.spots && n < most; spot += 1) {
-    if (!isThere(island, source, spot, day)) continue;
-    island.picked[id] = { ...island.picked[id], [spot]: day };
-    plus(found, source.gives);
+    if (!isThere(content, world, at, source, spot)) continue;
+    island.picked[id] = { ...island.picked[id], [spot]: world.day };
+    plus(found, yieldOf(content, world, at, source));
     n += 1;
   }
   plus(island.store, found);

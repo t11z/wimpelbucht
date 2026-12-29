@@ -1,7 +1,32 @@
 {
   "id": "funki",
   "house": "AIASB.AAAHBAADCAABDAAEHAAAGAAAIAAAFAABKAFALAFDKAOELAOB.FESOEEEAIEQZCEKAANECKNgTHNde",
-  "loves": ["umbrella", "meltwater"],
+  "loves": ["umbrella", "meltwater", "doughnut", "ice"],
+  "flower": "red",
+  "habits": [
+    {
+      "id": "brave",
+      "when": ["day"]
+    },
+    {
+      "id": "fly",
+      "when": ["day"]
+    },
+    {
+      "id": "snow",
+      "when": ["day"],
+      "weathers": ["snow"]
+    },
+    {
+      "id": "fire",
+      "when": ["evening"]
+    }
+  ],
+  "yard": {
+    "what": "mast",
+    "count": 2,
+    "stars": 2
+  },
   "talks": {
     "inside": {
       "dark": {
@@ -107,9 +132,17 @@
     "de": {
       "out": "BIN DRAUSSEN! (Das war gebrüllt.)",
       "away": "Bin heute was Mutiges machen. Was genau, trau ich mich nicht zu schreiben.",
+      "habits": {
+        "fly": "ÜBE FLIEGEN! Rekord: eine halbe Sekunde. Es hat sich angefühlt wie eine ganze.",
+        "snow": "BAUE EINEN SCHNEEDRACHEN! Diesmal halte ich beim Loben die Luft an.",
+        "fire": "BIN AM FEUER! Ich habe es angemacht. Eigentlich musste ich nur niesen."
+      },
       "loved": {
         "umbrella": "Ein Schirm! Damit springe ich von der DRITTEN Stufe! … Irgendwann!",
-        "meltwater": "Löschwasser! Für die Vorhänge! Also für die nächsten Vorhänge!"
+        "meltwater": "Löschwasser! Für die Vorhänge! Also für die nächsten Vorhänge!",
+        "doughnut": "Ein Krapfen! Innen heiß und außen lieb! Genau wie ich!",
+        "ice": "Eis! Ich puste nicht! Ich puste nicht! … Jetzt ist es Saft! Auch gut!",
+        "flower": "Rot wie Feuer! Und sie hat kein bisschen Angst vor mir! … Ich halte mal die Luft an."
       },
       "thanks": [
         "Für mich? HATSCHI! … Keine Sorge. Es ist nur am Rand ein bisschen knusprig.",
@@ -149,6 +182,11 @@
         "roar.more": "Mehr? Dann sind das ja … HATSCHI! Ich habe Fans!",
         "roar.quiet": "roar. … Die ist für Schnecken und für ganz früh.",
         "roar.end": "Brüllen ist leicht. Schwer ist, danach Hallo zu sagen. Das übe ich jetzt mal an dir. Hallo!"
+      },
+      "yard": {
+        "wish": "Zwei Wimpelmasten, das wäre eine Ziellinie! Ich fliege nämlich Rennen. Gegen mich.",
+        "note": "Funki wünscht sich zwei Wimpelmasten.",
+        "glad": "Eine Ziellinie! Ich habe gleich gewonnen. Und bin Zweiter geworden!"
       }
     }
   }

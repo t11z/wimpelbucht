@@ -16,14 +16,92 @@ Everybody arrives in a crate at the beach. It has no roof, because the lid is th
 | Blanket | the loom, from flax | trading, beds, sofas |
 | Tile | Bolle's oven, for stones and driftwood | roofs, clinker walls |
 | Glass, meltwater, paint | Norwegen, for blankets | windows, fertilizer, walls |
+| Rhubarb, blackberries, hazelnuts, rose hips | grow wild, each in its own season | Bolle bakes something out of each of them, Gigi gives a plant for four |
+| Flowers | the own garden | presents, and Gigi's plant book |
+| Potatoes, peas, tomatoes, pumpkins, kale | the own garden, from Gigi's seeds | the pot on the own stove |
+| Dishes | the own stove | presents, the evening fire, Norwegen's board |
+| Portraits | whoever one meets at the jetty, on the meadow and at the beach | Okto's gallery |
 
-Nothing spoils. A ripe field waits, a delivery list stays until it is worked off, a quest can be left in the middle and picked up a month later. The day has no clock: it ends when everybody who is present has gone to sleep.
+Nothing spoils. A ripe field waits, a delivery list stays until it is worked off, a quest can be left in the middle and picked up a month later. The day ends when everybody who is present has gone to sleep.
+
+## Seasons, weather and the time of day
+
+A season has 14 days of the game. The number stands once in `content/calendar.json`, and everything else follows from it. Spring, summer, autumn and winter come one after the other, for ever. An island can have a climate of its own instead: on Norwegen it is always winter, so whoever cannot wait for a season sails there.
+
+The weather is dealt out like a pack of cards. Every spring has its three days of rain, and only their order is a matter of luck. The very first day is sunny. What it will be like tomorrow is no secret, so somebody who sees rain coming can go to sea and leave the fields to the sky.
+
+| Weather | What it does |
+| --- | --- |
+| Rain | waters all fields and gardens, and the reed grows twice as thick. Whoever has a roof stays under it |
+| Wind | washes up twice as much driftwood |
+| Fog | lets twice as many bottles strand |
+| Snow | gives twice as many icicles on Norwegen |
+
+The clock moves only when somebody does something. Picking something up takes a quarter of an hour, a voyage two hours, and talking, planning and building the own house take no time at all, so nobody reads against the clock. A full day lasts from six in the morning until about eight in the evening. Whoever wants to see the evening sooner sits down on a bench. At midnight the clock stops and waits. The night forbids nothing.
+
+None of this can be missed for good. What grows only in spring grows again next spring, and what lies in the store stays there.
 
 ## Plots
 
 The bay has six plots and nobody owns them. A plot carries one thing: a field, a workshop or a house for somebody who is looking for a home. Tearing something down gives everything back, so a wrong decision costs a walk and nothing else. What is scarce is the plot.
 
-Somebody moves in if the house is as they wish, and then they do something for the bay every morning: water the fields, pick up driftwood, lend a hand at the loom.
+Somebody moves in if the house is as they wish, and then they do something for the bay every morning: pick up driftwood, lend a hand at the loom.
+
+## The garden
+
+Next to every house there is a garden. It takes no plot, and nothing that is traded for a living grows in it: flax and frostflowers stay on their fields, so the plots stay scarce. It has two rows of eight beds. A third one costs stars.
+
+Gigi trades in seeds at her stand by the jetty, each kind in its own season. There are four flowers, one for every season, four bushes that bear at home what grows wild in the bay, and five vegetables: one for every season, and potatoes, which grow all year.
+
+- Everything grows by itself. A night brings one step, a watered one two, and one can is enough for all of the beds. After four steps it blooms, and once picked it needs two more.
+- Nothing withers. A flower waits in its bed until somebody picks it, even in the snow, and a plant whose season is over rests until it comes round again.
+- What colour a bulb has shows when it blooms. It is white, yellow or red.
+- If a free bed lies next to two flowers of a kind that are in bloom, there may be a seedling in the morning. Its colour is what a paint box makes of theirs: red and yellow give orange, red and white pink, red and blue purple, yellow and blue green. Two colours that never agree, such as red and green, give black. All other pairs take after one of the parents.
+- Blue grows nowhere. A white flower turns blue if it drinks a bucket of meltwater, and it stays that way.
+- Plants can be moved at any time. Digging one up gives back what was planted, and only its colour is gone.
+
+That makes nine colours of every kind and 36 flowers. Gigi keeps one of each in her book and gives stars for it, one for the easy ones and three for black. Everybody in the bay has a favourite colour, and a flower that has it counts as a present they love.
+
+## The kitchen
+
+Whoever has a stove in the own house can cook. Three things go into the pot, always three, and something to eat comes of them, whatever they are.
+
+- Nothing can be spoiled. If three things fit nothing in the book, they still make a surprise soup, and somebody will eat it.
+- The order does not matter. The rules go through the book from the top, and the first dish that the three things fit into is the one that comes out: three peas make pea soup before they make a stew.
+- There is neither meat nor fish. A fish that has sat for its portrait yesterday is not on the menu today.
+- The book has 21 pages. A page that nobody has cooked yet shows a hint, and cooking it for the first time earns one or two stars. It is a book of the player's own, like Gigi's and unlike Okto's gallery.
+- A dish is a good like any other. It can be given away, and everybody has a favourite.
+
+Somebody who has cooked can put the pot up at the evening fire. Everybody who sits there gets a bowl, one pot is enough for all of them, and there is one an evening. Those whose favourite it is are as happy as over a present, and one of the guests tells how to cook something that is not in the player's book yet. Cooking blindly fills the book as well, only more slowly.
+
+## Feasts
+
+Every season has one: a maypole in spring, lanterns on the water in summer, kites in autumn, a tree full of lights in winter. The black board says what is missing, and everybody in the household can bring some of it: flowers, wood, something to eat.
+
+- **The flowers decide what it looks like.** Every ribbon, lantern, kite and bauble takes the colour of one flower that was brought, so whoever breeds blue tulips dances under blue ribbons. No two years look the same.
+- Once everything is there, all of the bay comes to the fireplace on the next dry evening, also those who had other plans. Nobody sleeps that night until the players do.
+- **It cannot be missed.** A feast that is ready waits for a dry evening and for somebody who goes there, even into the next season. What was brought for one that never came about is still there a year later.
+- Whoever joins in gets five stars and something to put up near the house. Both are per player, not per household.
+
+A first feast can be held after five days, with the three bulbs everybody starts with.
+
+## The gallery
+
+A herring has a house of its own on Norwegen, so nobody in this game is eaten, sold or put into a tank. Whoever lives in the wild is asked to sit for a portrait. Okto paints it at the beach, the picture goes up on the line, and the model goes home. There are 32 of them, and as many blank sheets.
+
+| Where | How one gets to know them |
+| --- | --- |
+| At the jetty, at the ice hole | with a biscuit on a string. There is no hook |
+| On the meadow, at the own flowers, at the lantern, on the snow | by holding still until they come |
+| At the beach | by knocking |
+
+- Who is about follows from the season, the weather and the time of day. Every place draws its lots anew in the evening and at night, and whoever is worth more stars turns up less often. A snail comes out only when it rains, and three of them only at night.
+- The garden has as many guests as it has flowers in bloom.
+- They are the same for everybody in the household, and nobody takes one away from anybody else.
+- The first time, somebody agrees to be painted and goes ahead to the easel. Okto paints everybody who waits there in one go and gives one to three stars for each. After that they bring something whenever one meets them: a fish some driftwood, a dung beetle its bulbs.
+- After twelve portraits it is the player's turn to be painted.
+
+The rules want to know who was met, not how well. Whether somebody was quick enough with the biscuit is the business of the picture, and it never costs more than another try.
 
 ## The house
 
@@ -34,13 +112,30 @@ The own house stands on a lot of its own and takes no plot. Its rules are fixed 
 - Every room can be reached on foot, the house has a front door, and whatever is offered keeps it that way. A test builds all 199,260 bodies the lot has room for.
 - Looks never decide whether a house stands: walls, roofs, windows, colours, paper, floors and furniture are taste.
 
-Every part has a price in goods. The price of a change is the difference between two bills, and what is left over comes back. Planning is free, and a plan that cannot be paid yet is a shopping list. `towards()` finds the way from the house that stands to the one on the drawing table, one small house after the other.
+Every part has a price in goods. The price of a change is the difference between two bills, and what is left over comes back. Planning is free, and a plan that cannot be paid yet is a shopping list. `towards()` finds the way from the house that stands to the one on the drawing table, one small house after the other. `partOf()` says how much of the drawing can be had with what is in the store.
 
 A house is saved and passed on as a short text such as `AEAd.AAAEBAABCAAHDAABHAABGAADIAADKAFH.AEAAEEED`. The order of every list behind that text is part of saved houses, so those lists only ever grow at the end.
 
+## Out of doors
+
+Paths, fences, lanterns, benches and more can be put up anywhere on an island. They make nothing, so they take no plot and no time.
+
+- The ground is divided into metres. The map of an island says of each whether it is meadow, sand, a way, or nothing one can use: water, a plot, a garden, somebody's house.
+- A way stays free. It may be paved, but nothing can stand on it, so nobody can ever be shut in and every door stays in reach.
+- At home everybody may put things up, move them and take them away. On another island one's own pennant has to be there first.
+- Moving, turning and painting cost nothing, and whatever is taken away comes back whole. A flower that stood in a tub is as fresh as before.
+- The house goes first. When it grows, whatever stands in its way goes back into the store.
+- A sand castle and a snowman are free, and they are not meant to last: the one is gone after the rain, the other after the winter.
+- A few pieces need a drawing, which costs stars once.
+- Eight residents have a wish: a bench in front of the bakery, a fence four pieces long, two masts for a finishing line. Whoever puts it up near their door earns two or three stars. It counts once, and it may be moved again the day after.
+
 ## The people
 
-Everybody has a home of their own, on the island where they live, and it can be visited. On most days somebody is in or somewhere about, now and then they are gone until the next morning and leave a note on the door. Where they are follows from the day, so everybody in the household finds them in the same place.
+Everybody has a home of their own, on the island where they live, and it can be visited. Everybody has habits too: things they do out of doors, each at its time of day and some only in one season or one kind of weather. Bolle takes bread from door to door, Funki practises being brave, and Fluffi has been waiting for the rain. Where they are follows from the day and the hour, so everybody in the household finds them in the same place.
+
+- Whoever is in by day is out in the evening, so on a dry day everybody who is there can be met at home and out of doors. On about one day in seven somebody is gone until the next morning. The note on the door says what they are up to.
+- Rain keeps everybody inside, all but those who like it.
+- At night they sleep. A sleeper cannot be talked to, but no door is ever locked and a present can be left on the shelf. Hugo is a hamster and has no use for the night, so he is out collecting.
 
 - There is one talk a day with each of them. In their house people talk about other things than on the beach, and nobody tells anything twice before everything else has been told. What happens in a quest is soon talked about on every island.
 - Each of them takes one present a day. It stands on their shelf from then on, next to the five before it. Something they love earns a star the first time.
@@ -67,11 +162,13 @@ Everybody who brought a part of an order gets all of its stars, and everybody wh
 
 ## Two at one table
 
-One household shares one world. The store, the plots and the lists belong to everybody. The figure, the boat, the house, the stars, the pennants and the progress in a quest belong to each player.
+One household shares one world. The day, the clock and the weather are the same for everybody, and the more hands there are the more gets done until the evening. The store, the plots and the lists belong to everybody. The figure, the boat, the house, the garden, the stars, the pennants and the progress in a quest belong to each player.
 
 ## How the code is put together
 
 The world is plain data. `apply(content, world, by, action)` returns the world after one action, or the reason why nothing happened, and never changes the world it was given. There is no other way to change anything. The browser asks first and shows the answer at once, the server asks again and has the last word.
+
+A world that was saved a while ago goes through `renew()` first, which gives it whatever has been added since.
 
 Chance only ever comes from seeds. The same world and the same actions lead to the same place, so a list of actions is a logbook, and `without()` can take one of them back and say what no longer works without it.
 

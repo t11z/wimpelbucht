@@ -1,7 +1,31 @@
 {
   "id": "pixel",
   "house": "AMA10E.AAAEBAAACAACDAADHAACGAADIAACFAADKAFCLAFEKAOFKAXELAXB.FEEGBEPBCEUDNNDGNNEGNNFGHNRaMWReKWEDHWiR",
-  "loves": ["glass", "bottle"],
+  "loves": ["glass", "bottle", "berrytart", "peasoup"],
+  "flower": "green",
+  "habits": [
+    {
+      "id": "stroll",
+      "when": ["day"]
+    },
+    {
+      "id": "waves",
+      "when": ["day"]
+    },
+    {
+      "id": "lamps",
+      "when": ["evening"]
+    },
+    {
+      "id": "fire",
+      "when": ["evening"]
+    }
+  ],
+  "yard": {
+    "what": "pinwheel",
+    "count": 1,
+    "stars": 2
+  },
   "talks": {
     "inside": {
       "guest": {
@@ -117,9 +141,17 @@
     "de": {
       "out": "Ich bin draußen. Entfernung zur Tür: zwischen 1 und 90 Metern.",
       "away": "Abwesend. Rückkehr: morgen. Bitte in der Zwischenzeit nicht umfallen. Gemeint ist das Haus.",
+      "habits": {
+        "waves": "Zähle am Steg die Wellen. Bitte nicht dazwischenreden, sonst fange ich wieder bei 1 an.",
+        "lamps": "Prüfe die Laternen. Alle an. Prüfe sie noch einmal. Es gibt keinen Grund, es ist nur schön.",
+        "fire": "Bin am Feuer. Bolle sagt, es ist gemütlich. Ich suche noch die Stelle, an der man das misst."
+      },
       "loved": {
         "glass": "Eine Scheibe. Fast unsichtbar. Ich habe sie trotzdem gezählt. Ergebnis: 1.",
-        "bottle": "Vorne steht „Bitte wenden“. Hinten auch. Ich fange sofort an. Warte bitte nicht auf mich."
+        "bottle": "Vorne steht „Bitte wenden“. Hinten auch. Ich fange sofort an. Warte bitte nicht auf mich.",
+        "berrytart": "Ergebnis: Meine Zähne sind jetzt blau. Ich habe keine Zähne. Ich bin beeindruckt.",
+        "peasoup": "Rund, grün, alle gleich groß. Endlich ein Essen, das man ordentlich zählen kann.",
+        "flower": "Grün. Bei mir bedeutet das: alles in Ordnung. Bei der Blume offenbar auch."
       },
       "thanks": [
         "Danke. Zweck: unbekannt. Platz: im Regal. Gefühl: vorhanden.",
@@ -162,6 +194,11 @@
         "beach.has": "Ja. Jedes Mal alles. Ich komme kaum hinterher. Es ist wunderbar.",
         "beach.me": "Ja. Du bist seit gestern 1 Tag älter geworden. Herzlichen Glückwunsch.",
         "beach.end": "Ich muss weiter. Der Nachmittag ist noch völlig ungemessen."
+      },
+      "yard": {
+        "wish": "Ich möchte den Wind messen. Dafür brauche ich ein Windrad vor der Tür. Zählen kann ich selbst.",
+        "note": "Pixel wünscht sich ein Windrad vor der Tür.",
+        "glad": "Vierzehn Umdrehungen, dann eine Pause. Ich verstehe den Wind jetzt besser. Er ist auch nur einer, der übt."
       }
     }
   }

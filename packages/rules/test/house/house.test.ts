@@ -4,6 +4,7 @@ import {
   bill,
   COUNTABLE,
   chance,
+  change,
   FURNITURE_IDS,
   facts,
   findPlace,
@@ -13,10 +14,12 @@ import {
   isSame,
   keyOf,
   LEVELS,
+  lacking,
   N,
   OPEN,
   type Plan,
   pack,
+  partOf,
   pick,
   roofsOf,
   SHUT,
@@ -193,6 +196,38 @@ describe('the way from one house to another', () => {
       }
       expect(isSame(now, to)).toBe(true);
     }
+  });
+
+  it('can be begun with whatever the store holds', () => {
+    for (const seed of SEEDS.slice(0, 80)) {
+      const [from, to] = [lived(seed), lived(seed + 1000)];
+      const paid = bill(from, content.building);
+      const { due } = change(paid, bill(to, content.building));
+      const roll = chance(seed);
+      const store = Object.fromEntries(Object.entries(due).map(([good, n]) => [good, Math.floor(n * roll())]));
+      const can = (house: Plan) => !lacking(store, change(paid, bill(house, content.building)).due);
+      const part = partOf(from, to, can);
+      if (!part) continue;
+      expect(can(part)).toBe(true);
+      expect(part.flaws()).toEqual([]);
+      for (const thing of part.things) expect(trouble(part, thing)).toBeNull();
+    }
+  });
+
+  it('does not let a room that is too dear hold up a chair', () => {
+    const from = hut();
+    const to = from.add(0, 1);
+    const chair = to && findPlace(to, 'chair', [1, 1, 0]);
+    if (!to || !chair) throw new Error('The hut has no room for a chair.');
+    to.things.push(chair);
+    const paid = bill(from, content.building);
+    const can = (store: Record<string, number>) => (house: Plan) =>
+      !lacking(store, change(paid, bill(house, content.building)).due);
+    expect(partOf(from, to, can({}))).toBeNull();
+    const part = partOf(from, to, can({ plank: 1 }));
+    expect(part?.rooms().length).toBe(from.rooms().length);
+    expect(part?.things).toEqual([chair]);
+    expect(isSame(partOf(from, to, () => true) ?? from, to)).toBe(true);
   });
 });
 

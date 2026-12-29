@@ -1,0 +1,38 @@
+{
+  "season": 14,
+  "hours": { "morning": 6, "evening": 18, "night": 21, "late": 24 },
+  "takes": {
+    "gather": 15,
+    "dig": 30,
+    "install": 30,
+    "settle": 30,
+    "clear": 15,
+    "sow": 10,
+    "water": 10,
+    "feed": 10,
+    "harvest": 15,
+    "make": 15,
+    "trade": 10,
+    "deliver": 10,
+    "plant": 10,
+    "sprinkle": 10,
+    "pluck": 5,
+    "shift": 5,
+    "tint": 5,
+    "uproot": 5,
+    "cook": 20,
+    "serve": 10,
+    "prepare": 5,
+    "celebrate": 60,
+    "show": 5,
+    "coax": 15,
+    "portray": 10,
+    "land": 120
+  },
+  "weather": {
+    "spring": { "sun": 6, "cloud": 3, "rain": 3, "wind": 1, "fog": 1 },
+    "summer": { "sun": 8, "cloud": 2, "rain": 2, "wind": 2 },
+    "autumn": { "sun": 4, "cloud": 3, "rain": 3, "wind": 2, "fog": 2 },
+    "winter": { "sun": 5, "cloud": 2, "wind": 1, "fog": 1, "snow": 5 }
+  }
+}

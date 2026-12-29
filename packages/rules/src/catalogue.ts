@@ -1,13 +1,19 @@
 import type { Building } from './house/bill.ts';
 import type {
+  Calendar,
   Character,
   Chat,
   Craft,
   Crop,
+  FeastContent,
+  GalleryContent,
+  GardenContent,
   Good,
   HomeContent,
   IslandContent,
+  KitchenContent,
   Model,
+  OutdoorsContent,
   Quest,
   Sea,
   Start,
@@ -27,6 +33,12 @@ export interface Catalogue {
   shop: Readonly<Record<string, Ware>>;
   houses: Readonly<Record<string, Model>>;
   building: Building;
+  garden: GardenContent;
+  kitchen: KitchenContent;
+  feasts: readonly FeastContent[];
+  gallery: GalleryContent;
+  outdoors: OutdoorsContent;
   sea: Sea;
+  calendar: Calendar;
   start: Start;
 }

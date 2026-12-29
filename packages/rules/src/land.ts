@@ -1,26 +1,36 @@
 /* What is done on an island: gathering, fields, workshops and houses. */
 import type { ActionOf } from './actions.ts';
+import { inSeason, skyOver } from './calendar.ts';
 import type { Catalogue } from './catalogue.ts';
 import { bill } from './house/bill.ts';
 import { fulfils, type HouseWish } from './house/facts.ts';
+import { makeWay } from './outdoors.ts';
+import type { Source } from './schemas.ts';
 import { change, times as multiply, type Stock, sum } from './stock.ts';
 import { ashore, atHome, bring, demand, houseOf, pay, plotAt, type Turn } from './turn.ts';
-import type { Field, Island, Plot, Workshop } from './world.ts';
+import type { Field, Island, Plot, Workshop, World } from './world.ts';
 
 export function gather(turn: Turn, { source: id, spot }: ActionOf<'gather'>): void {
-  const { island, about } = ashore(turn);
+  const { id: at, island, about } = ashore(turn);
+  const { content, world } = turn;
   const source = about.sources.find((s) => s.id === id);
   demand(source && spot < source.spots, 'unknown');
-  demand(isThere(island, source, spot, turn.world.day), 'picked');
-  island.picked[id] = { ...island.picked[id], [spot]: turn.world.day };
-  bring(turn, source.gives);
+  demand(inSeason(source.seasons, skyOver(content, world, at).season), 'season');
+  demand(isThere(content, world, at, source, spot), 'picked');
+  island.picked[id] = { ...island.picked[id], [spot]: world.day };
+  bring(turn, yieldOf(content, world, at, source));
 }
 
 /** Does something lie on this spot today? */
-export function isThere(island: Island, source: { id: string; every: number }, spot: number, day: number): boolean {
-  const last = island.picked[source.id]?.[spot];
-  return last === undefined || day - last >= source.every;
+export function isThere(content: Catalogue, world: World, at: string, source: Source, spot: number): boolean {
+  if (!inSeason(source.seasons, skyOver(content, world, at).season)) return false;
+  const last = world.islands[at]?.picked[source.id]?.[spot];
+  return last === undefined || world.day - last >= source.every;
 }
+
+/** What one spot gives today. The wind brings more driftwood, for example. */
+export const yieldOf = (content: Catalogue, world: World, at: string, { gives, more }: Source): Stock =>
+  more === skyOver(content, world, at).weather ? multiply(gives, 2) : gives;
 
 /* ------------------------------------------------------------------ plots */
 
@@ -178,11 +188,12 @@ export function draw(turn: Turn, { house }: ActionOf<'draw'>): void {
 }
 
 export function build(turn: Turn, { house }: ActionOf<'build'>): void {
-  atHome(turn);
+  const island = atHome(turn);
   const { building } = turn.content;
   exchange(turn, bill(houseOf(turn.player.house), building), bill(houseOf(house), building));
   turn.player.house = house;
   if (turn.player.drawing === house) turn.player.drawing = null;
+  makeWay(turn, turn.content.start.home, island);
 }
 
 /** Turns one thing into another: what is missing is paid, what is left over comes back. */

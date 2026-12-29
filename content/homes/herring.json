@@ -1,6 +1,7 @@
 {
   "id": "herring",
-  "loves": ["boot", "reed"],
+  "loves": ["boot", "reed", "berrytart"],
+  "flower": "blue",
   "talks": {
     "outside": {
       "blub": {
@@ -41,7 +42,9 @@
     "de": {
       "loved": {
         "boot": "Blubb! Blubb blubb blubb! (Er zieht heute noch ein.)",
-        "reed": "Blubb. (Das kam schon von dahinter.)"
+        "reed": "Blubb. (Das kam schon von dahinter.)",
+        "berrytart": "Blubb. (Er hat jetzt einen blauen Bart. Er trägt ihn mit Würde.)",
+        "flower": "Blubb! (Er sagt, sie hat die Farbe von zu Hause.)"
       },
       "thanks": ["Blubb. (Er hat sich verbeugt. Bei Heringen sieht man das kaum.)"],
       "later": "Blubb. (Das heißt: Feierabend.)",

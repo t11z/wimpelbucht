@@ -180,21 +180,21 @@ describe('a plot', () => {
 describe('a house for somebody else', () => {
   it('is lived in only by those who like it, and by each only once', () => {
     const table = new Table().give(PLENTY);
-    table.do({ do: 'settle', plot: 0, house: modelOf('tall') });
-    expect(table.why({ do: 'invite', plot: 0, who: 'theo' })).toBe('wish');
+    table.do({ do: 'settle', plot: 0, house: modelOf('long') });
+    expect(table.why({ do: 'invite', plot: 0, who: 'mimi' })).toBe('wish');
     expect(table.why({ do: 'invite', plot: 0, who: 'bolle' })).toBe('unknown');
-    table.do({ do: 'invite', plot: 0, who: 'gigi' });
-    expect(table.why({ do: 'invite', plot: 0, who: 'gigi' })).toBe('taken');
-    table.do({ do: 'settle', plot: 1, house: modelOf('tall') });
-    expect(table.why({ do: 'invite', plot: 1, who: 'gigi' })).toBe('housed');
+    table.do({ do: 'invite', plot: 0, who: 'theo' });
+    expect(table.why({ do: 'invite', plot: 0, who: 'theo' })).toBe('taken');
+    table.do({ do: 'settle', plot: 1, house: modelOf('long') });
+    expect(table.why({ do: 'invite', plot: 1, who: 'theo' })).toBe('housed');
   });
 
   it('may change as long as the wish is still met', () => {
     const table = new Table().give(PLENTY);
-    table.do({ do: 'settle', plot: 0, house: modelOf('tall') });
-    table.do({ do: 'invite', plot: 0, who: 'gigi' });
-    expect(table.why({ do: 'settle', plot: 0, house: content.start.house })).toBe('wish');
-    expect(table.why({ do: 'settle', plot: 0, house: modelOf('boathouse') })).toBeNull();
+    table.do({ do: 'settle', plot: 0, house: modelOf('booth') });
+    table.do({ do: 'invite', plot: 0, who: 'mimi' });
+    expect(table.why({ do: 'settle', plot: 0, house: modelOf('tall') })).toBe('wish');
+    expect(table.why({ do: 'settle', plot: 0, house: content.start.house })).toBeNull();
   });
 });
 

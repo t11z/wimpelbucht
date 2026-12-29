@@ -1,0 +1,228 @@
+[
+  {
+    "id": "blossom",
+    "season": "spring",
+    "host": "gigi",
+    "orders": [
+      {
+        "id": "ribbons",
+        "takes": ["tulip"],
+        "count": 6,
+        "texts": {
+          "de": {
+            "name": "Tulpen, jede Farbe zählt",
+            "text": "Sechs Tulpen für sechs Bänder. Welche Farben, entscheidest du. Ich sehe von oben sowieso alles."
+          }
+        }
+      },
+      {
+        "id": "pole",
+        "takes": ["driftwood"],
+        "count": 6,
+        "texts": {
+          "de": {
+            "name": "Treibholz",
+            "text": "Sechs Stück Treibholz für den Baum. Ein Baum aus Bäumen. Niemand hat dagegen etwas gesagt."
+          }
+        }
+      },
+      {
+        "id": "food",
+        "takes": ["dish", "rhubarbcake", "berrytart", "nutring", "doughnut"],
+        "count": 2,
+        "texts": {
+          "de": {
+            "name": "gekocht oder gebacken",
+            "text": "Zwei Mal etwas zu essen. Tanzen zählt als Arbeit."
+          }
+        }
+      }
+    ],
+    "stars": 5,
+    "gift": { "maypole": 1 },
+    "texts": {
+      "de": {
+        "name": "Blütenfest",
+        "note": "Ein Maibaum braucht Bänder. Jedes Band wird so bunt wie die Tulpe, die du bringst.",
+        "ready": "Alles da. Getanzt wird am Abend am Strand, im Kreis, damit niemand verloren geht.",
+        "begin": "Alle nehmen ein Band. Wer sich verheddert, gehört jetzt zum Baum.",
+        "end": "Das war schön. Mir ist schwindlig bis oben hin."
+      }
+    }
+  },
+  {
+    "id": "lanterns",
+    "season": "summer",
+    "host": "okto",
+    "orders": [
+      {
+        "id": "lights",
+        "takes": ["sunflower"],
+        "count": 6,
+        "texts": {
+          "de": {
+            "name": "Sonnenblumen, jede Farbe zählt",
+            "text": "Sechs Sonnenblumen für sechs Laternen. Ich male acht. Ich habe mich verzählt, aber mit allen Armen."
+          }
+        }
+      },
+      {
+        "id": "frames",
+        "takes": ["reed"],
+        "count": 8,
+        "texts": {
+          "de": {
+            "name": "Schilf",
+            "text": "Acht Bündel Schilf für die Rahmen. Schilf schwimmt. Das habe ich nachgeprüft, von unten."
+          }
+        }
+      },
+      {
+        "id": "food",
+        "takes": ["dish", "rhubarbcake", "berrytart", "nutring", "doughnut"],
+        "count": 2,
+        "texts": {
+          "de": {
+            "name": "gekocht oder gebacken",
+            "text": "Zwei Mal etwas zu essen. Krümel bitte ins Meer, da unten wartet jemand darauf."
+          }
+        }
+      }
+    ],
+    "stars": 5,
+    "gift": { "lampion": 1 },
+    "texts": {
+      "de": {
+        "name": "Laternenfest",
+        "note": "Im Sommer fahren die Lichter aufs Meer. Jedes leuchtet in der Farbe der Sonnenblume, die du bringst.",
+        "ready": "Alles da. Am Abend am Strand setzen wir die Lichter aufs Wasser.",
+        "begin": "Jetzt alle ganz leise. Das Meer glaubt gleich, es ist der Himmel.",
+        "end": "Sie kommen wieder. Lichter finden immer heim. Socken übrigens nicht."
+      }
+    }
+  },
+  {
+    "id": "kites",
+    "season": "autumn",
+    "host": "funki",
+    "orders": [
+      {
+        "id": "colours",
+        "takes": ["dahlia"],
+        "count": 6,
+        "texts": {
+          "de": {
+            "name": "Dahlien, jede Farbe zählt",
+            "text": "Sechs Dahlien für sechs Drachen. Jeder bekommt eine eigene Farbe, damit mich keiner verwechselt."
+          }
+        }
+      },
+      {
+        "id": "frames",
+        "takes": ["plank"],
+        "count": 4,
+        "texts": {
+          "de": {
+            "name": "Bretter",
+            "text": "Vier Bretter für die Leisten. Ein Drachen braucht Leisten. Meine sind schon eingebaut."
+          }
+        }
+      },
+      {
+        "id": "wings",
+        "takes": ["blanket"],
+        "count": 2,
+        "texts": {
+          "de": {
+            "name": "Decken",
+            "text": "Zwei Decken für die Flügel. Sie haben lange genug auf jemandem gelegen. Jetzt sind sie mal oben."
+          }
+        }
+      },
+      {
+        "id": "food",
+        "takes": ["dish", "rhubarbcake", "berrytart", "nutring", "doughnut"],
+        "count": 2,
+        "texts": {
+          "de": {
+            "name": "gekocht oder gebacken",
+            "text": "Zwei Mal etwas zu essen. Kalt genügt. Heiß mache ich es selbst."
+          }
+        }
+      }
+    ],
+    "stars": 5,
+    "gift": { "kite": 1 },
+    "texts": {
+      "de": {
+        "name": "Drachenfest",
+        "note": "Ein Fest für Drachen. Für die aus Stoff, sagt Bodo. Ich komme trotzdem.",
+        "ready": "Alles da. Am Abend am Strand steigen sie. Ich steige auch. Vielleicht.",
+        "begin": "Festhalten! Nicht den Drachen. Mich.",
+        "end": "Meiner war am höchsten. Er hatte aber auch keine Höhenangst."
+      }
+    }
+  },
+  {
+    "id": "stars",
+    "season": "winter",
+    "host": "hugo",
+    "orders": [
+      {
+        "id": "baubles",
+        "takes": ["hellebore"],
+        "count": 6,
+        "texts": {
+          "de": {
+            "name": "Christrosen, jede Farbe zählt",
+            "text": "Sechs Christrosen für sechs Kugeln. Blumen im Schnee. Die trauen sich was."
+          }
+        }
+      },
+      {
+        "id": "glass",
+        "takes": ["glass"],
+        "count": 4,
+        "texts": {
+          "de": {
+            "name": "Glas",
+            "text": "Vier Scheiben Glas. Daraus werden die Kugeln. Die Rundung mache ich mit der Backe."
+          }
+        }
+      },
+      {
+        "id": "covers",
+        "takes": ["blanket"],
+        "count": 2,
+        "texts": {
+          "de": {
+            "name": "Decken",
+            "text": "Zwei Decken. Eine für uns und eine für den Baum. Er steht ja die ganze Zeit draußen."
+          }
+        }
+      },
+      {
+        "id": "food",
+        "takes": ["dish", "rhubarbcake", "berrytart", "nutring", "doughnut"],
+        "count": 2,
+        "texts": {
+          "de": {
+            "name": "gekocht oder gebacken",
+            "text": "Zwei Mal etwas zu essen. Ich habe zwar Vorräte, aber die sind privat."
+          }
+        }
+      }
+    ],
+    "stars": 5,
+    "gift": { "startree": 1 },
+    "texts": {
+      "de": {
+        "name": "Sternenfest",
+        "note": "Ein Baum, an dem alles leuchtet. Jede Kugel bekommt die Farbe der Christrose, die du bringst.",
+        "ready": "Alles da. Am Abend am Strand geht der Baum an.",
+        "begin": "Achtung. Drei, zwei, eins. Das Kabel habe ich selbst gesammelt.",
+        "end": "So hell war es hier zuletzt im Sommer. Und da war es mir zu warm."
+      }
+    }
+  }
+]

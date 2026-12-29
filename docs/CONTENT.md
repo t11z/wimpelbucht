@@ -7,14 +7,71 @@ Goods, islands, characters, quests and stories are JSON files in `content/`. The
 | File | What is in it |
 | --- | --- |
 | `goods.json`, `crops.json`, `crafts.json` | what there is, what grows, what a workshop makes |
+| `garden.json`, `flowers.json` | beds, plants, colours and what comes of two of them; every flower as a good of its own |
+| `kitchen.json` | what can go into a pot, every dish with its name, its three slots, its stars, a hint and a note |
+| `feasts.json` | one feast in every season: who calls for it, what it takes, what is left of it |
+| `gallery.json` | who lives in the wild, where, when and in which weather, and what they bring along |
 | `building.json` | the price of every part of a house |
+| `outdoors.json` | what can be put up out of doors, what it costs and how many metres it takes |
 | `houses.json` | houses to copy, as short texts |
-| `islands/*.json` | what lies around, who trades, the delivery lists |
+| `islands/*.json` | what lies around, who trades, the delivery lists, a map of the ground |
 | `cast/*.json` | voices, wishes for a house, morning gifts |
-| `homes/*.json` | how somebody lives, what they talk about, which presents they love |
+| `homes/*.json` | how somebody lives, their habits, what they talk about, which presents they love, what they wish for near their door |
 | `quests/*.json` | steps, what they need, all talks |
 | `chats/*.json` | what a passenger tells on a voyage |
+| `calendar.json` | the length of a season, the hours of the day, how long things take, the shares of the weather |
 | `sea.json`, `shop.json`, `start.json` | the edges of the chart, finds and encounters, wares, the first day |
+
+A source or a trade can name its `seasons`, and a source the weather that gives `more`. An island with a `climate` has the same season all year round.
+
+## Habits
+
+A habit is what somebody does out of doors. `when` lists its times of day: `day`, `evening` or `night`. With `seasons` or `weathers` it only happens in those, and a habit that waits for a kind of weather goes before all others once it comes. A picture of the game decides what a habit looks like; one it does not know is a stroll.
+
+```json
+"habits": [
+  { "id": "walk", "when": ["day"] },
+  { "id": "swim", "when": ["day"], "seasons": ["summer"] },
+  { "id": "rain", "when": ["day", "evening"], "weathers": ["rain"] },
+  { "id": "fire", "when": ["evening"] }
+]
+```
+
+The note on the door while they are at it stands under `texts.de.habits` with the id of the habit. Without one the note `out` is used.
+
+## The map of an island
+
+An island where something can be put up out of doors has a `map`. Every letter in it is one metre of ground, every row runs from west to east, and the first letter lies at `x`, `z`.
+
+| Letter | What it means |
+| --- | --- |
+| `.` | meadow |
+| `~` | sand |
+| `+` | a way: it can be paved, and nothing may stand on it |
+| `^` | somebody's lot: a meadow until there is a house on it |
+| `#` | nothing: water, a slope, a plot, a garden, a house |
+
+`lots` names the middle of every lot. `doors` says where the residents come out, because what they wish for has to stand near it.
+
+## Dishes
+
+A dish has three slots, and each of them takes one good, any good of a `kind` (`fruit` or `vegetable`), or `any`.
+
+```json
+{ "id": "curry", "of": ["coconut", "vegetable", "vegetable"], "stars": 2 }
+```
+
+The order in the file counts: the first dish that three things fit into is cooked. Precise recipes stand above loose ones, and the last one takes three of `any`, so that every pot becomes something.
+
+## Feasts
+
+A feast belongs to a season, and no season has two. The `host` hangs up the note on the black board and has a word to say when it begins and when it is over. `takes` lists what counts for an order: goods, a flower in any colour by the name of its plant, or `dish` for whatever comes out of a pot.
+
+```json
+{ "id": "ribbons", "takes": ["tulip"], "count": 6 }
+```
+
+`gift` is what everybody takes home. If something of that name is among the things to put up out of doors, it can stand near the house from then on.
 
 ## Talks
 
@@ -28,7 +85,7 @@ A talk is a set of bubbles. It starts at `begin`. A bubble goes on to the next o
 }
 ```
 
-The lines stand apart from it, by language: `"begin"`, and its answers `"begin.1"` and `"begin.2"`. A bubble has at most 110 letters, an answer at most 48.
+The lines stand apart from it, by language: `"begin"`, and its answers `"begin.1"` and `"begin.2"`. A bubble has at most 110 letters, an answer at most 48. Whatever somebody reads is plain text: `<`, `>` and `&` are refused everywhere, so that no pack can bring anything into the page but words.
 
 ## What is refused
 
@@ -36,11 +93,18 @@ The game does not start with content that does not fit together. Besides the sha
 
 - every name leads somewhere and every line is said by somebody,
 - no talk runs in circles, stops halfway or has a bubble nobody can reach,
-- every good that is asked for can be had,
+- every good that is asked for can be had, and nothing waits for a season that never comes to its island,
 - everybody who is looking for a home likes at least one of the houses to copy,
 - every island where a pennant brings a plot has a list or a quest that earns one,
 - every island has enough sea around it, up to the next one and up to the edge of the chart,
-- whoever lives somewhere can be visited: a house that stands, a shelf in it, something to tell indoors and out of doors, and a word about every present they love.
+- everybody who can be painted turns up somewhere, sooner or later,
+- every dish can be cooked and none is hidden behind one above it, and three of whatever can go into a pot make something,
+- every colour can be grown, and every flower is there in every colour,
+- no season has two feasts, whoever calls for one lives in the bay, and all that is asked for it is known,
+- whoever lives somewhere can be visited: a house that stands, a shelf in it, something to tell indoors and out of doors, and a word about every present they love,
+- every row of a map is as long as the others, and near the door of everybody who wishes for something there is room for it,
+- a drawing in the shop shows something that can be put up, and what is not meant to last costs nothing,
+- whoever has a house has a habit for any day, whatever the season and the weather, and whoever is up at night has one for the night.
 
 ## How lines are written
 

@@ -47,7 +47,9 @@
   {
     "id": "paint",
     "crate": 4,
-    "texts": { "de": { "one": "Eimer Farbe", "many": "Eimer Farbe", "from": "hat Norwegen von seiner Flagge übrig" } }
+    "texts": {
+      "de": { "one": "Eimer Farbe", "many": "Eimer Farbe", "from": "hat Norwegen von seiner Flagge übrig" }
+    }
   },
   {
     "id": "frostseed",
@@ -65,7 +67,11 @@
   {
     "id": "boot",
     "texts": {
-      "de": { "one": "linker Gummistiefel", "many": "linke Gummistiefel", "from": "schwimmt im Meer, immer nur links" }
+      "de": {
+        "one": "linker Gummistiefel",
+        "many": "linke Gummistiefel",
+        "from": "schwimmt im Meer, immer nur links"
+      }
     }
   },
   {
@@ -80,10 +86,384 @@
   },
   {
     "id": "umbrella",
-    "texts": { "de": { "one": "Regenschirm", "many": "Regenschirme", "from": "treibt im Meer und ist innen trocken" } }
+    "texts": {
+      "de": { "one": "Regenschirm", "many": "Regenschirme", "from": "treibt im Meer und ist innen trocken" }
+    }
   },
   {
     "id": "coconut",
     "texts": { "de": { "one": "Kokosnuss", "many": "Kokosnüsse", "from": "kommt von sehr weit her geschwommen" } }
+  },
+  {
+    "id": "rhubarb",
+    "texts": {
+      "de": {
+        "one": "Stange Rhabarber",
+        "many": "Stangen Rhabarber",
+        "from": "wächst im Frühling wild, und so schmeckt er auch"
+      }
+    }
+  },
+  {
+    "id": "berry",
+    "texts": {
+      "de": {
+        "one": "Handvoll Brombeeren",
+        "many": "Handvoll Brombeeren",
+        "from": "hängen im Sommer in den Hecken, die reifsten hinten"
+      }
+    }
+  },
+  {
+    "id": "nut",
+    "texts": {
+      "de": {
+        "one": "Haselnuss",
+        "many": "Haselnüsse",
+        "from": "liegen im Herbst unterm Strauch, falls Hugo noch schläft"
+      }
+    }
+  },
+  {
+    "id": "rosehip",
+    "texts": {
+      "de": { "one": "Hagebutte", "many": "Hagebutten", "from": "leuchten im Winter, sonst macht es ja keiner" }
+    }
+  },
+  {
+    "id": "rhubarbcake",
+    "texts": {
+      "de": { "one": "Stück Rhabarberkuchen", "many": "Stücke Rhabarberkuchen", "from": "backt Bolle aus Rhabarber" }
+    }
+  },
+  {
+    "id": "berrytart",
+    "texts": {
+      "de": {
+        "one": "Brombeertörtchen",
+        "many": "Brombeertörtchen",
+        "from": "backt Bolle aus Brombeeren, blaue Zähne gibt es dazu"
+      }
+    }
+  },
+  {
+    "id": "nutring",
+    "texts": {
+      "de": {
+        "one": "Nusskranz",
+        "many": "Nusskränze",
+        "from": "backt Bolle aus Haselnüssen, das Loch ist geschenkt"
+      }
+    }
+  },
+  {
+    "id": "doughnut",
+    "texts": {
+      "de": { "one": "Krapfen", "many": "Krapfen", "from": "backt Bolle aus Hagebutten und heißt überall anders" }
+    }
+  },
+  {
+    "id": "tulipbulb",
+    "texts": {
+      "de": { "one": "Tulpenzwiebel", "many": "Tulpenzwiebeln", "from": "gibt es im Frühling an Gigis Stand" }
+    }
+  },
+  {
+    "id": "sunflowerseed",
+    "texts": {
+      "de": {
+        "one": "Sonnenblumenkern",
+        "many": "Sonnenblumenkerne",
+        "from": "gibt es im Sommer an Gigis Stand, ungesalzen"
+      }
+    }
+  },
+  {
+    "id": "dahliatuber",
+    "texts": {
+      "de": { "one": "Dahlienknolle", "many": "Dahlienknollen", "from": "gibt es im Herbst an Gigis Stand" }
+    }
+  },
+  {
+    "id": "helleboreseed",
+    "texts": {
+      "de": {
+        "one": "Tüte Christrosensamen",
+        "many": "Tüten Christrosensamen",
+        "from": "gibt es im Winter an Gigis Stand"
+      }
+    }
+  },
+  {
+    "id": "rhubarbroot",
+    "texts": {
+      "de": {
+        "one": "Rhabarberwurzel",
+        "many": "Rhabarberwurzeln",
+        "from": "tauscht Gigi im Frühling gegen Rhabarber"
+      }
+    }
+  },
+  {
+    "id": "brambleroot",
+    "texts": {
+      "de": { "one": "Brombeerranke", "many": "Brombeerranken", "from": "tauscht Gigi im Sommer gegen Brombeeren" }
+    }
+  },
+  {
+    "id": "hazelrod",
+    "texts": {
+      "de": { "one": "Haselrute", "many": "Haselruten", "from": "tauscht Gigi im Herbst gegen Haselnüsse" }
+    }
+  },
+  {
+    "id": "rosestock",
+    "texts": {
+      "de": { "one": "Heckenrose", "many": "Heckenrosen", "from": "tauscht Gigi im Winter gegen Hagebutten" }
+    }
+  },
+  {
+    "id": "potato",
+    "texts": {
+      "de": { "one": "Kartoffel", "many": "Kartoffeln", "from": "warten unter der Erde, bis jemand gräbt" }
+    }
+  },
+  {
+    "id": "pea",
+    "texts": {
+      "de": {
+        "one": "Schote Erbsen",
+        "many": "Schoten Erbsen",
+        "from": "wachsen im Frühling im Garten, zu fünft im Zimmer"
+      }
+    }
+  },
+  {
+    "id": "tomato",
+    "texts": {
+      "de": { "one": "Tomate", "many": "Tomaten", "from": "wachsen im Sommer im Garten und lassen sich hängen" }
+    }
+  },
+  {
+    "id": "pumpkin",
+    "texts": {
+      "de": { "one": "Kürbis", "many": "Kürbisse", "from": "wächst im Herbst im Garten, vor allem in die Breite" }
+    }
+  },
+  {
+    "id": "kale",
+    "texts": {
+      "de": {
+        "one": "Kopf Grünkohl",
+        "many": "Köpfe Grünkohl",
+        "from": "wächst im Winter im Garten, er friert gern"
+      }
+    }
+  },
+  {
+    "id": "seedpotato",
+    "texts": {
+      "de": { "one": "Saatkartoffel", "many": "Saatkartoffeln", "from": "gibt es das ganze Jahr an Gigis Stand" }
+    }
+  },
+  {
+    "id": "peaseed",
+    "texts": {
+      "de": { "one": "Tüte Erbsensaat", "many": "Tüten Erbsensaat", "from": "gibt es im Frühling an Gigis Stand" }
+    }
+  },
+  {
+    "id": "tomatoseed",
+    "texts": {
+      "de": { "one": "Tüte Tomatensamen", "many": "Tüten Tomatensamen", "from": "gibt es im Sommer an Gigis Stand" }
+    }
+  },
+  {
+    "id": "pumpkinseed",
+    "texts": { "de": { "one": "Kürbiskern", "many": "Kürbiskerne", "from": "gibt es im Herbst an Gigis Stand" } }
+  },
+  {
+    "id": "kaleseed",
+    "texts": {
+      "de": {
+        "one": "Tüte Grünkohlsamen",
+        "many": "Tüten Grünkohlsamen",
+        "from": "gibt es im Winter an Gigis Stand"
+      }
+    }
+  },
+  {
+    "id": "rhubarbjam",
+    "texts": {
+      "de": {
+        "one": "Glas Rhabarbermarmelade",
+        "many": "Gläser Rhabarbermarmelade",
+        "from": "kocht auf dem eigenen Herd"
+      }
+    }
+  },
+  {
+    "id": "berryjam",
+    "texts": {
+      "de": {
+        "one": "Glas Brombeermarmelade",
+        "many": "Gläser Brombeermarmelade",
+        "from": "kocht auf dem eigenen Herd"
+      }
+    }
+  },
+  {
+    "id": "rosehipjam",
+    "texts": {
+      "de": { "one": "Glas Hagebuttenmus", "many": "Gläser Hagebuttenmus", "from": "kocht auf dem eigenen Herd" }
+    }
+  },
+  {
+    "id": "peasoup",
+    "texts": {
+      "de": { "one": "Topf Erbsensuppe", "many": "Töpfe Erbsensuppe", "from": "kocht auf dem eigenen Herd" }
+    }
+  },
+  {
+    "id": "tomatosoup",
+    "texts": {
+      "de": { "one": "Topf Tomatensuppe", "many": "Töpfe Tomatensuppe", "from": "kocht auf dem eigenen Herd" }
+    }
+  },
+  {
+    "id": "pumpkinsoup",
+    "texts": {
+      "de": { "one": "Topf Kürbissuppe", "many": "Töpfe Kürbissuppe", "from": "kocht auf dem eigenen Herd" }
+    }
+  },
+  {
+    "id": "kalestew",
+    "texts": { "de": { "one": "Topf Grünkohl", "many": "Töpfe Grünkohl", "from": "kocht auf dem eigenen Herd" } }
+  },
+  {
+    "id": "friedpotatoes",
+    "texts": {
+      "de": {
+        "one": "Pfanne Bratkartoffeln",
+        "many": "Pfannen Bratkartoffeln",
+        "from": "braten auf dem eigenen Herd"
+      }
+    }
+  },
+  {
+    "id": "roastednuts",
+    "texts": {
+      "de": {
+        "one": "Tüte gebrannte Nüsse",
+        "many": "Tüten gebrannte Nüsse",
+        "from": "brennen auf dem eigenen Herd, mit Absicht"
+      }
+    }
+  },
+  {
+    "id": "rosehiptea",
+    "texts": {
+      "de": { "one": "Kanne Hagebuttentee", "many": "Kannen Hagebuttentee", "from": "zieht auf dem eigenen Herd" }
+    }
+  },
+  {
+    "id": "ice",
+    "texts": { "de": { "one": "Eis am Stiel", "many": "Eis am Stiel", "from": "friert neben dem eigenen Herd" } }
+  },
+  {
+    "id": "macaroons",
+    "texts": {
+      "de": { "one": "Teller Kokosmakronen", "many": "Teller Kokosmakronen", "from": "backen auf dem eigenen Herd" }
+    }
+  },
+  {
+    "id": "curry",
+    "texts": { "de": { "one": "Topf Kokoscurry", "many": "Töpfe Kokoscurry", "from": "kocht auf dem eigenen Herd" } }
+  },
+  {
+    "id": "stuffedpumpkin",
+    "texts": {
+      "de": { "one": "gefüllter Kürbis", "many": "gefüllte Kürbisse", "from": "schmort auf dem eigenen Herd" }
+    }
+  },
+  {
+    "id": "heaven",
+    "texts": {
+      "de": {
+        "one": "Teller Himmel und Erde",
+        "many": "Teller Himmel und Erde",
+        "from": "kocht auf dem eigenen Herd und heißt wirklich so"
+      }
+    }
+  },
+  {
+    "id": "mash",
+    "texts": {
+      "de": {
+        "one": "Schüssel Kartoffelbrei",
+        "many": "Schüsseln Kartoffelbrei",
+        "from": "kocht auf dem eigenen Herd"
+      }
+    }
+  },
+  {
+    "id": "cookies",
+    "texts": {
+      "de": {
+        "one": "Teller Klecksplätzchen",
+        "many": "Teller Klecksplätzchen",
+        "from": "backen auf dem eigenen Herd"
+      }
+    }
+  },
+  {
+    "id": "crumble",
+    "texts": {
+      "de": { "one": "Form Streuselobst", "many": "Formen Streuselobst", "from": "backt auf dem eigenen Herd" }
+    }
+  },
+  {
+    "id": "redgrits",
+    "texts": {
+      "de": { "one": "Schale Rote Grütze", "many": "Schalen Rote Grütze", "from": "kocht auf dem eigenen Herd" }
+    }
+  },
+  {
+    "id": "stew",
+    "texts": { "de": { "one": "Topf Eintopf", "many": "Töpfe Eintopf", "from": "kocht auf dem eigenen Herd" } }
+  },
+  {
+    "id": "surprise",
+    "texts": {
+      "de": {
+        "one": "Topf Überraschung",
+        "many": "Töpfe Überraschung",
+        "from": "kocht auf dem eigenen Herd, niemand weiß wie"
+      }
+    }
+  },
+  {
+    "id": "maypole",
+    "texts": {
+      "de": { "one": "kleiner Maibaum", "many": "kleine Maibäume", "from": "bleibt vom Blütenfest im Frühling übrig" }
+    }
+  },
+  {
+    "id": "lampion",
+    "texts": {
+      "de": { "one": "Lampion", "many": "Lampions", "from": "treibt beim Laternenfest im Sommer wieder an Land" }
+    }
+  },
+  {
+    "id": "kite",
+    "texts": {
+      "de": { "one": "Stoffdrachen", "many": "Stoffdrachen", "from": "bekommen beim Drachenfest im Herbst alle mit" }
+    }
+  },
+  {
+    "id": "startree",
+    "texts": {
+      "de": { "one": "Sternenbaum", "many": "Sternenbäume", "from": "gibt es beim Sternenfest im Winter, samt Kabel" }
+    }
   }
 ]

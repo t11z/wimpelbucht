@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { TONES } from './house/looks.ts';
 import { FEATS, idSchema as id } from './schemas.ts';
 
 /*
@@ -7,8 +8,16 @@ import { FEATS, idSchema as id } from './schemas.ts';
  */
 
 const plot = z.int().min(0).max(99);
+const bed = z.int().min(0).max(99);
 const times = z.int().min(1).max(99);
 const goods = z.record(id, z.int().min(1).max(9999));
+const metre = z.int().min(-200).max(200);
+const metres = z
+  .array(z.tuple([metre, metre]))
+  .min(1)
+  .max(64);
+const turn = z.int().min(0).max(3);
+const tone = z.enum(TONES).nullable();
 const house = z.string().min(1).max(6000);
 /** What was answered in a talk, by number from 0. */
 const answers = z.array(z.int().min(0).max(2)).max(60);
@@ -18,6 +27,7 @@ export const actionSchema = z.discriminatedUnion('do', [
   z.strictObject({ do: z.literal('come') }),
   z.strictObject({ do: z.literal('leave') }),
   z.strictObject({ do: z.literal('sleep') }),
+  z.strictObject({ do: z.literal('rest'), until: z.enum(['evening', 'night']) }),
   // on land
   z.strictObject({ do: z.literal('gather'), source: id, spot: z.int().min(0).max(99) }),
   z.strictObject({ do: z.literal('dig'), plot }),
@@ -37,7 +47,30 @@ export const actionSchema = z.discriminatedUnion('do', [
   z.strictObject({ do: z.literal('deliver'), order: id, count: times }),
   z.strictObject({ do: z.literal('step'), quest: id, answers }),
   z.strictObject({ do: z.literal('hoist') }),
+  // in the own garden
+  z.strictObject({ do: z.literal('plant'), bed, seed: id }),
+  z.strictObject({ do: z.literal('sprinkle') }),
+  z.strictObject({ do: z.literal('pluck'), bed }),
+  z.strictObject({ do: z.literal('shift'), bed, to: bed }),
+  z.strictObject({ do: z.literal('tint'), bed }),
+  z.strictObject({ do: z.literal('uproot'), bed }),
+  // out of doors
+  z.strictObject({ do: z.literal('put'), what: id, x: metre, z: metre, turn, tone, flower: id.nullable() }),
+  z.strictObject({ do: z.literal('adjust'), x: metre, z: metre, to: z.tuple([metre, metre]), turn, tone }),
+  z.strictObject({ do: z.literal('lift'), x: metre, z: metre }),
+  z.strictObject({ do: z.literal('pave'), what: id, metres }),
+  z.strictObject({ do: z.literal('bare'), metres }),
+  // on the own stove, and at the evening fire
+  z.strictObject({ do: z.literal('cook'), of: z.tuple([id, id, id]) }),
+  z.strictObject({ do: z.literal('serve'), good: id }),
+  // for the feast of the season
+  z.strictObject({ do: z.literal('prepare'), order: id, good: id, count: times }),
+  z.strictObject({ do: z.literal('celebrate') }),
+  // with those who live in the wild
+  z.strictObject({ do: z.literal('coax'), haunt: id, spot: z.int().min(0).max(99) }),
+  z.strictObject({ do: z.literal('portray') }),
   // with somebody who lives there
+  z.strictObject({ do: z.literal('show'), good: id }),
   z.strictObject({ do: z.literal('greet'), who: id, answers }),
   z.strictObject({ do: z.literal('give'), who: id, good: id }),
   // at sea
@@ -53,3 +86,5 @@ export const actionSchema = z.discriminatedUnion('do', [
 export type Action = z.infer<typeof actionSchema>;
 export type Deed = Action['do'];
 export type ActionOf<D extends Deed> = Extract<Action, { do: D }>;
+
+export const DEEDS: readonly Deed[] = actionSchema.options.map((option) => option.shape.do.value);

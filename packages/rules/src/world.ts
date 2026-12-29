@@ -1,5 +1,7 @@
+import { morning } from './calendar.ts';
 import type { Catalogue } from './catalogue.ts';
 import type { Stock } from './stock.ts';
+import type { Phase } from './year.ts';
 
 /*
  * The state of one world. It is plain data: what is saved, sent and compared is always the whole of it.
@@ -33,10 +35,28 @@ export interface Run {
   notes: string[];
 }
 
+/** Something that grows in the own garden. */
+export interface Bed {
+  plant: string;
+  /** Flowers have one from the start. It shows once they bloom. */
+  colour: string | null;
+  grown: number;
+  /** It has bloomed before, so its colour is no secret any more. */
+  known?: boolean;
+}
+export interface Garden {
+  /** By number, row after row. What is not named is free. */
+  beds: Record<number, Bed>;
+  /** It has been watered today, by somebody or by the rain. */
+  wet: boolean;
+}
+
 export interface Player {
   /** Plays right now. The day ends when everybody who is present has gone to sleep. */
   present: boolean;
   asleep: boolean;
+  /** Sits and waits until it is evening or night. */
+  resting: Phase | null;
   /** The island one stands on. At sea it is the one that was left. */
   at: string;
   voyage: Voyage | null;
@@ -60,9 +80,20 @@ export interface Player {
   /** The house as it stands and the one on the drawing table, both as short texts. */
   house: string;
   drawing: string | null;
+  garden: Garden;
+  /** Flowers that were shown to whoever collects them. */
+  shown: string[];
+  /** Dishes that came out of the own pot, and those somebody has told the recipe of. */
+  cooked: string[];
+  recipes: string[];
+  /** Creatures one has met: those who wait to be painted, and those whose picture hangs. */
+  sitters: string[];
+  portraits: string[];
   quests: Record<string, Run>;
   /** Kinds of presents that were given so far, by who got them. */
   presents: Record<string, string[]>;
+  /** Today: spots where one has met somebody. */
+  visited: string[];
   /** Today: finds that were pulled out of the water, whether somebody turned up at sea, who was talked to and who got a present. */
   caught: number;
   met: boolean;
@@ -98,9 +129,26 @@ export interface Plot {
   use: Use | null;
 }
 
+/** Something that was put up out of doors. */
+export interface Piece {
+  what: string;
+  /** Quarter turns. */
+  turn: number;
+  tone: string | null;
+  flower: string | null;
+}
+export interface Outdoors {
+  /** Both by the metre on which something lies or stands, as "x,z". A piece counts from its north-western corner. */
+  paving: Record<string, string>;
+  pieces: Record<string, Piece>;
+  /** Residents who have got what they wished for. */
+  pleased: string[];
+}
+
 export interface Island {
   store: Stock;
   plots: Plot[];
+  outdoors: Outdoors;
   /** The day on which a spot of a source was last picked. */
   picked: Record<string, Record<number, number>>;
   /** Trades that were made today. */
@@ -108,8 +156,23 @@ export interface Island {
   /** The number of the delivery list at the jetty, and who has brought how much of each order. */
   list: number;
   given: Record<string, Record<string, number>>;
+  /** The dish that hangs over the fire tonight. */
+  pot: string | null;
   /** What quests have left here for good. */
   traces: string[];
+}
+
+/** How far everything is for a feast. */
+export interface Feast {
+  /** What was brought so far for each order. */
+  given: Record<string, Stock>;
+  /** The year in which all of it was there, until the feast is over. */
+  ready: number | null;
+  /** Players who were there tonight. */
+  joined: string[];
+  /** The last year it was held for, and the colours it was held in. */
+  held: number;
+  colours: string[];
 }
 
 /** Something that was given to somebody and stands on their shelf. */
@@ -124,17 +187,22 @@ export interface World {
   /** Draws the lots, so that no two worlds are alike. */
   seed: number;
   day: number;
+  /** Minutes since midnight. The clock only moves when somebody does something. */
+  time: number;
   players: Record<string, Player>;
   islands: Record<string, Island>;
   /** By whose shelf it is, the latest present last. */
   shelves: Record<string, Present[]>;
+  feasts: Record<string, Feast>;
 }
 
-export function newWorld({ islands, start }: Catalogue, seed: number): World {
+export function newWorld(content: Catalogue, seed: number): World {
+  const { islands, start } = content;
   return {
     format: 1,
     seed,
     day: 1,
+    time: morning(content),
     players: {},
     islands: Object.fromEntries(
       Object.values(islands).map(({ id, plots }): [string, Island] => [
@@ -142,15 +210,18 @@ export function newWorld({ islands, start }: Catalogue, seed: number): World {
         {
           store: id === start.home ? { ...start.store } : {},
           plots: Array.from({ length: plots }, () => ({ owner: null, use: null })),
+          outdoors: { paving: {}, pieces: {}, pleased: [] },
           picked: {},
           traded: {},
           list: 0,
           given: {},
+          pot: null,
           traces: [],
         },
       ]),
     ),
     shelves: {},
+    feasts: {},
   };
 }
 
@@ -158,6 +229,7 @@ export function newPlayer({ start }: Catalogue): Player {
   return {
     present: true,
     asleep: false,
+    resting: null,
     at: start.home,
     voyage: null,
     crew: null,
@@ -173,11 +245,31 @@ export function newPlayer({ start }: Catalogue): Player {
     feats: [],
     house: start.house,
     drawing: null,
+    garden: { beds: {}, wet: false },
+    shown: [],
+    cooked: [],
+    recipes: [],
+    sitters: [],
+    portraits: [],
+    visited: [],
     quests: {},
     presents: {},
     caught: 0,
     met: false,
     greeted: [],
     gave: [],
+  };
+}
+
+/** A world that was saved a while ago gets everything that has come since: new islands, and new things to remember. */
+export function renew(content: Catalogue, saved: World): World {
+  const fresh = newWorld(content, saved.seed);
+  const all = <T extends object>(table: Record<string, T>, blank: (id: string) => T | undefined): Record<string, T> =>
+    Object.fromEntries(Object.entries(table).map(([id, entry]) => [id, { ...blank(id), ...entry }]));
+  return {
+    ...fresh,
+    ...saved,
+    islands: { ...fresh.islands, ...all(saved.islands, (id) => fresh.islands[id]) },
+    players: all(saved.players, () => newPlayer(content)),
   };
 }

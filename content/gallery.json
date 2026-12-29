@@ -1,0 +1,299 @@
+{
+  "by": "okto",
+  "you": 12,
+  "often": [4, 2, 1],
+  "nobody": 2,
+  "haunts": [
+    { "id": "jetty", "way": "lure", "texts": { "de": { "name": "Am Steg" } } },
+    { "id": "icehole", "way": "lure", "texts": { "de": { "name": "Am Eisloch" } } },
+    { "id": "meadow", "way": "still", "texts": { "de": { "name": "Auf der Wiese" } } },
+    { "id": "garden", "way": "still", "blooms": true, "texts": { "de": { "name": "An deinen Blumen" } } },
+    { "id": "lamp", "way": "still", "texts": { "de": { "name": "An der Laterne" } } },
+    { "id": "snow", "way": "still", "texts": { "de": { "name": "Auf dem Schnee" } } },
+    { "id": "beach", "way": "knock", "texts": { "de": { "name": "Am Strand" } } }
+  ],
+  "creatures": [
+    {
+      "id": "sprat",
+      "at": ["jetty"],
+      "phases": ["day"],
+      "stars": 1,
+      "gives": { "driftwood": 1 },
+      "texts": { "de": { "name": "Sprotte", "note": "Kommt selten allein. Die anderen vierhundert warten unten." } }
+    },
+    {
+      "id": "plaice",
+      "at": ["jetty"],
+      "phases": ["day", "evening"],
+      "stars": 1,
+      "gives": { "stone": 1 },
+      "texts": { "de": { "name": "Scholle", "note": "Liegt den ganzen Tag flach und nennt es Beruf." } }
+    },
+    {
+      "id": "garfish",
+      "at": ["jetty"],
+      "seasons": ["spring"],
+      "phases": ["day", "evening"],
+      "stars": 2,
+      "gives": { "driftwood": 2 },
+      "texts": { "de": { "name": "Hornhecht", "note": "Ist innen grün. Wir glauben das einfach." } }
+    },
+    {
+      "id": "mackerel",
+      "at": ["jetty"],
+      "seasons": ["summer"],
+      "phases": ["day", "evening"],
+      "stars": 1,
+      "gives": { "driftwood": 1 },
+      "texts": {
+        "de": { "name": "Makrele", "note": "Konnte sich bei den Streifen nicht entscheiden und hat alle genommen." }
+      }
+    },
+    {
+      "id": "jellyfish",
+      "at": ["jetty"],
+      "seasons": ["summer"],
+      "stars": 1,
+      "gives": { "meltwater": 1 },
+      "texts": { "de": { "name": "Qualle", "note": "Besteht aus Wasser. Und aus einer Meinung." } }
+    },
+    {
+      "id": "puffer",
+      "at": ["jetty"],
+      "seasons": ["spring", "summer"],
+      "phases": ["evening"],
+      "stars": 2,
+      "gives": { "glass": 1 },
+      "texts": { "de": { "name": "Kugelfisch", "note": "Geht auf, sobald jemand „niedlich“ sagt." } }
+    },
+    {
+      "id": "salmon",
+      "at": ["jetty"],
+      "seasons": ["autumn"],
+      "phases": ["day", "evening"],
+      "stars": 2,
+      "gives": { "driftwood": 2 },
+      "texts": { "de": { "name": "Lachs", "note": "Schwimmt aus Prinzip gegen den Strom. Unterhaltungen dauern." } }
+    },
+    {
+      "id": "eel",
+      "at": ["jetty"],
+      "seasons": ["summer", "autumn"],
+      "phases": ["night"],
+      "stars": 2,
+      "gives": { "boot": 1 },
+      "texts": { "de": { "name": "Aal", "note": "Passt auf kein Blatt. Okto malt ihn auf drei." } }
+    },
+    {
+      "id": "cod",
+      "at": ["jetty"],
+      "seasons": ["autumn", "winter"],
+      "phases": ["day", "evening"],
+      "stars": 1,
+      "gives": { "stone": 1 },
+      "texts": {
+        "de": { "name": "Dorsch", "note": "Heißt als Erwachsener Kabeljau. Fühlt sich aber noch wie Dorsch." }
+      }
+    },
+    {
+      "id": "angler",
+      "at": ["jetty"],
+      "phases": ["night"],
+      "stars": 3,
+      "gives": { "box": 1 },
+      "texts": { "de": { "name": "Seeteufel", "note": "Angelt selbst. Ihr nickt euch zu." } }
+    },
+    {
+      "id": "redfish",
+      "at": ["icehole"],
+      "stars": 1,
+      "gives": { "driftwood": 2 },
+      "texts": { "de": { "name": "Rotbarsch", "note": "Wird nicht rot. War es schon." } }
+    },
+    {
+      "id": "iceshark",
+      "at": ["icehole"],
+      "stars": 3,
+      "gives": { "umbrella": 1 },
+      "texts": {
+        "de": { "name": "Eishai", "note": "Ist vierhundert Jahre alt und fragt nach Leuten, die keiner kennt." }
+      }
+    },
+    {
+      "id": "brimstone",
+      "at": ["meadow", "garden"],
+      "seasons": ["spring"],
+      "phases": ["day"],
+      "stars": 1,
+      "gives": { "tulipbulb": 1 },
+      "texts": { "de": { "name": "Zitronenfalter", "note": "Hat einmal eine Zitrone gefaltet. Einmal." } }
+    },
+    {
+      "id": "bumblebee",
+      "at": ["garden", "meadow"],
+      "seasons": ["spring", "summer"],
+      "phases": ["day"],
+      "stars": 1,
+      "gives": { "sunflowerseed": 1 },
+      "texts": {
+        "de": { "name": "Hummel", "note": "Kann laut Berechnung nicht fliegen. Die Berechnung hat sie nur überflogen." }
+      }
+    },
+    {
+      "id": "ladybird",
+      "at": ["meadow", "garden"],
+      "seasons": ["spring", "summer", "autumn"],
+      "phases": ["day"],
+      "stars": 1,
+      "gives": { "reed": 1 },
+      "texts": { "de": { "name": "Marienkäfer", "note": "Sieben Punkte. Damit führt er die Tabelle an." } }
+    },
+    {
+      "id": "peacock",
+      "at": ["garden", "meadow"],
+      "seasons": ["summer", "autumn"],
+      "phases": ["day"],
+      "stars": 2,
+      "gives": { "sunflowerseed": 2 },
+      "texts": {
+        "de": { "name": "Tagpfauenauge", "note": "Hat vier Augen auf den Flügeln. Zwinkern kann es mit keinem." }
+      }
+    },
+    {
+      "id": "cricket",
+      "at": ["meadow"],
+      "seasons": ["summer"],
+      "phases": ["evening", "night"],
+      "stars": 1,
+      "gives": { "berry": 1 },
+      "texts": { "de": { "name": "Grille", "note": "Spielt seit drei Stunden dasselbe Lied. Es ist die Einleitung." } }
+    },
+    {
+      "id": "firefly",
+      "at": ["meadow", "garden"],
+      "seasons": ["summer"],
+      "phases": ["night"],
+      "stars": 2,
+      "gives": { "glass": 1 },
+      "texts": { "de": { "name": "Glühwürmchen", "note": "Licht an, Licht aus, Licht an. Sucht den Schalter." } }
+    },
+    {
+      "id": "dungbeetle",
+      "at": ["meadow"],
+      "seasons": ["autumn"],
+      "phases": ["day"],
+      "stars": 2,
+      "gives": { "tulipbulb": 2 },
+      "texts": { "de": { "name": "Mistkäfer", "note": "Rollt etwas Rundes nach Hause. Diesmal ist es eine Zwiebel." } }
+    },
+    {
+      "id": "spider",
+      "at": ["garden", "meadow"],
+      "seasons": ["summer", "autumn"],
+      "phases": ["day", "evening"],
+      "weather": ["cloud", "fog"],
+      "stars": 2,
+      "gives": { "bottle": 1 },
+      "texts": { "de": { "name": "Kreuzspinne", "note": "Hat das beste Netz der ganzen Bucht." } }
+    },
+    {
+      "id": "snail",
+      "at": ["meadow", "garden"],
+      "seasons": ["spring", "summer", "autumn"],
+      "weather": ["rain"],
+      "stars": 1,
+      "gives": { "reed": 2 },
+      "texts": { "de": { "name": "Schnecke", "note": "Ist um sieben losgegangen. Gestern." } }
+    },
+    {
+      "id": "moth",
+      "at": ["lamp"],
+      "seasons": ["spring", "summer", "autumn"],
+      "phases": ["evening", "night"],
+      "stars": 1,
+      "gives": { "reed": 2 },
+      "texts": { "de": { "name": "Motte", "note": "Kam wegen der Lampe. Fragt jetzt beiläufig nach Wolle." } }
+    },
+    {
+      "id": "wintermoth",
+      "at": ["lamp"],
+      "seasons": ["winter"],
+      "phases": ["evening", "night"],
+      "stars": 2,
+      "gives": { "helleboreseed": 1 },
+      "texts": { "de": { "name": "Frostspanner", "note": "Fliegt nur im Winter. Im Sommer war ihm zu viel los." } }
+    },
+    {
+      "id": "snowflea",
+      "at": ["snow"],
+      "phases": ["day", "evening"],
+      "stars": 2,
+      "gives": { "meltwater": 1 },
+      "texts": { "de": { "name": "Gletscherfloh", "note": "Ist einen Millimeter groß. Okto malt ihn in Lebensgröße." } }
+    },
+    {
+      "id": "cockle",
+      "at": ["beach"],
+      "stars": 1,
+      "gives": { "stone": 1 },
+      "texts": { "de": { "name": "Herzmuschel", "note": "Sagt nicht viel, meint es aber gut." } }
+    },
+    {
+      "id": "mussel",
+      "at": ["beach"],
+      "stars": 1,
+      "gives": { "stone": 1 },
+      "texts": { "de": { "name": "Miesmuschel", "note": "Heißt nur so. Die Laune ist ausgezeichnet." } }
+    },
+    {
+      "id": "starfish",
+      "at": ["beach"],
+      "seasons": ["spring", "summer", "autumn"],
+      "stars": 1,
+      "gives": { "stone": 2 },
+      "texts": { "de": { "name": "Seestern", "note": "Winkt mit allen fünf. Es kann aber auch Liegen sein." } }
+    },
+    {
+      "id": "crab",
+      "at": ["beach"],
+      "seasons": ["spring", "summer", "autumn"],
+      "phases": ["day", "evening"],
+      "stars": 1,
+      "gives": { "driftwood": 2 },
+      "texts": { "de": { "name": "Strandkrabbe", "note": "Kommt grundsätzlich von der Seite." } }
+    },
+    {
+      "id": "hermit",
+      "at": ["beach"],
+      "phases": ["day", "evening"],
+      "stars": 2,
+      "gives": { "coconut": 1 },
+      "texts": { "de": { "name": "Einsiedlerkrebs", "note": "Ist gerade umgezogen. Im Gummistiefel hat es gezogen." } }
+    },
+    {
+      "id": "lugworm",
+      "at": ["beach"],
+      "weather": ["rain", "fog"],
+      "stars": 2,
+      "gives": { "stone": 2 },
+      "texts": { "de": { "name": "Wattwurm", "note": "Die Kringel im Sand sind von ihm. Er nennt sie sein Frühwerk." } }
+    },
+    {
+      "id": "urchin",
+      "at": ["beach"],
+      "seasons": ["autumn", "winter"],
+      "stars": 2,
+      "gives": { "stone": 2 },
+      "texts": { "de": { "name": "Seeigel", "note": "Hat sich extra gekämmt." } }
+    },
+    {
+      "id": "oyster",
+      "at": ["beach"],
+      "seasons": ["autumn", "winter"],
+      "phases": ["evening", "night"],
+      "stars": 3,
+      "gives": { "glass": 2 },
+      "texts": { "de": { "name": "Auster", "note": "Hat eine Perle. Erwähnt es nebenbei. Mehrmals." } }
+    }
+  ]
+}

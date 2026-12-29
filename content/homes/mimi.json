@@ -1,6 +1,8 @@
 {
   "id": "mimi",
-  "loves": ["blanket", "reed"],
+  "loves": ["blanket", "reed", "rosehip", "berryjam"],
+  "flower": "pink",
+  "habits": [{ "id": "listen", "when": ["day"] }, { "id": "fire", "when": ["evening"] }],
   "talks": {
     "inside": {
       "silence": {
@@ -76,9 +78,15 @@
     "de": {
       "out": "Ähm … ich bin draußen. Gar nicht weit. Man hört mich nur so schlecht.",
       "away": "Bin bis morgen weg. Falls du geklopft hast: Ich habe es bestimmt gehört.",
+      "habits": {
+        "fire": "Ich sitze am Feuer, ganz außen. Ähm … von da hört man es am besten knistern."
+      },
       "loved": {
         "blanket": "Oh … so weich. Darauf hört man sich nicht einmal hinsetzen.",
-        "reed": "Schilf … Wenn man es hinstellt, flüstert es noch eine Weile weiter."
+        "reed": "Schilf … Wenn man es hinstellt, flüstert es noch eine Weile weiter.",
+        "rosehip": "Hagebutten … Die leuchten ganz leise.",
+        "berryjam": "Brombeermarmelade … Wenn man den Deckel aufmacht, seufzt sie. Hör mal.",
+        "flower": "Rosa … aber ganz leise. Ich stelle sie ans Fenster. Dann hat der Morgen jemanden zum Reden."
       },
       "thanks": [
         "Für mich? … Das stelle ich dahin, wo ich morgens zuerst hingucke.",

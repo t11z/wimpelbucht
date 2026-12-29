@@ -64,7 +64,17 @@ describe('the content', () => {
       ['leaves no note on the door', at('homes/bodo/texts/de/out')],
       ['says nothing about "box"', at('homes/bodo/texts/de/loved', { plank: 'Ein Brett!' })],
       ['does not love "gold"', at('homes/bodo/texts/de/loved/gold', 'Gold!')],
-      ['home bodo: nobody can get hold of "box"', at('sea/finds', content.sea.finds.slice(0, 1))],
+      [
+        'home bolle: nobody can get hold of "coconut"',
+        at('sea/finds', content.sea.finds.slice(0, 1)),
+        at('gallery/creatures/28/gives', { stone: 1 }),
+      ],
+      ['there is no haunt "volcano"', at('islands/bay/haunts', { volcano: 1 })],
+      ['"garden" needs a garden, and "norway" has none', at('islands/norway/haunts', { garden: 1 })],
+      ['"redfish" never turns up', at('islands/norway/haunts', {})],
+      ['"snail" never turns up', at('gallery/creatures/20/weather', ['snow'])],
+      ['paints everybody and does not live on the home island', at('gallery/by', 'norway')],
+      ['never gets round to the player', at('gallery/you', 99)],
     ];
     for (const [problem, ...changes] of cases) expect(broken(...changes).join('\n'), problem).toContain(problem);
   });
@@ -93,6 +103,19 @@ describe('the content', () => {
     expect(questSchema.safeParse(aunt).success).toBe(true);
     aunt.texts.de.lines['letter.begin'] = 'x'.repeat(BUBBLE_MAX + 1);
     expect(questSchema.safeParse(aunt).success).toBe(false);
+  });
+
+  it('is text and nothing else, wherever somebody reads it', () => {
+    const { stone } = content.goods;
+    const { aunt } = content.quests;
+    if (!stone || !aunt) throw new Error('No stone or no aunt.');
+    for (const many of ['<b>Steine</b>', 'Steine<img src=x onerror=alert(1)>', 'Stein&auml;', 'a > b']) {
+      const german = { ...stone.texts.de, many };
+      expect(goodSchema.safeParse({ ...stone, texts: { de: german } }).success, many).toBe(false);
+      const letter = structuredClone(aunt);
+      letter.texts.de.lines['letter.begin'] = many;
+      expect(questSchema.safeParse(letter).success, many).toBe(false);
+    }
   });
 
   it('knows no fields that the game does not know', () => {
