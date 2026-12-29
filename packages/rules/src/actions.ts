@@ -64,6 +64,8 @@ export const actionSchema = z.discriminatedUnion('do', [
   z.strictObject({ do: z.literal('uproot'), bed }),
   // out of doors
   z.strictObject({ do: z.literal('put'), what: id, x: metre, z: metre, turn, tone, flower: id.nullable() }),
+  /** Puts out a lantern, or lights it again. */
+  z.strictObject({ do: z.literal('flick'), x: metre, z: metre }),
   z.strictObject({ do: z.literal('adjust'), x: metre, z: metre, to: z.tuple([metre, metre]), turn, tone }),
   z.strictObject({ do: z.literal('lift'), x: metre, z: metre }),
   z.strictObject({ do: z.literal('pave'), what: id, metres }),

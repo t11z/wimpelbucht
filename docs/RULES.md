@@ -143,6 +143,7 @@ Paths, fences, lanterns, benches and more can be put up anywhere on an island. T
 - At home everybody may put things up, move them and take them away. On another island one's own pennant has to be there first.
 - Moving, turning and painting cost nothing, and whatever is taken away comes back whole. A flower that stood in a tub is as fresh as before.
 - The house goes first. When it grows, whatever stands in its way goes back into the store. The same goes for a world that was saved before an island was laid out anew: what no longer fits is in the store, and nothing is lost.
+- A lantern can be put out and lit again by whoever is there, and everybody sees it. It stays as it was left, also when somebody moves it.
 - A sand castle and a snowman are free, and they are not meant to last: the one is gone after the rain, the other after the winter.
 - A few pieces need a drawing, which costs stars once.
 - Eight residents have a wish: a bench in front of the bakery, a fence four pieces long, two masts for a finishing line. Whoever puts it up near their door earns two or three stars. It counts once, and it may be moved again the day after.

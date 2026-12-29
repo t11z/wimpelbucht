@@ -26,6 +26,10 @@ The number of `spots` of a source and the goes `perDay` of a workshop or a trade
 
 A source or a trade can name its `seasons`, and a source the weather that gives `more`. An island with a `climate` has the same season all year round.
 
+## The name of a good
+
+`one` and `many` stand behind a number: "3 Bretter", "1 Bündel Schilf". `from` says where to look for it and makes a sentence behind the name: "Schilf wächst im Watt". What is counted in bundles, buckets or jars has a `name` of its own for that sentence. Flowers are spoken of one by one: "Eine blaue Tulpe war weiß und hat Schmelzwasser getrunken."
+
 ## Habits
 
 A habit is what somebody does out of doors. `when` lists its times of day: `day`, `evening` or `night`. With `seasons` or `weathers` it only happens in those, and a habit that waits for a kind of weather goes before all others once it comes. A picture of the game decides what a habit looks like; one it does not know is a stroll.

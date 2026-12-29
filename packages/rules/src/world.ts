@@ -158,6 +158,8 @@ export interface Piece {
   turn: number;
   tone: string | null;
   flower: string | null;
+  /** Somebody has put out its light. */
+  off?: true;
 }
 export interface Outdoors {
   /** Both by the metre on which something lies or stands, as "x,z". A piece counts from its north-western corner. */

@@ -17,7 +17,7 @@ import { type News, type Reason, Refused, type Turn } from './turn.ts';
 import { freeLot, newPlayer, type World } from './world.ts';
 
 /** Whoever only does this has not lent a hand yet. */
-const IDLE: readonly Deed[] = ['come', 'leave', 'sleep', 'stash', 'fetch', 'flip', 'tend', 'read'];
+const IDLE: readonly Deed[] = ['come', 'leave', 'sleep', 'stash', 'fetch', 'flip', 'flick', 'tend', 'read'];
 
 const DEEDS: { [D in Deed]: (turn: Turn, action: ActionOf<D>) => void } = {
   come,
@@ -54,6 +54,7 @@ const DEEDS: { [D in Deed]: (turn: Turn, action: ActionOf<D>) => void } = {
   uproot: garden.uproot,
   put: outdoors.put,
   adjust: outdoors.adjust,
+  flick: outdoors.flick,
   lift: outdoors.lift,
   pave: outdoors.pave,
   bare: outdoors.bare,

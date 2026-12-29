@@ -392,6 +392,7 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
   const rearrange = (): Action => {
     const [x, z] = placeOf(pick(roll, [...Object.keys(island.outdoors.pieces), '0,0']));
     if (roll() < 0.4) return { do: 'lift', x, z };
+    if (roll() < 0.4) return { do: 'flick', x, z };
     const to: [number, number] = [x + Math.floor(roll() * 3) - 1, z + Math.floor(roll() * 3) - 1];
     return { do: 'adjust', x, z, to, turn: Math.floor(roll() * 4), tone: null };
   };

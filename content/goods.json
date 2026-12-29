@@ -12,12 +12,14 @@
   {
     "id": "reed",
     "crate": 8,
-    "texts": { "de": { "one": "Bündel Schilf", "many": "Bündel Schilf", "from": "wächst im Watt" } }
+    "texts": { "de": { "name": "Schilf", "one": "Bündel Schilf", "many": "Bündel Schilf", "from": "wächst im Watt" } }
   },
   {
     "id": "flax",
     "crate": 8,
-    "texts": { "de": { "one": "Bündel Flachs", "many": "Bündel Flachs", "from": "wächst auf einem Feld" } }
+    "texts": {
+      "de": { "name": "Flachs", "one": "Bündel Flachs", "many": "Bündel Flachs", "from": "wächst auf einem Feld" }
+    }
   },
   {
     "id": "plank",
@@ -45,7 +47,9 @@
   {
     "id": "glass",
     "crate": 6,
-    "texts": { "de": { "one": "Scheibe Glas", "many": "Scheiben Glas", "from": "tauscht Norwegen gegen Decken" } }
+    "texts": {
+      "de": { "name": "Glas", "one": "Scheibe Glas", "many": "Scheiben Glas", "from": "tauscht Norwegen gegen Decken" }
+    }
   },
   {
     "id": "tile",
@@ -55,20 +59,37 @@
   {
     "id": "meltwater",
     "crate": 4,
-    "texts": { "de": { "one": "Eimer Schmelzwasser", "many": "Eimer Schmelzwasser", "from": "tropft aus Norwegen" } }
+    "texts": {
+      "de": {
+        "name": "Schmelzwasser",
+        "one": "Eimer Schmelzwasser",
+        "many": "Eimer Schmelzwasser",
+        "from": "tropft aus Norwegen"
+      }
+    }
   },
   {
     "id": "paint",
     "crate": 4,
     "texts": {
-      "de": { "one": "Eimer Farbe", "many": "Eimer Farbe", "from": "hat Norwegen von seiner Flagge übrig" }
+      "de": {
+        "name": "Farbe",
+        "one": "Eimer Farbe",
+        "many": "Eimer Farbe",
+        "from": "hat Norwegen von seiner Flagge übrig"
+      }
     }
   },
   {
     "id": "frostseed",
     "crate": 12,
     "texts": {
-      "de": { "one": "Tüte Eisblumensamen", "many": "Tüten Eisblumensamen", "from": "gibt es nirgends zu kaufen" }
+      "de": {
+        "name": "Eisblumensamen",
+        "one": "Tüte Eisblumensamen",
+        "many": "Tüten Eisblumensamen",
+        "from": "gibt es nirgends zu kaufen"
+      }
     }
   },
   {
@@ -81,6 +102,7 @@
     "id": "boot",
     "texts": {
       "de": {
+        "name": "Ein Gummistiefel",
         "one": "linker Gummistiefel",
         "many": "linke Gummistiefel",
         "from": "schwimmt im Meer, immer nur links"
@@ -91,6 +113,7 @@
     "id": "box",
     "texts": {
       "de": {
+        "name": "Eine Kiste mit Kiste darin",
         "one": "Kiste mit Kiste darin",
         "many": "Kisten mit Kisten darin",
         "from": "treibt im Meer, doppelt verpackt"
@@ -100,17 +123,30 @@
   {
     "id": "umbrella",
     "texts": {
-      "de": { "one": "Regenschirm", "many": "Regenschirme", "from": "treibt im Meer und ist innen trocken" }
+      "de": {
+        "name": "Ein Regenschirm",
+        "one": "Regenschirm",
+        "many": "Regenschirme",
+        "from": "treibt im Meer und ist innen trocken"
+      }
     }
   },
   {
     "id": "coconut",
-    "texts": { "de": { "one": "Kokosnuss", "many": "Kokosnüsse", "from": "kommt von sehr weit her geschwommen" } }
+    "texts": {
+      "de": {
+        "name": "Eine Kokosnuss",
+        "one": "Kokosnuss",
+        "many": "Kokosnüsse",
+        "from": "kommt von sehr weit her geschwommen"
+      }
+    }
   },
   {
     "id": "rhubarb",
     "texts": {
       "de": {
+        "name": "Rhabarber",
         "one": "Stange Rhabarber",
         "many": "Stangen Rhabarber",
         "from": "wächst im Frühling wild, und so schmeckt er auch"
@@ -121,6 +157,7 @@
     "id": "berry",
     "texts": {
       "de": {
+        "name": "Brombeeren",
         "one": "Handvoll Brombeeren",
         "many": "Handvoll Brombeeren",
         "from": "hängen im Sommer in den Hecken, die reifsten hinten"
@@ -146,7 +183,12 @@
   {
     "id": "rhubarbcake",
     "texts": {
-      "de": { "one": "Stück Rhabarberkuchen", "many": "Stücke Rhabarberkuchen", "from": "backt Bolle aus Rhabarber" }
+      "de": {
+        "name": "Rhabarberkuchen",
+        "one": "Stück Rhabarberkuchen",
+        "many": "Stücke Rhabarberkuchen",
+        "from": "backt Bolle aus Rhabarber"
+      }
     }
   },
   {
@@ -172,7 +214,7 @@
   {
     "id": "doughnut",
     "texts": {
-      "de": { "one": "Krapfen", "many": "Krapfen", "from": "backt Bolle aus Hagebutten und heißt überall anders" }
+      "de": { "one": "Krapfen", "many": "Krapfen", "from": "backt Bolle aus Hagebutten, sie heißen überall anders" }
     }
   },
   {
@@ -201,6 +243,7 @@
     "id": "helleboreseed",
     "texts": {
       "de": {
+        "name": "Christrosensamen",
         "one": "Tüte Christrosensamen",
         "many": "Tüten Christrosensamen",
         "from": "gibt es im Winter an Gigis Stand"
@@ -245,6 +288,7 @@
     "id": "pea",
     "texts": {
       "de": {
+        "name": "Erbsen",
         "one": "Schote Erbsen",
         "many": "Schoten Erbsen",
         "from": "wachsen im Frühling im Garten, zu fünft im Zimmer"
@@ -260,13 +304,19 @@
   {
     "id": "pumpkin",
     "texts": {
-      "de": { "one": "Kürbis", "many": "Kürbisse", "from": "wächst im Herbst im Garten, vor allem in die Breite" }
+      "de": {
+        "name": "Kürbis",
+        "one": "Kürbis",
+        "many": "Kürbisse",
+        "from": "wächst im Herbst im Garten, vor allem in die Breite"
+      }
     }
   },
   {
     "id": "kale",
     "texts": {
       "de": {
+        "name": "Grünkohl",
         "one": "Kopf Grünkohl",
         "many": "Köpfe Grünkohl",
         "from": "wächst im Winter im Garten, er friert gern"
@@ -282,13 +332,23 @@
   {
     "id": "peaseed",
     "texts": {
-      "de": { "one": "Tüte Erbsensaat", "many": "Tüten Erbsensaat", "from": "gibt es im Frühling an Gigis Stand" }
+      "de": {
+        "name": "Erbsensaat",
+        "one": "Tüte Erbsensaat",
+        "many": "Tüten Erbsensaat",
+        "from": "gibt es im Frühling an Gigis Stand"
+      }
     }
   },
   {
     "id": "tomatoseed",
     "texts": {
-      "de": { "one": "Tüte Tomatensamen", "many": "Tüten Tomatensamen", "from": "gibt es im Sommer an Gigis Stand" }
+      "de": {
+        "name": "Tomatensamen",
+        "one": "Tüte Tomatensamen",
+        "many": "Tüten Tomatensamen",
+        "from": "gibt es im Sommer an Gigis Stand"
+      }
     }
   },
   {
@@ -299,6 +359,7 @@
     "id": "kaleseed",
     "texts": {
       "de": {
+        "name": "Grünkohlsamen",
         "one": "Tüte Grünkohlsamen",
         "many": "Tüten Grünkohlsamen",
         "from": "gibt es im Winter an Gigis Stand"
@@ -309,6 +370,7 @@
     "id": "rhubarbjam",
     "texts": {
       "de": {
+        "name": "Rhabarbermarmelade",
         "one": "Glas Rhabarbermarmelade",
         "many": "Gläser Rhabarbermarmelade",
         "from": "kocht auf dem eigenen Herd"
@@ -319,6 +381,7 @@
     "id": "berryjam",
     "texts": {
       "de": {
+        "name": "Brombeermarmelade",
         "one": "Glas Brombeermarmelade",
         "many": "Gläser Brombeermarmelade",
         "from": "kocht auf dem eigenen Herd"
@@ -328,35 +391,63 @@
   {
     "id": "rosehipjam",
     "texts": {
-      "de": { "one": "Glas Hagebuttenmus", "many": "Gläser Hagebuttenmus", "from": "kocht auf dem eigenen Herd" }
+      "de": {
+        "name": "Hagebuttenmus",
+        "one": "Glas Hagebuttenmus",
+        "many": "Gläser Hagebuttenmus",
+        "from": "kocht auf dem eigenen Herd"
+      }
     }
   },
   {
     "id": "peasoup",
     "texts": {
-      "de": { "one": "Topf Erbsensuppe", "many": "Töpfe Erbsensuppe", "from": "kocht auf dem eigenen Herd" }
+      "de": {
+        "name": "Erbsensuppe",
+        "one": "Topf Erbsensuppe",
+        "many": "Töpfe Erbsensuppe",
+        "from": "kocht auf dem eigenen Herd"
+      }
     }
   },
   {
     "id": "tomatosoup",
     "texts": {
-      "de": { "one": "Topf Tomatensuppe", "many": "Töpfe Tomatensuppe", "from": "kocht auf dem eigenen Herd" }
+      "de": {
+        "name": "Tomatensuppe",
+        "one": "Topf Tomatensuppe",
+        "many": "Töpfe Tomatensuppe",
+        "from": "kocht auf dem eigenen Herd"
+      }
     }
   },
   {
     "id": "pumpkinsoup",
     "texts": {
-      "de": { "one": "Topf Kürbissuppe", "many": "Töpfe Kürbissuppe", "from": "kocht auf dem eigenen Herd" }
+      "de": {
+        "name": "Kürbissuppe",
+        "one": "Topf Kürbissuppe",
+        "many": "Töpfe Kürbissuppe",
+        "from": "kocht auf dem eigenen Herd"
+      }
     }
   },
   {
     "id": "kalestew",
-    "texts": { "de": { "one": "Topf Grünkohl", "many": "Töpfe Grünkohl", "from": "kocht auf dem eigenen Herd" } }
+    "texts": {
+      "de": {
+        "name": "Grünkohleintopf",
+        "one": "Topf Grünkohl",
+        "many": "Töpfe Grünkohl",
+        "from": "kocht auf dem eigenen Herd"
+      }
+    }
   },
   {
     "id": "friedpotatoes",
     "texts": {
       "de": {
+        "name": "Bratkartoffeln",
         "one": "Pfanne Bratkartoffeln",
         "many": "Pfannen Bratkartoffeln",
         "from": "braten auf dem eigenen Herd"
@@ -367,6 +458,7 @@
     "id": "roastednuts",
     "texts": {
       "de": {
+        "name": "Gebrannte Nüsse",
         "one": "Tüte gebrannte Nüsse",
         "many": "Tüten gebrannte Nüsse",
         "from": "brennen auf dem eigenen Herd, mit Absicht"
@@ -376,7 +468,12 @@
   {
     "id": "rosehiptea",
     "texts": {
-      "de": { "one": "Kanne Hagebuttentee", "many": "Kannen Hagebuttentee", "from": "zieht auf dem eigenen Herd" }
+      "de": {
+        "name": "Hagebuttentee",
+        "one": "Kanne Hagebuttentee",
+        "many": "Kannen Hagebuttentee",
+        "from": "zieht auf dem eigenen Herd"
+      }
     }
   },
   {
@@ -386,23 +483,41 @@
   {
     "id": "macaroons",
     "texts": {
-      "de": { "one": "Teller Kokosmakronen", "many": "Teller Kokosmakronen", "from": "backen auf dem eigenen Herd" }
+      "de": {
+        "name": "Kokosmakronen",
+        "one": "Teller Kokosmakronen",
+        "many": "Teller Kokosmakronen",
+        "from": "backen auf dem eigenen Herd"
+      }
     }
   },
   {
     "id": "curry",
-    "texts": { "de": { "one": "Topf Kokoscurry", "many": "Töpfe Kokoscurry", "from": "kocht auf dem eigenen Herd" } }
+    "texts": {
+      "de": {
+        "name": "Kokoscurry",
+        "one": "Topf Kokoscurry",
+        "many": "Töpfe Kokoscurry",
+        "from": "kocht auf dem eigenen Herd"
+      }
+    }
   },
   {
     "id": "stuffedpumpkin",
     "texts": {
-      "de": { "one": "gefüllter Kürbis", "many": "gefüllte Kürbisse", "from": "schmort auf dem eigenen Herd" }
+      "de": {
+        "name": "Gefüllter Kürbis",
+        "one": "gefüllter Kürbis",
+        "many": "gefüllte Kürbisse",
+        "from": "schmort auf dem eigenen Herd"
+      }
     }
   },
   {
     "id": "heaven",
     "texts": {
       "de": {
+        "name": "Himmel und Erde",
         "one": "Teller Himmel und Erde",
         "many": "Teller Himmel und Erde",
         "from": "kocht auf dem eigenen Herd und heißt wirklich so"
@@ -413,6 +528,7 @@
     "id": "mash",
     "texts": {
       "de": {
+        "name": "Kartoffelbrei",
         "one": "Schüssel Kartoffelbrei",
         "many": "Schüsseln Kartoffelbrei",
         "from": "kocht auf dem eigenen Herd"
@@ -423,6 +539,7 @@
     "id": "cookies",
     "texts": {
       "de": {
+        "name": "Klecksplätzchen",
         "one": "Teller Klecksplätzchen",
         "many": "Teller Klecksplätzchen",
         "from": "backen auf dem eigenen Herd"
@@ -432,23 +549,36 @@
   {
     "id": "crumble",
     "texts": {
-      "de": { "one": "Form Streuselobst", "many": "Formen Streuselobst", "from": "backt auf dem eigenen Herd" }
+      "de": {
+        "name": "Streuselobst",
+        "one": "Form Streuselobst",
+        "many": "Formen Streuselobst",
+        "from": "backt auf dem eigenen Herd"
+      }
     }
   },
   {
     "id": "redgrits",
     "texts": {
-      "de": { "one": "Schale Rote Grütze", "many": "Schalen Rote Grütze", "from": "kocht auf dem eigenen Herd" }
+      "de": {
+        "name": "Rote Grütze",
+        "one": "Schale Rote Grütze",
+        "many": "Schalen Rote Grütze",
+        "from": "kocht auf dem eigenen Herd"
+      }
     }
   },
   {
     "id": "stew",
-    "texts": { "de": { "one": "Topf Eintopf", "many": "Töpfe Eintopf", "from": "kocht auf dem eigenen Herd" } }
+    "texts": {
+      "de": { "name": "Eintopf", "one": "Topf Eintopf", "many": "Töpfe Eintopf", "from": "kocht auf dem eigenen Herd" }
+    }
   },
   {
     "id": "surprise",
     "texts": {
       "de": {
+        "name": "Eine Überraschung",
         "one": "Topf Überraschung",
         "many": "Töpfe Überraschung",
         "from": "kocht auf dem eigenen Herd, niemand weiß wie"
@@ -458,13 +588,23 @@
   {
     "id": "maypole",
     "texts": {
-      "de": { "one": "kleiner Maibaum", "many": "kleine Maibäume", "from": "bleibt vom Blütenfest im Frühling übrig" }
+      "de": {
+        "name": "Ein kleiner Maibaum",
+        "one": "kleiner Maibaum",
+        "many": "kleine Maibäume",
+        "from": "bleibt vom Blütenfest im Frühling übrig"
+      }
     }
   },
   {
     "id": "lampion",
     "texts": {
-      "de": { "one": "Lampion", "many": "Lampions", "from": "treibt beim Laternenfest im Sommer wieder an Land" }
+      "de": {
+        "name": "Ein Lampion",
+        "one": "Lampion",
+        "many": "Lampions",
+        "from": "treibt beim Laternenfest im Sommer wieder an Land"
+      }
     }
   },
   {

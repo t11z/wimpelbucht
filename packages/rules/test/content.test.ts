@@ -4,6 +4,7 @@ import {
   BUBBLE_MAX,
   check,
   FURNITURE_IDS,
+  flowerOf,
   goodSchema,
   islandSchema,
   questSchema,
@@ -124,6 +125,19 @@ describe('the content', () => {
       // Some have no other shelf than the one for presents, and those speak for themselves.
       const silent = here.filter((what) => what !== 'shelf' && !told.includes(what));
       expect([...new Set(silent)], id).toEqual([]);
+    }
+  });
+
+  it('says of everything one can own where it comes from', () => {
+    for (const { id, texts } of Object.values(content.goods)) {
+      const { one, many, from } = texts.de;
+      // Every colour of a flower comes about in its own way, so one speaks of a single one.
+      const name = texts.de.name ?? (flowerOf(content, id) ? `Eine ${one}` : many);
+      const sentence = `${name} ${from}.`;
+      expect(sentence.length, id).toBeLessThanOrEqual(BUBBLE_MAX);
+      // It stands at the beginning of the sentence, and the end of it is written by the game.
+      expect(sentence[0], id).toBe(sentence[0]?.toUpperCase());
+      expect(from, id).not.toMatch(/[.!?]$/);
     }
   });
 
