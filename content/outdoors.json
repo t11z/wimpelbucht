@@ -79,6 +79,34 @@
       "texts": { "de": { "name": "Springbrunnen" } }
     },
     {
+      "id": "maypole",
+      "size": [1, 1],
+      "cost": { "maypole": 1 },
+      "tones": true,
+      "texts": { "de": { "name": "Maibaum" } }
+    },
+    {
+      "id": "lampion",
+      "size": [1, 1],
+      "cost": { "lampion": 1 },
+      "tones": true,
+      "texts": { "de": { "name": "Lampion" } }
+    },
+    {
+      "id": "kite",
+      "size": [1, 1],
+      "cost": { "kite": 1 },
+      "tones": true,
+      "texts": { "de": { "name": "Stoffdrachen" } }
+    },
+    {
+      "id": "startree",
+      "size": [1, 1],
+      "cost": { "startree": 1 },
+      "tones": true,
+      "texts": { "de": { "name": "Sternenbaum" } }
+    },
+    {
       "id": "castle",
       "size": [1, 1],
       "cost": {},

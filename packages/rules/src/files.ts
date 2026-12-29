@@ -49,6 +49,7 @@ export function readContent(folder: string): Catalogue {
     building: parse(schemas.buildingSchema, 'building.json'),
     garden: parse(schemas.gardenSchema, 'garden.json'),
     kitchen: parse(schemas.kitchenSchema, 'kitchen.json'),
+    feasts: parse(schemas.feastsSchema, 'feasts.json'),
     gallery: parse(schemas.gallerySchema, 'gallery.json'),
     outdoors: parse(schemas.outdoorsSchema, 'outdoors.json'),
     sea: parse(schemas.seaSchema, 'sea.json'),

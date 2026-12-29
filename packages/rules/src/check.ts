@@ -2,6 +2,7 @@ import { DEEDS } from './actions.ts';
 import { inSeason } from './calendar.ts';
 import type { Catalogue } from './catalogue.ts';
 import { far } from './chart.ts';
+import { countsFor, DISH } from './feasts.ts';
 import { hauntOf } from './gallery.ts';
 import { flowersOf } from './garden.ts';
 import { COUNTABLE, fulfils, type HouseWish } from './house/facts.ts';
@@ -120,6 +121,7 @@ export function check(content: Catalogue): string[] {
 
   checkGarden(content, say('garden'));
   checkKitchen(content, say('kitchen'));
+  checkFeasts(content, say('feasts'));
   checkGallery(content, say('gallery'));
   checkOutdoors(content, say('outdoors'));
   for (const island of Object.values(islands)) checkMap(island, content, say(`island ${island.id}, map`));
@@ -183,6 +185,8 @@ function obtainable(content: Catalogue): Set<string> {
     if (has(building.furniture.stove)) for (const id of potsOf(content, (good) => got.has(good))) got.add(id);
     for (const quest of Object.values(quests))
       if (has(...quest.steps.map(({ takes }) => takes))) add(quest.reward.goods);
+    for (const { orders, gift } of content.feasts)
+      if (orders.every((order) => [...got].some((good) => countsFor(content, order, good)))) add(gift);
     for (const { sources, haunts, trades, lists, full } of near) {
       for (const { gives } of sources) add(gives);
       for (const { at, gives } of gallery.creatures) if (at.some((haunt) => haunts[haunt])) add(gives);
@@ -291,6 +295,22 @@ function checkGallery(content: Catalogue, tell: (problem: string) => void): void
 }
 
 /** Nobody pays for something that is gone the next morning, and every drawing in the shop is worth its stars. */
+/** Every season has at most one feast, somebody who is there hangs up the note, and all of it can be brought. */
+function checkFeasts(content: Catalogue, tell: (problem: string) => void): void {
+  const { feasts, goods, garden, cast, start } = content;
+  twice(tell, feasts);
+  const seasons = feasts.map(({ season }) => ({ id: season }));
+  twice(tell, seasons);
+  const flowers = garden.plants.filter(({ fruit }) => !fruit).map(({ id }) => id);
+  for (const { id, host, orders, gift } of feasts) {
+    if (cast[host]?.lives !== start.home) tell(`"${id}": "${host}" does not live on the home island`);
+    twice(tell, orders);
+    for (const good of Object.keys(gift)) if (!goods[good]) tell(`"${id}": there is no good "${good}"`);
+    for (const takes of orders.flatMap((order) => order.takes))
+      if (!goods[takes] && !flowers.includes(takes) && takes !== DISH) tell(`"${id}": nobody knows "${takes}"`);
+  }
+}
+
 function checkOutdoors({ outdoors, shop }: Catalogue, tell: (problem: string) => void): void {
   const { paving, pieces } = outdoors;
   twice(tell, [...paving, ...pieces]);

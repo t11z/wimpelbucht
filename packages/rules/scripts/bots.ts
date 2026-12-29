@@ -10,7 +10,9 @@ import {
   bill,
   type Catalogue,
   change,
+  countsFor,
   FEATS,
+  feastNow,
   flowersOf,
   goesLeft,
   guestsOn,
@@ -359,6 +361,12 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     const to: [number, number] = [x + Math.floor(roll() * 3) - 1, z + Math.floor(roll() * 3) - 1];
     return { do: 'adjust', x, z, to, turn: Math.floor(roll() * 4), tone: null };
   };
+  const prepare = (): Action => {
+    const orders = feastNow(content, game.world)?.about.orders;
+    const order = orders && pick(roll, orders);
+    const good = Object.keys(island.store).find((one) => order && countsFor(content, order, one));
+    return { do: 'prepare', order: order?.id ?? '-', good: good ?? '-', count: 1 };
+  };
   const wishes: (() => Action)[] = [
     // Abroad there is less to do, and most of it at the jetty.
     ...(game.isHome ? [] : [deliver, deliver, deliver, deliver, step]),
@@ -402,6 +410,9 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     () => ({ do: 'cook', of: [ingredient(), ingredient(), ingredient()] }),
     () => ({ do: 'cook', of: [ingredient(), ingredient(), ingredient()] }),
     () => ({ do: 'serve', good: pick(roll, content.kitchen.dishes).id }),
+    prepare,
+    prepare,
+    () => ({ do: 'celebrate' }),
     put,
     put,
     paths,

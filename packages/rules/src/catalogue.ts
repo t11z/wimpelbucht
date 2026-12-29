@@ -5,6 +5,7 @@ import type {
   Chat,
   Craft,
   Crop,
+  FeastContent,
   GalleryContent,
   GardenContent,
   Good,
@@ -34,6 +35,7 @@ export interface Catalogue {
   building: Building;
   garden: GardenContent;
   kitchen: KitchenContent;
+  feasts: readonly FeastContent[];
   gallery: GalleryContent;
   outdoors: OutdoorsContent;
   sea: Sea;

@@ -22,6 +22,8 @@
     "uproot": 5,
     "cook": 20,
     "serve": 10,
+    "prepare": 5,
+    "celebrate": 60,
     "show": 5,
     "coax": 15,
     "portray": 10,

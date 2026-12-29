@@ -160,6 +160,19 @@ export interface Island {
   traces: string[];
 }
 
+/** How far everything is for a feast. */
+export interface Feast {
+  /** What was brought so far for each order. */
+  given: Record<string, Stock>;
+  /** The year in which all of it was there, until the feast is over. */
+  ready: number | null;
+  /** Players who were there tonight. */
+  joined: string[];
+  /** The last year it was held for, and the colours it was held in. */
+  held: number;
+  colours: string[];
+}
+
 /** Something that was given to somebody and stands on their shelf. */
 export interface Present {
   good: string;
@@ -178,6 +191,7 @@ export interface World {
   islands: Record<string, Island>;
   /** By whose shelf it is, the latest present last. */
   shelves: Record<string, Present[]>;
+  feasts: Record<string, Feast>;
 }
 
 export function newWorld(content: Catalogue, seed: number): World {
@@ -205,6 +219,7 @@ export function newWorld(content: Catalogue, seed: number): World {
       ]),
     ),
     shelves: {},
+    feasts: {},
   };
 }
 

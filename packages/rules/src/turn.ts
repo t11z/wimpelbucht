@@ -56,6 +56,9 @@ export type News =
       teller: string;
       recipe: string | null;
     }
+  /** All that was missing for a feast is there, and in so many days there is a dry evening. */
+  | { what: 'ready'; id: string; nights: number }
+  | { what: 'feast'; who: string; id: string }
   | { what: 'night'; day: number }
   | { what: 'time'; phase: Phase };
 

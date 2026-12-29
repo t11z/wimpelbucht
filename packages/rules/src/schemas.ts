@@ -182,6 +182,32 @@ export const kitchenSchema = z.strictObject({
 });
 export type KitchenContent = z.infer<typeof kitchenSchema>;
 
+/* ------------------------------------------------------------------ feasts */
+
+const feastOrderSchema = z.strictObject({
+  id,
+  /** What counts for it: goods, a flower in any colour by its plant, or "dish" for whatever comes out of a pot. */
+  takes: z.array(id).min(1).max(12),
+  count,
+  texts: perLanguage(z.strictObject({ name, text: bubble })),
+});
+export type FeastOrder = z.infer<typeof feastOrderSchema>;
+
+/** A feast for everybody on the home island, once a year in its season. */
+export const feastSchema = z.strictObject({
+  id,
+  season: z.enum(SEASONS),
+  /** Who hangs up the note, and says a word when it begins. */
+  host: id,
+  orders: z.array(feastOrderSchema).min(2).max(6),
+  /** For everybody who is there. */
+  stars: z.int().min(1).max(9),
+  gift: someGoods,
+  texts: perLanguage(z.strictObject({ name, note: bubble, ready: bubble, begin: bubble, end: bubble })),
+});
+export type FeastContent = z.infer<typeof feastSchema>;
+export const feastsSchema = z.array(feastSchema).max(12);
+
 /* ------------------------------------------------------------------ who can be met, and painted */
 
 /**

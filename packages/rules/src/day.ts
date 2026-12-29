@@ -2,6 +2,7 @@
 
 import { morning, skyOver } from './calendar.ts';
 import type { Catalogue } from './catalogue.ts';
+import { clearUp } from './feasts.ts';
 import { growAll } from './garden.ts';
 import { isWorkedOff, listAt } from './jetty.ts';
 import { isThere, yieldOf } from './land.ts';
@@ -32,6 +33,7 @@ function endOfDay(turn: Turn): void {
   const { news, world } = turn;
   const here = Object.values(world.players).filter((player) => player.present);
   if (!here.length || !here.every((player) => player.asleep)) return;
+  clearUp(turn);
   world.day += 1;
   world.time = morning(turn.content);
   for (const player of Object.values(world.players))

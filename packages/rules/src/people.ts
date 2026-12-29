@@ -3,6 +3,7 @@ import type { ActionOf } from './actions.ts';
 import { inSeason, phaseOf, skyOver } from './calendar.ts';
 import type { Catalogue } from './catalogue.ts';
 import { chance, seedOf } from './chance.ts';
+import { FEAST, feastOn } from './feasts.ts';
 import { colourOf, flowerOf } from './garden.ts';
 import type { Talk } from './schemas.ts';
 import { freshest, hear } from './talk.ts';
@@ -36,6 +37,8 @@ export function whereabouts(content: Catalogue, world: World, who: string): Wher
   if (host?.voyage) return { ...at, place: 'away' };
   // Whoever came along stays with the boat until it goes back.
   if (host && host.at !== home.island) return { ...at, island: host.at, plot: null, place: 'along' };
+  // To a feast everybody comes, wherever they wanted to go.
+  if (home.island === content.start.home && feastOn(content, world)) return { ...at, place: 'outside', habit: FEAST };
   const habit = habitOf(content, world, who, home.island);
   const { house, nocturnal = false } = content.homes[who] ?? {};
   if (home.plot === null && house === undefined) return { ...at, place: 'outside', habit };

@@ -441,5 +441,29 @@
         "from": "kocht auf dem eigenen Herd, niemand weiß wie"
       }
     }
+  },
+  {
+    "id": "maypole",
+    "texts": {
+      "de": { "one": "kleiner Maibaum", "many": "kleine Maibäume", "from": "bleibt vom Blütenfest im Frühling übrig" }
+    }
+  },
+  {
+    "id": "lampion",
+    "texts": {
+      "de": { "one": "Lampion", "many": "Lampions", "from": "treibt beim Laternenfest im Sommer wieder an Land" }
+    }
+  },
+  {
+    "id": "kite",
+    "texts": {
+      "de": { "one": "Stoffdrachen", "many": "Stoffdrachen", "from": "bekommen beim Drachenfest im Herbst alle mit" }
+    }
+  },
+  {
+    "id": "startree",
+    "texts": {
+      "de": { "one": "Sternenbaum", "many": "Sternenbäume", "from": "gibt es beim Sternenfest im Winter, samt Kabel" }
+    }
   }
 ]

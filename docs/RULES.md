@@ -74,6 +74,17 @@ Whoever has a stove in the own house can cook. Three things go into the pot, alw
 
 Somebody who has cooked can put the pot up at the evening fire. Everybody who sits there gets a bowl, one pot is enough for all of them, and there is one an evening. Those whose favourite it is are as happy as over a present, and one of the guests tells how to cook something that is not in the player's book yet. Cooking blindly fills the book as well, only more slowly.
 
+## Feasts
+
+Every season has one: a maypole in spring, lanterns on the water in summer, kites in autumn, a tree full of lights in winter. The black board says what is missing, and everybody in the household can bring some of it: flowers, wood, something to eat.
+
+- **The flowers decide what it looks like.** Every ribbon, lantern, kite and bauble takes the colour of one flower that was brought, so whoever breeds blue tulips dances under blue ribbons. No two years look the same.
+- Once everything is there, all of the bay comes to the fireplace on the next dry evening, also those who had other plans. Nobody sleeps that night until the players do.
+- **It cannot be missed.** A feast that is ready waits for a dry evening and for somebody who goes there, even into the next season. What was brought for one that never came about is still there a year later.
+- Whoever joins in gets five stars and something to put up near the house. Both are per player, not per household.
+
+A first feast can be held after five days, with the three bulbs everybody starts with.
+
 ## The gallery
 
 A herring has a house of its own on Norwegen, so nobody in this game is eaten, sold or put into a tank. Whoever lives in the wild is asked to sit for a portrait. Okto paints it at the beach, the picture goes up on the line, and the model goes home. There are 32 of them, and as many blank sheets.
