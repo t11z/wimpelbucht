@@ -41,6 +41,29 @@ describe('the night', () => {
     expect(table.world.day).toBe(2);
   });
 
+  it('lets whoever cannot fall asleep get up again', () => {
+    const table = new Table(['mia', 'ben']);
+    expect(table.why({ do: 'wake' })).toBe('awake');
+    table.sleep('mia');
+    table.do({ do: 'wake' });
+    table.do({ do: 'gather', source: 'driftwood', spot: 0 });
+    table.sleep('ben');
+    expect(table.world.day).toBe(1);
+    table.sleep('mia');
+    expect(table.world.day).toBe(2);
+  });
+
+  it('comes at once for whoever sits and waits, when the last of the others goes to bed or leaves', () => {
+    for (const last of ['sleep', 'leave'] as const) {
+      const table = new Table(['mia', 'ben']);
+      table.do({ do: 'rest', until: 'night' });
+      expect(table.who().resting).toBe('night');
+      table.do({ do: last }, 'ben');
+      expect(table.world).toMatchObject({ day: 1, time: content.calendar.hours.night * 60 });
+      expect(table.who().resting).toBeNull();
+    }
+  });
+
   it('is not slept twice', () => {
     const table = new Table(['mia', 'ben']);
     table.sleep('mia');

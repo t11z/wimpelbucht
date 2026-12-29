@@ -2,7 +2,7 @@ import type { Action, ActionOf, Deed } from './actions.ts';
 import { fetch, flip, stash, tend } from './belongings.ts';
 import { pass, rest } from './calendar.ts';
 import type { Catalogue } from './catalogue.ts';
-import { come, leave, sleep } from './day.ts';
+import { come, leave, sleep, wake } from './day.ts';
 import { celebrate, prepare } from './feasts.ts';
 import { coax, portray } from './gallery.ts';
 import * as garden from './garden.ts';
@@ -20,13 +20,14 @@ import { freeLot, newPlayer, type World } from './world.ts';
 /** Whoever only does this has not lent a hand yet. */
 // biome-ignore format: one list
 const IDLE: readonly Deed[] = [
-  'come', 'leave', 'sleep', 'carry', 'eat', 'stash', 'fetch', 'flip', 'flick', 'tend', 'read',
+  'come', 'leave', 'sleep', 'wake', 'carry', 'eat', 'stash', 'fetch', 'flip', 'flick', 'tend', 'read',
 ];
 
 const DEEDS: { [D in Deed]: (turn: Turn, action: ActionOf<D>) => void } = {
   come,
   leave,
   sleep,
+  wake,
   rest,
   gather: land.gather,
   dig: land.dig,

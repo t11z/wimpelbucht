@@ -9,7 +9,7 @@ import type { Phase } from './year.ts';
 /** Why something does not work. The game has a sentence for each of them and shows it before the click. */
 // biome-ignore format: one list
 export const REASONS = [
-  'unknown', 'asleep', 'at-sea', 'on-land', 'elsewhere', 'not-yours', 'taken', 'empty', 'picked', 'climate', 'season',
+  'unknown', 'asleep', 'awake', 'at-sea', 'on-land', 'elsewhere', 'not-yours', 'taken', 'empty', 'picked', 'climate', 'season',
   'missing', 'no-room', 'enough', 'ripe', 'unripe', 'wet', 'fed', 'no-house', 'wish', 'housed', 'stars', 'owned',
   'not-yet', 'over', 'broken-off', 'nothing-lived', 'hoisted', 'away', 'sleeps', 'colour', 'shown', 'way', 'ground',
   'house', 'drawing', 'pennant', 'flower', 'stove', 'fire', 'full', 'inedible',

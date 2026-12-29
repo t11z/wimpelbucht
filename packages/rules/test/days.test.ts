@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { builder, type Farm, Game, Household, lister, quester, wayTo, whim } from '../scripts/bots.ts';
 import {
+  type Action,
   actionSchema,
   addressOf,
   amount,
@@ -185,7 +186,8 @@ describe('somebody who presses everything', () => {
       expect(daysOf(lister, 2, game.world), `seed ${seed}`).toBeLessThanOrEqual(14);
     }
     const deeds = actionSchema.options.map((option) => option.shape.do.value);
-    expect(deeds.filter((deed) => !worked.has(deed))).toEqual(['come', 'leave']);
+    // On one's own there is nobody to get up again for.
+    expect(deeds.filter((deed) => !worked.has(deed))).toEqual(['come', 'leave', 'wake']);
   });
 });
 
@@ -195,17 +197,24 @@ describe('two at one table', () => {
     const mia = new Game(content, 'mia', newWorld(content, 21));
     const ben = new Game(content, 'ben', mia.world);
     let world = ben.world;
+    let woken = 0;
     for (let n = 0; n < 12_000; n += 1) {
       const game = roll() < 0.5 ? mia : ben;
       game.world = world;
       const there = game.me.present;
       const goes = roll() < (there ? 0.002 : 0.05);
-      game.try(goes ? { do: there ? 'leave' : 'come' } : there ? whim(game, roll, HOUSES) : { do: 'leave' });
+      const action: Action = goes
+        ? { do: there ? 'leave' : 'come' }
+        : there
+          ? whim(game, roll, HOUSES)
+          : { do: 'leave' };
+      if (game.try(action) && action.do === 'wake') woken += 1;
       world = game.world;
       if (n % 20 === 0) expectSound(world);
     }
     // Nobody waits for ever: the day has gone on although each of them was away now and then.
     expect(world.day).toBeGreaterThan(20);
+    expect(woken).toBeGreaterThan(0);
   });
 });
 

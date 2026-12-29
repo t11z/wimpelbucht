@@ -20,6 +20,7 @@ export const stars = (n) => `${n} ${n === 1 ? 'Stern' : 'Sterne'}`;
 const GENERAL = {
   unknown: 'Das geht hier nicht.',
   asleep: 'Erst aufwachen.',
+  awake: 'Du bist doch wach.',
   'at-sea': 'Erst anlegen.',
   'on-land': 'Das geht nur auf See.',
   elsewhere: 'Das geht nur zu Hause in der Bucht.',

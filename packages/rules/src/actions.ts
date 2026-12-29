@@ -31,6 +31,7 @@ export const actionSchema = z.discriminatedUnion('do', [
   z.strictObject({ do: z.literal('come') }),
   z.strictObject({ do: z.literal('leave') }),
   z.strictObject({ do: z.literal('sleep') }),
+  z.strictObject({ do: z.literal('wake') }),
   z.strictObject({ do: z.literal('rest'), until: z.enum(['evening', 'night']) }),
   // on land
   z.strictObject({ do: z.literal('gather'), source: id, spot: z.int().min(0).max(99) }),

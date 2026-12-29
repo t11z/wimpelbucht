@@ -483,7 +483,7 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     put,
     paths,
     rearrange,
-    () => ({ do: roll() < 0.3 ? 'sleep' : 'hoist' }),
+    () => ({ do: roll() < 0.3 ? (me.asleep && roll() < 0.2 ? 'wake' : 'sleep') : 'hoist' }),
     () => ({ do: 'rest', until: roll() < 0.5 ? 'evening' : 'night' }),
   ];
   return pick(roll, wishes)();
