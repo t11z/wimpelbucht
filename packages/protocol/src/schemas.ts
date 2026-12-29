@@ -49,6 +49,7 @@ export const hereSchema = z.strictObject({
   face: z.number().min(-1000).max(1000),
   pace: z.number().min(0).max(40),
   does: word.optional(),
+  used: z.int().min(0).max(100_000).optional(),
 });
 
 /** Nobody looks into it but the page that wrote it. It only has to be small, and something JSON can say. */

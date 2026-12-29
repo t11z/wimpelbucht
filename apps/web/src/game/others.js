@@ -15,9 +15,9 @@ import { MOORING } from '../voyage/harbour.js';
 import { recipeOf, voiceOf } from './about.js';
 import { canMade } from './can.js';
 import { Flurry } from './flurry.js';
-import { held, holdAt, WAYS } from './held.js';
 import { Jobs } from './jobs.js';
 import { ME, store } from './store.js';
+import { SILENT, TheirHand } from './theirs.js';
 import { nameOf } from './words.js';
 
 /** At the most so often one says where one is, and so late the others are drawn. Milliseconds. */
@@ -30,6 +30,8 @@ const [SEEN, SAILS] = [90, 190];
 const [NAMED, READS] = [13, 4.5];
 /** Closer than this somebody stands inside somebody else, and so far apart they are after a step. Metres. */
 const [INSIDE, APART] = [0.5, 0.85];
+/** So far away one still reads a word that somebody says. */
+const HEARD = 14;
 /** Whoever is waved at waves back, but not for ever. Seconds. */
 const [WAVES, AGAIN] = [1.7, 5];
 /**
@@ -51,7 +53,6 @@ const BESIDE = {
 const back = (t) => 1 + 2.6 * (t - 1) ** 3 + 1.6 * (t - 1) ** 2;
 const round = (v, by = 100) => Math.round(v * by) / by;
 /** What they do makes no noise here. */
-const SILENT = new Proxy({}, { get: () => () => {} });
 
 class Friend {
   /** Where they have been lately: { at, where, x, y, z, face, pace, does }, the oldest first. */
@@ -63,9 +64,8 @@ class Friend {
   built = '';
   dressing = Promise.resolve();
   boat = null;
-  /** What is in the hand: which of the goods, its model, and how much of it is there. */
-  good = null;
-  model = null;
+  /** What they hold, and how much of the watering can is there instead of it. */
+  hand = null;
   there = 0;
   /** For how many seconds one has been near them. */
   met = 0;
@@ -73,13 +73,15 @@ class Friend {
   did = null;
   speed = 0;
   water = 0;
+  /** Near enough to hear a word they say. */
+  close = false;
 
   constructor(others, id) {
     Object.assign(this, { others, id, game: others.game });
-    this.hold = new THREE.Group();
-    this.hold.rotation.order = 'YXZ';
-    this.hold.visible = false;
-    this.game.scene.add(this.hold);
+    this.can = new THREE.Group();
+    this.can.rotation.order = 'YXZ';
+    this.can.visible = false;
+    this.game.scene.add(this.can);
     this.name = document.createElement('div');
     this.name.className = 'friend';
     others.names.append(this.name);
@@ -109,15 +111,31 @@ class Friend {
       game.scene.add(avatar.root);
       const actor = new Actor(avatar);
       Object.assign(this, { avatar, actor });
-      const place = {
+      const walk = {
         at: actor.at,
         terrain: { floorAt: () => actor.at.y },
+        steps: 0,
+        turnTo: null,
         stop() {},
         aside() {},
         from() {},
-        turnTo: null,
+        sit() {},
+        get speed() {
+          return friend.speed;
+        },
+        get heading() {
+          return actor.turn;
+        },
+        get away() {
+          return friend.did === 'door';
+        },
+        get chair() {
+          return friend.did === 'sit' ? { seat: { key: 'theirs' } } : null;
+        },
       };
-      this.jobs = new Jobs(game, { walk: place, flurry: this.others.flurry, actor, noise: SILENT });
+      this.jobs = new Jobs(game, { walk, flurry: this.others.flurry, actor, noise: SILENT });
+      this.walk = walk;
+      this.hand = new TheirHand(this, walk);
       game.talk.people.set(id, {
         get name() {
           return nameOf(id);
@@ -193,15 +211,19 @@ class Friend {
     const nods = this.player && !this.player.present;
     actor.doze += ((nods ? 1 : 0) - actor.doze) * Math.min(1, dt * 3);
     if (does !== this.did) this.begins(does);
-    Object.assign(this, { did: does, speed });
-    this.jobs.move(dt);
-    this.grasp(dt, does);
     const near = Math.hypot(actor.at.x - you.at.x, actor.at.z - you.at.z);
+    Object.assign(this, { did: does, speed, where: spot.where, close: near < HEARD });
+    this.walk.steps += speed * dt;
+    this.jobs.move(dt);
+    this.pours(dt, does);
     actor.update(dt, {
       speed: spot.where === 'sea' ? 0 : speed,
-      look: near < 5 && !nods ? { x: you.at.x, y: you.at.y + you.figure.height * 0.8, z: you.at.z } : null,
+      look:
+        this.hand.look ??
+        (near < 5 && !nods ? { x: you.at.x, y: you.at.y + you.figure.height * 0.8, z: you.at.z } : null),
       wind: game.wind,
     });
+    this.hand.follow(dt, spot.used);
     if (does === 'door') others.usher(actor.at);
     this.call(near, dt);
   }
@@ -225,38 +247,23 @@ class Friend {
       tone: does === 'sow' ? ['#E0B978', '#B88D4E'] : undefined,
     });
   }
-  /** What they hold in the hand, and the can while they water. */
-  grasp(dt, does) {
-    const { actor } = this;
+  /** The can, while they water. Everything else that they hold is in theirs.js. */
+  pours(dt, does) {
+    const { actor, can } = this;
     this.water = does === 'water' ? 1.2 : Math.max(0, this.water - dt);
-    const good = this.water ? 'can' : (this.player?.hand ?? null);
-    const free = !this.jobs.on && !actor.lie && !actor.leap && !['roll', 'sleep', 'moor', 'door'].includes(does);
-    const stays = good === this.good && free && Boolean(good);
-    this.there = clamp(this.there + dt * (stays ? 6 : -8), 0, 1);
-    if (good !== this.good && !this.there) {
-      this.good = good;
-      this.hold.clear();
-      this.model = good === 'can' ? { group: canMade(), how: 'can', deep: 0.2, high: 0.3 } : good ? held(good) : null;
-      if (this.model) this.hold.add(this.model.group);
+    this.there = clamp(this.there + dt * (this.water && !this.jobs.on ? 6 : -8), 0, 1);
+    can.visible = this.there > 0;
+    if (!can.visible) {
+      if (this.holds) actor.arms = [null, null];
+      this.holds = false;
+      return;
     }
-    const { model, there } = this;
-    this.hold.visible = there > 0 && Boolean(model);
-    const arms =
-      model && there > 0.3
-        ? model.how === 'can'
-          ? [null, { x: this.did === 'water' ? -1.02 : -0.1, z: 0.5 }]
-          : WAYS[model.how]
-        : null;
-    if (arms || this.holds) actor.arms = arms ?? [null, null];
-    this.holds = Boolean(arms);
-    if (!this.hold.visible) return;
-    this.hold.position.copy(model.how === 'can' ? actor.palm() : holdAt(actor, model));
-    this.hold.rotation.set(
-      (model.how === 'can' && this.did === 'water' ? 0.7 : 0) + 0.06 * actor.stride * Math.sin(actor.phase),
-      actor.turn + actor.twist,
-      0,
-    );
-    this.hold.scale.setScalar(Math.max(0.01, back(there)));
+    if (!can.children.length) can.add(canMade());
+    this.holds = this.there > 0.3;
+    if (this.holds) actor.arms = [null, { x: does === 'water' ? -1.02 : -0.1, z: 0.5 }];
+    can.position.copy(actor.palm());
+    can.rotation.set((does === 'water' ? 0.7 : 0) + 0.06 * actor.stride * Math.sin(actor.phase), actor.turn, 0);
+    can.scale.setScalar(Math.max(0.01, back(this.there)));
   }
   /** Their name stands above them for a moment when one meets them, or while one points at them. */
   call(near, dt) {
@@ -275,8 +282,9 @@ class Friend {
   }
   /** Not to be seen any more. */
   gone() {
-    this.hold.visible = false;
+    this.can.visible = false;
     this.there = 0;
+    if (this.hand?.shown) this.hand.clear();
     this.met = 0;
     this.did = null;
     this.jobs?.clear();
@@ -320,7 +328,8 @@ class Friend {
   /** They have moved away. */
   leave() {
     this.gone();
-    this.hold.removeFromParent();
+    this.can.removeFromParent();
+    this.hand?.root.removeFromParent();
     this.name.remove();
     this.avatar?.root.removeFromParent();
     this.boat?.group.removeFromParent();
@@ -484,6 +493,7 @@ export class Others {
       face: wrap(you.turn),
       pace: walk.speed,
       does,
+      used: game.hand.used || undefined,
     };
   }
   /** Says where one is, if that is news. */
@@ -505,6 +515,7 @@ export class Others {
       last &&
       here.where === last.where &&
       here.does === last.does &&
+      here.used === last.used &&
       Math.hypot(here.x - last.x, here.y - last.y, here.z - last.z) < 0.02 &&
       Math.abs(wrap(here.face - last.face)) < 0.04 &&
       here.pace > 0.1 === last.pace > 0.1;

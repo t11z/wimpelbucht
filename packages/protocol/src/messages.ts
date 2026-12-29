@@ -29,6 +29,8 @@ export interface Here {
   pace: number;
   /** What the body does, in a word, like "sit" or "water". */
   does?: string | undefined;
+  /** What they do with the thing in their hand: 1 as long as it is on, or how often they have used it. */
+  used?: number | undefined;
 }
 
 export interface Member {

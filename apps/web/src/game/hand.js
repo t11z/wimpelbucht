@@ -38,16 +38,21 @@ export class Hand {
   again = null;
   /** What one looks at meanwhile. */
   look = null;
+  /** How often it has been used since one took it. */
+  uses = 0;
+  /** Is there somebody to give advice to? */
+  tells = true;
 
-  constructor(game) {
+  /** box: where the button goes, or null for a hand without one. */
+  constructor(game, box = $('hand')) {
     this.game = game;
     this.doings = new Doings(game, () => game.chapter);
     this.root = new THREE.Group();
     this.root.rotation.order = 'YXZ';
     this.root.visible = false;
     game.scene.add(this.root);
-    this.box = $('hand');
-    this.box.addEventListener('click', (e) => {
+    this.box = box;
+    this.box?.addEventListener('click', (e) => {
       const button = e.target.closest('button');
       if (!button) return;
       game.sound.unlock();
@@ -96,7 +101,13 @@ export class Hand {
       return;
     }
     if (this.act && !this.mine.stops) return;
-    this.mine.use();
+    if (this.mine.use() !== false) this.uses += 1;
+  }
+  /** What the others have to know about it: 1 as long as it is on, or how often it has been used. */
+  get used() {
+    const { mine } = this;
+    if (!mine || this.shown !== this.id) return 0;
+    return 'on' in mine ? Number(mine.on) : this.uses;
   }
   /** Goes on for so many seconds: step(s, k, dt), with k from 0 to 1. end(done) comes in any case. still: walking ends it. */
   play(long, step, end = () => {}, { still = false } = {}) {
@@ -161,6 +172,7 @@ export class Hand {
     this.mine?.clear?.();
     this.rest();
     Object.assign(this, { squash: 1, spin: 0 });
+    this.uses = 0;
     this.lift.k = 0;
     this.root.rotation.set(0, 0, 0);
     this.root.clear();
@@ -223,7 +235,7 @@ export class Hand {
     }
     if (!here) {
       this.root.visible = false;
-      this.box.hidden = true;
+      if (this.box) this.box.hidden = true;
       return;
     }
     this.doings.move(dt);
@@ -286,6 +298,7 @@ export class Hand {
 
   paint(free) {
     const { box, id, mine, again, game } = this;
+    if (!box) return;
     const { busy } = game.chapter;
     const show = !['talk', 'night', 'play'].includes(busy) && !document.body.classList.contains('is-telling');
     box.hidden = !show;
@@ -312,7 +325,7 @@ export class Hand {
     this.root.visible = false;
     if (this.owns) this.leave();
     this.change(null);
-    this.box.hidden = true;
+    if (this.box) this.box.hidden = true;
     this.painted = '';
   }
 }

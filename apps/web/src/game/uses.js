@@ -2,8 +2,9 @@
  * What one can do with each of the goods while one holds it. Most of it is good for nothing, and that is what it is for.
  * Whatever can be eaten is gone afterwards, everything else stays in the hand.
  *
- * A use: { label(), use(), move?(dt), arms?(), clear?(), stops?, how?, model? }. hand: see hand.js. stops: pressing again
- * while it goes on is allowed. how: another way to carry it. model: another model than the one in held.js.
+ * A use: { label(), use(), move?(dt), arms?(), clear?(), stops?, on?, how?, model? }. hand: see hand.js. stops: pressing
+ * again while it goes on is allowed. on: for what stays the way it is until one uses it again. how: another way to carry
+ * it. model: another model than the one in held.js. use() says false if it was not for the others to see.
  */
 
 import * as rules from '@wimpelbucht/rules/play';
@@ -27,7 +28,7 @@ const bump = (k) => Math.sin(clamp(k) * Math.PI);
 /** Says something once, and then not again before the next visit. */
 const said = new Set();
 function once(hand, id, words) {
-  if (said.has(id)) return;
+  if (!hand.tells || said.has(id)) return;
   said.add(id);
   hand.game.hint(words, 7);
 }
@@ -335,8 +336,8 @@ function umbrellaUse(hand) {
     stops: true,
     label: () => (want ? 'Zuklappen' : 'Aufspannen'),
     arms: () => [null, want || k > 0.3 ? OPEN : SHUT],
-    get open() {
-      return want === 1 && k > 0.6;
+    get on() {
+      return want === 1;
     },
     use() {
       want = 1 - want;
@@ -446,6 +447,9 @@ function kiteUse(hand) {
   return {
     model: { group: seat, how: 'fist', high: 0.9, wide: 0.7, deep: 0.1 },
     stops: true,
+    get on() {
+      return on;
+    },
     label: () => (on ? 'Einholen' : 'Steigen lassen'),
     arms: () => (on ? [null, { ...UP, x: -2.1 + 0.16 * Math.sin(t * 2.2) }] : WAYS.fist),
     use() {
@@ -546,6 +550,12 @@ function lampionUse(hand) {
   return {
     model: { group: model.group, how: 'fist', high: 0.65, wide: 0.3, deep: 0.4 },
     stops: true,
+    get on() {
+      return on;
+    },
+    get glows() {
+      return on || lent;
+    },
     label: () => (on ? 'Auspusten' : 'Anzünden'),
     use() {
       on = !on;
@@ -601,6 +611,12 @@ function startreeUse(hand) {
   return {
     model,
     stops: true,
+    get on() {
+      return on;
+    },
+    get glows() {
+      return on || lent;
+    },
     label: () => (on ? 'Ausmachen' : 'Leuchten lassen'),
     use() {
       on = !on;
@@ -816,7 +832,7 @@ function seedUse(hand, id) {
       const bed = free();
       if (bed !== null) {
         game.chapter.sow(bed, id);
-        return;
+        return false;
       }
       let last = 0;
       hand.play(1.25, (s) => {
@@ -1096,6 +1112,9 @@ function roof(hand) {
   let [on, drip] = [false, 0];
   return {
     stops: true,
+    get on() {
+      return on;
+    },
     label: () => (on ? 'Abnehmen' : 'Aufsetzen'),
     arms: () => (on ? [null, null] : WAYS.palm),
     use() {
@@ -1378,6 +1397,9 @@ function picnic(hand) {
   };
   return {
     stops: true,
+    get on() {
+      return want === 1;
+    },
     label: () => (want ? 'Zusammenlegen' : 'Ausbreiten'),
     use() {
       const { walk, terrain } = game.chapter;
@@ -1387,7 +1409,7 @@ function picnic(hand) {
         if (walk.chair?.seat.key === 'blanket') walk.chair.up = true;
         return;
       }
-      if (walk.chair) {
+      if (walk.chair && hand.tells) {
         // Whoever sits gets up first.
         walk.chair.up = true;
         game.wait(0.8).then(() => {
@@ -1395,11 +1417,15 @@ function picnic(hand) {
         });
         return;
       }
-      const { x, z } = hand.from(0, 0, 0.95);
+      // Somebody else whom one finds sitting there has it underneath already.
+      const { x, z } = hand.from(0, 0, walk.chair ? 0 : 0.95);
       const flat = terrain.floorAt(x, z);
       // It needs level ground, and nothing that stands on it.
       const round = [0, 1, 2, 3].map((n) => [x + Math.sin(n * 1.571) * 0.7, z + Math.cos(n * 1.571) * 0.7]);
-      if (!terrain.free(x, z, 0.75) || round.some(([u, v]) => Math.abs(terrain.floorAt(u, v) - flat) > 0.34)) {
+      if (
+        hand.tells &&
+        (!terrain.free(x, z, 0.75) || round.some(([u, v]) => Math.abs(terrain.floorAt(u, v) - flat) > 0.34))
+      ) {
         noise.no();
         game.hint('Hier liegt es sich schlecht. Ein Stück weiter ist mehr Platz.', 4);
         return;
@@ -1432,7 +1458,7 @@ function picnic(hand) {
     move(dt) {
       const { chair, speed } = game.chapter.walk;
       // Whoever gets up takes it along, and so does whoever walks away before.
-      if (want && (sat ? !chair || chair.up : speed > 0.6)) {
+      if (want && hand.tells && (sat ? !chair || chair.up : speed > 0.6)) {
         want = 0;
         noise.swish();
       }
