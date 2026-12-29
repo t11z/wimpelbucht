@@ -33,9 +33,9 @@ export function sleep(turn: Turn): void {
   idle(turn);
 }
 
-/** Whoever cannot fall asleep while the others are still about gets up again. */
+/** Whoever does not want to wait for the others any longer gets up again, out of bed or from a bench. */
 export function wake({ player }: Turn): void {
-  demand(player.asleep, 'awake');
+  demand(player.asleep || player.resting, 'awake');
   player.asleep = false;
 }
 

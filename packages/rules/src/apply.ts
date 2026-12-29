@@ -104,9 +104,9 @@ export function apply(content: Catalogue, before: World, by: string, action: Act
   if (!player) return { ok: false, reason: 'unknown' };
   const turn: Turn = { content, world, by, player, news: [] };
   try {
-    // Whoever does something has got up again.
-    player.resting = null;
     (DEEDS[action.do] as (turn: Turn, action: Action) => void)(turn, action);
+    // Whoever does something else has got up again.
+    if (action.do !== 'rest') player.resting = null;
     pass(turn, action);
     if (!IDLE.includes(action.do) && !world.today.includes(by)) world.today.push(by);
   } catch (error) {
