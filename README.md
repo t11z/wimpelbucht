@@ -4,7 +4,7 @@ A cosy 3D game about gathering, building and trading between islands, for one ho
 
 You live in a crate at the beach. The lid of the crate is your boat. You gather what the tide leaves behind, turn the crate into a house of up to 27 rooms, lay out paths and gardens around it, grow flowers in colours that nobody has seen yet, sail to other islands and trade there. Wherever you have lived through something you may hoist your own pennant, build and let others move in. The stories are quests that nobody has to take on, and there is no end one could reach.
 
-**There is nothing to play yet.** The rules of a first slice are done: a bay, one other island and the open sea between them, a field, a garden, a stove, a workshop, a house to build, neighbours to visit, a gallery of everybody who lives in the wild, a delivery list and a quest. The picture follows.
+**It can be played, and it is far from finished.** There is a first bay, one other island and the open sea between them, fields and a garden, a stove, a workshop, a house to build and to furnish, neighbours to visit, feasts, a gallery of everybody who lives in the wild, delivery lists and a quest. Up to four players share one world, on a computer or a tablet, in the browser. There is no release yet, and the texts are in German.
 
 The look and most of the characters come from [Plauderkiste](https://github.com/t11z/plauderkiste). The two projects share no code and run without each other.
 
@@ -12,10 +12,36 @@ The look and most of the characters come from [Plauderkiste](https://github.com/
 
 - [The rules](docs/RULES.md): what the game does, and how the code is put together
 - [The content](docs/CONTENT.md): how goods, islands, quests and talks are written
+- [The server](docs/SERVER.md): how a household shares one world, what is kept, and who may come in
+
+## Try it
+
+Node.js 22.18 or newer is all it takes.
+
+```sh
+npm ci
+npm run build
+```
+
+Copy `.env.example` to `.env`. If others in your home are to play as well, put the address of your computer into it, such as `http://192.168.1.20:8080`. Everybody opens the game under this address then, your own browser too. Start the server:
+
+```sh
+npm start
+```
+
+It prints an address and a code. Open the address in a browser and enter the code. The world is kept in the folder `data`.
 
 ## Development
 
-Node.js 22.18 or newer. The repository is an npm workspace. `packages/rules` holds the rules of the game, which know no graphics, no clock and no network. `content` holds goods, islands, characters and stories as data.
+The repository is an npm workspace.
+
+| Folder | What is in it |
+| --- | --- |
+| `packages/rules` | the rules of the game, which know no graphics, no clock and no network |
+| `packages/protocol` | what a page and the server say to each other |
+| `apps/server` | the server of a household: Fastify, SQLite and a WebSocket |
+| `apps/web` | the page: three.js, no framework |
+| `content` | goods, islands, characters and stories as data |
 
 ```sh
 npm ci
@@ -23,9 +49,13 @@ npm run lint
 npm run typecheck
 npm test
 npm run build
-npm run days   # lets a few simple players play and prints how long everything takes
+npm run dev:server   # the server, started again after every change
+npm run dev:web      # the page next to it, on port 5173
+npm run days         # lets a few simple players play and prints how long everything takes
 ```
+
+While the page runs on its own port, `PUBLIC_URL` has to be `http://localhost:5173`.
 
 ## License
 
-The code is free under the [MIT License](LICENSE). The figures, their dialogues and their stories are not: everything in `content` comes under [terms of its own](content/LICENSE.md). In short, you may play, run your own server, contribute and share free content packs, but nobody sells the figures or uses them elsewhere without asking.
+The code is free under the [MIT License](LICENSE). The figures, their dialogues and their stories are not: everything in `content`, and [what brings it to life in the page](apps/web/LICENSE.md), comes under [terms of its own](content/LICENSE.md). In short, you may play, run your own server, contribute and share free content packs, but nobody sells the figures or uses them elsewhere without asking.
