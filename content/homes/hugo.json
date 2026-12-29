@@ -196,6 +196,7 @@
       },
       "yard": {
         "wish": "Nachts suche ich vor der Tür meine Sachen. Mit einer Laterne fände ich sie. Oder die von jemand anderem.",
+        "note": "Hugo wünscht sich eine Laterne vor der Tür.",
         "glad": "Es ist hell! Ich habe sofort drei Knöpfe gefunden. Einer davon gehört sogar mir."
       }
     }

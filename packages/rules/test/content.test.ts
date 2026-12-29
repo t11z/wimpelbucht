@@ -105,6 +105,19 @@ describe('the content', () => {
     expect(questSchema.safeParse(aunt).success).toBe(false);
   });
 
+  it('is text and nothing else, wherever somebody reads it', () => {
+    const { stone } = content.goods;
+    const { aunt } = content.quests;
+    if (!stone || !aunt) throw new Error('No stone or no aunt.');
+    for (const many of ['<b>Steine</b>', 'Steine<img src=x onerror=alert(1)>', 'Stein&auml;', 'a > b']) {
+      const german = { ...stone.texts.de, many };
+      expect(goodSchema.safeParse({ ...stone, texts: { de: german } }).success, many).toBe(false);
+      const letter = structuredClone(aunt);
+      letter.texts.de.lines['letter.begin'] = many;
+      expect(questSchema.safeParse(letter).success, many).toBe(false);
+    }
+  });
+
   it('knows no fields that the game does not know', () => {
     const { norway } = content.islands;
     expect(islandSchema.safeParse(norway).success).toBe(true);

@@ -25,8 +25,13 @@ export const idSchema = z
   .regex(/^[a-z][a-z0-9-]{0,30}$/)
   .refine((text) => !(text in {}), 'is a reserved word');
 const id = idSchema;
-const name = z.string().trim().min(1).max(40);
-const bubble = z.string().trim().min(1).max(BUBBLE_MAX);
+/** Something to read. It is shown on a page, so it must not hold anything that a page could take for more than text. */
+const plain = z
+  .string()
+  .trim()
+  .regex(/^[^<>&]*$/, 'holds markup');
+const name = plain.min(1).max(40);
+const bubble = plain.min(1).max(BUBBLE_MAX);
 const count = z.int().min(1).max(999);
 const goods = z.record(id, count);
 const someGoods = goods.refine((stock) => Object.keys(stock).length > 0, 'names no goods');
@@ -67,7 +72,7 @@ export const goodSchema = z.strictObject({
   /** How many fit into one crate of a boat. Left out for what goes into a pocket and takes no room. */
   crate: z.int().min(1).max(99).optional(),
   /** "from" tells where to look for it. It stands on the shopping list. */
-  texts: perLanguage(z.strictObject({ one: name, many: name, from: z.string().trim().min(3).max(60) })),
+  texts: perLanguage(z.strictObject({ one: name, many: name, from: plain.min(3).max(60) })),
 });
 export type Good = z.infer<typeof goodSchema>;
 
@@ -404,8 +409,8 @@ export const homeSchema = z.strictObject({
       thanks: z.array(bubble).min(1).max(4),
       /** What they say to whoever has talked to them today already. */
       later: bubble,
-      /** What they wish for near their door, and what they say once it is there. */
-      yard: z.strictObject({ wish: bubble, glad: bubble }).optional(),
+      /** What they wish for near their door, how the player notes that down, and what they say once it is there. */
+      yard: z.strictObject({ wish: bubble, note: plain.min(3).max(60), glad: bubble }).optional(),
       lines: linesSchema,
     }),
   ),

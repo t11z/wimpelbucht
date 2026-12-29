@@ -63,7 +63,7 @@ A talk is a set of bubbles. It starts at `begin`. A bubble goes on to the next o
 }
 ```
 
-The lines stand apart from it, by language: `"begin"`, and its answers `"begin.1"` and `"begin.2"`. A bubble has at most 110 letters, an answer at most 48.
+The lines stand apart from it, by language: `"begin"`, and its answers `"begin.1"` and `"begin.2"`. A bubble has at most 110 letters, an answer at most 48. Whatever somebody reads is plain text: `<`, `>` and `&` are refused everywhere, so that no pack can bring anything into the page but words.
 
 ## What is refused
 
