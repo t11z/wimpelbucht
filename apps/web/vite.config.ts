@@ -46,6 +46,14 @@ function named(build: string): Plugin {
   };
 }
 
+/** What the page for a single player says about itself where it is one of many. */
+function described(text: string): Plugin {
+  return {
+    name: 'wimpelbucht:described',
+    transformIndexHtml: () => [{ tag: 'meta', attrs: { name: 'claude:search', content: text }, injectTo: 'head' }],
+  };
+}
+
 /** Text gets to the tablets at a quarter of its size. It is packed once, and not anew for everybody who asks. */
 function packed(): Plugin {
   return {
@@ -62,6 +70,9 @@ function packed(): Plugin {
   };
 }
 
+const ABOUT =
+  'Wimpelbucht für eine Person: durch die Bucht gehen, sammeln, Felder und Werkstätten bauen, handeln, das eigene Haus umbauen, die Bewohner in ihren Häusern besuchen und mit dem Boot nach Norwegen fahren.';
+
 /**
  * There are two pages in here. The one of a household gets everything from its server. "--mode alone" makes the one for
  * a single player: it needs no server, and the content comes along with it.
@@ -75,8 +86,16 @@ export default defineConfig(({ mode, command }) => {
     define: { __BUILD__: JSON.stringify(build) },
     plugins: [
       content(alone ? resolve(import.meta.dirname, '../../content') : null),
-      licenses(['three', '@fontsource/andika', '@fontsource/shantell-sans', '@fontsource/stardos-stencil']),
+      licenses([
+        'three',
+        '@fontsource/andika',
+        '@fontsource/shantell-sans',
+        '@fontsource/stardos-stencil',
+        // Only the page of a household draws a code for the devices of the others.
+        ...(alone ? [] : ['lean-qr']),
+      ]),
       ...(build ? [named(build), packed()] : []),
+      ...(alone ? [described(ABOUT)] : []),
     ],
     build: {
       target: 'es2023',
