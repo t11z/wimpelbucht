@@ -32,7 +32,7 @@ function around(friend, walk) {
       return game.chapter.folk;
     },
     get busy() {
-      return friend.did === 'sleep' ? 'night' : null;
+      return { sleep: 'night', feast: 'play' }[friend.did] ?? null;
     },
     redraw: nothing,
   };

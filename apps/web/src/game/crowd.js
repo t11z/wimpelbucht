@@ -1,38 +1,86 @@
 /*
  * Who is where at a feast. In spring everybody goes round the maypole, in summer all stand along the water, in
  * autumn half of them have a kite, and in winter they stand around the tree. habits.js asks for it like for any
- * other habit, and stages.js moves what they hold.
+ * other habit, and stages.js moves what they hold. Every child of the household has a place of its own, and it is the
+ * same one on every page.
  */
 import * as rules from '@wimpelbucht/rules/play';
+import { ease } from '../actors.js';
 import { beachAt } from '../land.js';
 import { FIRE } from './hearth.js';
-import { content, store } from './store.js';
+import { content, ME, store } from './store.js';
 
 const TAU = Math.PI * 2;
 const WEST = -Math.PI / 2;
 const STAY = [1e9, 1e9];
-/** Stands for the child wherever places are given away. */
+/** Stands for the own child wherever places are given away. The others go by their ids. */
 export const CHILD = 'you';
+/** The children of the household one after the other, as they have moved in. */
+export function children() {
+  const { players } = store.world;
+  const ids = Object.keys(players).sort((a, b) => players[a].lot - players[b].lot);
+  return ids.length ? ids.map((id) => (id === ME ? CHILD : id)) : [CHILD];
+}
+/** The how manyth of them somebody is. */
+const turnOf = (who) => Math.max(0, children().indexOf(who));
 
 /* ------------------------------------------------------------------ in spring: a ring */
 
-/** How far it has turned, how fast it goes, and who goes in it. The last place is always left for the child. */
-export const ring = { angle: 0.4, speed: 0, who: [] };
-export const RING = 1.62;
+const RING = 1.62;
+/** So many fit into it with their arms stretched out. With more of them it gets wider. */
+const FIT = 8;
+/**
+ * How far it has turned, how fast it goes, how wide it is, and who goes in it one after the other. at: how far everybody
+ * is behind the first one. There is always a place left for the own child.
+ */
+export const ring = { angle: 0.4, speed: 0, wide: RING, order: [CHILD], at: new Map() };
 const DANCERS = ['bolle', 'pixel', 'flora', 'bodo', 'funki', 'hugo', 'fluffi'];
+const comes = (who) => rules.whereabouts(content, store.world, who)?.habit === rules.FEAST;
+const share = (n) => (n / ring.order.length) * TAU;
+const behind = (who) => ring.at.get(who) ?? share(ring.order.indexOf(who));
+/** Whoever lives here and dances has a place. */
+function gather() {
+  const dancers = DANCERS.filter(comes);
+  ring.order = ring.order.filter((who) => !DANCERS.includes(who) || dancers.includes(who));
+  dancers.forEach((who, n) => {
+    if (!ring.order.includes(who)) ring.order.splice(n ? ring.order.indexOf(dancers[n - 1]) + 1 : 0, 0, who);
+  });
+}
+/** Another child comes in, just where it stands. */
+export function comeIn(who, { x, z }) {
+  const a = (((Math.atan2(x - FIRE.x, z - FIRE.z) - ring.angle) % TAU) + TAU) % TAU;
+  const n = ring.order.findLastIndex((one) => behind(one) <= a);
+  for (const one of ring.order) ring.at.set(one, behind(one));
+  ring.order.splice(n + 1, 0, who);
+  ring.at.set(who, a);
+}
+export function goOut(who) {
+  for (const one of ring.order) ring.at.set(one, behind(one));
+  ring.order = ring.order.filter((one) => one !== who);
+  ring.at.delete(who);
+}
+/** Everybody moves up until all are equally far from each other. */
+export function moveUp(dt) {
+  const { order, at } = ring;
+  const k = ease(1.6, dt);
+  for (const who of at.keys()) if (!order.includes(who)) at.delete(who);
+  order.forEach((who, n) => {
+    const now = behind(who);
+    at.set(who, now + (share(n) - now) * k);
+  });
+  ring.wide += (RING * Math.max(1, order.length / (FIT + 1)) - ring.wide) * k;
+}
 /** A place in the ring, with the pole at one's right hand. */
 export function inRing(who) {
-  const n = who === CHILD ? ring.who.length : ring.who.indexOf(who);
-  const a = ring.angle + (n / (ring.who.length + 1)) * TAU;
+  const a = ring.angle + behind(who);
   return {
     a,
-    x: FIRE.x + RING * Math.sin(a),
-    z: FIRE.z + RING * Math.cos(a),
+    x: FIRE.x + ring.wide * Math.sin(a),
+    z: FIRE.z + ring.wide * Math.cos(a),
     face: Math.atan2(-Math.cos(a), Math.sin(a)),
     speed: ring.speed,
   };
 }
-const comes = (who) => rules.whereabouts(content, store.world, who)?.habit === rules.FEAST;
 
 /* ------------------------------------------------------------------ in summer and autumn: along the water */
 
@@ -41,7 +89,7 @@ const ROWS = {
   lanterns: {
     pixel: [-1.9, 0.95],
     fluffi: [-0.9, 0.95],
-    [CHILD]: [0.1, 0.9],
+    // Here are the children.
     okto: [1.1, 0.95],
     mimi: [2.1, 0.95],
     hugo: [3.1, 0.95],
@@ -56,7 +104,6 @@ const ROWS = {
   kites: {
     hugo: [-2.3, 1.25],
     pixel: [-1.15, 2.05],
-    [CHILD]: [0, 1.25],
     funki: [1.15, 2.05],
     bodo: [2.3, 1.25],
     bolle: [3.45, 2.05],
@@ -68,11 +115,48 @@ const ROWS = {
     gigi: [4.6, 1.3],
   },
 };
-/** Whoever has a kite. */
-export const FLIERS = ['hugo', 'pixel', CHILD, 'funki', 'bodo', 'bolle'];
+/** Where the children stand if there are one, two, three or four of them. */
+const BESIDE = {
+  lanterns: [
+    [[0.1, 0.9]],
+    [
+      [0.1, 0.9],
+      [1.1, 0.9],
+    ],
+    [
+      [0.1, 0.9],
+      [1.1, 0.9],
+      [-0.9, 0.9],
+    ],
+    [
+      [0.1, 0.9],
+      [1.1, 0.9],
+      [-0.9, 0.9],
+      [2.1, 0.9],
+    ],
+  ],
+  kites: Array.from({ length: 4 }, () => [
+    [0, 1.25],
+    [1.15, 0.95],
+    [-1.15, 0.95],
+    [3.45, 0.95],
+  ]),
+};
+/** Those in the front row make room for the children along the water. */
+const ASIDE = {
+  pixel: [0, 0, -1, -1],
+  fluffi: [0, 0, -1, -1],
+  okto: [0, 1, 1, 2],
+  mimi: [0, 1, 1, 2],
+  hugo: [0, 1, 1, 2],
+};
+/** Whoever lives here and has a kite. Every child has one as well. */
+export const FLIERS = ['hugo', 'pixel', 'funki', 'bodo', 'bolle'];
 export const inRow = (feast, who) => {
-  const [z, off] = ROWS[feast][who];
-  return { ...beachAt({ z }, off), face: WEST };
+  const many = Math.min(children().length, 4) - 1;
+  const [z, off] = ROWS[feast][who] ?? BESIDE[feast][many][turnOf(who) % 4];
+  const aside = feast === 'lanterns' ? (ASIDE[who]?.[many] ?? 0) : 0;
+  return { ...beachAt({ z: z + aside }, off), face: WEST };
 };
 
 /* ------------------------------------------------------------------ around something */
@@ -91,19 +175,21 @@ const AROUND = {
   mimi: [3.6, 2.15],
   gigi: [2.52, 3.05],
   okto: [4.05, 2.1],
-  [CHILD]: [-0.95, 1.98],
 };
+/** The side towards the sea is for the children. */
+const BEFORE = [[-0.95], [-0.95, -1.38], [-0.95, -1.38, -1.81], [-1.07, -1.44, -1.81, -0.7]];
 const round = ([a, r]) => ({
   x: FIRE.x + r * Math.sin(a),
   z: FIRE.z + r * Math.cos(a),
   face: Math.atan2(-Math.sin(a), -Math.cos(a)),
 });
-export const beside = (who) => round(AROUND[who]);
+export const beside = (who) =>
+  round(AROUND[who] ?? [BEFORE[Math.min(children().length, 4) - 1][turnOf(who) % 4], 1.98]);
 
 const PLANS = {
   blossom(who) {
-    ring.who = DANCERS.filter(comes);
-    if (ring.who.includes(who)) return { ...inRing(who), orbit: () => inRing(who) };
+    gather();
+    if (ring.order.includes(who)) return { ...inRing(who), orbit: () => inRing(who) };
     return WATCHERS[who] && { ...round(WATCHERS[who]), act: 'cheer' };
   },
   lanterns: (who) => ROWS.lanterns[who] && { ...inRow('lanterns', who), act: 'marvel' },

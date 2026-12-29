@@ -5,14 +5,18 @@
 import * as rules from '@wimpelbucht/rules/play';
 import { world } from '../kit.js';
 import { heightAt, PLACES } from '../land.js';
+import { CHILD } from './crowd.js';
 import { feastPanel } from './panels.js';
 import { around, STAGES, strike } from './stages.js';
-import { content, store } from './store.js';
+import { content, ME, store } from './store.js';
+import { SILENT } from './theirs.js';
 import { Band } from './tunes.js';
 import { count, inNights, nameOf, text } from './words.js';
 
-/** From how far away one hears the band. */
-const EARSHOT = 24;
+/** From how far away one hears the band, and what happens there. */
+const [EARSHOT, NEAR] = [24, 15];
+/** Nobody of the others joins in. */
+const NOBODY = new Map();
 
 /** chapter(): the bay, once it is there. */
 export function feasting(game, chapter) {
@@ -28,10 +32,18 @@ export function feasting(game, chapter) {
   let joins = false;
   let drift = 0;
   let here = false;
+  /** It dances, flies its kite or lets a lantern go right now, and the pages of the others may show it. */
+  let takesPart = false;
+  /** What goes on there while only others join in, and who they are. */
+  let shown = null;
+  let mates = NOBODY;
   /** Whoever holds something, and let go of it in the next picture if nobody says so again. */
   const holding = new Map();
 
   const crowd = () => [...chapter().folk.here.values()].filter(({ plan }) => plan.habit === rules.FEAST);
+  const actorOf = (who) => mates.get(who) ?? actors[who];
+  /** Who has joined in already, as crowd.js calls them. */
+  const joined = () => (now?.feast.joined ?? []).map((id) => (id === ME ? CHILD : id));
   function look() {
     const [w, h] = game.stage.size;
     const flat = h < 520;
@@ -76,7 +88,17 @@ export function feasting(game, chapter) {
         walk.turnTo = mine.spot().face;
         game.stageTalk(look);
       }
-      await mine.run({ wait: game.wait, word: (say, at) => game.hud.word(say, at), noise, sound, crowd: crowd() });
+      shown = null;
+      takesPart = true;
+      await mine.run({
+        wait: game.wait,
+        word: (say, at) => game.hud.word(say, at),
+        noise,
+        sound,
+        crowd: crowd(),
+        own: true,
+        kids: () => mates,
+      });
       drift = 0;
       if (first) {
         outcome = chapter().attempt({ do: 'celebrate' });
@@ -89,6 +111,7 @@ export function feasting(game, chapter) {
       }
       await game.wait(1.9);
       mine.end();
+      takesPart = false;
       walk.speed = 0;
       if (!first) return;
       chapter().face(about.host);
@@ -96,12 +119,44 @@ export function feasting(game, chapter) {
       talk.hush();
     });
     mine.end();
+    takesPart = false;
     joins = false;
     if (outcome?.ok)
       game.hint(
         `Im Lager liegt jetzt ${count(Object.keys(about.gift)[0], 1)}. Mit dem Zaun oben neben den Sternen findet er einen Platz.`,
         8,
       );
+  }
+
+  /** One of the others joins in, and the own child looks on, from wherever it is. */
+  async function show() {
+    const mine = { stage };
+    shown = mine;
+    const close = () => here && Math.hypot(you.at.x - mine.stage.place.x, you.at.z - mine.stage.place.z) < NEAR;
+    const goesOn = () => shown === mine && stage === mine.stage && on;
+    const wait = async (seconds) => {
+      await game.wait(seconds);
+      if (!goesOn()) throw mine;
+    };
+    const quiet = (what) => new Proxy(what, { get: (all, name) => (close() ? all[name].bind(all) : SILENT[name]) });
+    try {
+      await stage.run({
+        wait,
+        word: (say, at) => close() && game.hud.word(say, at),
+        noise: quiet(noise),
+        sound: quiet(sound),
+        crowd: crowd(),
+        own: false,
+        kids: () => mates,
+      });
+      for (const { actor } of crowd()) {
+        actor.feel('happy', 3.5);
+        actor.hop(2);
+      }
+    } catch (over) {
+      if (over !== mine) throw over;
+    }
+    if (shown === mine) shown = null;
   }
 
   /** Brings something for the feast. Whoever has brought the last of it hears what comes next. */
@@ -119,7 +174,7 @@ export function feasting(game, chapter) {
     game.hint(`${nameOf(about.host)}: „${text(about).ready}“`, 9);
   }
 
-  return {
+  const feast = {
     DO: {
       feast: () => chapter().open(feastPanel),
       bring,
@@ -166,7 +221,7 @@ export function feasting(game, chapter) {
       if (!now) return;
       stage = STAGES[now.about.id]({ game, colours });
       Object.assign(stage, { key, id: now.about.id });
-      stage.begin(now.feast.joined.length > 0);
+      stage.begin(joined());
       game.shore.land.add(stage.group);
     },
     /** The light it gives, if it gives one. */
@@ -176,7 +231,16 @@ export function feasting(game, chapter) {
     get solid() {
       return stage?.solid ?? [];
     },
+    /** For the pages of the others. */
+    get takesPart() {
+      return takesPart;
+    },
+    /** Where one of the others is while it joins in, if that goes by what one sees here. */
+    led: (who) => (on && stage?.led?.(who)) || null,
     move(t, dt) {
+      const before = mates.size;
+      mates = (on && game.household?.others?.feasting()) || NOBODY;
+      if (mates.size && !before && !joins && !shown) show();
       const near = Math.max(
         0,
         1 - Math.hypot(you.at.x - (stage?.place.x ?? 1e3), you.at.z - (stage?.place.z ?? 1e3)) / EARSHOT,
@@ -200,6 +264,7 @@ export function feasting(game, chapter) {
         stage.move(t, dt, {
           on,
           folk,
+          kids: mates,
           blocked: still || (joins && !drift) || (busy === 'talk' && !drift),
           dusk: game.shore.dusk,
           wind: game.wind,
@@ -213,9 +278,12 @@ export function feasting(game, chapter) {
         if (drift) eye.want.yaw += drift * dt;
       }
       for (const [who, holds] of holding) {
-        actors[who].give = holds ? 0.94 : 0;
+        const actor = actorOf(who) ?? game.household?.others?.actorOf(who);
+        if (actor) actor.give = holds ? 0.94 : 0;
         if (!holds) holding.delete(who);
       }
     },
   };
+  game.feast = feast;
+  return feast;
 }

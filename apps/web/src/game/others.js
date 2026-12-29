@@ -69,6 +69,8 @@ class Friend {
   there = 0;
   /** For how many seconds one has been near them. */
   met = 0;
+  /** At a feast: where they are in the picture one sees here, and how much of the way there they have come. */
+  led = { place: null, k: 0 };
   /** What they were doing in the last picture, and how fast they were. */
   did = null;
   speed = 0;
@@ -185,6 +187,21 @@ class Friend {
 
   /* ---------------------------------------------------------------- every picture */
 
+  /** Whoever dances does so in the ring one sees here, wherever theirs is right now. */
+  dance(spot, dt) {
+    const { led, game, id } = this;
+    const place = spot.does === 'feast' ? game.feast?.led(id) : null;
+    if (place) led.place = place;
+    led.k = clamp(led.k + (place ? dt : -dt) * 1.8, 0, 1);
+    if (!led.k) return;
+    const k = led.k * led.k * (3 - 2 * led.k);
+    const { x, z, face, speed } = led.place;
+    spot.x += (x - spot.x) * k;
+    spot.z += (z - spot.z) * k;
+    spot.face += wrap(face - spot.face) * k;
+    spot.speed += (speed - spot.speed) * k;
+  }
+
   move(t, dt, now) {
     const { others, actor, game } = this;
     const spot = this.spot(now);
@@ -196,6 +213,7 @@ class Friend {
       this.gone();
       return;
     }
+    this.dance(spot, dt);
     const { you } = game.actors;
     const { does = null, speed } = spot;
     if (spot.where === 'sea' || does === 'moor') {
@@ -397,6 +415,16 @@ export class Others {
 
   /* ---------------------------------------------------------------- where everybody is */
 
+  /** Who of them takes part in the feast right now, and their figures. */
+  feasting() {
+    const who = new Map();
+    for (const { id, actor, did } of this.all.values()) if (actor && did === 'feast') who.set(id, actor);
+    return who;
+  }
+  actorOf(id) {
+    return this.all.get(id)?.actor ?? null;
+  }
+
   /** Who of them is on this island right now, for the maps. */
   *ashore(island) {
     for (const { id, here, player } of this.all.values())
@@ -468,23 +496,25 @@ export class Others {
     const does =
       busy === 'night'
         ? 'sleep'
-        : walk.passage
-          ? 'door'
-          : walk.chair && !walk.chair.up
-            ? walk.chair.seat.lie
-              ? 'lie'
-              : 'sit'
-            : jobs?.job && jobs.job.s !== null
-              ? jobs.job.way
-              : can?.pour
-                ? 'water'
-                : you.waveFrom >= 0
-                  ? 'wave'
-                  : you.leap
-                    ? 'leap'
-                    : you.t - you.rollFrom < ROLL
-                      ? 'roll'
-                      : undefined;
+        : game.feast?.takesPart
+          ? 'feast'
+          : walk.passage
+            ? 'door'
+            : walk.chair && !walk.chair.up
+              ? walk.chair.seat.lie
+                ? 'lie'
+                : 'sit'
+              : jobs?.job && jobs.job.s !== null
+                ? jobs.job.way
+                : can?.pour
+                  ? 'water'
+                  : you.waveFrom >= 0
+                    ? 'wave'
+                    : you.leap
+                      ? 'leap'
+                      : you.t - you.rollFrom < ROLL
+                        ? 'roll'
+                        : undefined;
     return {
       where: Boolean(house) === through ? out : (home ?? out),
       x: you.at.x,

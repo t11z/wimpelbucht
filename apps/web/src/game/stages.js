@@ -9,16 +9,17 @@
  *   view()   how the camera looks at it: { points, middle, yaws, pitch, nearest, drift }
  *   lamp     the light it gives in the evening, if it gives any
  *   later    by how many minutes that evening has to be darker than others
- *   begin(done)  puts everything where it is before or after the child has joined in
- *   run(act)     what happens when it does
+ *   begin(joined)  puts everything where it is before somebody has joined in, or after these children have
+ *   run(act)     what happens when one does. act.own: it is the own child, and not only others of the household
  *   end()    the child is free again
- *   move(t, dt, { on, folk, blocked, dusk, wind })
+ *   led(who) where another child is while it joins in, if the stage moves it
+ *   move(t, dt, { on, folk, kids, blocked, dusk, wind })  kids: the others who join in right now, and their figures
  */
 import * as THREE from 'three';
 import { ease } from '../actors.js';
 import { BEND_GLSL, ball, Kit, OPEN, paint, SHARED, toon, VEIL, world } from '../kit.js';
 import { beachAt, heightAt } from '../land.js';
-import { beside, CHILD, FLIERS, inRing, inRow, RING, ring } from './crowd.js';
+import { beside, CHILD, children, comeIn, FLIERS, goOut, inRing, inRow, moveUp, ring } from './crowd.js';
 import { baubles, bulbs, fir, floating, KITE, kite, maypole, petal, reel, shared, star, streamer } from './festive.js';
 import { FIRE } from './hearth.js';
 
@@ -77,7 +78,9 @@ function blossom({ game, colours }) {
   const WREATH = 0.46;
   /** How high the wreath hangs. */
   const TIED = HIGH - 0.23 * (WREATH / 0.21);
-  const tones = shared(colours, 8).map(petal);
+  /** So many ribbons hang there before it begins. Whoever comes in between brings one along. */
+  const HANG = 8;
+  const tones = shared(colours, HANG + children().length - 1).map(petal);
   const group = new THREE.Group();
   const floor = heightAt(FIRE.x, FIRE.z);
   group.position.set(FIRE.x, floor, FIRE.z);
@@ -88,9 +91,19 @@ function blossom({ game, colours }) {
   const ribbons = tones.map((tone, n) => {
     const strip = new Strip(tone, { wide: 0.04, rows: 15 });
     group.add(strip.mesh);
-    return { strip, held: 0, hand: V(), n };
+    return { strip, held: 0, hand: V(), n, who: null };
   });
   const skips = new Map();
+  /** Whoever has a ribbon keeps it. */
+  function share(on) {
+    for (const one of ribbons) if (!on || !ring.order.includes(one.who)) one.who = null;
+    if (!on) return;
+    for (const who of ring.order)
+      if (!ribbons.some((one) => one.who === who)) {
+        const free = ribbons.find((one) => !one.who);
+        if (free) Object.assign(free, { who, held: 0 });
+      }
+  }
   const [from, to, flat, over] = [V(), V(), V(), V()];
   let joins = false;
 
@@ -134,8 +147,8 @@ function blossom({ game, colours }) {
     view: () => ({
       points: [
         ...around(FIRE.x, floor + HIGH + 0.35, FIRE.z, 0.3, 4),
-        ...around(FIRE.x, floor, FIRE.z, RING + 0.4, 8),
-        ...around(FIRE.x, floor + 1.4, FIRE.z, RING + 0.4, 8),
+        ...around(FIRE.x, floor, FIRE.z, ring.wide + 0.4, 8),
+        ...around(FIRE.x, floor + 1.4, FIRE.z, ring.wide + 0.4, 8),
       ],
       middle: V(FIRE.x, floor + 1.6, FIRE.z),
       yaws: [-0.8, -1.1, -0.5],
@@ -144,40 +157,47 @@ function blossom({ game, colours }) {
       drift: 0.045,
     }),
     begin() {},
-    async run({ wait }) {
-      joins = true;
+    async run({ wait, own }) {
+      joins = own;
       await wait(10.5);
     },
     end() {
       joins = false;
     },
-    move(t, dt, { on, folk, blocked, wind, child, holding }) {
+    led: (who) => (ring.order.includes(who) ? inRing(who) : null),
+    move(t, dt, { on, folk, kids, blocked, wind, child, holding }) {
       const { you } = game.actors;
-      const all = on ? ring.who.length + 1 : ribbons.length;
+      for (const [who, { at }] of kids) if (on && !ring.order.includes(who)) comeIn(who, at);
+      share(on);
+      moveUp(dt);
       pole.rotation.y = ring.angle;
       const free = !blocked && on;
       ribbons.forEach((ribbon, n) => {
-        const who = on ? (n < ring.who.length ? ring.who[n] : n === ring.who.length ? CHILD : null) : null;
-        const one = who === CHILD ? (joins ? {} : null) : folk.here.get(who);
+        const { who } = ribbon;
+        const one = who === CHILD ? (joins ? {} : null) : kids.has(who) ? {} : folk.here.get(who);
+        const actor = kids.get(who) ?? game.actors[who];
         const holds = Boolean(one) && !one.track;
-        ribbon.strip.mesh.visible = n < all;
+        const hangs = on ? Boolean(who) : n < HANG;
+        ribbon.strip.mesh.visible = hangs;
         if (holds) {
           holding(who);
-          ribbon.hand.copy(game.actors[who].palm()).sub(group.position);
+          ribbon.hand.copy(actor.palm()).sub(group.position);
         }
         ribbon.held = clamp(ribbon.held + (holds ? dt : -dt) * 2.2, 0, 1);
-        if (n < all) lay(ribbon, ring.angle + (n / all) * TAU, t, wind);
+        if (hangs) lay(ribbon, who ? inRing(who).a : ring.angle + (n / HANG) * TAU, t, wind);
+        // Whoever has had enough leaves no gap once the ribbon hangs down.
+        if (who && !holds && !ribbon.held && who !== CHILD && !folk.here.has(who)) goOut(who);
         // Nobody can walk past a tune like that.
         if (!holds || ring.speed < 0.7) return;
         skips.set(who, (skips.get(who) ?? 0.13 * n) - dt);
         if (skips.get(who) > 0) return;
         skips.set(who, 0.94);
-        game.actors[who].hop(1);
-        game.actors[who].feel('happy', 3);
+        actor.hop(1);
+        actor.feel('happy', 3);
       });
       ring.speed += ((free ? 1.2 : 0) - ring.speed) * ease(free ? 1.8 : 6, dt);
       if (ring.speed < 0.02) ring.speed = 0;
-      ring.angle -= (ring.speed / RING) * dt;
+      ring.angle -= (ring.speed / ring.wide) * dt;
       if (!joins) return;
       const { x, z, face } = inRing(CHILD);
       child.at.x = x;
@@ -235,7 +255,8 @@ function lanterns({ game, colours }) {
     const goal = { x: out.x, z: -3.6 + n * 1.18 };
     return { mesh, light, n, rest, goal, k: 0, gone: false };
   });
-  const [middle] = [V(-3.3, 0.7, 0.4)];
+  /** From one end of the front row to the other. */
+  const [first, last] = [inRow('lanterns', 'pixel').z - 0.7, inRow('lanterns', 'hugo').z + 0.2];
 
   return {
     group,
@@ -246,29 +267,33 @@ function lanterns({ game, colours }) {
     view: () => ({
       points: [
         ...all.map(({ goal }) => [goal.x, 0, goal.z]),
-        ...[-2.6, 0.2, 3.3].flatMap((z) => [
+        ...[first, 0.2, last].flatMap((z) => [
           [-1.2, 0.1, z],
           [-1.2, 1.55, z],
         ]),
       ],
-      middle,
+      middle: V(-3.3, 0.7, 0.05 + (first + last) / 2),
       yaws: [-1.7, -1.5, -1.25],
       pitch: 0.16,
       nearest: 7,
       drift: 0.022,
     }),
-    begin(done) {
+    begin(joined) {
+      const done = joined.length > 0;
       for (const one of all) Object.assign(one, { k: done ? 1 : 0, gone: done });
     },
-    async run({ wait, noise, crowd }) {
+    async run({ wait, noise, crowd, own, kids }) {
       // Once more: they have come home in the meantime.
-      this.begin(false);
+      this.begin([]);
       await wait(0.6);
       const near = ['pixel', 'fluffi', CHILD, 'okto', 'mimi', 'hugo'];
       for (const [i, n] of [3, 1, 5, 0, 7, 2, 6, 4].entries()) {
         const one = all[n];
         crowd.find(({ who }) => who === near[Math.round((n / 7) * 5)])?.actor.knock();
-        if (!i) game.actors.you.knock();
+        if (!i) {
+          if (own) game.actors.you.knock();
+          for (const actor of kids().values()) actor.knock();
+        }
         await wait(0.16);
         one.gone = true;
         noise.water();
@@ -308,8 +333,10 @@ function kites({ game, colours }) {
   const SIZE = 1.3;
   const group = new THREE.Group();
   const eye = game.stage.camera.position;
-  const tones = shared(colours, FLIERS.length).map(petal);
-  const all = FLIERS.map((who, n) => {
+  const mates = children();
+  const fliers = [...FLIERS.slice(0, 2), CHILD, ...FLIERS.slice(2), ...mates.filter((one) => one !== CHILD)];
+  const tones = shared(colours, fliers.length).map(petal);
+  const all = fliers.map((who, n) => {
     const spot = inRow('kites', who);
     const kit = new Kit();
     kite(kit, tones[n], { s: SIZE });
@@ -323,11 +350,24 @@ function kites({ game, colours }) {
     group.add(mesh, line.mesh);
     // On the ground it lies in front of whoever flies it, face up, so that nobody steps on it.
     const flat = beachAt({ z: spot.z + 0.05 }, 0.42 + (n % 2) * 0.35);
-    const high = V(
-      spot.x - 4.3 - (n % 3) * 0.75,
-      3.5 + [0.4, 2.5, 1.5, 3.2, 0.9, 2.1][n],
-      spot.z + [-0.9, -0.3, 0, 0.3, 0.7, 1.2][n],
-    );
+    // Every one of them has its own piece of the sky.
+    const child = mates.indexOf(who);
+    const [far, tall, side] =
+      child < 0
+        ? {
+            hugo: [0, 0.4, -0.9],
+            pixel: [1, 2.5, -0.3],
+            funki: [0, 3.2, 0.3],
+            bodo: [1, 0.9, 0.7],
+            bolle: [2, 2.1, 1.2],
+          }[who]
+        : [
+            [2, 1.5, 0],
+            [0, 0.5, 0.2],
+            [2, 0.3, -0.35],
+            [0, 0.2, 1.3],
+          ][child % 4];
+    const high = V(spot.x - 4.3 - far * 0.75, 3.5 + tall, spot.z + side);
     return {
       who,
       n,
@@ -343,13 +383,17 @@ function kites({ game, colours }) {
     };
   });
   const mine = all.find(({ who }) => who === CHILD);
-  // The string of the child is wound up on a stick once nobody holds it.
-  const stick = new Kit();
-  reel(stick, { stake: true });
-  const post = stick.mesh([0, 0, 0], OPEN);
-  const foot = { x: mine.spot.x - 0.35, z: mine.spot.z - 0.5 };
-  post.position.set(foot.x, floorAt(foot.x, foot.z), foot.z);
-  group.add(post);
+  // The string of a child is wound up on a stick once nobody holds it.
+  for (const one of all) {
+    if (!mates.includes(one.who)) continue;
+    const stick = new Kit();
+    reel(stick, { stake: true });
+    const post = stick.mesh([0, 0, 0], OPEN);
+    const foot = { x: one.spot.x - 0.35, z: one.spot.z - 0.5 };
+    post.position.set(foot.x, floorAt(foot.x, foot.z), foot.z);
+    group.add(post);
+    one.foot = V(foot.x, post.position.y + 0.3, foot.z);
+  }
   const lying = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2 + 0.12, 0, 0));
   const [p, back, facing, side] = [V(), V(), new THREE.Quaternion(), V()];
   const turn = new THREE.Matrix4();
@@ -358,7 +402,7 @@ function kites({ game, colours }) {
 
   return {
     group,
-    solid: [{ ...foot, r: 0.12 }],
+    solid: all.filter(({ foot }) => foot).map(({ foot }) => ({ x: foot.x, z: foot.z, r: 0.12 })),
     place: { ...inRow('kites', CHILD), stop: 0.25, r: 4.4, tall: 0.9, wide: 1 },
     holds: 'give',
     spot: () => mine.spot,
@@ -376,15 +420,23 @@ function kites({ game, colours }) {
       nearest: 8,
       drift: -0.02,
     }),
-    begin(done) {
-      for (const one of all) Object.assign(one, { k: done ? 1 : 0, up: done });
+    begin(joined) {
+      for (const one of all) {
+        const done = one.foot ? joined.includes(one.who) : joined.length > 0;
+        Object.assign(one, { k: done ? 1 : 0, up: done });
+      }
     },
-    async run({ wait, noise, word }) {
-      this.begin(false);
-      joins = true;
+    async run({ wait, noise, word, own, kids }) {
+      joins = own;
+      // A kite that hangs on its stick stays where it is. The others start once more.
+      const fly = (who) => (who === CHILD ? own : kids().has(who) || !mates.includes(who));
+      const starts = [CHILD, ...mates, 'hugo', 'bodo', 'pixel', 'bolle', 'funki']
+        .filter((who, n, list) => list.indexOf(who) === n && fly(who))
+        .map((who) => all.find((one) => one.who === who));
+      for (const one of starts) Object.assign(one, { k: 0, up: false });
       await wait(0.7);
-      for (const n of [2, 0, 4, 1, 5, 3]) {
-        all[n].up = true;
+      for (const one of starts) {
+        one.up = true;
         noise.swish();
         await wait(0.45);
       }
@@ -402,15 +454,16 @@ function kites({ game, colours }) {
       joins = false;
       gusts = 0;
     },
-    move(t, dt, { on, folk, wind, holding }) {
+    move(t, dt, { on, folk, kids, wind, holding }) {
       for (const one of all) {
-        const { who, n, mesh, bow, line, flat, high, hand } = one;
-        const there = who === CHILD ? joins : on && folk.here.get(who) && !folk.here.get(who).track;
+        const { who, n, mesh, bow, line, flat, high, hand, foot } = one;
+        const there =
+          who === CHILD ? joins : foot ? kids.has(who) : on && folk.here.get(who) && !folk.here.get(who).track;
         one.k = clamp(one.k + (one.up ? dt : -dt) / 2.9, 0, 1);
         const k = smooth(one.k);
         if (there && one.k > 0.01) holding(who);
-        if (there) hand.copy(game.actors[who].palm());
-        else if (who === CHILD) hand.set(foot.x, post.position.y + 0.3, foot.z);
+        if (there) hand.copy((kids.get(who) ?? game.actors[who]).palm());
+        else if (foot) hand.copy(foot);
         const air = 1 + 0.5 * gusts;
         p.set(
           high.x + 0.35 * Math.sin(t * 0.7 + n * 1.3),
@@ -430,7 +483,7 @@ function kites({ game, colours }) {
           0,
           k * 0.28 * Math.sin(t * 1.9 + n * 1.4) - (1 - k) * 0.5 * Math.sin(n * 2.6),
         );
-        line.mesh.visible = one.k > 0.02 && (there || who === CHILD);
+        line.mesh.visible = one.k > 0.02 && Boolean(there || foot);
         if (!line.mesh.visible) continue;
         const slack = 0.5 * (1 - 0.6 * gusts) + (1 - k) * 0.3;
         line.lay(
@@ -442,10 +495,11 @@ function kites({ game, colours }) {
         );
       }
       const funki = folk.here.get('funki');
+      const light = all.find(({ who }) => who === 'funki');
       if (!on || !funki || funki.track) return;
       const [place] = funki.plan.places;
       const want =
-        gusts * (0.95 + 0.1 * Math.sin(t * 2.2)) + (all[3].k > 0.9 && !gusts ? 0.05 + 0.05 * Math.sin(t * 3) : 0);
+        gusts * (0.95 + 0.1 * Math.sin(t * 2.2)) + (light.k > 0.9 && !gusts ? 0.05 + 0.05 * Math.sin(t * 3) : 0);
       place.lift = (place.lift ?? 0) + (want - (place.lift ?? 0)) * ease(1.9, dt);
       if (gusts) funki.actor.feel('amazed', 1.5);
     },
@@ -516,10 +570,10 @@ function stars({ game, colours }) {
       nearest: 5,
       drift: 0.02,
     }),
-    begin(done) {
-      light(done ? lit.length : 0);
+    begin(joined) {
+      light(joined.length ? lit.length : 0);
     },
-    async run({ wait, noise, sound, crowd }) {
+    async run({ wait, noise, sound, crowd, own, kids }) {
       light(0);
       await wait(0.9);
       // At the first try only the lowest ones think about it.
@@ -545,7 +599,8 @@ function stars({ game, colours }) {
       await wait(0.35);
       light(lit.length);
       noise.star();
-      for (const { actor } of [...crowd, { actor: game.actors.you }]) actor.feel('amazed', 2.6);
+      for (const actor of [...crowd.map(({ actor }) => actor), ...kids().values(), ...(own ? [game.actors.you] : [])])
+        actor.feel('amazed', 2.6);
       await wait(4);
     },
     end() {},
