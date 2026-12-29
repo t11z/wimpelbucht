@@ -1,10 +1,12 @@
 /*
- * The basket on the left arm. It is there as long as there is something to gather, hangs straight down from the hand
- * however fast one runs, and whatever has fallen into it last looks out over the rim. The right hand is for tools.
+ * The basket on the left arm. How one goes round with it is in tending.js: whatever is ripe on the way comes along, but
+ * only flowers if one has begun with a flower, and only fruit and crops if one has begun with those. It hangs straight
+ * down from the hand however fast one runs, and whatever has fallen into it last looks out over the rim.
  */
 import * as THREE from 'three';
 import { ball, Kit, ring, sweep, turned } from '../kit.js';
 import { BERRY, CREAM, WOOD } from './goods.js';
+import { Tending } from './tending.js';
 
 const TAU = Math.PI * 2;
 /** How high the basket is, and how high the handle stands above its rim. Metres. */
@@ -13,8 +15,6 @@ const [HIGH, GRIP] = [0.17, 0.19];
 const FLAT = 0.78;
 /** So many things look out over the rim, and so big is each of them. */
 const [MOST, SIZE] = [8, 0.27];
-/** How long it is still there when nothing comes any more, in seconds. */
-const STAYS = 2;
 const WICKER = [
   ['#D9AE6E', '#B98A4C'],
   ['#C6975A', '#A3773E'],
@@ -72,28 +72,38 @@ function weave(kit) {
   for (const part of kit.parts) part.scale(FLAT, 1, 1);
 }
 
-export class Basket {
-  /** How much of it is there, from 0 to 1, and for how many seconds more. */
-  there = 0;
-  left = 0;
+export class Basket extends Tending {
+  /** What the button in the corner says and shows. */
+  name = 'Korb';
+  icon = 'basket';
+  /** When something fell in last, and the time since it was made. */
   hit = -9;
   t = 0;
+  /** That was the last one that was ripe. */
+  full = false;
 
-  constructor(scene) {
+  /** all(kind): all that is ripe here, 'flower' or 'crop'. */
+  constructor(game, { walk, all }) {
+    super(game, { walk, all });
     this.root = new THREE.Group();
     this.root.rotation.order = 'YXZ';
     this.root.visible = false;
     this.load = new THREE.Group();
     this.root.add(this.load);
-    scene.add(this.root);
+    game.scene.add(this.root);
   }
   /** Where something falls in. */
   get mouth() {
     const { x, y, z } = this.root.position;
     return { x, y: y + HIGH, z };
   }
-  /** It is taken along, and stays for a while. */
-  take() {
+  /** While one picks something by hand it hangs from the other arm. For anything else one needs both. */
+  get free() {
+    const { you, game } = this;
+    const { job, on } = game.chapter?.jobs ?? {};
+    return super.free && you.over < 0.1 && you.waveFrom < 0 && (!on || job?.way === 'pick');
+  }
+  take(kind) {
     if (!this.made) {
       const kit = new Kit();
       weave(kit);
@@ -101,11 +111,11 @@ export class Basket {
       this.root.add(this.made);
     }
     if (!this.there) this.load.clear();
-    this.left = STAYS;
+    if (!this.held) this.game.noise.basket();
+    super.take(kind);
   }
   /** Something falls in, and looks out from now on. */
   add(geometry, material) {
-    this.left = STAYS;
     this.hit = this.t;
     const box = geometry.boundingBox ?? (geometry.computeBoundingBox(), geometry.boundingBox);
     const long = Math.max(box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z);
@@ -119,15 +129,22 @@ export class Basket {
     this.load.add(one);
     if (this.load.children.length > MOST) this.load.remove(this.load.children[0]);
   }
-  /** you: whose hand it hangs from. yields: what is in that hand now is put away for it. */
-  move(dt, you, yields = false) {
+  /** at: something is on its way into it. */
+  move(dt, at) {
+    const { you } = this;
     this.t += dt;
     // Whoever needs the hand for something else puts the basket down.
-    const free =
-      !you.load && you.over < 0.1 && (yields || !you.arms[0]) && you.waveFrom < 0 && !you.seat && !you.lie && !you.leap;
-    this.left = free ? Math.max(0, this.left - dt) : 0;
-    this.there = clamp(this.there + dt * (this.left ? 6 : -5));
-    you.carry = this.left ? 1 : 0;
+    if (this.held && !this.free) this.drop();
+    if (this.held) {
+      const all = [...this.all(this.kind)];
+      const some = this.passed(all).filter((one) => one.give());
+      if (some.length) this.game.lessons.knows('pick');
+      this.many += some.length;
+      this.full ||= some.some((one) => one.last());
+      this.stay(dt, all, at || some.length > 0);
+    }
+    this.there = clamp(this.there + dt * (this.held ? 6 : -5));
+    you.carry = this.held ? 1 : 0;
     this.root.visible = this.there > 0;
     if (!this.there) return;
     const { x, y, z } = you.palm(true);
@@ -137,13 +154,14 @@ export class Basket {
     const dip = fresh < 0.22 ? Math.sin((fresh / 0.22) * Math.PI) : 0;
     this.root.position.set(x - Math.cos(turn) * 0.02, y - HIGH - GRIP + 0.02 - dip * 0.035, z + Math.sin(turn) * 0.02);
     this.root.rotation.set(0.16 * stride * Math.sin(phase + 0.7), turn, 0.09 * stride * Math.cos(phase * 0.5));
-    const size = Math.max(0.01, this.left ? back(this.there) : this.there);
+    const size = Math.max(0.01, this.held ? back(this.there) : this.there);
     this.root.scale.set(size * (1 + dip * 0.1), size * (1 - dip * 0.12), size * (1 + dip * 0.1));
   }
-  gone(you) {
-    Object.assign(this, { there: 0, left: 0 });
+  gone() {
+    this.drop();
+    Object.assign(this, { there: 0, full: false });
     this.root.visible = false;
     this.load.clear();
-    you.carry = 0;
+    this.you.carry = 0;
   }
 }

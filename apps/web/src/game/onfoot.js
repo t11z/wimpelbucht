@@ -1,8 +1,9 @@
 /*
  * On foot, outside and inside alike. A click on a thing goes there and does the one thing there is, or the obvious
  * one. Only where there is a choice the thing shows it on itself as soon as one points at it or stands at it (tag.js).
- * A finger cannot point, so there the first tap only shows the ways. What is flat is there to be walked on: whatever
- * it offers appears when one stands on it. A card on the bench says more, and people talk and take presents.
+ * A finger cannot point, so there the first tap only shows the ways, unless the obvious one is marked with now: then
+ * nobody loses anything by it. What is flat is there to be walked on: whatever it offers appears when one stands on it.
+ * A card on the bench says more, and people talk and take presents.
  * A door opens for whoever walks against it.
  * Where one is, and what there is, comes from a place:
  *
@@ -158,7 +159,7 @@ export function onFoot(game, place) {
     if (known && game.clock - known.since < 0.25) return known.offer;
     const all = one.offer?.() ?? {};
     const says = (all.title || all.words) && (all.told || (chosen?.shows && chosen.id === one.id));
-    const offer = isChoice(all, one.flat && !one.aimed && !one.passes) ? all : says ? { ...all, buttons: [] } : null;
+    const offer = isChoice(all, one.flat && !one.aimed) ? all : says ? { ...all, buttons: [] } : null;
     looked.set(one.id, { offer, since: game.clock });
     return offer;
   }
@@ -173,7 +174,8 @@ export function onFoot(game, place) {
     const meant = free ? pointed(dt, all) : null;
     aimed = meant;
     canvas.style.cursor = meant ? 'pointer' : '';
-    tag.hush = Math.max(0, tag.hush - dt);
+    // What flies to the child and the chips above its head come first.
+    tag.hush = Math.max(place.reaper?.busy ? 1.1 : 0, tag.hush - dt);
     if (stale) looked.clear();
     stale = false;
     // Whatever has nothing to show leaves the signs to the next in line. People move on, and their signs with them.
@@ -182,7 +184,8 @@ export function onFoot(game, place) {
       .map((next) => next && (all.find(({ id }) => id === next.id) ?? next))
       .find((next) => next && shown(next));
     const isMeant = Boolean(one) && one.id === meant?.id;
-    if (!one || tag.quiet(one, isMeant)) {
+    const isAsked = chosen?.shows && one?.id === chosen.id;
+    if (!one || tag.quiet(one, isMeant || isAsked)) {
       tag.hide();
       return;
     }
@@ -223,8 +226,6 @@ export function onFoot(game, place) {
     // It may have changed on the way there.
     const now = things().find(({ id }) => id === one.id) ?? one;
     const ways = now.offer?.() ?? {};
-    // What happens in passing may have happened by now, and then nothing else is meant.
-    if (one.passes && way && !ways.buttons?.some((button) => button.act === way)) return;
     const act = sure
       ? deed
       : deed
@@ -760,7 +761,8 @@ export function onFoot(game, place) {
       flights.move(dt);
       if (!game.directed) walk.look(dt);
       offer(dt);
-      if (place.isle) game.lessons.move(dt, { walked: walk.steps, busy, ripe: place.ripe?.(), can: place.thirst?.() });
+      if (place.isle)
+        game.lessons.move(dt, { walked: walk.steps, busy, ripe: () => place.ripe?.(), can: () => place.thirst?.() });
       document.body.classList.toggle('is-talking', busy === 'talk');
       if (panel && walk.speed > 1) shut();
     },
@@ -786,8 +788,10 @@ export function onFoot(game, place) {
       if (!hit) return;
       const { thing } = hit;
       if (thing) {
-        const several = (thing.offer?.().buttons?.length ?? 0) > 1;
-        go(thing, null, { look: touch && several && chosen?.id !== thing.id });
+        const { buttons = [] } = thing.offer?.() ?? {};
+        // A finger cannot point before it touches, so it gets to see a choice first. What costs nobody anything is done at once.
+        const asks = touch && buttons.length > 1 && !buttons.some(({ now }) => now);
+        go(thing, null, { look: asks && chosen?.id !== thing.id });
         return;
       }
       game.mark(hit);

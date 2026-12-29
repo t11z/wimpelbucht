@@ -3,8 +3,9 @@
  * and what comes of it, and the ways there are. Everything asks the rules first. signs() writes it on the thing
  * itself, card() on the card at the lower edge, for a small game that goes on.
  *
- * A way is { act, label, say, icon, ware, main, off, asks }. say is the short word below its sign, ware a picture of
+ * A way is { act, label, say, icon, ware, main, off, asks, now }. say is the short word below its sign, ware a picture of
  * goods instead of an icon, mark a few letters. asks: it costs something or ends the day, so nobody does it by accident.
+ * now: nobody ever regrets it, so the first tap of a finger does it at once instead of showing what else there is.
  * told: title and words are what the thing has just said, and not what there is to know about it.
  */
 import * as rules from '@wimpelbucht/rules/play';
@@ -145,22 +146,26 @@ function atField(n, use) {
     return { ...(crop?.seed ? { swap: [{ [crop.seed]: 1 }] } : {}), buttons: [...buttons, more(n)] };
   }
   const crop = content.crops[use.crop];
-  // Whoever runs over it reaps it. There is nothing to choose, so it needs no sign.
-  if (use.grown >= crop.days)
+  if (rules.ripeRows(content, use).length) {
+    const label = use.reaped ? 'Weiter ernten' : `${count(...Object.entries(rules.harvestOf(use, crop))[0])} ernten`;
     return {
       title: `${text(crop).name} ist reif.`,
-      words: 'Lauf einfach darüber.',
-      buttons: [
-        { act: `harvest:${n}`, label: `${count(...Object.entries(rules.harvestOf(use, crop))[0])} ernten`, main: true },
-      ],
+      buttons: [{ act: `harvest:${n}`, label, icon: 'basket', main: true, now: true }, more(n)],
     };
+  }
   const feed = { act: `feed:${n}`, label: 'Düngen', ware: 'meltwater' };
   const offers = !use.fed && (store.reach.meltwater ?? 0) > 0 ? [feed] : [];
   const dry = rules.dryRows(content, use).length;
   if (dry)
     return {
       buttons: [
-        { act: `water:${n}`, label: dry < rules.ROWS ? 'Weiter gießen' : 'Gießen', icon: 'drop', main: true },
+        {
+          act: `water:${n}`,
+          label: dry < rules.ROWS ? 'Weiter gießen' : 'Gießen',
+          icon: 'drop',
+          main: true,
+          now: true,
+        },
         ...offers,
         more(n),
       ],

@@ -1,7 +1,7 @@
 /*
- * What is ripe jumps up as soon as somebody runs over it, turns once in the air, and falls into the basket of whoever it
- * was, wherever they have got to by then. The rules know one deed for a whole field. Here it comes up plant by plant
- * under one's feet, and what is left over follows by itself.
+ * Whatever is picked jumps up, turns once in the air, and flies to whoever it was, wherever they have got to by then: into
+ * the basket if they have it on their arm, and into their pocket if not. The rules know one deed for a row of a field.
+ * Here it comes up plant by plant.
  */
 
 import * as rules from '@wimpelbucht/rules/play';
@@ -12,8 +12,8 @@ import { picked } from './flowers.js';
 import { Flurry } from './flurry.js';
 import { good } from './goods.js';
 import { content, store } from './store.js';
-import { local, outward } from './terrain.js';
-import { BED, LOOKS, sprig, standing } from './works.js';
+import { outward } from './terrain.js';
+import { sprig, standing } from './works.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -24,12 +24,6 @@ const [DUCK, UP, HOME] = [0.09, 0.4, 0.42];
 /** It sets out for home a little before it has got to the top. */
 const TURN = DUCK + UP * 0.72;
 const WHOLE = TURN + HOME;
-/** So far around the feet the plants of a field notice that somebody comes. */
-const NEAR = 0.95;
-/** Half as wide and half as deep as a field. */
-const BEDSIDE = [BED.wide / 2, BED.deep / 2];
-/** So long somebody may stand still on a field before the rest of it comes along, in seconds. */
-const PATIENCE = 0.8;
 /** From so far away one sees something glitter where something is ripe. */
 const SEEN = 17;
 const EARTH = ['#A2703F', '#83562F'];
@@ -94,21 +88,19 @@ export function pieces(goods, most = 24) {
 export class Reaper {
   /** All that has been picked and has not been caught yet. */
   air = [];
-  /** The fields on which something is still standing. */
-  fields = [];
   /** When something glitters next. */
   glitter = 1;
   /** When something was heard last, so that a whole field does not rattle. */
   heard = { up: 0, home: 0 };
 
-  /** gained(outcome, at): shows what has come in, there where it has landed. */
-  constructor(game, { isle, walk, gained }) {
+  /** ripe(kind): all that is ripe here. gained(outcome, at): shows what has come in, there where it has landed. */
+  constructor(game, { isle, walk, ripe, gained }) {
     Object.assign(this, { game, isle, walk, gained });
     this.flurry = new Flurry(game.scene);
-    this.basket = new Basket(game.scene);
+    this.basket = new Basket(game, { walk, all: ripe });
   }
   get busy() {
-    return this.air.length > 0 || this.fields.length > 0;
+    return this.air.length > 0;
   }
   get you() {
     return this.game.actors.you;
@@ -158,7 +150,6 @@ export class Reaper {
       look,
       land,
     });
-    this.basket.take();
   }
   /** The same with something that is a picture of its own. */
   throw(thing, more) {
@@ -238,128 +229,68 @@ export class Reaper {
     this.game.hud.tally(outcome.news.find(({ what }) => what === 'got')?.goods ?? {});
   }
 
-  /* ---------------------------------------------------------------- a whole field */
+  /* ---------------------------------------------------------------- a field */
 
-  /** The field one stands on, if something is ripe there and it is one's own to reap. */
-  ripe({ x, z }, more = 0.2) {
-    return (
-      this.isle.plots.find((plot) => {
-        if (!this.isRipe(plot)) return false;
-        const [u, v] = local(plot.lot, x, z);
-        return Math.abs(u) < BEDSIDE[0] + more && Math.abs(v) < BEDSIDE[1] + more;
-      }) ?? null
-    );
+  /** The rows of a field that wait to be reaped, if they are one's own to reap. */
+  waiting({ kind, n }) {
+    const { owner, use } = this.isle.state.plots[n] ?? {};
+    return kind === 'field' && (!owner || owner === store.by) ? rules.ripeRows(content, use) : [];
   }
-  isRipe({ kind, n }) {
-    if (kind !== 'field') return false;
-    const { owner, use } = this.isle.state.plots[n];
-    return Boolean(use?.crop) && use.grown >= content.crops[use.crop].days && (!owner || owner === store.by);
-  }
-  /** From now on it is reaped. all: at once, and not one after the other under somebody's feet. */
-  reap(plot, { all = false } = {}) {
-    const { lot, n } = plot;
-    const { crop } = this.isle.state.plots[n].use;
-    const outcome = store.act({ do: 'harvest', plot: n });
-    if (!outcome.ok) return outcome;
+  /** One row jumps up, first the plants that are nearest. The rules have given for it whatever outcome says. */
+  reap(plot, n, outcome) {
+    const { lot } = plot;
+    const { crop } = this.isle.state.plots[plot.n].use;
+    const { at } = this.walk;
     const y = this.isle.site.height(lot.x, lot.z);
-    const stems = standing(crop).map(({ x, z, look }) => {
-      const [dx, dz] = outward(lot, x, z);
-      return { look, from: { x: lot.x + dx, y, z: lot.z + dz, turn: lot.turn ?? 0, size: 1 } };
-    });
-    // The very same plants, only that now each of them can go its own way.
-    const groups = Array.from({ length: LOOKS }, (_, look) => {
-      const mine = stems.filter((stem) => stem.look === look);
-      const mesh = new THREE.InstancedMesh(
+    const stems = standing(crop)
+      .filter(({ row }) => row === n)
+      .map(({ x, z, look }) => {
+        const [dx, dz] = outward(lot, x, z);
+        const from = { x: lot.x + dx, y, z: lot.z + dz, turn: lot.turn ?? 0 };
+        return { look, from, far: Math.hypot(from.x - at.x, from.z - at.z) };
+      })
+      .sort((a, b) => a.far - b.far);
+    stems.forEach(({ look, from, far }, i) => {
+      const thing = new THREE.Mesh(
         kept(`${crop} ${look}`, () => sprig(crop, look)),
         VEIL,
-        Math.max(1, mine.length),
       );
-      Object.assign(mesh, { count: mine.length, castShadow: true, receiveShadow: true, frustumCulled: false });
-      mine.forEach((stem, i) => {
-        O.position.set(stem.from.x, y, stem.from.z);
-        O.rotation.set(0, stem.from.turn, 0);
-        O.scale.setScalar(1);
-        O.updateMatrix();
-        mesh.setMatrixAt(i, O.matrix);
-        stem.put = (o) => {
-          if (!o) O.scale.setScalar(0);
-          O.updateMatrix();
-          mesh.setMatrixAt(i, O.matrix);
-          mesh.instanceMatrix.needsUpdate = true;
-        };
+      Object.assign(thing, { castShadow: true, receiveShadow: true });
+      const a = Math.random() * TAU;
+      this.throw(thing, {
+        from,
+        wait: Math.max(0, far - 0.5) * 0.13,
+        up: 0.95 + 0.35 * Math.random(),
+        spin: 0.8 + 0.5 * Math.random(),
+        aside: [Math.sin(a) * 0.22, Math.cos(a) * 0.22],
+        leaf: CHIPS[crop]?.leaf,
+        crumbs: CHIPS[crop]?.ground ?? ['crumb', EARTH],
+        land: () => {
+          // Many plants give a few goods, so only the first one of them says how many.
+          if (!i) this.chip(outcome.news.find(({ what }) => what === 'got')?.goods);
+          if (i === stems.length - 1) this.done(outcome);
+        },
       });
-      this.game.scene.add(mesh);
-      return mesh;
+      // Until its turn has come it stands there as before.
+      thing.visible = true;
+      thing.position.set(from.x, from.y, from.z);
+      thing.rotation.y = from.turn;
     });
-    const goods = outcome.news.find(({ what }) => what === 'got')?.goods ?? {};
-    this.fields.push({
-      plot,
-      crop,
-      left: stems,
-      groups,
-      goods,
-      outcome,
-      idle: all ? 1e3 : 0,
-      many: stems.length,
-      landed: 0,
-    });
-    return outcome;
-  }
-  /** One plant of a field sets out. */
-  pull(field, stem, wait) {
-    const a = Math.random() * TAU;
-    this.toss({
-      ...stem,
-      wait,
-      up: 0.95 + 0.35 * Math.random(),
-      spin: 0.8 + 0.5 * Math.random(),
-      aside: [Math.sin(a) * 0.22, Math.cos(a) * 0.22],
-      look: [kept(`${field.crop} ${stem.look}`), VEIL],
-      leaf: CHIPS[field.crop]?.leaf,
-      crumbs: CHIPS[field.crop]?.ground ?? ['crumb', EARTH],
-      land: () => {
-        // Many plants give a few goods, so only now and then one of them is the one that counts.
-        const got = (all, n) => Math.floor((all * n) / field.many + 1e-6);
-        for (const [id, all] of Object.entries(field.goods)) {
-          const now = got(all, field.landed + 1) - got(all, field.landed);
-          if (now) this.chip({ [id]: now });
-        }
-        field.landed += 1;
-        if (field.landed < field.many) return;
-        this.end(field);
-        this.done(field.outcome);
-        this.game.noise.reap();
-        this.you.hop(1);
-        this.you.feel('happy', 2.4);
-      },
-    });
-  }
-  end(field) {
-    for (const mesh of field.groups) {
-      mesh.removeFromParent();
-      mesh.dispose();
-    }
-    this.fields = this.fields.filter((one) => one !== field);
   }
 
   /* ---------------------------------------------------------------- every picture */
 
   move(dt) {
-    const { at } = this.walk;
-    for (const field of [...this.fields]) {
-      const [u, v] = local(field.plot.lot, at.x, at.z);
-      const out = Math.max(Math.abs(u) - BEDSIDE[0], Math.abs(v) - BEDSIDE[1]);
-      const far = ({ from }) => Math.hypot(from.x - at.x, from.z - at.z);
-      const near = field.left.filter((stem) => far(stem) < NEAR);
-      field.idle = near.length ? Math.min(field.idle, 0) : field.idle + dt;
-      // Whoever stands still or goes away gets the rest of it, the nearest first.
-      const rest = field.left.length > 0 && (field.idle > PATIENCE || out > 0.7);
-      for (const stem of rest ? field.left : near)
-        this.pull(field, stem, rest ? far(stem) * 0.1 : Math.max(0, far(stem) - 0.4) * 0.16);
-      field.left = rest ? [] : field.left.filter((stem) => !near.includes(stem));
-    }
+    const { basket, you } = this;
     this.fly(dt);
-    this.basket.move(dt, this.you, this.game.hand?.owns);
+    basket.move(dt, this.busy);
+    // That was the last one, and all of it is in the basket.
+    if (basket.full && !this.busy) {
+      basket.full = false;
+      this.game.noise.reap();
+      you.hop(1);
+      you.feel('happy', 2.4);
+    }
     this.shine(dt);
     this.flurry.move(dt, this.game.wind);
   }
@@ -367,8 +298,8 @@ export class Reaper {
     if (!this.air.length) return;
     const { you, basket } = this;
     const { noise } = this.game;
-    // While the hands are at something else there is no basket. Then it goes into the pocket.
-    const to = basket.there ? basket.mouth : { x: you.at.x, y: you.at.y + 0.55, z: you.at.z };
+    // Whoever has no basket with them has pockets.
+    const to = basket.held ? basket.mouth : { x: you.at.x, y: you.at.y + 0.55, z: you.at.z };
     const caught = [];
     for (const one of this.air) {
       const was = one.s;
@@ -391,7 +322,7 @@ export class Reaper {
     }
     for (const one of caught) {
       one.put(null);
-      if (one.look) basket.add(...one.look);
+      if (one.look && basket.held) basket.add(...one.look);
       one.land?.();
     }
   }
@@ -421,12 +352,14 @@ export class Reaper {
     if (this.glitter > 0) return;
     this.glitter = 0.16 + 0.3 * Math.random();
     const { at } = this.walk;
-    const ripe = this.isle.plots.filter(
-      (plot) => this.isRipe(plot) && Math.hypot(plot.lot.x - at.x, plot.lot.z - at.z) < SEEN,
-    );
+    const ripe = this.isle.plots
+      .filter(({ lot }) => Math.hypot(lot.x - at.x, lot.z - at.z) < SEEN)
+      .map((plot) => [plot, this.waiting(plot)])
+      .filter(([, rows]) => rows.length);
     if (!ripe.length) return;
-    const { lot, n } = ripe[Math.floor(Math.random() * ripe.length)];
-    const all = kept(`stand ${this.isle.state.plots[n].use.crop}`, () => standing(this.isle.state.plots[n].use.crop));
+    const [{ lot, n }, rows] = ripe[Math.floor(Math.random() * ripe.length)];
+    const { crop } = this.isle.state.plots[n].use;
+    const all = kept(`stand ${crop}`, () => standing(crop)).filter(({ row }) => rows.includes(row));
     const { x, z } = all[Math.floor(Math.random() * all.length)];
     const [dx, dz] = outward(lot, x, z);
     this.flurry.burst(
@@ -439,8 +372,7 @@ export class Reaper {
   clear() {
     for (const one of this.air) one.put(null);
     this.air = [];
-    for (const field of [...this.fields]) this.end(field);
     this.flurry.clear();
-    this.basket.gone(this.you);
+    this.basket.gone();
   }
 }

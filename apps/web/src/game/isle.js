@@ -42,6 +42,12 @@ function shapeOf(id, look, part = 'make') {
 const rows = new Map();
 const soaked = (row) => rows.get(row) ?? rows.set(row, wetRow(new Kit(), row).geometry()).get(row);
 
+/** The rows that have been reaped are gone, and the others do not move for it. */
+function thin({ green }, reaped = []) {
+  const all = green?.children.slice(0, BED.rows) ?? [];
+  for (const [row, one] of all.entries()) one.visible = !reaped.includes(row);
+}
+
 export class Isle {
   spots = [];
   plots = [];
@@ -241,6 +247,7 @@ export class Isle {
     plot.wet = use?.kind === 'field' ? use.wet : [];
     if (still || use?.kind !== 'field')
       plot.damp = Array.from({ length: BED.rows }, (_, row) => (plot.wet.includes(row) ? 1 : 0));
+    thin(plot, use?.reaped);
     if (sign === plot.sign) return false;
     const other =
       plot.sign === null || plot.kind !== (use?.kind ?? null) || (use?.kind === 'workshop' && plot.craft !== use.craft);
@@ -265,6 +272,7 @@ export class Isle {
       craft: use?.craft ?? null,
       soaked: [],
       tool: null,
+      green: null,
     });
     if (sign === 'none') return other;
     const { x, z, turn = 0 } = plot.lot;
@@ -278,11 +286,15 @@ export class Isle {
     } else {
       group.add(mesh(bed(new Kit())));
       if (use.crop) {
-        const kit = plants(new Kit(), use.crop, Math.min(1, use.grown / content.crops[use.crop].days));
-        const green = mesh(use.fed ? fed(kit) : kit);
-        green.userData.sways = true;
+        const grown = Math.min(1, use.grown / content.crops[use.crop].days);
+        const green = new THREE.Group();
+        // Once it is ripe the rows go one after the other, so each of them is a thing of its own.
+        const rows = grown < 1 ? [null] : Array.from({ length: BED.rows }, (_, row) => row);
+        for (const row of rows) green.add(mesh(plants(new Kit(), use.crop, grown, row)));
+        if (use.fed) green.add(mesh(fed(new Kit())));
         group.add(green);
         plot.green = green;
+        thin(plot, use?.reaped);
       }
     }
     this.root.add(group);

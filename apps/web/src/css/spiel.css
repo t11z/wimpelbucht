@@ -2420,6 +2420,14 @@ body:has(#bench:not([hidden])) .in-hand {
   width: 32px;
   height: 32px;
 }
+.in-hand .use-it.is-tool {
+  padding-left: 15px;
+}
+.in-hand .use-it.is-tool svg {
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
 .in-hand .use-it[aria-disabled="true"] {
   cursor: default;
 }

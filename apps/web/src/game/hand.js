@@ -1,7 +1,8 @@
 /*
  * What one holds in the hand: one of the goods, taken out of the store. It is there wherever one goes, and each thing can
  * do something, most of it for fun. What it does is in uses.js, and how one holds it in held.js. While both hands are
- * needed for something else it is put away for a moment, and comes back by itself.
+ * needed for something else it is put away for a moment, and comes back by itself. The button in the corner also puts away
+ * the can or the basket, as long as one goes round with either of them.
  */
 import * as THREE from 'three';
 import { ease } from '../actors.js';
@@ -69,6 +70,11 @@ export class Hand {
   get flurry() {
     return this.doings.flurry;
   }
+  /** The can or the basket, while one has it along. */
+  get tool() {
+    const { can, reaper } = this.game.chapter ?? {};
+    return [can, reaper?.basket].find((one) => one?.held) ?? null;
+  }
   /** On foot, and nothing else to do. */
   get isHere() {
     return Boolean(this.game.chapter?.walk);
@@ -86,6 +92,11 @@ export class Hand {
     return true;
   }
   stow() {
+    if (this.tool) {
+      this.tool.drop();
+      this.game.noise.put();
+      return;
+    }
     if (!this.id) return;
     this.stop();
     if (this.game.chapter.attempt({ do: 'carry', good: null }).ok) this.game.noise.put();
@@ -94,6 +105,10 @@ export class Hand {
   /** What one can do with it. With an empty hand one looks for something in the store. */
   use() {
     const { game } = this;
+    if (this.tool) {
+      this.stow();
+      return;
+    }
     if (!this.isHere || !this.free) return;
     if (!this.id) {
       if (this.again) this.take(this.again.id);
@@ -216,8 +231,7 @@ export class Hand {
       return false;
     if (can?.there > 0 && can.held) return false;
     // The basket hangs from the left arm.
-    const basket = reaper?.basket;
-    return !((basket?.left > 0 || basket?.there > 0) && this.wants?.[0]);
+    return !(reaper?.basket.there > 0 && this.wants?.[0]);
   }
   move(dt) {
     const { game } = this;
@@ -303,13 +317,16 @@ export class Hand {
     const show = !['talk', 'night', 'play'].includes(busy) && !document.body.classList.contains('is-telling');
     box.hidden = !show;
     if (!show) return;
+    const { tool } = this;
     const label = id && mine && this.shown === id ? mine.label() : again ? 'Noch eins' : '';
-    const key = [id, label, again?.id, free && !(this.act && !mine?.stops)].join();
+    const key = tool ? tool.name : [id, label, again?.id, free && !(this.act && !mine?.stops)].join();
     if (key === this.painted) return;
     this.painted = key;
     const off = free && !(this.act && !mine?.stops) ? '' : ' aria-disabled="true"';
     const name = (good) => count(good, 1).replace(/^1 /, '');
-    if (id)
+    if (tool)
+      box.innerHTML = `<button type="button" class="use-it is-tool" data-do="stow" aria-label="${tool.name} weglegen (Taste Q)" title="${tool.name} weglegen (Q)">${sign(tool.icon)}<b>Weglegen</b></button>`;
+    else if (id)
       box.innerHTML = `<button type="button" class="use-it" data-do="use"${off} aria-label="${name(id)}: ${label} (Taste F)" title="${name(id)}: ${label} (F)">${ware(id)}<b>${label}</b></button><button type="button" class="put-away" data-do="stow" aria-label="Wegstecken (Taste Q)" title="Wegstecken (Q)">${sign('shut')}</button>`;
     else if (again)
       box.innerHTML = `<button type="button" class="use-it" data-do="use" aria-label="${name(again.id)}: noch eins (Taste F)" title="Noch eins (F)">${ware(again.id)}<b>Noch eins</b></button>`;

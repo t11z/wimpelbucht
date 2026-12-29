@@ -108,7 +108,7 @@ describe('residents', () => {
     table.do({ do: 'dig', plot: 1 });
     table.do({ do: 'sow', plot: 1, crop: 'flax' });
     for (let day = 0; day < 3; day += 1) table.sleep();
-    expect(table.why({ do: 'harvest', plot: 1 })).toBeNull();
+    expect(table.why({ do: 'harvest', plot: 1, row: 0 })).toBeNull();
   });
 
   it('walk along the beach before anybody is up', () => {

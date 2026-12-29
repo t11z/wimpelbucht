@@ -126,7 +126,7 @@ export interface Player {
   gave: string[];
 }
 
-/** The rows of a field. Each of them is watered on its own. */
+/** The rows of a field. Each of them is watered and reaped on its own. */
 export const ROWS = 5;
 
 export interface Field {
@@ -141,6 +141,8 @@ export interface Field {
   /** The rows that have been watered today. */
   wet: number[];
   fed: boolean;
+  /** Once it is ripe: the rows that have been reaped already. */
+  reaped?: number[];
 }
 export interface Workshop {
   kind: 'workshop';

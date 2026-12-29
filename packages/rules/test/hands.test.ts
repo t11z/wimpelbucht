@@ -55,7 +55,7 @@ describe('the hands of a day', () => {
     };
     const cut = () => {
       const before = table.bay.store.flax ?? 0;
-      table.do({ do: 'harvest', plot: 0 });
+      table.reap(0);
       return (table.bay.store.flax ?? 0) - before;
     };
     table.do({ do: 'dig', plot: 0 });
@@ -82,7 +82,7 @@ describe('the hands of a day', () => {
       if (use?.kind === 'field') Reflect.deleteProperty(use, 'tended');
     table.world = renew(content, old as World);
     expect(table.world.today).toEqual([]);
-    table.do({ do: 'harvest', plot: 0 });
+    table.reap(0);
     expect(table.bay.store.flax).toBe(content.crops.flax?.gives.flax);
   });
 });

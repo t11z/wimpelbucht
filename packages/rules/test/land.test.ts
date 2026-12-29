@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bill, dryRows, ROWS, unpack } from '../src/index.ts';
+import { bill, dryRows, ROWS, ripeRows, unpack } from '../src/index.ts';
 import { content, Table } from './world.ts';
 
 const PLENTY = {
@@ -58,12 +58,12 @@ describe('a field', () => {
     table.water(0);
     expect(table.why({ do: 'water', plot: 0, row: 0 })).toBe('wet');
     table.sleep();
-    expect(table.why({ do: 'harvest', plot: 0 })).toBe('unripe');
+    expect(table.why({ do: 'harvest', plot: 0, row: 0 })).toBe('unripe');
     table.sleep();
-    expect(table.why({ do: 'harvest', plot: 0 })).toBe('unripe');
+    expect(table.why({ do: 'harvest', plot: 0, row: 0 })).toBe('unripe');
     table.water(0);
     table.sleep();
-    expect(table.why({ do: 'harvest', plot: 0 })).toBeNull();
+    expect(table.why({ do: 'harvest', plot: 0, row: 0 })).toBeNull();
   });
 
   it('is watered row by row, and gives as much as its rows have been given', () => {
@@ -78,7 +78,7 @@ describe('a field', () => {
         table.sleep();
       }
       expect(table.why({ do: 'water', plot: 0, row: 0 })).toBe('ripe');
-      table.do({ do: 'harvest', plot: 0 });
+      table.reap(0);
       return (table.bay.store.flax ?? 0) - before;
     };
     expect(cut(ROWS, ROWS)).toBe(flax);
@@ -95,7 +95,7 @@ describe('a field', () => {
     }
     for (let day = 0; day < 60; day += 1) table.sleep();
     expect(table.why({ do: 'water', plot: 0, row: 0 })).toBe('ripe');
-    table.do({ do: 'harvest', plot: 0 });
+    table.reap(0);
     expect(table.bay.store.flax).toBe(content.crops.flax?.gives.flax);
   });
 
@@ -107,9 +107,59 @@ describe('a field', () => {
       table.water(0);
       table.sleep();
     }
-    table.do({ do: 'harvest', plot: 0 });
+    table.reap(0);
     expect(table.bay.store.flax).toBe(content.crops.flax?.fed.flax);
     expect(table.why({ do: 'feed', plot: 0 })).toBeNull();
+  });
+
+  it('is reaped row by row, and every row gives its share at once', () => {
+    const table = sown();
+    table.do({ do: 'feed', plot: 0 });
+    for (let day = 0; day < 2; day += 1) {
+      table.water(0);
+      table.sleep();
+    }
+    const field = () => {
+      const { use } = table.bay.plots[0] ?? {};
+      if (use?.kind !== 'field') throw new Error('No field.');
+      return use;
+    };
+    const whole = content.crops.flax?.fed.flax ?? 0;
+    const store = () => table.bay.store.flax ?? 0;
+    // From whichever end one starts, and with a night in between.
+    const shares = [4, 0, 2].map((row) => {
+      const before = store();
+      table.do({ do: 'harvest', plot: 0, row });
+      expect(table.why({ do: 'harvest', plot: 0, row })).toBe('empty');
+      return store() - before;
+    });
+    expect(shares).toEqual([2, 1, 1]);
+    expect(ripeRows(content, field())).toEqual([1, 3]);
+    table.sleep();
+    expect(ripeRows(content, field())).toEqual([1, 3]);
+    expect(dryRows(content, field())).toEqual([]);
+    // What has been spread on it is in the flax by now, and does not come back.
+    const { store: before } = structuredClone(table.bay);
+    table.do({ do: 'harvest', plot: 0, row: 1 });
+    table.do({ do: 'harvest', plot: 0, row: 3 });
+    expect(store()).toBe(whole);
+    expect(table.bay.store.meltwater).toBe(before.meltwater);
+    expect(field()).toMatchObject({ crop: 'flax', grown: 0, tended: 0, fed: false });
+    expect(field()).not.toHaveProperty('reaped');
+    expect(ripeRows(content, field())).toEqual([]);
+  });
+
+  it('gives no fertilizer back that is in the harvest already', () => {
+    const table = sown();
+    table.do({ do: 'feed', plot: 0 });
+    for (let day = 0; day < 2; day += 1) {
+      table.water(0);
+      table.sleep();
+    }
+    table.do({ do: 'harvest', plot: 0, row: 0 });
+    const before = table.bay.store.meltwater ?? 0;
+    table.do({ do: 'clear', plot: 0 });
+    expect(table.bay.store.meltwater ?? 0).toBe(before);
   });
 
   it('keeps what was sown after the harvest', () => {
@@ -119,7 +169,7 @@ describe('a field', () => {
         table.water(0);
         table.sleep();
       }
-      table.do({ do: 'harvest', plot: 0 });
+      table.reap(0);
     }
     expect(table.bay.store.flax).toBe(3 * (content.crops.flax?.gives.flax ?? 0));
   });

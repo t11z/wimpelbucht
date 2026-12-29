@@ -102,6 +102,11 @@ export function noises(sound) {
     bubble: () =>
       sound.tone(260 + Math.random() * 240, { to: 520 + Math.random() * 300, seconds: 0.06, level: 0.035, type: tri }),
     lid: () => [1175, 1480].forEach((hz, n) => sound.bell(hz, n * 0.05, 0.03)),
+    /** Wicker creaks a little when one takes it on one's arm. */
+    basket: () =>
+      [330, 410, 370].forEach((hz, n) =>
+        sound.tone(hz, { to: hz * 1.12, at: n * 0.045, seconds: 0.05, level: 0.02, type: tri }),
+      ),
     /** The fire on the beach. near: from 0 to 1. */
     crackle: (near = 1) =>
       sound.tone(800 + Math.random() * 1700, {

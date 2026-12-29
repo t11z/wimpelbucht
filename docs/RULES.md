@@ -48,7 +48,7 @@ None of this can be missed for good. What grows only in spring grows again next 
 
 The bay has six plots and nobody owns them. A plot carries one thing: a field, a workshop or a house for somebody who is looking for a home. Tearing something down gives everything back, so a wrong decision costs a walk and nothing else. What is scarce is the plot.
 
-A field has five rows, and each of them is watered on its own. What grows there ripens by one day for every day on which it got some water, and it gives as much as its rows have been given: whoever forgets one of the five loses a fifth of that day and nothing else.
+A field has five rows, and each of them is watered on its own. What grows there ripens by one day for every day on which it got some water, and it gives as much as its rows have been given: whoever forgets one of the five loses a fifth of that day and nothing else. It is reaped row by row as well, by one or by several, and every row gives its share at once. As soon as the last one is done, what was sown there grows again.
 
 Somebody moves in if the house is as they wish, and then they do something for the bay every morning: pick up driftwood, lend a hand at the loom.
 

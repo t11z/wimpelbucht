@@ -21,18 +21,19 @@ const LESSONS = [
   { id: 'note', far: 34, said: () => 'Du suchst etwas? Tipp auf den Zettel oben links, dann siehst du, wo es liegt.' },
 ];
 /** This one waits until it is needed, on whatever day that is. */
-const RIPE = {
-  id: 'ripe',
+const PICK = {
+  id: 'pick',
   far: Infinity,
   soon: 0.4,
-  said: () => 'Das ist reif. Lauf einfach darüber, dann springt es in deinen Korb.',
+  said: () =>
+    `Das ist reif. ${touch() ? 'Tipp' : 'Klick'} es an, dann nimmst du den Korb. Beim Weiterlaufen pflückst du alles Reife am Weg.`,
 };
 /** And this one until the watering can is out, and more than one plant is thirsty. */
 const CAN = {
   id: 'can',
   far: Infinity,
   soon: 0.2,
-  said: () => 'Solange du die Kanne hältst, bekommt jede Pflanze etwas ab, an der du vorbeikommst.',
+  said: () => 'Beim Weiterlaufen gießt du jede durstige Pflanze am Weg, solange du die Kanne hältst.',
 };
 /** This one comes last, also to those who have been here for a while. */
 const MAP = {
@@ -46,7 +47,7 @@ export class Lessons {
     this.game = game;
     this.quiet = 0;
   }
-  /** Learned by doing, by what: 'walk', 'point', 'note', 'ripe', 'can' or 'map'. */
+  /** Learned by doing, by what: 'walk', 'point', 'note', 'pick', 'can' or 'map'. */
   knows(id) {
     const { seen } = store.self;
     if (seen.lessons?.includes(id)) return;
@@ -60,18 +61,18 @@ export class Lessons {
     this.now = null;
   }
   /**
-   * Only in the first days, and never in the middle of something. walked: how far one has come so far. ripe: something
-   * close by waits to be reaped. can: the watering can is out, and close by there is more that is thirsty.
+   * Only in the first days, and never in the middle of something. walked: how far one has come so far. ripe(): something
+   * close by waits to be picked. can(): the watering can is out, and close by there is more that is thirsty.
    */
-  move(dt, { walked, busy, ripe = false, can = false }) {
+  move(dt, { walked, busy, ripe, can }) {
     const { game } = this;
     const learned = store.self.seen.lessons ?? [];
     const first = store.world.day < 3 ? LESSONS.find(({ id }) => !learned.includes(id)) : null;
     const lesson =
-      can && !learned.includes(CAN.id)
+      !learned.includes(CAN.id) && can()
         ? CAN
-        : ripe && !learned.includes(RIPE.id)
-          ? RIPE
+        : !learned.includes(PICK.id) && ripe()
+          ? PICK
           : (first ?? (learned.includes(MAP.id) ? null : MAP));
     if (this.now && this.now !== lesson) this.hush();
     if (!lesson) return;

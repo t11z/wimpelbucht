@@ -101,6 +101,7 @@ const useSchema = z.discriminatedUnion('kind', [
     tended: z.number().min(0).max(9999),
     wet: z.array(whole).max(50),
     fed: z.boolean(),
+    reaped: z.array(whole).max(50).exactOptional(),
   }),
   z.strictObject({ kind: z.literal('workshop'), craft: word, made: whole }),
   z.strictObject({ kind: z.literal('home'), house, who: word.nullable() }),

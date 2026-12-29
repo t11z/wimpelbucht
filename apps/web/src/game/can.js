@@ -1,12 +1,13 @@
 /*
- * The watering can. Whoever waters takes it into the right hand, and it stays there as long as something close by is
- * still thirsty: meanwhile every plant one comes past gets its share. A row of a field gets it in one swing from one
- * side to the other. The can never runs empty, and nobody has asked yet how it does that.
+ * The watering can, in the right hand. How one goes round with it is in tending.js: every plant gets its share, and a row
+ * of a field gets it in one swing from one side to the other. The can never runs empty, and nobody has asked yet how it
+ * does that.
  */
 import * as THREE from 'three';
 import { towards, wrap } from '../actors.js';
 import { ball, Kit, limb, ring, sweep, turned } from '../kit.js';
 import { BERRY, CREAM, STEEL, SUN } from './goods.js';
+import { Tending } from './tending.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -18,12 +19,8 @@ const ROSE = V(0, 0.205, 0.292);
 const [CARE, PASS, SWING] = [0.85, 0.3, 0.42];
 /** When the water has got there, as a part of that time. */
 const SOAKED = 0.42;
-/** How far a plant may be away that gets something in passing, and how near something thirsty has to be for the can to stay. */
-const [REACH, NEAR] = [1.02, 6];
-/** So far beside a plant one stands to water it. */
-const BESIDE = 0.68;
-/** It is put away so many seconds after the last plant has drunk. */
-const STAYS = 1.5;
+/** So far beside a plant one stands to water it, and from so far away the water still gets there. */
+const [BESIDE, FAR] = [0.68, 1.52];
 const WATER = ['#D6F2FC', '#8FCDEE', 1];
 
 function shape(kit) {
@@ -118,58 +115,49 @@ export function canMade() {
   return kit.mesh([0, GRIP, 0]);
 }
 
-export class Can {
-  /** How much of it is there, from 0 to 1, and for how many seconds more. */
-  there = 0;
-  left = 0;
-  /** Who gets water right now: { one, s, long, given }. */
+export class Can extends Tending {
+  /** What the button in the corner says and shows. */
+  name = 'Kanne';
+  icon = 'can';
+  /** Who gets water right now: { one, s, long, given, mine }. */
   pour = null;
   /** What somebody has asked for, before all that one only comes past. */
   asked = null;
   tilt = 0;
   way = 0;
   side = 1;
-  /** So many have drunk since it was taken. */
-  many = 0;
-  held = false;
 
-  /**
-   * dry(): all that is thirsty here, one after the other: { id, x, y, z, far, wide?, give() }. far: how far the child is away from
-   * it. wide: [x, z] from its middle to one end, for a row that gets its water in one swing. give() lets it drink and says if it did.
-   */
-  constructor(game, { walk, dry, flurry }) {
-    Object.assign(this, { game, walk, dry, flurry });
+  /** all(): all that is thirsty here. */
+  constructor(game, { walk, all, flurry }) {
+    super(game, { walk, all });
+    this.flurry = flurry;
     this.root = new THREE.Group();
     this.root.rotation.order = 'YXZ';
     this.root.visible = false;
     game.scene.add(this.root);
   }
-  get you() {
-    return this.game.actors.you;
-  }
-  /** Is it in the hand? */
-  get out() {
-    return this.left > 0;
+  /** Both hands are on the way to it. */
+  get free() {
+    const { you, walk, game } = this;
+    return super.free && !walk.away && !game.chapter?.jobs?.on && you.held < 0.1 && you.aimed < 0.1 && you.over < 0.1;
   }
   take() {
-    this.held = true;
     if (!this.made) {
       this.made = canMade();
       this.root.add(this.made);
     }
-    if (!this.left) {
+    if (!this.held) {
       this.game.noise.lid();
-      this.many = 0;
       this.way = this.you.turn;
     }
-    this.left = STAYS;
+    super.take();
   }
   /** Waters this one, by its id. Resolves once it has drunk, or if nothing comes of it. */
   async water(id) {
     this.take();
     this.asked?.done();
     this.asked = null;
-    const one = [...this.dry()].find((next) => next.id === id);
+    const one = [...this.all()].find((next) => next.id === id);
     if (!one) return;
     // Whoever stands in front of it hides it from whoever looks on, and takes a step to the side.
     const { walk, game } = this;
@@ -181,9 +169,8 @@ export class Can {
       this.asked = { id, done };
     });
   }
-  /** Has one plant drunk, and are there more that could? */
   get more() {
-    return this.out && !this.pour && this.many > 0 && [...this.dry()].some(({ wide, far }) => !wide && far < NEAR);
+    return !this.pour && super.more;
   }
   /** Where one stands to water it: to the right of it, as the camera sees it, because the can is in the nearer hand then. */
   spot({ x, z }) {
@@ -193,15 +180,14 @@ export class Can {
 
   /** Who is next. What one has asked for goes first, then whatever is close enough while one walks past. */
   next(all) {
-    const { walk, asked } = this;
+    const { asked } = this;
     const meant = asked && all.find(({ id }) => id === asked.id);
     if (asked && !meant) {
       asked.done();
       this.asked = null;
     }
-    if (meant && meant.far < REACH + 0.5) return meant;
-    if (walk.speed < 0.5) return null;
-    return all.filter(({ far, wide }) => far < (wide ? 0.55 : REACH)).sort((a, b) => a.far - b.far)[0] ?? null;
+    if (meant && meant.far < FAR) return meant;
+    return this.passed(all)[0] ?? null;
   }
   begin(one) {
     const { walk } = this;
@@ -219,32 +205,19 @@ export class Can {
   move(dt) {
     const { you, walk, game } = this;
     // Whoever needs the hand for something else puts the can down.
-    const free =
-      !walk.away &&
-      !game.chapter?.jobs?.on &&
-      !you.load &&
-      you.held < 0.1 &&
-      you.aimed < 0.1 &&
-      you.over < 0.1 &&
-      !you.seat &&
-      !you.lie &&
-      !you.leap &&
-      !['talk', 'night', 'play', 'panel'].includes(game.chapter?.busy);
-    if (!free) this.drop();
-    if (this.left) {
-      const all = [...this.dry()];
+    if (this.held && !this.free) this.drop();
+    if (this.held) {
+      const all = [...this.all()];
       if (!this.pour) {
         const one = this.next(all);
         if (one) this.begin(one);
       }
-      if (this.pour || all.some(({ far }) => far < NEAR)) this.left = STAYS;
-      else this.left = Math.max(0, this.left - dt);
-      if (!this.left) this.drop();
+      this.stay(dt, all, Boolean(this.pour || this.asked));
     }
     // Whoever waters wants to see that, and no signs in front of it.
     if (this.pour) game.chapter.hush?.();
     walk.gait = this.pour ? (this.pour.one.wide ? 0.42 : 0.5) : 1;
-    this.there = clamp(this.there + dt * (this.left ? 6 : -6));
+    this.there = clamp(this.there + dt * (this.held ? 6 : -6));
     this.root.visible = this.there > 0;
     if (!this.there) return;
     if (this.pour) this.flow(dt);
@@ -253,7 +226,7 @@ export class Can {
       this.way += wrap(you.turn - this.way) * Math.min(1, dt * 10);
       you.twist += (0 - you.twist) * Math.min(1, dt * 10);
     }
-    if (this.left)
+    if (this.held)
       you.arms[1] = this.pour
         ? this.pour.one.wide
           ? { x: -1.32, z: 0.5, out: [0, 4, 16] }
@@ -266,7 +239,7 @@ export class Can {
       this.way + you.twist,
       0,
     );
-    this.root.scale.setScalar(Math.max(0.01, this.left ? back(this.there) : this.there));
+    this.root.scale.setScalar(Math.max(0.01, this.held ? back(this.there) : this.there));
   }
   /** One plant, or one row, gets its water. */
   flow(dt) {
@@ -330,17 +303,15 @@ export class Can {
       you.feel('happy', 2);
     }
   }
-  /** Out of the hand, wherever one was with it. */
   drop() {
-    if (!this.held) return;
-    this.held = false;
-    this.left = 0;
+    if (!super.drop()) return false;
     this.pour = null;
     this.asked?.done();
     this.asked = null;
     this.you.arms[1] = null;
     this.you.twist = 0;
     this.walk.gait = 1;
+    return true;
   }
   gone() {
     this.drop();

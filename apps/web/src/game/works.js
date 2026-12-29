@@ -120,7 +120,7 @@ export function bed(kit) {
   return kit;
 }
 /** In so many sizes the plants of a field come. */
-export const LOOKS = 5;
+const LOOKS = 5;
 /** Where the plants of a bed stand, and how big each of them gets. */
 const places = (each) => {
   const roll = lot(5);
@@ -233,14 +233,20 @@ const PLANTS = {
     },
   },
 };
-export function plants(kit, crop, grown) {
+/** All of them, or those of a single row. */
+export function plants(kit, crop, grown, row = null) {
   const { many, one } = PLANTS[crop];
-  for (const at of places(many(grown))) one(kit, at, grown);
+  const each = many(grown);
+  places(each).forEach((at, i) => {
+    if (row === null || Math.floor(i / each) === row) one(kit, at, grown);
+  });
   return kit;
 }
-/** The ripe plants of a field one by one: where each of them stands, and which of the LOOKS it has. */
-export const standing = (crop) =>
-  places(PLANTS[crop].many(1)).map(([x, z, k]) => ({ x, z, look: Math.floor(k * LOOKS) }));
+/** The ripe plants of a field one by one: where each of them stands, in which row, and which of the LOOKS it has. */
+export const standing = (crop) => {
+  const each = PLANTS[crop].many(1);
+  return places(each).map(([x, z, k], i) => ({ x, z, row: Math.floor(i / each), look: Math.floor(k * LOOKS) }));
+};
 /** One of them alone, in the middle of its own frame. */
 export function sprig(crop, look) {
   const kit = new Kit();

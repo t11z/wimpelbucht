@@ -137,11 +137,14 @@ export function gardening(game, garden, chapter) {
     const more = { act: `bed:${n}`, label: 'Mehr', icon: 'list', plain: true };
     if (rules.blooms(content, bed)) {
       const { fruit } = plantOf(bed.plant);
+      const { held: out, kind } = chapter().reaper.basket;
       const pluck = {
         act: `pluck:${n}`,
         label: fruit ? `${count(...Object.entries(fruit)[0])} ernten` : 'Pflücken',
-        icon: 'hand',
+        icon: 'basket',
         main: true,
+        // Fruit is there to be picked. Whether a flower is, only its gardener knows.
+        now: Boolean(fruit) || (out && kind === 'flower'),
       };
       return { title: `${nameOf(bed)}${fruit ? '' : ' blüht.'}`, buttons: [pluck, more] };
     }
@@ -170,7 +173,7 @@ export function gardening(game, garden, chapter) {
       return {
         title,
         words: 'Gegossen geht es doppelt so schnell.',
-        buttons: [{ act: `sprinkle:${n}`, label: 'Gießen', icon: 'drop', main: true }, more],
+        buttons: [{ act: `sprinkle:${n}`, label: 'Gießen', icon: 'drop', main: true, now: true }, more],
       };
     return { title, buttons: [more] };
   }
@@ -339,21 +342,14 @@ export function gardening(game, garden, chapter) {
       );
     },
     sprinkle: (n) => chapter().can.water(`bed ${n}`),
-    /** A flower jumps up as a whole. Fruit comes out of its plant one by one. */
+    /** The one that is meant is picked by hand, with the basket on the other arm. */
     pluck(n) {
       const bed = Number(n);
-      const { colour } = store.me.garden.beds[bed] ?? {};
-      const { x, z } = placeOf(bed);
-      const jumps = (outcome) =>
-        outcome.ok &&
-        chapter().reaper.shower(
-          outcome,
-          { x, y: garden.above(bed).y - (colour ? 0.7 : 0.45), z },
-          { flower: Boolean(colour) },
-        );
-      if (colour)
-        chapter().work({ do: 'pluck', bed }, ['pick', { at: { x, z }, rock: (k) => garden.loosen(bed, k) }], jumps);
-      else jumps(attempt({ do: 'pluck', bed }));
+      const action = { do: 'pluck', bed };
+      if (store.can(action)) chapter().reaper.basket.take(kindOf(bed));
+      chapter().work(action, ['pick', { at: placeOf(bed), rock: (k) => garden.loosen(bed, k) }], (outcome) =>
+        jumps(outcome, bed),
+      );
     },
     bed(n) {
       sure = null;
@@ -451,11 +447,35 @@ export function gardening(game, garden, chapter) {
     },
   };
 
-  /** Fruit that is ripe is picked in passing. Flowers stay until somebody means them: only in bloom they have seedlings and guests. */
-  const isFruit = (n) => {
-    const bed = store.me.garden.beds[n];
-    return Boolean(bed) && !bed.colour && rules.blooms(content, bed);
-  };
+  /** Flowers are one thing and fruit is another: only in bloom flowers have seedlings and guests, so nobody picks them by the way. */
+  const kindOf = (n) => (store.me.garden.beds[n].colour ? 'flower' : 'crop');
+  const ripe = (kind) =>
+    Object.entries(store.me.garden.beds)
+      .filter(([n, bed]) => rules.blooms(content, bed) && kindOf(n) === kind)
+      .map(([n]) => Number(n));
+  /** A flower jumps up as a whole. Fruit comes out of its plant one by one. */
+  function jumps(outcome, n) {
+    if (!outcome.ok) return;
+    const { x, z } = placeOf(n);
+    const flower = kindOf(n) === 'flower';
+    chapter().reaper.shower(outcome, { x, y: garden.above(n).y - (flower ? 0.7 : 0.45), z }, { flower });
+  }
+  /** Beds that need something, for whoever goes round with the can or the basket. give(n, loud): does it. */
+  function* round(beds, high, give, left) {
+    const { at } = chapter().walk;
+    for (const n of beds) {
+      const { x, z } = placeOf(n);
+      yield {
+        id: `bed ${n}`,
+        x,
+        y: GARDEN.level + high,
+        z,
+        far: Math.hypot(x - at.x, z - at.z),
+        give: (loud) => give(n, loud),
+        last: () => !left().length,
+      };
+    }
+  }
   return {
     DO,
     /** The nearest free bed in which this seed could go. */
@@ -468,19 +488,6 @@ export function gardening(game, garden, chapter) {
       const far = (n) => Math.hypot(placeOf(n).x - at.x, placeOf(n).z - at.z);
       const [n] = free.sort((a, b) => far(a) - far(b));
       return n !== undefined && far(n) < 9 ? n : null;
-    },
-    pass() {
-      const n = garden.held === null ? garden.bedAt(chapter().walk.at) : null;
-      if (n === null || !isFruit(n)) return;
-      DO.pluck(n);
-      game.lessons.knows('ripe');
-    },
-    ripe() {
-      const { at } = chapter().walk;
-      return Object.keys(store.me.garden.beds).some((n) => {
-        const { x, z } = placeOf(Number(n));
-        return Math.hypot(x - at.x, z - at.z) < 2.6 && isFruit(n);
-      });
     },
     *things() {
       const beds = rules.bedsOf(content, store.me);
@@ -499,7 +506,6 @@ export function gardening(game, garden, chapter) {
               r: 0.95,
               stop: 0.55,
               flat,
-              passes: isFruit(n),
               top: flat ? 0.6 : 1.15,
               body,
               offer: () => atBed(n),
@@ -518,28 +524,32 @@ export function gardening(game, garden, chapter) {
       garden.held = null;
     },
     /** What is thirsty here, for the can. loud: somebody has asked for it, so it is said if it does not work. */
-    *dry() {
-      const { at } = chapter().walk;
-      for (const n of thirsty()) {
-        const { x, z } = placeOf(n);
-        yield {
-          id: `bed ${n}`,
-          x,
-          y: GARDEN.level + 0.18,
-          z,
-          far: Math.hypot(x - at.x, z - at.z),
-          give(loud) {
-            const action = { do: 'sprinkle', bed: n };
-            const { ok } = loud ? attempt(action) : store.act(action);
-            if (!ok) return false;
-            noise.water();
-            garden.splash(n);
-            return true;
-          },
-          last: () => !thirsty().length,
-        };
-      }
-    },
+    dry: () =>
+      round(
+        thirsty(),
+        0.18,
+        (n, loud) => {
+          const action = { do: 'sprinkle', bed: n };
+          const { ok } = loud ? attempt(action) : store.act(action);
+          if (!ok) return false;
+          noise.water();
+          garden.splash(n);
+          return true;
+        },
+        thirsty,
+      ),
+    /** What is ripe here, for the basket: 'flower' or 'crop'. */
+    ripe: (kind) =>
+      round(
+        garden.held === null ? ripe(kind) : [],
+        0.5,
+        (n) => {
+          const outcome = store.act({ do: 'pluck', bed: n });
+          jumps(outcome, n);
+          return outcome.ok;
+        },
+        () => ripe(kind),
+      ),
     /** Whoever goes away puts the plant back first. */
     leave() {
       garden.held = null;
