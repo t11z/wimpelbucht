@@ -20,12 +20,19 @@ const LESSONS = [
   },
   { id: 'note', far: 34, said: () => 'Du suchst etwas? Tipp auf den Zettel oben links, dann siehst du, wo es liegt.' },
 ];
-/** This one waits until it is needed, on whatever day that is. */
+/** This one waits until it is needed, on whatever day that is. lies: the tool that would lie there. */
 const PICK = {
   id: 'pick',
   far: Infinity,
   soon: 0.4,
-  said: () => `Hier ist etwas reif. ${touch() ? 'Tipp' : 'Klick'} es an, dann liegt der Korb für dich bereit.`,
+  lies: 'basket',
+  said() {
+    const how = `${touch() ? 'Tipp' : 'Klick'} es an, dann`;
+    return {
+      basket: `Hier ist etwas reif. ${how} liegt der Korb für dich bereit.`,
+      can: `Hier hat etwas Durst. ${how} steht die Kanne für dich bereit.`,
+    }[this.lies];
+  },
 };
 /** And this one until the tools lie there for the first time. draws: which of them. */
 const DRAW = {
@@ -67,7 +74,7 @@ export class Lessons {
     if (document.getElementById('hint').textContent === this.now.said()) this.game.hint();
     this.now = null;
   }
-  /** Whoever has clicked on something that is ripe need not be told to. tool: they have only touched it, and not drawn it. */
+  /** Whoever has clicked on something like that need not be told to. tool: they have only touched it, and not drawn it. */
   shows(tool = null) {
     this.knows(PICK.id);
     if (!tool) return;
@@ -75,10 +82,10 @@ export class Lessons {
     this.game.hint(DRAW.said(), 5);
   }
   /**
-   * Only in the first days, and never in the middle of something. walked: how far one has come so far. ripe(): something
-   * close by waits to be picked. asks(): the signs of a garden or a field that somebody has asked about.
+   * Only in the first days, and never in the middle of something. walked: how far one has come so far. waits(): for which
+   * tool something waits close by. asks(): the signs of a garden or a field that somebody has asked about.
    */
-  move(dt, { walked, busy, ripe, asks }) {
+  move(dt, { walked, busy, waits, asks }) {
     const { game } = this;
     const learned = store.self.seen.lessons ?? [];
     const first = store.world.day < 3 ? LESSONS.find(({ id }) => !learned.includes(id)) : null;
@@ -87,13 +94,10 @@ export class Lessons {
       const [name, what] = (tools.find(({ main }) => main) ?? tools[0]).tool.split(':');
       DRAW.draws = content.crops[what] ? 'field' : name;
     }
-    const lesson =
-      tools.length > 0
-        ? DRAW
-        : !learned.includes(PICK.id) && ripe()
-          ? PICK
-          : (first ?? (learned.includes(MAP.id) ? null : MAP));
+    const lies = tools.length || learned.includes(PICK.id) ? null : waits();
+    const lesson = tools.length ? DRAW : lies ? PICK : (first ?? (learned.includes(MAP.id) ? null : MAP));
     if (this.now && this.now !== lesson) this.hush();
+    if (lies && this.now !== PICK) PICK.lies = lies;
     if (!lesson) return;
     this.from ??= walked;
     if (walked - this.from > lesson.far) {

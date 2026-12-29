@@ -464,7 +464,8 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
       own.refresh?.();
     },
     /** Is there something close by that waits to be picked? */
-    ripe: () => [...ripe()].some(({ far }) => far < 3),
+    /** The tool for something close by that is ripe or thirsty, or null. */
+    waits: () => ['basket', 'can'].find((tool) => [...needs[tool]()].some(({ far }) => far < 3)) ?? null,
     /** Picks up whatever lies or grows wild within reach. Nobody has planted it, so nobody has to be asked. */
     pass() {
       for (const one of isle.near(walk.at.x, walk.at.z)) {
@@ -495,10 +496,13 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
       },
       dig(n) {
         const plot = isle.plots[Number(n)];
-        chapter.work({ do: 'dig', plot: plot.n }, ['dig', onField(plot)], ({ ok }) => {
+        chapter.work({ do: 'dig', plot: plot.n }, ['dig', onField(plot)], async ({ ok }) => {
           if (!ok) return;
           noise.grow();
           dust(plot, { many: 12, tone: EARTH });
+          // Whoever makes a field wants to sow something there.
+          await game.wait(0.7);
+          chapter.lays(plot.lot);
         });
       },
       install(n, craft) {

@@ -72,12 +72,15 @@ export class Tag {
     if (!one) return;
     const { eye } = game;
     const { terrain } = this.place.walk;
+    const last = box.lastElementChild;
     this.size ??= [
       box.offsetWidth,
       box.offsetHeight,
       document.querySelector('.top').getBoundingClientRect().bottom + 6,
+      last?.offsetLeft ?? 0,
+      last?.offsetWidth ?? 0,
     ];
-    const [wide, tall, bar] = this.size;
+    const [wide, tall, bar, from, width] = this.size;
     // A hint at the top goes first.
     const hint = $('hint');
     const high = hint.classList.contains('is-gone') ? bar : Math.max(bar, hint.getBoundingClientRect().bottom + 6);
@@ -105,6 +108,8 @@ export class Tag {
     }
     box.classList.toggle('is-low', out);
     box.style.transform = `translate(${left.toFixed(1)}px, ${y.toFixed(1)}px)`;
-    box.style.setProperty('--to', `${clamp((out ? mid : p.x) - left, 16, Math.max(16, wide - 16)).toFixed(0)}px`);
+    // The tail points at the thing, and hangs at the lowest sign, which can be narrower than the rest.
+    const to = clamp((out ? mid : p.x) - left - from, 16, Math.max(16, width - 16));
+    box.style.setProperty('--to', `${to.toFixed(0)}px`);
   }
 }

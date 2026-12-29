@@ -12,6 +12,18 @@ const outward = ({ turn = 0 }, x, z) => {
   return [x * c + z * s, -x * s + z * c];
 };
 
+/** From one place of the net to the eight around it. */
+const STEPS = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+  [1, 1],
+  [1, -1],
+  [-1, 1],
+  [-1, -1],
+];
+
 export class Terrain {
   /** By name, so that a part of it can be exchanged when something is built. */
   parts = new Map();
@@ -113,7 +125,8 @@ export class Terrain {
 
   /**
    * A way from a to b around everything solid: corners to walk to, one after the other. The net is coarse,
-   * and corners that are not needed drop out. Null if there is no way.
+   * and corners that are not needed drop out. Null if there is no way. Whoever stands close to a fence belongs to a place of
+   * the net whose middle can lie behind it. So the first step and the last one are measured from where they really are.
    */
   way(a, b, { cell = this.cell, most = 9000 } = {}) {
     if (this.clear(a, b)) return [b];
@@ -164,24 +177,25 @@ export class Terrain {
         n = m;
       }
     };
+    const first = STEPS.filter(([di, dk]) => open(si + di, sk + dk) && this.clear(a, at(si + di, sk + dk)));
+    const isLast = (i, k) =>
+      (i === gi && k === gk) ||
+      (Math.abs(i - gi) < 2 && Math.abs(k - gk) < 2 && !open(gi, gk) && this.clear(at(i, k), b));
     let best = null;
+    let there = false;
     for (let tries = 0; heap.length && tries < most; tries += 1) {
       const node = pop();
-      const [, g, i, k] = node;
+      const [, g, i, k, before] = node;
       if (!best || guess(i, k) < guess(best[2], best[3])) best = node;
-      if (i === gi && k === gk) break;
-      for (const [di, dk] of [
-        [1, 0],
-        [-1, 0],
-        [0, 1],
-        [0, -1],
-        [1, 1],
-        [1, -1],
-        [-1, 1],
-        [-1, -1],
-      ]) {
+      there = Boolean(before || open(gi, gk)) && isLast(i, k);
+      if (there) {
+        best = node;
+        break;
+      }
+      const onNet = before || !first.length;
+      for (const [di, dk] of onNet ? STEPS : first) {
         const [ni, nk] = [i + di, k + dk];
-        if (!open(ni, nk) || (di && dk && (!open(i + di, k) || !open(i, k + dk)))) continue;
+        if (!open(ni, nk) || (onNet && di && dk && (!open(i + di, k) || !open(i, k + dk)))) continue;
         const to = g + (di && dk ? Math.SQRT2 : 1);
         if (to >= (cost.get(key(ni, nk)) ?? 1e9)) continue;
         cost.set(key(ni, nk), to);
@@ -191,7 +205,7 @@ export class Terrain {
     if (!best?.[4]) return null;
     const corners = [];
     for (let node = best; node[4]; node = node[4]) corners.unshift(at(node[2], node[3]));
-    if (best[2] === gi && best[3] === gk) corners.push(b);
+    if (there) corners.push(b);
     const way = [];
     let from = a;
     for (let n = 0; n < corners.length; ) {

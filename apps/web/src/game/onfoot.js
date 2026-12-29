@@ -63,6 +63,8 @@ export function onFoot(game, place) {
   let asked = null;
   /** Has one come here with the keys? Whoever clicks gets to see the tools only where they have clicked. */
   let keyed = false;
+  /** Was it a finger that has touched the page last? */
+  let fingers = false;
   /** The signs on what one points at, or stands at. */
   const tag = new Tag(game, place);
   const { round = null } = place;
@@ -175,7 +177,7 @@ export function onFoot(game, place) {
     return offer;
   }
   /** Lays out the tools for a garden or a field, there where one has clicked. One stays where one is. */
-  function ask(patch, touch) {
+  function ask(patch, { clicked = true } = {}) {
     errand += 1;
     if (!round.on) place.walk.stop();
     chosen = null;
@@ -184,8 +186,8 @@ export function onFoot(game, place) {
     // They pop up again even if it is the same garden.
     tag.hide();
     tag.hush = 0;
-    strokes.open(patch, touch);
-    game.lessons.shows();
+    strokes.open(patch, fingers);
+    if (clicked) game.lessons.shows();
   }
   /** The tools have been used, or nobody wants them any more. */
   function answered() {
@@ -696,6 +698,12 @@ export function onFoot(game, place) {
     redraw() {
       stale = true;
     },
+    /** Lays out the tools for the garden or the field at p, as if somebody had just clicked there, unless one has gone on. */
+    lays(p) {
+      if (busy || asked || place.jobs?.on || place.walk.goal || game.keys.size) return;
+      const patch = place.patch?.({ ...p, y: place.walk.terrain.floorAt(p.x, p.z) });
+      if (patch) ask(patch, { clicked: false });
+    },
     /** All that can be done here, for whoever looks for the way. */
     things,
     get here() {
@@ -802,6 +810,10 @@ export function onFoot(game, place) {
         strokes?.loosen();
         // Whoever keeps the Enter key down goes on with what they are at.
         if (!game.enter) round?.clear();
+      } else if (asked && walk.goal && !round.on) {
+        // One is on the way to somewhere else already.
+        answered();
+        strokes.loosen();
       }
       press(dt);
       if (busy !== 'night') place.pass?.();
@@ -833,7 +845,7 @@ export function onFoot(game, place) {
         game.lessons.move(dt, {
           walked: walk.steps,
           busy: busy || round?.on || round?.tool || strokes?.now,
-          ripe: () => place.ripe?.(),
+          waits: () => place.waits?.() ?? null,
           asks: () => asked?.offer(),
         });
       document.body.classList.toggle('is-talking', busy === 'talk');
@@ -864,10 +876,11 @@ export function onFoot(game, place) {
       const hit = under(x, y);
       if (!hit) return;
       keyed = false;
+      fingers = touch;
       const { thing } = hit;
       const patch = !thing || thing.patch ? place.patch?.(thing ? hit.at : hit) : null;
       if (patch) {
-        ask(patch, touch);
+        ask(patch);
         return;
       }
       if (thing) {
