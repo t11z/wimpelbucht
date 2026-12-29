@@ -73,6 +73,9 @@ export const saySchema: z.ZodType<Say> = z.discriminatedUnion('t', [
   z.strictObject({ t: z.literal('whole') }),
 ]);
 
+/** The number of a deed that is not understood otherwise, so that its page gets an answer. */
+export const numberSchema = z.object({ t: z.literal('do'), n: z.int().min(1) });
+
 /* ------------------------------------------------------------------ before the game */
 
 export const pairInput = z.strictObject({

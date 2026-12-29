@@ -156,9 +156,20 @@ describe('a page', () => {
     expect(mia.mirror.world.players[ben.player]?.present).toBe(false);
   });
 
-  it('does not get a word in with nonsense or with too much', async () => {
-    const { bench, mia, ben } = await twoPages();
+  it('gets an answer to a deed that nobody understands, and plays on', async () => {
+    const { bench, mia } = await twoPages();
     mia.socket?.send('{"t":"win"}');
+    mia.socket?.send('{"t":"here","here":{"where":"../../etc"}}');
+    mia.socket?.send('{"t":"do","n":1,"action":{"do":"win"}}');
+    await bench.settle();
+    expect(mia.heard.at(-1)).toEqual({ t: 'refused', n: 1, reason: 'unknown' });
+    expect(theWorld(bench).day).toBe(1);
+    expect(mia.closed).toBeNull();
+  });
+
+  it('does not get a word in with noise or with too much', async () => {
+    const { bench, mia, ben } = await twoPages();
+    mia.socket?.send('Mööp');
     await bench.settle();
     expect(mia.closed).toBe(1008);
     const here = { where: 'bay', x: 0, z: 0, face: 0, pace: 0 };

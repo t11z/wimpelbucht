@@ -37,16 +37,17 @@ export const MIGRATIONS: readonly string[] = [
     created_at INTEGER NOT NULL
   ) STRICT;
 
+  -- A bay that somebody brings along keeps the ids it has, so an id means something only within a household.
   CREATE TABLE players (
-    id TEXT PRIMARY KEY,
     household TEXT NOT NULL REFERENCES households(id) ON DELETE CASCADE,
+    id TEXT NOT NULL,
     -- What the others see: name, looks, pennant and boat, as JSON. NULL until somebody has been to the sewing room.
     about TEXT,
     -- What the page notes for the player, as JSON. Nobody else gets to see it.
     notes TEXT,
-    created_at INTEGER NOT NULL
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (household, id)
   ) STRICT;
-  CREATE INDEX players_household ON players(household);
 
   -- A device belongs to a household. Its secret is stored as a hash only. public_id is what the host sees and removes.
   CREATE TABLE devices (

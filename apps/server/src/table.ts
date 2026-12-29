@@ -190,6 +190,13 @@ export class Table {
     } else this.#greet(seat);
   }
 
+  /** Nobody could make sense of this deed. */
+  refuse(seat: Seat, n: number): void {
+    if (this.#seats.get(seat.player) !== seat || n <= seat.judged) return;
+    seat.judged = n;
+    this.#send(seat, { t: 'refused', n, reason: 'unknown' });
+  }
+
   #judge(seat: Seat, n: number, action: Action): void {
     const { player, run } = seat;
     // It has come through already, and only the answer was lost.
@@ -203,7 +210,7 @@ export class Table {
   }
 
   #introduce(seat: Seat, about: About): void {
-    store.saveAbout(this.#ctx.db, seat.player, about);
+    store.saveAbout(this.#ctx.db, this.#ctx.household, seat.player, about);
     this.#tell({ t: 'about', who: seat.player, about }, seat);
   }
 
@@ -337,7 +344,7 @@ export class Table {
   }
   #keepNotes(seat: Seat): void {
     if (seat.notes === null) return;
-    store.saveNotes(this.#ctx.db, seat.player, seat.notes);
+    store.saveNotes(this.#ctx.db, this.#ctx.household, seat.player, seat.notes);
     seat.notes = null;
   }
 }

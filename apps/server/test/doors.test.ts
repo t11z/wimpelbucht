@@ -79,6 +79,24 @@ describe('a device', () => {
     expect((await host.delete(`/api/devices/${other}`)).statusCode).toBe(404);
   });
 
+  it('stays what it is when it is invited to the household it belongs to', async () => {
+    const bench = await Bench.open();
+    const host = await bench.host();
+    const { code } = (await host.post('/api/invitations')).json<Invitation>();
+    const { cookie } = host;
+    expect((await host.post('/api/pair', { code })).statusCode).toBe(200);
+    expect(host.cookie).toBe(cookie);
+    expect((await host.household()).host).toBe(true);
+    // The code is still good for somebody else, and that device may become a host with a code from the server.
+    const guest = await bench.pair(code, 'Handy');
+    expect((await guest.household()).host).toBe(false);
+    const [home] = store.listHouseholds(bench.db);
+    const better = store.createCode(bench.db, home?.id ?? '', true, null, bench.now);
+    expect((await guest.post('/api/pair', { code: better })).statusCode).toBe(200);
+    expect((await guest.household()).host).toBe(true);
+    expect(store.listHouseholds(bench.db)[0]?.devices).toBe(2);
+  });
+
   it('leaves the old household when it joins another one', async () => {
     const bench = await Bench.open();
     const browser = await bench.host();

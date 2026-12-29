@@ -276,12 +276,15 @@ export class Page {
     const token = randomBytes(6).toString('hex');
     await new Promise<void>((done) => {
       const onPong = (data: Buffer) => {
-        if (data.toString() !== token) return;
+        if (data.toString() === token) over();
+      };
+      const over = () => {
         socket.off('pong', onPong);
+        socket.off('close', over);
         done();
       };
       socket.on('pong', onPong);
-      socket.once('close', () => done());
+      socket.on('close', over);
       socket.ping(token);
     });
   }

@@ -2,8 +2,8 @@ import cookie from '@fastify/cookie';
 import rateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
 import websocket from '@fastify/websocket';
-import { type AppState, BEAT, type DeviceCard, type Hear, type Invitation, type Say } from '@wimpelbucht/protocol';
-import { pairInput, playQuery, saySchema } from '@wimpelbucht/protocol/schemas';
+import { type AppState, BEAT, type DeviceCard, type Hear, type Invitation } from '@wimpelbucht/protocol';
+import { numberSchema, pairInput, playQuery, saySchema } from '@wimpelbucht/protocol/schemas';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest, LogController } from 'fastify';
 import { ZodError } from 'zod';
 import type { Config } from './config.ts';
@@ -190,6 +190,10 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
 
   app.post('/api/pair', throttled, async (request, reply) => {
     const { code, label } = pairInput.parse(request.body);
+    // Whoever lives here already may tap the invitation all the same. It stays good for somebody else.
+    const device = currentDevice(request);
+    const known = device && store.lookUpCode(db, code, now());
+    if (known && known.household === device.household && (device.host || !known.host)) return { ok: true };
     const secret = store.pairDevice(db, code, label, now());
     if (!secret) throw new HttpError(403, 'invalid_code', 'This code is not valid. Maybe it has been used already.');
     forget(request);
@@ -290,13 +294,21 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
         tokens = Math.min(BURST, tokens + ((now() - filled) / 1000) * PER_SECOND) - 1;
         filled = now();
         if (tokens < 0) return socket.close(1008, 'too much at once');
-        let say: Say;
+        let words: unknown;
         try {
-          say = saySchema.parse(JSON.parse(data.toString()));
+          words = JSON.parse(data.toString());
         } catch {
           return socket.close(1008, 'not a message');
         }
-        if (seat) table.hear(seat, say);
+        const said = saySchema.safeParse(words);
+        if (said.success) {
+          if (seat) table.hear(seat, said.data);
+          return;
+        }
+        // One thing that is wrong does not end the game. Whoever waits for an answer gets one.
+        request.log.warn({ issues: said.error.issues }, 'a page says something that is not understood');
+        const asked = numberSchema.safeParse(words);
+        if (seat && asked.success) table.refuse(seat, asked.data.n);
       });
       socket.on('close', () => {
         timers.clear(beating);

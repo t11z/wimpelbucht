@@ -74,6 +74,14 @@ export interface Device {
   host: boolean;
 }
 
+/** What a code is good for, without using it up. */
+export function lookUpCode(db: Db, code: string, now: number): { household: string; host: boolean } | null {
+  const row = db
+    .prepare('SELECT household, host FROM codes WHERE hash = ? AND (expires_at IS NULL OR expires_at > ?)')
+    .get(codeHash(code), now) as { household: string; host: number } | undefined;
+  return row ? { household: row.household, host: row.host === 1 } : null;
+}
+
 /** Uses up a code and returns the secret of the new device, or null if there is no such code. */
 export function pairDevice(db: Db, code: string, label: string, now: number): string | null {
   return tx(db, () => {
@@ -160,11 +168,11 @@ export function removePlayer(db: Db, household: string, id: string): boolean {
   return db.prepare('DELETE FROM players WHERE household = ? AND id = ?').run(household, id).changes > 0;
 }
 
-export function saveAbout(db: Db, id: string, about: About): void {
-  db.prepare('UPDATE players SET about = ? WHERE id = ?').run(JSON.stringify(about), id);
+export function saveAbout(db: Db, household: string, id: string, about: About): void {
+  db.prepare('UPDATE players SET about = ? WHERE household = ? AND id = ?').run(JSON.stringify(about), household, id);
 }
-export function saveNotes(db: Db, id: string, notes: string): void {
-  db.prepare('UPDATE players SET notes = ? WHERE id = ?').run(notes, id);
+export function saveNotes(db: Db, household: string, id: string, notes: string): void {
+  db.prepare('UPDATE players SET notes = ? WHERE household = ? AND id = ?').run(notes, household, id);
 }
 
 /* ------------------------------------------------------------------ worlds */
