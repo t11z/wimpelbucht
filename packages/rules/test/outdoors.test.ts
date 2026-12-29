@@ -10,11 +10,13 @@ import {
   metre,
   metresOf,
   Plan,
+  type Player,
   pack,
   pieceOf,
   plus,
   renew,
   type Stock,
+  sum,
   wishesOn,
 } from '../src/index.ts';
 import { content, Table, weather } from './world.ts';
@@ -144,15 +146,15 @@ describe('a piece out of doors', () => {
 describe('paving', () => {
   it('may lie on the ways and under whatever stands there', () => {
     const table = rich();
-    const before = { ...table.bay.store };
+    const before: Stock = { ...table.bay.store };
     const [x, z] = find(table, 'way', [3, 1]);
     const metres: [number, number][] = [0, 1, 2].map((n) => [x + n, z]);
     table.do({ do: 'pave', what: 'stepping', metres });
-    expect(table.bay.store.stone).toBe(PLENTY.stone - 3);
+    expect(table.bay.store.stone).toBe((before.stone ?? 0) - 3);
     expect(table.why({ do: 'pave', what: 'stepping', metres })).toBe('taken');
     // Only what is new is paid, and what lay there comes back.
     table.do({ do: 'pave', what: 'bricks', metres: metres.slice(1) });
-    expect([table.bay.store.stone, table.bay.store.tile]).toEqual([PLENTY.stone - 1, PLENTY.tile - 2]);
+    expect([table.bay.store.stone, table.bay.store.tile]).toEqual([(before.stone ?? 0) - 1, PLENTY.tile - 2]);
     table.do({ do: 'bare', metres });
     expect(table.bay.store).toEqual(before);
     expect(table.why({ do: 'bare', metres })).toBe('empty');
@@ -195,6 +197,92 @@ describe('the lot of the own house', () => {
     expect(Object.keys(table.bay.outdoors.paving)).toEqual([metre(...away)]);
     expect(table.bay.store.driftwood).toBeGreaterThanOrEqual(driftwood + 2 - (paid.driftwood ?? 0));
     expect(table.bay.store.stone).toBeGreaterThanOrEqual(stone + 1 - (paid.stone ?? 0));
+  });
+});
+
+describe('a household of four', () => {
+  const map = must(content.islands.bay?.map);
+  const garden = must(map.garden);
+  const four = ['mia', 'leo', 'ada', 'tom'];
+  const middle = (place: { x: number; z: number }): Metre => [Math.floor(place.x), Math.floor(place.z)];
+  const bed = (n: number): Metre => {
+    const { x, z } = must(map.lots[n]);
+    return middle({ x: x + garden.x, z: z + garden.z });
+  };
+
+  it('has a lot and a garden for everybody, and none for a fifth', () => {
+    const table = new Table(four);
+    const land = landOf(content, table.world, 'bay');
+    expect(four.map((name) => table.who(name).lot)).toEqual([0, 1, 2, 3]);
+    for (const [n, lot] of map.lots.entries()) {
+      expect(land(...middle(lot)), `lot ${n}`).toBe('house');
+      expect(land(...bed(n)), `garden ${n}`).toBeNull();
+    }
+    expect(table.why({ do: 'come' }, 'eva')).toBe('full');
+    expect(table.why({ do: 'come' }, 'tom')).toBeNull();
+  });
+
+  it('has room for every house to grow to its full size without touching another one or a garden', () => {
+    const plan = new Plan();
+    plan.high.fill(3);
+    plan.settle();
+    const table = new Table(four);
+    for (const name of four) table.who(name).house = pack(plan);
+    const land = landOf(content, table.world, 'bay');
+    for (const [n, { x, z }] of map.lots.entries()) {
+      // Two metres in front of every wall one can still walk around the house.
+      for (const [u, v] of [
+        [-7.4, 0],
+        [6.4, 0],
+        [0, -7.4],
+        [0, 6.4],
+        [-7.4, -7.4],
+        [6.4, 6.4],
+      ] as const)
+        expect(['meadow', 'way', 'lot'], `beside house ${n}`).toContain(land(...middle({ x: x + u, z: z + v })));
+      expect(land(...bed(n))).toBeNull();
+    }
+  });
+
+  it('may use a lot nobody lives on, and whoever moves in finds it empty', () => {
+    const table = rich();
+    const [lawn, beds] = [middle(must(map.lots[2])), bed(2)];
+    const before = { ...table.bay.store };
+    table.do(put('stump', lawn));
+    table.do({ do: 'pave', what: 'stepping', metres: [[...beds]] });
+    expect(table.bay.store).not.toEqual(before);
+    table.do({ do: 'come' }, 'ada');
+    expect(standing(table)).toEqual([]);
+    expect(table.bay.outdoors.paving).toEqual({});
+    expect(table.bay.store).toEqual(before);
+    // Coming back is not moving in.
+    table.do({ do: 'leave' }, 'ada');
+    expect(table.do({ do: 'come' }, 'ada')).toEqual([]);
+  });
+});
+
+describe('a bay that has been laid out anew', () => {
+  it('keeps what still stands well, and everything else goes back into the store', () => {
+    const table = rich();
+    const good = find(table, 'meadow');
+    table.do(put('lantern', good));
+    table.do({ do: 'pave', what: 'stepping', metres: [[...good]] });
+    const store = { ...table.bay.store };
+    const old = structuredClone(table.world);
+    const { pieces, paving } = must(old.islands.bay).outdoors;
+    const { x, z } = must(content.islands.bay?.map?.lots[0]);
+    pieces[metre(Math.floor(x), Math.floor(z))] = { what: 'tub', turn: 0, tone: null, flower: 'tulip-red' };
+    pieces[metre(-190, 0)] = { what: 'nothing like that', turn: 0, tone: null, flower: null };
+    paving[metre(-190, 0)] = 'bricks';
+    delete (must(old.players.leo) as Partial<Player>).lot;
+    const world = renew(content, old);
+    const back = sum(costOf(must(pieceOf(content, 'tub')), 'tulip-red'), { tile: 1 });
+    expect(Object.keys(world.islands.bay?.outdoors.pieces ?? {})).toEqual([metre(...good)]);
+    expect(Object.keys(world.islands.bay?.outdoors.paving ?? {})).toEqual([metre(...good)]);
+    expect(world.islands.bay?.store).toEqual(sum(store, back));
+    expect(world.players.leo?.lot).toBe(1);
+    // Opening it once more changes nothing.
+    expect(renew(content, world)).toEqual(world);
   });
 });
 

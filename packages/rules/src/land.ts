@@ -1,25 +1,29 @@
 /* What is done on an island: gathering, fields, workshops and houses. */
 import type { ActionOf } from './actions.ts';
+import { moveAlong } from './belongings.ts';
 import { inSeason, skyOver } from './calendar.ts';
 import type { Catalogue } from './catalogue.ts';
 import { bill } from './house/bill.ts';
 import { fulfils, type HouseWish } from './house/facts.ts';
 import { makeWay } from './outdoors.ts';
-import type { Source } from './schemas.ts';
+import type { Crop, Source } from './schemas.ts';
 import { change, times as multiply, type Stock, sum } from './stock.ts';
 import { ashore, atHome, bring, demand, houseOf, pay, plotAt, type Turn } from './turn.ts';
-import type { Field, Island, Plot, Workshop, World } from './world.ts';
+import { type Field, handsOf, type Island, type Plot, type Workshop, type World } from './world.ts';
 
 export function gather(turn: Turn, { source: id, spot }: ActionOf<'gather'>): void {
   const { id: at, island, about } = ashore(turn);
   const { content, world } = turn;
   const source = about.sources.find((s) => s.id === id);
-  demand(source && spot < source.spots, 'unknown');
+  demand(source && spot < spotsOf(world, source, turn.by), 'unknown');
   demand(inSeason(source.seasons, skyOver(content, world, at).season), 'season');
   demand(isThere(content, world, at, source, spot), 'picked');
   island.picked[id] = { ...island.picked[id], [spot]: world.day };
   bring(turn, yieldOf(content, world, at, source));
 }
+
+/** In how many places something can lie today. */
+export const spotsOf = (world: World, { spots }: Source, by?: string): number => spots * handsOf(world, by);
 
 /** Does something lie on this spot today? */
 export function isThere(content: Catalogue, world: World, at: string, source: Source, spot: number): boolean {
@@ -46,7 +50,7 @@ export const suits = (only: readonly string[] | undefined, island: string): bool
 export function dig(turn: Turn, { plot: n }: ActionOf<'dig'>): void {
   const plot = emptyPlot(turn, n);
   pay(turn, turn.content.start.field);
-  plot.use = { kind: 'field', crop: null, grown: 0, wet: false, fed: false };
+  plot.use = { kind: 'field', crop: null, grown: 0, tended: 0, wet: false, fed: false };
 }
 
 export function install(turn: Turn, { plot: n, craft: id }: ActionOf<'install'>): void {
@@ -128,7 +132,7 @@ export function sow(turn: Turn, { plot, crop: id }: ActionOf<'sow'>): void {
   demand(suits(crop.only, turn.player.at), 'climate');
   if (crop.seed) pay(turn, { [crop.seed]: 1 });
   const before = field.crop === null ? undefined : turn.content.crops[field.crop]?.seed;
-  Object.assign(field, { crop: id, grown: 0 });
+  Object.assign(field, { crop: id, grown: 0, tended: 0 });
   if (before) bring(turn, { [before]: 1 });
 }
 
@@ -151,8 +155,14 @@ export function feed(turn: Turn, { plot }: ActionOf<'feed'>): void {
 export function harvest(turn: Turn, { plot }: ActionOf<'harvest'>): void {
   const { field, crop, ripe } = sown(turn, plot);
   demand(ripe, 'unripe');
-  bring(turn, field.fed ? crop.fed : crop.gives);
-  Object.assign(field, { grown: 0, fed: false });
+  bring(turn, harvestOf(field, crop));
+  Object.assign(field, { grown: 0, tended: 0, fed: false });
+}
+
+/** What stands on a field. Those who were there while it grew count, not those who are there to cut it. */
+export function harvestOf({ grown, tended, fed }: Field, { gives, fed: more }: Crop): Stock {
+  const hands = grown ? tended / grown : 1;
+  return Object.fromEntries(Object.entries(fed ? more : gives).map(([good, n]) => [good, Math.round(n * hands)]));
 }
 
 /* ------------------------------------------------------------------ workshops */
@@ -162,15 +172,21 @@ export function make(turn: Turn, { plot, times }: ActionOf<'make'>): void {
   demand(use?.kind === 'workshop', 'empty');
   const craft = turn.content.crafts[use.craft];
   demand(craft, 'unknown');
-  demand(times <= goesLeft(ashore(turn).island, use, turn.content), 'enough');
+  demand(times <= goesLeft(turn.content, turn.world, ashore(turn).island, use, turn.by), 'enough');
   pay(turn, multiply(craft.takes, times));
   use.made += times;
   bring(turn, multiply(craft.gives, times));
 }
 
 /** How often a workshop can still be used today. Residents who lend a hand raise the number. */
-export function goesLeft(island: Island, { craft, made }: Workshop, { cast, crafts }: Catalogue): number {
-  let most = crafts[craft]?.perDay ?? 0;
+export function goesLeft(
+  { cast, crafts }: Catalogue,
+  world: World,
+  island: Island,
+  { craft, made }: Workshop,
+  by?: string,
+): number {
+  let most = (crafts[craft]?.perDay ?? 0) * handsOf(world, by);
   for (const { use } of island.plots) {
     const gift = use?.kind === 'home' && use.who !== null ? cast[use.who]?.moves?.gift : undefined;
     if (gift && 'helps' in gift && gift.helps === craft) most += gift.more;
@@ -190,7 +206,9 @@ export function draw(turn: Turn, { house }: ActionOf<'draw'>): void {
 export function build(turn: Turn, { house }: ActionOf<'build'>): void {
   const island = atHome(turn);
   const { building } = turn.content;
-  exchange(turn, bill(houseOf(turn.player.house), building), bill(houseOf(house), building));
+  const [before, after] = [houseOf(turn.player.house), houseOf(house)];
+  exchange(turn, bill(before, building), bill(after, building));
+  moveAlong(turn, before, after);
   turn.player.house = house;
   if (turn.player.drawing === house) turn.player.drawing = null;
   makeWay(turn, turn.content.start.home, island);

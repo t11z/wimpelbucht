@@ -158,6 +158,28 @@
         "So eins hat mir gefehlt. Ich wusste nur noch nicht, dass es fehlt."
       ],
       "later": "„Reden“ ist auf der Liste für heute schon durchgestrichen. Morgen steht es wieder drauf!",
+      "yard": {
+        "wish": "Nachts suche ich vor der Tür meine Sachen. Mit einer Laterne fände ich sie. Oder die von jemand anderem.",
+        "note": "Hugo wünscht sich eine Laterne vor der Tür.",
+        "glad": "Es ist hell! Ich habe sofort drei Knöpfe gefunden. Einer davon gehört sogar mir."
+      },
+      "things": {
+        "chest": "Elf rechte Gummistiefel. In der Truhe daneben ist Platz für elf linke.",
+        "shelf": "Vierunddreißig Steine, jeder mit einem Namensschild. Zwei heißen Gerda.",
+        "table": "Hier wird sortiert. Links liegt das Runde, rechts das noch Rundere.",
+        "bed": "Unter dem Kopfkissen liegen Haselnüsse. Falls der Winter über Nacht kommt.",
+        "globe": "Elf Inseln sind angekreuzt. Am Rand steht: „Dort auch noch gucken!“",
+        "plant": "Die Blätter sind nummeriert. Nummer sieben fehlt und wird gesucht."
+      },
+      "book": {
+        "title": "Was mir noch fehlt",
+        "pages": [
+          "Erstens: linke Gummistiefel. Rechte habe ich elf. Sie stehen im Halbkreis und schauen zur Tür.",
+          "Zweitens: ein Knopf mit fünf Löchern. Fluffi sagt, den gibt es nicht. Genau deshalb fehlt er mir ja.",
+          "Drittens: das Ende vom Regenbogen. Nicht das mit dem Gold. Das andere. Da hat bestimmt noch keiner nachgesehen.",
+          "Viertens: der Zettel, auf dem steht, was fünftens ist. Ich hatte ihn eben noch."
+        ]
+      },
       "lines": {
         "words.begin": "Du stehst auf meiner Liste der Leute, die mal vorbeikommen könnten. Haken dran!",
         "words.begin.1": "Wer steht da noch drauf?",
@@ -194,11 +216,6 @@
         "cheeks.basket": "Einen Korb habe ich. Der gehört zur Sammlung. Den kann man doch nicht einfach benutzen.",
         "cheeks.snail": "Die steigt hinten beim Schilf aus. Zu Fuß wäre sie am Dienstag da gewesen, sagt sie.",
         "cheeks.end": "Falls du etwas Rundes findest: Ich nehme alles. Erstens. Ein Zweitens gibt es da nicht."
-      },
-      "yard": {
-        "wish": "Nachts suche ich vor der Tür meine Sachen. Mit einer Laterne fände ich sie. Oder die von jemand anderem.",
-        "note": "Hugo wünscht sich eine Laterne vor der Tür.",
-        "glad": "Es ist hell! Ich habe sofort drei Knöpfe gefunden. Einer davon gehört sogar mir."
       }
     }
   }

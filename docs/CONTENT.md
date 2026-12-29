@@ -11,16 +11,18 @@ Goods, islands, characters, quests and stories are JSON files in `content/`. The
 | `kitchen.json` | what can go into a pot, every dish with its name, its three slots, its stars, a hint and a note |
 | `feasts.json` | one feast in every season: who calls for it, what it takes, what is left of it |
 | `gallery.json` | who lives in the wild, where, when and in which weather, and what they bring along |
-| `building.json` | the price of every part of a house |
+| `building.json` | the price of every part of a house, and of a room by its storey |
 | `outdoors.json` | what can be put up out of doors, what it costs and how many metres it takes |
 | `houses.json` | houses to copy, as short texts |
 | `islands/*.json` | what lies around, who trades, the delivery lists, a map of the ground |
 | `cast/*.json` | voices, wishes for a house, morning gifts |
-| `homes/*.json` | how somebody lives, their habits, what they talk about, which presents they love, what they wish for near their door |
+| `homes/*.json` | how somebody lives, their habits, what they talk about, which presents they love, what they wish for near their door, what one sees in their furniture, the book they have written |
 | `quests/*.json` | steps, what they need, all talks |
 | `chats/*.json` | what a passenger tells on a voyage |
 | `calendar.json` | the length of a season, the hours of the day, how long things take, the shares of the weather |
 | `sea.json`, `shop.json`, `start.json` | the edges of the chart, finds and encounters, wares, the first day |
+
+The number of `spots` of a source and the goes `perDay` of a workshop or a trade are meant for one player. The rules multiply them by the number of those who play that day.
 
 A source or a trade can name its `seasons`, and a source the weather that gives `more`. An island with a `climate` has the same season all year round.
 
@@ -51,7 +53,7 @@ An island where something can be put up out of doors has a `map`. Every letter i
 | `^` | somebody's lot: a meadow until there is a house on it |
 | `#` | nothing: water, a slope, a plot, a garden, a house |
 
-`lots` names the middle of every lot. `doors` says where the residents come out, because what they wish for has to stand near it.
+`lots` names the middle of every lot, up to four of them, in the order in which they are given to the players. `garden` is the bed that comes with each lot: how far its middle lies from the middle of the lot, and how wide and deep it is. The ground of a garden is drawn as a meadow, because as long as nobody lives there it is one. `doors` says where the residents come out, because what they wish for has to stand near it.
 
 ## Dishes
 
@@ -101,6 +103,7 @@ The game does not start with content that does not fit together. Besides the sha
 - every dish can be cooked and none is hidden behind one above it, and three of whatever can go into a pot make something,
 - every colour can be grown, and every flower is there in every colour,
 - no season has two feasts, whoever calls for one lives in the bay, and all that is asked for it is known,
+- nobody describes a wardrobe that does not stand in their house, and whoever has written a book has a house where one can find it,
 - whoever lives somewhere can be visited: a house that stands, a shelf in it, something to tell indoors and out of doors, and a word about every present they love,
 - every row of a map is as long as the others, and near the door of everybody who wishes for something there is room for it,
 - a drawing in the shop shows something that can be put up, and what is not meant to last costs nothing,

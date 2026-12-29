@@ -21,13 +21,14 @@ const workOff = (table: Table, by = 'mia') => {
 };
 
 describe('trading', () => {
-  it('swaps goods, so many times a day for everybody together', () => {
+  it('swaps goods, so many times a day for everybody who is about', () => {
     const table = landed('mia', 'ben');
     const glass = about.trades.find(({ id }) => id === 'glass');
     if (!glass) throw new Error('No glass.');
+    table.do({ do: 'trade', trade: 'glass', times: 1 });
+    table.do({ do: 'trade', trade: 'glass', times: glass.perDay }, 'ben');
+    expect(table.why({ do: 'trade', trade: 'glass', times: glass.perDay })).toBe('enough');
     table.do({ do: 'trade', trade: 'glass', times: glass.perDay - 1 });
-    expect(table.why({ do: 'trade', trade: 'glass', times: 2 }, 'ben')).toBe('enough');
-    table.do({ do: 'trade', trade: 'glass', times: 1 }, 'ben');
     expect(table.why({ do: 'trade', trade: 'glass', times: 1 })).toBe('enough');
     table.sleep('mia', 'ben');
     expect(table.why({ do: 'trade', trade: 'glass', times: 1 })).toBeNull();

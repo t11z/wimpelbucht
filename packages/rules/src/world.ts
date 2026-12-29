@@ -51,7 +51,24 @@ export interface Garden {
   wet: boolean;
 }
 
+/** So many of a good in one place. */
+export interface Shelved {
+  good: string;
+  count: number;
+}
+/** What belongs to a piece of furniture in the own house. Whatever is not named is as it was in the beginning. */
+export interface Used {
+  /** What lies in it, by the number of the place. */
+  holds?: Record<number, Shelved>;
+  /** A lamp that has been switched off. */
+  off?: true;
+  /** The day on which a plant was watered last. */
+  watered?: number;
+}
+
 export interface Player {
+  /** Which lot of the bay their house stands on, by its number on the map. It stays theirs for good. */
+  lot: number;
   /** Plays right now. The day ends when everybody who is present has gone to sleep. */
   present: boolean;
   asleep: boolean;
@@ -80,6 +97,8 @@ export interface Player {
   /** The house as it stands and the one on the drawing table, both as short texts. */
   house: string;
   drawing: string | null;
+  /** What lies in the own furniture, and more like that, by where the piece stands. */
+  used: Record<string, Used>;
   garden: Garden;
   /** Flowers that were shown to whoever collects them. */
   shown: string[];
@@ -89,6 +108,8 @@ export interface Player {
   /** Creatures one has met: those who wait to be painted, and those whose picture hangs. */
   sitters: string[];
   portraits: string[];
+  /** Whose books one has read. They stand on the own shelves as well. */
+  read: string[];
   quests: Record<string, Run>;
   /** Kinds of presents that were given so far, by who got them. */
   presents: Record<string, string[]>;
@@ -104,8 +125,9 @@ export interface Player {
 export interface Field {
   kind: 'field';
   crop: string | null;
-  /** Days on which it was watered since it was sown or harvested. */
+  /** Days on which it was watered since it was sown or harvested, and how many hands there were on all of them. */
   grown: number;
+  tended: number;
   wet: boolean;
   fed: boolean;
 }
@@ -189,6 +211,8 @@ export interface World {
   day: number;
   /** Minutes since midnight. The clock only moves when somebody does something. */
   time: number;
+  /** Who has done something today. */
+  today: string[];
   players: Record<string, Player>;
   islands: Record<string, Island>;
   /** By whose shelf it is, the latest present last. */
@@ -203,6 +227,7 @@ export function newWorld(content: Catalogue, seed: number): World {
     seed,
     day: 1,
     time: morning(content),
+    today: [],
     players: {},
     islands: Object.fromEntries(
       Object.values(islands).map(({ id, plots }): [string, Island] => [
@@ -225,8 +250,9 @@ export function newWorld(content: Catalogue, seed: number): World {
   };
 }
 
-export function newPlayer({ start }: Catalogue): Player {
+export function newPlayer({ start }: Catalogue, lot: number): Player {
   return {
+    lot,
     present: true,
     asleep: false,
     resting: null,
@@ -245,12 +271,14 @@ export function newPlayer({ start }: Catalogue): Player {
     feats: [],
     house: start.house,
     drawing: null,
+    used: {},
     garden: { beds: {}, wet: false },
     shown: [],
     cooked: [],
     recipes: [],
     sitters: [],
     portraits: [],
+    read: [],
     visited: [],
     quests: {},
     presents: {},
@@ -261,15 +289,17 @@ export function newPlayer({ start }: Catalogue): Player {
   };
 }
 
-/** A world that was saved a while ago gets everything that has come since: new islands, and new things to remember. */
-export function renew(content: Catalogue, saved: World): World {
-  const fresh = newWorld(content, saved.seed);
-  const all = <T extends object>(table: Record<string, T>, blank: (id: string) => T | undefined): Record<string, T> =>
-    Object.fromEntries(Object.entries(table).map(([id, entry]) => [id, { ...blank(id), ...entry }]));
-  return {
-    ...fresh,
-    ...saved,
-    islands: { ...fresh.islands, ...all(saved.islands, (id) => fresh.islands[id]) },
-    players: all(saved.players, () => newPlayer(content)),
-  };
+/**
+ * How many hands there are today. Whatever the sea, the workshops and the traders give on a day is meant for one
+ * of them, so that a household of four builds as fast as somebody on their own. Whoever asks counts as well.
+ */
+export const handsOf = ({ today }: World, by?: string): number =>
+  Math.max(1, today.length + (by !== undefined && !today.includes(by) ? 1 : 0));
+
+/** The first lot that nobody lives on, or null if the bay is full. */
+export function freeLot({ islands, start }: Catalogue, { players }: World): number | null {
+  const taken = new Set(Object.values(players).map(({ lot }) => lot));
+  const lots = islands[start.home]?.map?.lots.length ?? 0;
+  const free = Array.from({ length: lots }, (_, n) => n).find((n) => !taken.has(n));
+  return free ?? null;
 }

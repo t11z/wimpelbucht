@@ -4,24 +4,34 @@
  */
 import {
   type Action,
+  addressOf,
   amount,
   apply,
+  around,
   bedsOf,
   bill,
+  blooms,
   type Catalogue,
   change,
   countsFor,
+  cratesOf,
   FEATS,
+  type FurnitureId,
   feastNow,
+  findPlace,
   flowersOf,
   goesLeft,
   guestsOn,
+  handsOf,
   hauntOf,
   homeTalk,
+  hut,
   isEmpty,
   isMet,
   isThere,
   isWorkedOff,
+  keyOf,
+  LEVELS,
   lacking,
   listAt,
   longest,
@@ -29,15 +39,22 @@ import {
   newRun,
   newWorld,
   nextOf,
+  type Plan,
   type Player,
   pack,
   pick,
   placeOf,
   plus,
+  type Room,
+  roomKey,
+  SHUT,
   type Stock,
   seaTalk,
+  spotsOf,
   stepOf,
   type Talk,
+  type Trade,
+  tidy,
   towards,
   unpack,
   type World,
@@ -59,7 +76,8 @@ const SECONDS_PER_BUBBLE = 4;
 export class Game {
   readonly content: Catalogue;
   readonly by: string;
-  world: World;
+  /** The world lies on a table, so that several can sit around it. */
+  readonly table: { world: World };
   seconds = 0;
   /** What was gained and spent over all days. */
   readonly got: Stock = {};
@@ -67,11 +85,22 @@ export class Game {
   /** The hour at which every day ended. */
   readonly evenings: number[] = [];
 
-  constructor(content: Catalogue, by = 'mia', world: World = newWorld(content, 1)) {
+  constructor(content: Catalogue, by = 'mia', world: World = newWorld(content, 1), table = { world }) {
     this.content = content;
     this.by = by;
-    this.world = world;
-    if (!world.players[by]) this.must({ do: 'come' });
+    this.table = table;
+    if (!this.world.players[by]) this.must({ do: 'come' });
+  }
+  /** Somebody else at the same table. */
+  with(name: string): Game {
+    return new Game(this.content, name, this.world, this.table);
+  }
+
+  get world(): World {
+    return this.table.world;
+  }
+  set world(world: World) {
+    this.table.world = world;
   }
 
   get me(): Player {
@@ -120,7 +149,7 @@ export class Game {
 
   gatherAll(): void {
     for (const source of this.island.about.sources)
-      for (let spot = 0; spot < source.spots; spot += 1)
+      for (let spot = 0; spot < spotsOf(this.world, source, this.by); spot += 1)
         if (isThere(this.content, this.world, this.me.at, source, spot))
           this.must({ do: 'gather', source: source.id, spot });
   }
@@ -162,14 +191,15 @@ export class Game {
       if (use?.kind !== 'workshop') continue;
       const possible = Math.min(...Object.entries(about.takes).map(([id, n]) => Math.floor(amount(this.have, id) / n)));
       const wanted = Math.ceil((enough - amount(this.have, good)) / each);
-      const goes = Math.min(goesLeft(this.island.island, use, this.content), possible, wanted);
+      const left = goesLeft(this.content, this.world, this.island.island, use, this.by);
+      const goes = Math.min(left, possible, wanted);
       if (goes > 0) this.must({ do: 'make', plot, times: goes });
     }
   }
 
   /** Puts something on a free plot as soon as it can be paid. Without a free plot the last field has to go. */
-  install(craft: string): boolean {
-    if (this.plotsWith(craft).length) return true;
+  install(craft: string, count = 1): boolean {
+    if (this.plotsWith(craft).length >= count) return true;
     const last = this.fields().at(-1);
     if (this.freePlot() < 0 && last !== undefined) this.must({ do: 'clear', plot: last });
     return this.try({ do: 'install', plot: this.freePlot(), craft });
@@ -311,6 +341,10 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
   }
   const plot = Math.floor(roll() * (island.plots.length + 1));
   const bed = () => Math.floor(roll() * (bedsOf(content, me) + 1));
+  // A flower of the one colour that can be changed is rare. Whoever has one in bloom finds it.
+  const ripe = Object.entries(me.garden.beds).find(
+    ([, one]) => one.colour === content.garden.tint.of && blooms(content, one),
+  );
   const some = (stock: Stock): Stock => {
     const goods = Object.entries(stock);
     if (!goods.length) return {};
@@ -367,12 +401,30 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     const good = Object.keys(island.store).find((one) => order && countsFor(content, order, one));
     return { do: 'prepare', order: order?.id ?? '-', good: good ?? '-', count: 1 };
   };
+  const gather = (): Action => {
+    const spots = source ? spotsOf(game.world, source, game.by) : 1;
+    return { do: 'gather', source: source?.id ?? '-', spot: Math.floor(roll() * spots) };
+  };
+  const furniture = (): Action => {
+    const things = game.isHome ? (unpack(me.house)?.things ?? []) : [];
+    const piece = things.length ? pick(roll, things) : undefined;
+    const at = piece ? addressOf(piece) : '00000';
+    if (piece?.what === 'lamp') return { do: 'flip', at };
+    if (piece?.what === 'plant') return { do: 'tend', at };
+    const lies = Object.entries(me.used[at]?.holds ?? {});
+    if (lies.length && roll() < 0.4) {
+      const [place, { count }] = pick(roll, lies);
+      return { do: 'fetch', at, place: Number(place), count: 1 + Math.floor(roll() * count) };
+    }
+    const [good = '-', count = 1] = Object.entries(some(island.store))[0] ?? [];
+    return { do: 'stash', at, good, count: roll() < 0.5 ? 1 : count };
+  };
   const wishes: (() => Action)[] = [
     // Abroad there is less to do, and most of it at the jetty.
     ...(game.isHome ? [] : [deliver, deliver, deliver, deliver, step]),
-    () => ({ do: 'gather', source: source?.id ?? '-', spot: Math.floor(roll() * (source?.spots ?? 1)) }),
-    () => ({ do: 'gather', source: source?.id ?? '-', spot: Math.floor(roll() * (source?.spots ?? 1)) }),
-    () => ({ do: 'gather', source: source?.id ?? '-', spot: Math.floor(roll() * (source?.spots ?? 1)) }),
+    gather,
+    gather,
+    gather,
     () => ({ do: 'dig', plot }),
     () => ({ do: 'install', plot, craft: pick(roll, Object.keys(content.crafts)) }),
     () => ({ do: 'settle', plot, house: pick(roll, houses) }),
@@ -402,7 +454,7 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     () => ({ do: 'pluck', bed: bed() }),
     () => ({ do: 'pluck', bed: bed() }),
     () => (roll() < 0.2 ? { do: 'uproot', bed: bed() } : { do: 'shift', bed: bed(), to: bed() }),
-    () => ({ do: 'tint', bed: bed() }),
+    () => ({ do: 'tint', bed: Number(ripe?.[0] ?? bed()) }),
     () => ({ do: 'show', good: pick(roll, flowersOf(content)).good }),
     () => ({ do: 'coax', haunt: pick(roll, Object.keys(about.haunts)), spot: Math.floor(roll() * 2) }),
     () => ({ do: 'coax', haunt: pick(roll, Object.keys(about.haunts)), spot: Math.floor(roll() * 2) }),
@@ -413,6 +465,9 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     prepare,
     prepare,
     () => ({ do: 'celebrate' }),
+    furniture,
+    furniture,
+    () => ({ do: 'read', who: pick(roll, Object.keys(content.homes)) }),
     put,
     put,
     paths,
@@ -429,12 +484,12 @@ const ABROAD = 'norway';
 const QUEST = 'aunt';
 
 /** Mornings are the same for everybody: look after the fields, walk along the beach, set up shop. */
-function morning(game: Game, fields: number): void {
+function morning(game: Game, fields: number, saws = 1): void {
   game.tend();
   game.gatherAll();
   game.install('saw');
   if (!game.plotsWith('loom').length) game.make('saw', 8);
-  game.install('loom');
+  if (game.install('loom')) game.install('saw', saws);
   game.dig(fields, 'flax');
   game.tend();
   game.make('loom');
@@ -510,33 +565,192 @@ export function quester(game: Game, fields: number): void {
   game.must({ do: 'sleep' });
 }
 
-/** Has a house on the drawing table and builds along the way to it. */
-export function builder(game: Game, fields: number, house: string): void {
-  morning(game, fields);
-  const plan = unpack(house);
-  const next = () => {
-    const step = plan && towards(unpack(game.me.house) ?? plan, plan);
-    return step ? pack(step) : null;
+/* ------------------------------------------------------------------ houses */
+
+/** A list of what to swap abroad: every trade with the number of goes. */
+type Errands = Map<Trade, number>;
+
+/**
+ * What to swap abroad on one voyage, the most urgent first. Everything has to be there to be taken along, and has to
+ * fit into the boat on the way there and on the way back. What is kept stays at home.
+ */
+function errandsFor(game: Game, wanted: readonly Stock[], kept: Stock): Errands {
+  const { content, me, world } = game;
+  const [away, about] = [world.islands[ABROAD], content.islands[ABROAD]];
+  const errands: Errands = new Map();
+  if (!away || !about) return errands;
+  const out: Stock = {};
+  const back: Stock = {};
+  for (const stock of wanted)
+    for (const trade of about.trades)
+      for (const [good] of Object.entries(trade.gives))
+        while (amount(stock, good) > amount(back, good)) {
+          const [more, home] = [plus({ ...out }, trade.takes), plus({ ...back }, trade.gives)];
+          const fits = [more, home].every((hold) => cratesOf(hold, content.goods) <= me.crates);
+          const goes = (errands.get(trade) ?? 0) + 1;
+          if (!fits || lacking(game.have, plus({ ...more }, kept)) || goes > trade.perDay * handsOf(world, game.by))
+            break;
+          errands.set(trade, goes);
+          plus(out, trade.takes);
+          plus(back, trade.gives);
+        }
+  return errands;
+}
+
+/** Goods that are only to be had abroad. */
+const foreign = ({ content }: Game): string[] =>
+  (content.islands[ABROAD]?.trades ?? []).flatMap(({ gives }) => Object.keys(gives));
+
+/** What somebody has put on the plots, which are scarce. */
+export interface Farm {
+  fields: number;
+  saws?: number;
+}
+
+/** Has houses in mind, one after the other, and builds as far as the store allows. "next" names the one after a house. */
+export function builder(
+  game: Game,
+  { fields, saws = 1 }: Farm,
+  next: (house: string) => string | null,
+  goal: string,
+): void {
+  morning(game, fields, saws);
+  const due = (house: string, good: string) =>
+    Math.max(0, amount(game.priceOf(house).due, good) - amount(game.have, good));
+  const bake = (tiles: number) => {
+    while (amount(game.have, 'tile') < tiles && game.try({ do: 'trade', trade: 'oven', times: 1 }));
   };
-  let step = next();
-  const lack = (good: string) =>
-    step ? Math.max(0, amount(game.priceOf(step).due, good) - amount(game.have, good)) : 0;
-  for (; step; step = next()) {
+  let step = next(game.me.house);
+  for (; step; step = next(game.me.house)) {
+    bake(amount(game.priceOf(step).due, 'tile'));
     game.make('saw', amount(game.priceOf(step).due, 'plank'));
-    while (lack('tile') && game.try({ do: 'trade', trade: 'oven', times: 1 }));
     if (!game.try({ do: 'build', house: step })) break;
   }
+  if (step) {
+    const abroadOnly = (house: string): Stock =>
+      Object.fromEntries(foreign(game).map((good) => [good, due(house, good)]));
+    const [now, later] = [abroadOnly(step), abroadOnly(goal)];
+    // Beams are swapped for tiles, so they are baked while there is still wood.
+    bake(
+      amount(game.priceOf(step).due, 'tile') + Math.ceil(Math.min(amount(later, 'beam'), 3 * game.me.crates) / 3) * 8,
+    );
+    // Buckets for the fields pay for themselves.
+    if (amount(game.have, 'meltwater') < fields) now.meltwater = 1;
+    const kept = Object.entries(game.priceOf(step).due).map(([good, n]) => [
+      good,
+      Math.min(n, amount(game.have, good)),
+    ]);
+    const errands = errandsFor(game, [now, later], Object.fromEntries(kept));
+    const got = [...errands].reduce((all, [{ gives }, goes]) => plus(all, gives, goes), {} as Stock);
+    const urgent = Object.entries(now).filter(([good, n]) => n && good !== 'meltwater');
+    if (urgent.length && urgent.every(([good, n]) => amount(got, good) >= n)) {
+      const takes = [...errands].reduce((all, [trade, goes]) => plus(all, trade.takes, goes), {} as Stock);
+      abroad(game, Object.entries(takes), () => {
+        for (const [{ id }, times] of errands) game.try({ do: 'trade', trade: id, times });
+        // The boat was still full when the first of it was handed over, so some of it lies on the jetty.
+        for (const wish of [now, later]) game.pack(Object.entries(wish));
+      });
+    }
+  }
   game.make('saw');
-  // Buckets for the fields come first, they pay for themselves.
-  const errands = [
-    ['meltwater', amount(game.have, 'meltwater') < fields ? 1 : 0, 1],
-    ['glass', Math.ceil(lack('glass') / 3), 1],
-    ['paint', lack('paint'), 2],
-  ] as const;
-  const blankets = errands.reduce((n, [, goes, each]) => n + goes * each, 0);
-  if (blankets && amount(game.have, 'blanket') >= Math.min(blankets, 3))
-    abroad(game, [['blanket', blankets]], () => {
-      for (const [trade, goes] of errands) for (let n = 0; n < goes; n += 1) game.try({ do: 'trade', trade, times: 1 });
-    });
   game.must({ do: 'sleep' });
+}
+
+/** The way to a house that is drawn already. */
+export const wayTo =
+  (goal: string) =>
+  (house: string): string | null => {
+    const [from, to] = [unpack(house), unpack(goal)];
+    const step = from && to && towards(from, to);
+    return step ? pack(step) : null;
+  };
+
+/** What stands in the rooms of a house that grows, one line after the other. */
+const ROOMS: readonly (readonly FurnitureId[])[] = [
+  ['bed', 'lamp', 'rug'],
+  ['stove', 'table', 'chair', 'chair'],
+  ['sofa', 'shelf', 'plant'],
+  ['tub', 'plant'],
+  ['wardrobe', 'chest', 'clock'],
+  ['piano', 'chair', 'lamp'],
+  ['table', 'chair', 'globe'],
+];
+/** The fields of a house from the middle outwards. */
+// biome-ignore format: one list
+const FIELDS = [[1, 1], [0, 1], [2, 1], [1, 0], [1, 2], [0, 0], [2, 0], [0, 2], [2, 2]] as const;
+const PAINTS = ['mint', 'cream', 'rose', 'wood', 'sky', 'cream', 'sun'] as const;
+
+/**
+ * A house that grows until it is as large as houses get, in the steps in which people build: first a bare room, and
+ * once the next one stands it gets its windows, its colour and its furniture.
+ */
+export function growing(content: Catalogue): string[] {
+  let plan = unpack(content.start.house) ?? hut();
+  const out = [pack(plan)];
+  const build = (next: Plan | null) => {
+    if (!next) throw new Error(`There is no way on from ${out.at(-1)}.`);
+    plan = next;
+    out.push(pack(next));
+  };
+  const furnish = ([i, k, j]: Room, n: number) => {
+    const next = plan.copy();
+    next.want('wall', PAINTS[n % PAINTS.length] ?? 'cream', roomKey(i, k, j));
+    for (const [key] of around(i, k, j)) if (next.context(key) !== 'room') next.want('window', j ? 'one' : 'two', key);
+    for (const what of ROOMS[n % ROOMS.length] ?? []) {
+      const thing = findPlace(next, what, [i, k, j]);
+      if (thing) next.things.push(thing);
+    }
+    build(next);
+  };
+  build(plan.with(keyOf('y', 1, 1, 0), SHUT));
+  let last: Room = [1, 1, 0];
+  let n = 0;
+  for (let j = 0; j < LEVELS; j += 1)
+    for (const [i, k] of FIELDS) {
+      if (plan.isRoom(i, k, j)) continue;
+      const next = plan.add(i, k);
+      if (next) tidy(next);
+      build(next);
+      furnish(last, n);
+      n += 1;
+      last = [i, k, j];
+    }
+  furnish(last, n);
+  return out;
+}
+
+/** A household in which everybody builds a house of their own, out of one store. */
+export class Household {
+  readonly games: Game[];
+  /** By player, the day on which each of their rooms was finished. */
+  readonly rooms: number[][];
+  readonly #houses: readonly string[];
+
+  constructor(content: Catalogue, names: readonly string[], seed = 1) {
+    const [first = 'mia', ...others] = names;
+    const game = new Game(content, first, newWorld(content, seed));
+    this.games = [game, ...others.map((name) => game.with(name))];
+    this.rooms = this.games.map(() => []);
+    this.#houses = growing(content);
+  }
+
+  get day(): number {
+    return this.games[0]?.world.day ?? 0;
+  }
+  get isFull(): boolean {
+    return this.games.every(({ me }) => me.house === this.#houses.at(-1));
+  }
+
+  /** One day, everybody after the other. Whoever begins today comes last tomorrow. */
+  play(farm: Farm): void {
+    const { day } = this;
+    const order = this.games.map((_, n) => (n + day) % this.games.length);
+    for (const n of order) {
+      const [game, days] = [this.games[n], this.rooms[n]];
+      if (!game || !days) continue;
+      const next = (house: string) => this.#houses[this.#houses.indexOf(house) + 1] ?? null;
+      builder(game, farm, next, this.#houses.at(-1) ?? '');
+      for (const more = unpack(game.me.house)?.rooms().length ?? 0; days.length < more; ) days.push(day);
+    }
+  }
 }

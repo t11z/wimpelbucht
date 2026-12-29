@@ -153,6 +153,29 @@
         "Danke! Das sieht aus, als ob es sich heimlich eine Schleife wünscht."
       ],
       "later": "Wir haben heute schon geredet. Morgen habe ich wieder frische Geheimnisse.",
+      "yard": {
+        "wish": "Ein Vogelbad vor der Tür wäre wunderbar, Liebes. Für die Vögel. Und ein bisschen für meine Kiemen.",
+        "note": "Fluffi wünscht sich ein Vogelbad vor der Tür.",
+        "glad": "Ach du liebe Kieme, ist das schön! Das Rotkehlchen und ich haben schon einen Badeplan gemacht."
+      },
+      "things": {
+        "wardrobe": "Drinnen hängt ein Hemd mit fünf Ärmeln. Mit zweien davon winkt es.",
+        "chest": "Knöpfe, nach Geräusch sortiert. Die ganz unten flüstern nur.",
+        "tub": "Auf dem Grund liegt ein Kopfkissen. Der Stöpsel trägt eine Mütze.",
+        "table": "Ein Schnittmuster für eine Hose mit nur einem Bein. „Für die Seeschlange“, steht am Rand.",
+        "chair": "Hier saß bis eben eine Weste. Sie ist noch ganz warm.",
+        "plant": "Beim Gießen bekommt sie immer etwas erzählt. Meistens geht es um Wasser.",
+        "lamp": "Rot muss hier beweisen, dass es Rot ist. Deshalb brennen gleich zwei davon."
+      },
+      "book": {
+        "title": "Hosen für alle Fälle",
+        "pages": [
+          "Die Regenhose. Oben zu, unten offen. Das Wasser möchte ja auch irgendwann wieder nach Hause.",
+          "Die Hose für Schüchterne. Sie hat eine Tasche, in die man selber hineinpasst. Falls einem mal alles zu viel wird.",
+          "Die Sonntagshose. Montags darf man sie nicht tragen. Sie merkt das.",
+          "Die Hose für Seeschlangen. Ein Bein, elf Meter. Zur Anprobe war noch keine da, aber donnerstags halte ich das Maßband bereit."
+        ]
+      },
       "lines": {
         "plug.begin": "Nicht wundern, oben steht mein Bett. Es hat einen Stöpsel.",
         "plug.begin.1": "Du schläfst in der Wanne?",
@@ -187,11 +210,6 @@
         "dry.suits": "Weiß mit Grau, ja, zeitlos. Aber hinten fehlt ihr eine Tasche für geklaute Brötchen.",
         "dry.sew": "Habe ich. Eine Weste. Sie hat sie gegessen. Der Schnitt sei gut gewesen, sagt sie.",
         "dry.end": "Oh. Es knistert schon hinter den Kiemen. Ich gehe rein, nass werden."
-      },
-      "yard": {
-        "wish": "Ein Vogelbad vor der Tür wäre wunderbar, Liebes. Für die Vögel. Und ein bisschen für meine Kiemen.",
-        "note": "Fluffi wünscht sich ein Vogelbad vor der Tür.",
-        "glad": "Ach du liebe Kieme, ist das schön! Das Rotkehlchen und ich haben schon einen Badeplan gemacht."
       }
     }
   }

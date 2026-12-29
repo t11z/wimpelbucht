@@ -19,6 +19,9 @@ const metres = z
 const turn = z.int().min(0).max(3);
 const tone = z.enum(TONES).nullable();
 const house = z.string().min(1).max(6000);
+/** Where a piece of furniture stands: the room west to east, north to south and by storey, and its first tile. */
+const address = z.string().regex(/^[0-2]{3}[0-5]{2}$/);
+const count = z.int().min(1).max(9999);
 /** What was answered in a talk, by number from 0. */
 const answers = z.array(z.int().min(0).max(2)).max(60);
 
@@ -47,6 +50,11 @@ export const actionSchema = z.discriminatedUnion('do', [
   z.strictObject({ do: z.literal('deliver'), order: id, count: times }),
   z.strictObject({ do: z.literal('step'), quest: id, answers }),
   z.strictObject({ do: z.literal('hoist') }),
+  // with the furniture in the own house
+  z.strictObject({ do: z.literal('stash'), at: address, good: id, count }),
+  z.strictObject({ do: z.literal('fetch'), at: address, place: z.int().min(0).max(99), count }),
+  z.strictObject({ do: z.literal('flip'), at: address }),
+  z.strictObject({ do: z.literal('tend'), at: address }),
   // in the own garden
   z.strictObject({ do: z.literal('plant'), bed, seed: id }),
   z.strictObject({ do: z.literal('sprinkle') }),
@@ -73,6 +81,7 @@ export const actionSchema = z.discriminatedUnion('do', [
   z.strictObject({ do: z.literal('show'), good: id }),
   z.strictObject({ do: z.literal('greet'), who: id, answers }),
   z.strictObject({ do: z.literal('give'), who: id, good: id }),
+  z.strictObject({ do: z.literal('read'), who: id }),
   // at sea
   z.strictObject({ do: z.literal('load'), goods }),
   z.strictObject({ do: z.literal('unload'), goods }),

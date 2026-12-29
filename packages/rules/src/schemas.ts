@@ -333,11 +333,13 @@ const mapSchema = z.strictObject({
     .array(z.string().regex(/^[.~+^#]+$/))
     .min(1)
     .max(400),
-  /** Where the houses of the players stand, by the middle of their nine fields. */
+  /** Where the houses of the players stand, by the middle of their nine fields. There is room for so many of them. */
   lots: z
     .array(z.strictObject({ x: z.number(), z: z.number() }))
-    .max(6)
+    .max(4)
     .default([]),
+  /** The garden that comes with every lot: its middle, seen from the middle of the house, and half its width and depth. */
+  garden: z.strictObject({ x: z.number(), z: z.number(), wide: z.number(), deep: z.number() }).optional(),
   /** The metre in front of the door of whoever lives there, or in front of the place where they work. */
   doors: z.record(id, z.strictObject({ x: metre, z: metre })).default({}),
 });
@@ -467,6 +469,10 @@ export const homeSchema = z.strictObject({
       later: bubble,
       /** What they wish for near their door, how the player notes that down, and what they say once it is there. */
       yard: z.strictObject({ wish: bubble, note: plain.min(3).max(60), glad: bubble }).optional(),
+      /** What one sees when one looks more closely at their furniture. */
+      things: z.partialRecord(z.enum(FURNITURE_IDS), bubble).default({}),
+      /** A book of their own. */
+      book: z.strictObject({ title: name, pages: z.array(plain.min(3).max(220)).min(2).max(8) }).optional(),
       lines: linesSchema,
     }),
   ),
@@ -633,6 +639,7 @@ export type PieceContent = OutdoorsContent['pieces'][number];
 
 const prices = z.tuple([goods, goods, goods]);
 export const buildingSchema = z.strictObject({
+  frame: z.tuple([goods, goods, goods]),
   wall: z.record(z.enum(COVERS), prices),
   base: prices,
   inner: prices,

@@ -13,6 +13,7 @@ Everybody arrives in a crate at the beach. It has no roof, because the lid is th
 | Reed | in the mudflat, every other day | roofs, the loom |
 | Flax | grows on a field, two watered days | blankets |
 | Plank | the saw, from driftwood | nearly everything |
+| Beam, screw | Norwegen, for tiles and for reed | rooms upstairs |
 | Blanket | the loom, from flax | trading, beds, sofas |
 | Tile | Bolle's oven, for stones and driftwood | roofs, clinker walls |
 | Glass, meltwater, paint | Norwegen, for blankets | windows, fertilizer, walls |
@@ -21,6 +22,8 @@ Everybody arrives in a crate at the beach. It has no roof, because the lid is th
 | Potatoes, peas, tomatoes, pumpkins, kale | the own garden, from Gigi's seeds | the pot on the own stove |
 | Dishes | the own stove | presents, the evening fire, Norwegen's board |
 | Portraits | whoever one meets at the jetty, on the meadow and at the beach | Okto's gallery |
+
+All of this is meant for one pair of hands, and it grows with them: when two play on a day, twice as much lies on the beach, the saw runs twice as often, and Norwegen trades twice as much. Whoever has done something that day counts, and somebody who is only asleep in the next house does not. A field remembers how many there were on the days on which it grew, so it does not matter who cuts it, or when.
 
 Nothing spoils. A ripe field waits, a delivery list stays until it is worked off, a quest can be left in the middle and picked up a month later. The day ends when everybody who is present has gone to sleep.
 
@@ -112,9 +115,24 @@ The own house stands on a lot of its own and takes no plot. Its rules are fixed 
 - Every room can be reached on foot, the house has a front door, and whatever is offered keeps it that way. A test builds all 199,260 bodies the lot has room for.
 - Looks never decide whether a house stands: walls, roofs, windows, colours, paper, floors and furniture are taste.
 
-Every part has a price in goods. The price of a change is the difference between two bills, and what is left over comes back. Planning is free, and a plan that cannot be paid yet is a shopping list. `towards()` finds the way from the house that stands to the one on the drawing table, one small house after the other. `partOf()` says how much of the drawing can be had with what is in the store.
+Every part has a price in goods. The price of a change is the difference between two bills, and what is left over comes back. A room costs the same however many there are already, but not on every storey: on the ground the bay has everything it takes, one flight up it needs beams, and two flights up screws as well. So a large house is a reason to go to sea.
+
+Somebody who does nothing but build has a second room on the second day, then one about every other day, and all 27 of them after a year. A household of four does not take longer, although everybody builds a house of their own. A second saw makes it a good deal faster. It takes a plot on which somebody could have lived.
+
+Planning is free, and a plan that cannot be paid yet is a shopping list. `towards()` finds the way from the house that stands to the one on the drawing table, one small house after the other. `partOf()` says how much of the drawing can be had with what is in the store.
 
 A house is saved and passed on as a short text such as `AEAd.AAAEBAABCAAHDAABHAABGAADIAADKAFH.AEAAEEED`. The order of every list behind that text is part of saved houses, so those lists only ever grow at the end.
+
+## The furniture
+
+Everything that stands in a house can be used. Most of that is for the eye and the ear and changes nothing: one sits on a chair, plays the piano, or asks the clock. Some of it the world has to remember, and that belongs to whoever owns the house.
+
+- A chest and a wardrobe have eight places, and a place takes any number of one kind. A shelf has four places and a table one, for a single piece each, and those are for everybody to see.
+- What lies in there is the owner's. Nobody else takes it out, and nothing is built, cooked or traded from it. All of that comes from the store, which belongs to everybody.
+- **Nothing in there is ever lost.** A house is a text, so nobody tells the rules which chest was pushed where. Whatever still stands in its place keeps what it had, and every other piece goes with the nearest one of its kind. What lay in a piece that is gone is back in the store. A test rebuilds a house four hundred times and counts everything after each one.
+- A lamp can be switched off. A plant blooms if it was watered today or yesterday, and does not mind if it was not.
+- Putting things away takes no time, and a day on which one did nothing else does not count as a day on which one lent a hand.
+- Eight residents have written a book. It lies somewhere in their house. Whoever has read it there has a copy on the own shelf from then on. It earns nothing. It is a book.
 
 ## Out of doors
 
@@ -124,7 +142,7 @@ Paths, fences, lanterns, benches and more can be put up anywhere on an island. T
 - A way stays free. It may be paved, but nothing can stand on it, so nobody can ever be shut in and every door stays in reach.
 - At home everybody may put things up, move them and take them away. On another island one's own pennant has to be there first.
 - Moving, turning and painting cost nothing, and whatever is taken away comes back whole. A flower that stood in a tub is as fresh as before.
-- The house goes first. When it grows, whatever stands in its way goes back into the store.
+- The house goes first. When it grows, whatever stands in its way goes back into the store. The same goes for a world that was saved before an island was laid out anew: what no longer fits is in the store, and nothing is lost.
 - A sand castle and a snowman are free, and they are not meant to last: the one is gone after the rain, the other after the winter.
 - A few pieces need a drawing, which costs stars once.
 - Eight residents have a wish: a bench in front of the bakery, a fence four pieces long, two masts for a finishing line. Whoever puts it up near their door earns two or three stars. It counts once, and it may be moved again the day after.
@@ -160,9 +178,13 @@ Norwegen trades glass, meltwater and paint for blankets. At its jetty hangs a de
 
 Everybody who brought a part of an order gets all of its stars, and everybody who helped with a list may hoist a pennant. Sharing never makes anything smaller. Stars buy crates for the boat and, later, things to wear. No plot, no island and no quest can be bought with them.
 
-## Two at one table
+## Four at one table
 
-One household shares one world. The day, the clock and the weather are the same for everybody, and the more hands there are the more gets done until the evening. The store, the plots and the lists belong to everybody. The figure, the boat, the house, the garden, the stars, the pennants and the progress in a quest belong to each player.
+One household shares one world, and there is room in it for four players. The day, the clock and the weather are the same for everybody, and the more hands there are the more gets done until the evening. The store, the plots and the lists belong to everybody. The figure, the boat, the house and what lies in its furniture, the garden, the stars, the pennants and the progress in a quest belong to each player.
+
+- The bay has four homesteads of the same size, each with a lot for the house and a garden in front of it. Whoever comes first lives closest to the harbour, and everybody stays where they are for good.
+- As long as nobody lives on a lot, it is a meadow like any other. What has been put up there goes back into the store when somebody moves in.
+- A fifth player finds no room. The answer is `full`, and nothing has happened.
 
 ## How the code is put together
 
@@ -172,4 +194,4 @@ A world that was saved a while ago goes through `renew()` first, which gives it 
 
 Chance only ever comes from seeds. The same world and the same actions lead to the same place, so a list of actions is a logbook, and `without()` can take one of them back and say what no longer works without it.
 
-`npm run days` lets a few simple players play. It prints how long the list and the quest take, on which day a house is finished and what piles up. Its minutes are estimates until real people have played.
+`npm run days` lets a few simple players play. It prints how long the list and the quest take, on which day a house is finished, how long a household needs for houses with all their rooms, and what piles up. Its minutes are estimates until real people have played.

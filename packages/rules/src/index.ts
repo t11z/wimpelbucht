@@ -1,6 +1,7 @@
 /* The rules of Wimpelbucht. They know no graphics, no clock and no network. */
 export { type Action, type ActionOf, actionSchema, DEEDS, type Deed } from './actions.ts';
 export { apply, type Outcome, why } from './apply.ts';
+export { addressOf, contentsOf, movedAlong, roomIn } from './belongings.ts';
 export { inSeason, morning, phaseOf, type Sky, skyOver } from './calendar.ts';
 export type { Catalogue } from './catalogue.ts';
 export { chance, pick, seedOf } from './chance.ts';
@@ -40,9 +41,9 @@ export { pack, TASTES, unpack } from './house/share.ts';
 export { surprise } from './house/surprise.ts';
 export * from './house/things.ts';
 export { isSame, partOf, towards } from './house/towards.ts';
-export { isMet, isWorkedOff, listAt, missingOf, newRun, stepOf } from './jetty.ts';
+export { isMet, isWorkedOff, listAt, missingOf, newRun, stepOf, tradesLeft } from './jetty.ts';
 export { dishCalled, dishOf, guestsAtFire, hasStove } from './kitchen.ts';
-export { goesLeft, isThere, suits, worthOf, yieldOf } from './land.ts';
+export { goesLeft, harvestOf, isThere, spotsOf, suits, worthOf, yieldOf } from './land.ts';
 export { type Entry, replay, without } from './log.ts';
 export {
   canDraw,
@@ -63,6 +64,7 @@ export {
   wishesOn,
 } from './outdoors.ts';
 export { homeTalk, SHELF, type Whereabouts, whereabouts } from './people.ts';
+export { renew } from './renew.ts';
 export * from './schemas.ts';
 export { seaTalk } from './sea.ts';
 export * from './stock.ts';

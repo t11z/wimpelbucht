@@ -1,4 +1,5 @@
 import type { Action, ActionOf, Deed } from './actions.ts';
+import { fetch, flip, stash, tend } from './belongings.ts';
 import { pass, rest } from './calendar.ts';
 import type { Catalogue } from './catalogue.ts';
 import { come, leave, sleep } from './day.ts';
@@ -9,11 +10,14 @@ import { deliver, hoist, step, trade } from './jetty.ts';
 import { cook, serve } from './kitchen.ts';
 import * as land from './land.ts';
 import * as outdoors from './outdoors.ts';
-import { give, greet, show } from './people.ts';
+import { give, greet, read, show } from './people.ts';
 import * as sea from './sea.ts';
 import type { Stock } from './stock.ts';
 import { type News, type Reason, Refused, type Turn } from './turn.ts';
-import { newPlayer, type World } from './world.ts';
+import { freeLot, newPlayer, type World } from './world.ts';
+
+/** Whoever only does this has not lent a hand yet. */
+const IDLE: readonly Deed[] = ['come', 'leave', 'sleep', 'stash', 'fetch', 'flip', 'tend', 'read'];
 
 const DEEDS: { [D in Deed]: (turn: Turn, action: ActionOf<D>) => void } = {
   come,
@@ -34,6 +38,10 @@ const DEEDS: { [D in Deed]: (turn: Turn, action: ActionOf<D>) => void } = {
   draw: land.draw,
   build: land.build,
   buy: land.buy,
+  stash,
+  fetch,
+  flip,
+  tend,
   trade,
   deliver,
   step,
@@ -58,6 +66,7 @@ const DEEDS: { [D in Deed]: (turn: Turn, action: ActionOf<D>) => void } = {
   show,
   greet,
   give,
+  read,
   load: sea.load,
   unload: sea.unload,
   sail: sea.sail,
@@ -78,7 +87,11 @@ export type Outcome =
  */
 export function apply(content: Catalogue, before: World, by: string, action: Action): Outcome {
   const world = structuredClone(before);
-  if (action.do === 'come') world.players[by] ??= newPlayer(content);
+  if (action.do === 'come' && !world.players[by]) {
+    const lot = freeLot(content, world);
+    if (lot === null) return { ok: false, reason: 'full' };
+    world.players[by] = newPlayer(content, lot);
+  }
   const player = world.players[by];
   if (!player) return { ok: false, reason: 'unknown' };
   const turn: Turn = { content, world, by, player, news: [] };
@@ -87,6 +100,7 @@ export function apply(content: Catalogue, before: World, by: string, action: Act
     player.resting = null;
     (DEEDS[action.do] as (turn: Turn, action: Action) => void)(turn, action);
     pass(turn, action);
+    if (!IDLE.includes(action.do) && !world.today.includes(by)) world.today.push(by);
   } catch (error) {
     if (error instanceof Refused) return { ok: false, reason: error.reason, goods: error.goods };
     throw error;

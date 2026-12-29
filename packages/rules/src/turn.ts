@@ -12,7 +12,7 @@ export const REASONS = [
   'unknown', 'asleep', 'at-sea', 'on-land', 'elsewhere', 'not-yours', 'taken', 'empty', 'picked', 'climate', 'season',
   'missing', 'no-room', 'enough', 'ripe', 'unripe', 'wet', 'fed', 'no-house', 'wish', 'housed', 'stars', 'owned',
   'not-yet', 'over', 'broken-off', 'nothing-lived', 'hoisted', 'away', 'sleeps', 'colour', 'shown', 'way', 'ground',
-  'house', 'drawing', 'pennant', 'flower', 'stove', 'fire',
+  'house', 'drawing', 'pennant', 'flower', 'stove', 'fire', 'full',
 ] as const;
 export type Reason = (typeof REASONS)[number];
 

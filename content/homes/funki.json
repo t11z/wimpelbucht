@@ -149,6 +149,28 @@
         "Boah, danke! Das zeige ich gleich dem Dunkel unterm Bett!"
       ],
       "later": "Heute haben wir schon! Morgen trau ich mich wieder!",
+      "yard": {
+        "wish": "Zwei Wimpelmasten, das wäre eine Ziellinie! Ich fliege nämlich Rennen. Gegen mich.",
+        "note": "Funki wünscht sich zwei Wimpelmasten.",
+        "glad": "Eine Ziellinie! Ich habe gleich gewonnen. Und bin Zweiter geworden!"
+      },
+      "things": {
+        "bed": "Unter dem Bett wohnt eine Socke. Sie hat jetzt ein eigenes Kissen.",
+        "stove": "Holz braucht dieser Herd nicht. Einmal HATSCHI, und die Suppe kocht.",
+        "chest": "Ein Umhang, ein Helm und ein Kuscheltuch. Das ist die komplette Rüstung.",
+        "tub": "Das Wasser dampft. Es war mal kalt, aber nur kurz.",
+        "lamp": "Sie bleibt nachts an. Damit das Dunkel sich nicht fürchtet.",
+        "chair": "Ein Drachensitz! Er ist gar nicht wild. Er knarrt nur so."
+      },
+      "book": {
+        "title": "Ich und das Dunkel",
+        "pages": [
+          "Es war einmal ein Drache, der war SEHR MUTIG! Das bin ich! Und es war einmal ein Dunkel. Das wohnte unterm Bett.",
+          "Der Drache hat gebrüllt! ROOOAR! Das Dunkel hat nichts gesagt. Vielleicht war es höflich. Vielleicht hat es geschlafen.",
+          "Da musste der Drache niesen. HATSCHI! Es wurde ganz hell, und da saß überhaupt niemand! Nur eine Socke!",
+          "Seitdem lässt der Drache abends eine Lampe an. Nicht für sich! Für die Socke! ENDE! Fortsetzung folgt!"
+        ]
+      },
       "lines": {
         "dark.begin": "Pst! Oben unterm Bett ist was! Gestern war ich fast mutig genug, um nachzugucken!",
         "dark.begin.1": "Wir gucken zusammen.",
@@ -182,11 +204,6 @@
         "roar.more": "Mehr? Dann sind das ja … HATSCHI! Ich habe Fans!",
         "roar.quiet": "roar. … Die ist für Schnecken und für ganz früh.",
         "roar.end": "Brüllen ist leicht. Schwer ist, danach Hallo zu sagen. Das übe ich jetzt mal an dir. Hallo!"
-      },
-      "yard": {
-        "wish": "Zwei Wimpelmasten, das wäre eine Ziellinie! Ich fliege nämlich Rennen. Gegen mich.",
-        "note": "Funki wünscht sich zwei Wimpelmasten.",
-        "glad": "Eine Ziellinie! Ich habe gleich gewonnen. Und bin Zweiter geworden!"
       }
     }
   }

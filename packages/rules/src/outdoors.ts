@@ -34,25 +34,40 @@ export const groundAt = (map: IslandMap | undefined, x: number, z: number): Grou
 
 /** Around every house so much stays free that one gets out of any door it may have. */
 const APRON = 1;
-/** The ground as it is now: a lot is a meadow, but there is a house on it, and one gets out of its doors. */
+/**
+ * The ground as it is now. A lot is a meadow until somebody moves in. Then there is a house on it, and one gets out
+ * of its doors, and in front of the house there is a garden.
+ */
 export function landOf(content: Catalogue, world: World, at: string): Land {
   const { map } = content.islands[at] ?? {};
-  const rooms = Object.values(world.players).flatMap(({ house }, n) => {
-    const lot = map?.lots[n % map.lots.length];
-    if (!lot) return [];
-    const fields = unpack(house)?.rooms() ?? [];
-    return fields
-      .filter(([, , j]) => j === 0)
-      .map(([i, k]) => [lot.x + (i + 0.5 - N / 2) * R, lot.z + (k + 0.5 - N / 2) * R]);
+  const homes = Object.values(world.players).flatMap(({ house, lot }) => {
+    const place = map?.lots[lot];
+    return place ? [{ house, place }] : [];
   });
+  const rooms = homes.flatMap(({ house, place }) =>
+    (unpack(house)?.rooms() ?? [])
+      .filter(([, , j]) => j === 0)
+      .map(([i, k]) => [place.x + (i + 0.5 - N / 2) * R, place.z + (k + 0.5 - N / 2) * R]),
+  );
   const within = (x: number, z: number, more: number) =>
     rooms.some(([u = 0, v = 0]) => Math.max(Math.abs(x + 0.5 - u), Math.abs(z + 0.5 - v)) < R / 2 + 0.5 + more);
+  const { garden } = map ?? {};
+  const planted = (x: number, z: number) =>
+    garden !== undefined &&
+    homes.some(
+      ({ place }) =>
+        Math.abs(x + 0.5 - place.x - garden.x) < garden.wide && Math.abs(z + 0.5 - place.z - garden.z) < garden.deep,
+    );
   return (x, z) => {
+    if (planted(x, z)) return null;
     const ground = groundAt(map, x, z);
     if (ground !== 'lot') return ground;
     return within(x, z, -0.3) ? 'house' : within(x, z, APRON - 0.3) ? 'way' : 'meadow';
   };
 }
+
+/** Can something lie there? */
+const isGround = (ground: Ground): boolean => ground !== null && ground !== 'house';
 
 /** Residents are pleased with whatever is no further than this from their door, in metres. */
 export const NEAR = 7;
@@ -206,7 +221,7 @@ export function bare(turn: Turn, { metres }: ActionOf<'bare'>): void {
   bring(turn, sum(...back));
 }
 
-/** A house grows, and whatever stood there goes back into the store. */
+/** Somebody moves in or a house grows, and whatever stood there goes back into the store. */
 export function makeWay(turn: Turn, id: string, island: Island): void {
   const { content, world } = turn;
   const { outdoors } = island;
@@ -221,11 +236,45 @@ export function makeWay(turn: Turn, id: string, island: Island): void {
     back.push(costOf(piece, flower));
   }
   for (const [key, what] of Object.entries(outdoors.paving)) {
-    if (land(...placeOf(key)) !== 'house') continue;
+    if (isGround(land(...placeOf(key)))) continue;
     delete outdoors.paving[key];
     back.push(pavingOf(content, what)?.cost ?? {});
   }
   bring(turn, sum(...back));
+}
+
+/** The same island without whatever could not stand or lie there any more. All of it is in the store. */
+export function tidied(content: Catalogue, world: World, id: string, island: Island): Island {
+  const { paving, pieces } = island.outdoors;
+  if (!Object.keys(paving).length && !Object.keys(pieces).length) return island;
+  const land = landOf(content, world, id);
+  const back: Stock[] = [];
+  const kept = <T>(table: Record<string, T>, stays: (key: string, one: T) => boolean, worth: (one: T) => Stock) =>
+    Object.fromEntries(
+      Object.entries(table).filter(([key, one]) => {
+        const good = stays(key, one);
+        if (!good) back.push(worth(one));
+        return good;
+      }),
+    );
+  const outdoors = {
+    ...island.outdoors,
+    pieces: kept(
+      pieces,
+      (key, one) =>
+        whyNotThere(content, world, id, one, placeOf(key), { ignore: key, taken: new Map(), land }) === null,
+      ({ what, flower }) => {
+        const piece = pieceOf(content, what);
+        return piece ? costOf(piece, flower) : {};
+      },
+    ),
+    paving: kept(
+      paving,
+      (key, what) => pavingOf(content, what) !== undefined && isGround(land(...placeOf(key))),
+      (what) => pavingOf(content, what)?.cost ?? {},
+    ),
+  };
+  return { ...island, outdoors, store: sum(island.store, ...back) };
 }
 
 /* ------------------------------------------------------------------ what comes of it */

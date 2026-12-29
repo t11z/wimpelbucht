@@ -158,6 +158,29 @@
         "Piep! Ich besitze jetzt 1 Ding mehr als vorhin."
       ],
       "later": "Unser Gespräch von heute ist vollständig. Fortsetzung: morgen. Die Überschrift habe ich schon.",
+      "yard": {
+        "wish": "Ich möchte den Wind messen. Dafür brauche ich ein Windrad vor der Tür. Zählen kann ich selbst.",
+        "note": "Pixel wünscht sich ein Windrad vor der Tür.",
+        "glad": "Vierzehn Umdrehungen, dann eine Pause. Ich verstehe den Wind jetzt besser. Er ist auch nur einer, der übt."
+      },
+      "things": {
+        "chest": "Schrauben. Auf dem Deckel steht: „Gestern 212. Heute 213. Herzlichen Glückwunsch.“",
+        "clock": "Drei Uhren, drei Meinungen. Eine davon hat zweimal am Tag recht.",
+        "table": "1 Teller, 1 Tasse, 1 Kännchen Öl. Alles steht genau 4 Zentimeter vom Rand.",
+        "chair": "Der Stuhl wird jeden Morgen geprüft. Ergebnis heute: sitzbar.",
+        "globe": "Die Achse ist um 23,4 Grad geneigt. Wer lange davorsteht, macht mit.",
+        "lamp": "Sie hat in 6 Jahren kein einziges Mal geblinzelt. Das wird hier sehr geschätzt."
+      },
+      "book": {
+        "title": "Besuch: eine Anleitung",
+        "pages": [
+          "1. Der Besuch klopft. Das Klopfen ist kein Defekt. 2. Tür öffnen. 3. Etwas Freundliches sagen. Beispiele stehen auf Seite 5.",
+          "4. Den Besuch auf den Stuhl setzen. Nicht umgekehrt. 5. Ein Getränk anbieten. Kakao: 60 Grad. Öl: nur auf Nachfrage.",
+          "6. Zuhören. Dafür gibt es keine Taste. Man lässt einfach die eigenen los.",
+          "7. Der Besuch geht wieder. Auch das ist kein Defekt. 8. Bis zum nächsten Mal alles noch einmal lesen.",
+          "Etwas Freundliches, Beispiele: „Hallo.“ „Schön, dass du da bist.“ „Du trägst heute 2 Schuhe. Genau die richtige Anzahl.“"
+        ]
+      },
       "lines": {
         "guest.begin": "Piep. Besuch. Ich bin vorbereitet. Es gibt 1 Stuhl und 3 Gesprächsthemen.",
         "guest.begin.1": "Welche Themen?",
@@ -194,11 +217,6 @@
         "beach.has": "Ja. Jedes Mal alles. Ich komme kaum hinterher. Es ist wunderbar.",
         "beach.me": "Ja. Du bist seit gestern 1 Tag älter geworden. Herzlichen Glückwunsch.",
         "beach.end": "Ich muss weiter. Der Nachmittag ist noch völlig ungemessen."
-      },
-      "yard": {
-        "wish": "Ich möchte den Wind messen. Dafür brauche ich ein Windrad vor der Tür. Zählen kann ich selbst.",
-        "note": "Pixel wünscht sich ein Windrad vor der Tür.",
-        "glad": "Vierzehn Umdrehungen, dann eine Pause. Ich verstehe den Wind jetzt besser. Er ist auch nur einer, der übt."
       }
     }
   }
