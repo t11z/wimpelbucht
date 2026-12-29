@@ -173,6 +173,11 @@ export class Household {
           : 'Die anderen schlafen schon. Der Tag endet, sobald auch du im Bett bist.',
         6,
       );
+    } else if (action.do === 'rest' && by !== ME && !store.me.resting) {
+      const [who] = this.names((player) => player === store.world.players[by]);
+      const until = action.until === 'evening' ? 'bis zum Abend' : 'bis in die Nacht';
+      const how = game.chapter.walk?.chair ? 'Bleib auch so lange sitzen' : 'Setz dich auch irgendwo hin';
+      game.hint(`${who} möchte ${until} sitzen. ${how}, dann vergeht die Zeit.`, 8);
     }
   }
   /** One has gone to bed, and this has come of it. Returns the news of the night, or null for whoever gets up again. */
