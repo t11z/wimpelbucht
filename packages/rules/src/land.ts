@@ -4,6 +4,7 @@ import { inSeason, skyOver } from './calendar.ts';
 import type { Catalogue } from './catalogue.ts';
 import { bill } from './house/bill.ts';
 import { fulfils, type HouseWish } from './house/facts.ts';
+import { makeWay } from './outdoors.ts';
 import type { Source } from './schemas.ts';
 import { change, times as multiply, type Stock, sum } from './stock.ts';
 import { ashore, atHome, bring, demand, houseOf, pay, plotAt, type Turn } from './turn.ts';
@@ -187,11 +188,12 @@ export function draw(turn: Turn, { house }: ActionOf<'draw'>): void {
 }
 
 export function build(turn: Turn, { house }: ActionOf<'build'>): void {
-  atHome(turn);
+  const island = atHome(turn);
   const { building } = turn.content;
   exchange(turn, bill(houseOf(turn.player.house), building), bill(houseOf(house), building));
   turn.player.house = house;
   if (turn.player.drawing === house) turn.player.drawing = null;
+  makeWay(turn, turn.content.start.home, island);
 }
 
 /** Turns one thing into another: what is missing is paid, what is left over comes back. */

@@ -4,12 +4,30 @@
   "loves": ["boot", "stone", "nutring"],
   "flower": "orange",
   "habits": [
-    { "id": "collect", "when": ["day"] },
-    { "id": "nuts", "when": ["day"], "seasons": ["autumn"] },
-    { "id": "fire", "when": ["evening"] },
-    { "id": "night", "when": ["night"] }
+    {
+      "id": "collect",
+      "when": ["day"]
+    },
+    {
+      "id": "nuts",
+      "when": ["day"],
+      "seasons": ["autumn"]
+    },
+    {
+      "id": "fire",
+      "when": ["evening"]
+    },
+    {
+      "id": "night",
+      "when": ["night"]
+    }
   ],
   "nocturnal": true,
+  "yard": {
+    "what": "lantern",
+    "count": 1,
+    "stars": 2
+  },
   "talks": {
     "inside": {
       "words": {
@@ -175,6 +193,10 @@
         "cheeks.basket": "Einen Korb habe ich. Der gehört zur Sammlung. Den kann man doch nicht einfach benutzen.",
         "cheeks.snail": "Die steigt hinten beim Schilf aus. Zu Fuß wäre sie am Dienstag da gewesen, sagt sie.",
         "cheeks.end": "Falls du etwas Rundes findest: Ich nehme alles. Erstens. Ein Zweitens gibt es da nicht."
+      },
+      "yard": {
+        "wish": "Nachts suche ich vor der Tür meine Sachen. Mit einer Laterne fände ich sie. Oder die von jemand anderem.",
+        "glad": "Es ist hell! Ich habe sofort drei Knöpfe gefunden. Einer davon gehört sogar mir."
       }
     }
   }

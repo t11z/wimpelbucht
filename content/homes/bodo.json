@@ -4,11 +4,29 @@
   "loves": ["plank", "box", "rhubarbcake"],
   "flower": "white",
   "habits": [
-    { "id": "wood", "when": ["day"] },
-    { "id": "measure", "when": ["day"] },
-    { "id": "shovel", "when": ["day"], "weathers": ["snow"] },
-    { "id": "fire", "when": ["evening"] }
+    {
+      "id": "wood",
+      "when": ["day"]
+    },
+    {
+      "id": "measure",
+      "when": ["day"]
+    },
+    {
+      "id": "shovel",
+      "when": ["day"],
+      "weathers": ["snow"]
+    },
+    {
+      "id": "fire",
+      "when": ["evening"]
+    }
   ],
+  "yard": {
+    "what": "fence",
+    "count": 4,
+    "stars": 2
+  },
   "talks": {
     "inside": {
       "step": {
@@ -166,6 +184,10 @@
         "wood.silent": "Dann wird es ein Regal. Regale reden auch nicht viel.",
         "wood.last": "Ein Löffel. Der Stamm war vier Meter lang. Es ist ein sehr guter Löffel.",
         "wood.end": "Nimm dir ruhig welches mit. Morgen liegt neues da. Das Meer hat auch einen Plan."
+      },
+      "yard": {
+        "wish": "Vor mein Haus gehört ein Zaun, vier Stück lang. Ich würde ihn selbst bauen, aber ich plane ihn noch.",
+        "glad": "Vier Stück, wie gewünscht. Ich habe nachgemessen. Zweimal, weil es so schön war."
       }
     }
   }

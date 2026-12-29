@@ -6,10 +6,12 @@ import { hauntOf } from './gallery.ts';
 import { flowersOf } from './garden.ts';
 import { COUNTABLE, fulfils, type HouseWish } from './house/facts.ts';
 import { TASTES, unpack } from './house/share.ts';
+import { groundAt, NEAR } from './outdoors.ts';
 import {
   ANSWER_MAX,
   type Character,
   type HomeContent,
+  type IslandContent,
   LANGUAGES,
   type Lines,
   type Quest,
@@ -42,6 +44,7 @@ export function check(content: Catalogue): string[] {
     building,
     garden,
     gallery,
+    outdoors,
     sea,
     shop,
     start,
@@ -115,6 +118,9 @@ export function check(content: Catalogue): string[] {
 
   checkGarden(content, say('garden'));
   checkGallery(content, say('gallery'));
+  checkOutdoors(content, say('outdoors'));
+  for (const island of Object.values(islands)) checkMap(island, content, say(`island ${island.id}, map`));
+  priced('outdoors', ...[...outdoors.paving, ...outdoors.pieces].map(({ cost }) => cost));
   priced('gallery', ...gallery.creatures.map(({ gives }) => gives));
   priced('garden', ...garden.plants.map(({ seed, fruit }) => ({ [seed]: 1, ...fruit })), garden.tint.takes);
 
@@ -141,6 +147,7 @@ export function check(content: Catalogue): string[] {
   for (const { id, loves } of Object.values(homes)) wanted(`home ${id}`, ...loves.map((good) => ({ [good]: 1 })));
   for (const craft of Object.values(crafts)) wanted(`craft ${craft.id}`, craft.cost, craft.takes);
   wanted('garden', ...garden.plants.map(({ seed }) => ({ [seed]: 1 })), garden.tint.takes);
+  wanted('outdoors', ...[...outdoors.paving, ...outdoors.pieces].map(({ cost }) => cost));
   wanted('building', ...Object.values(wall).flat(), ...base, ...inner, ...ceiling, cap, terrace);
   wanted('building', ...[roofing, window, paint, furniture].flatMap((prices) => Object.values(prices)));
   return out;
@@ -243,6 +250,40 @@ function checkGallery(content: Catalogue, tell: (problem: string) => void): void
   }
 }
 
+/** Nobody pays for something that is gone the next morning, and every drawing in the shop is worth its stars. */
+function checkOutdoors({ outdoors, shop }: Catalogue, tell: (problem: string) => void): void {
+  const { paving, pieces } = outdoors;
+  twice(tell, [...paving, ...pieces]);
+  for (const { id, cost, seasons, washes, flower } of pieces)
+    if ((seasons || washes) && (flower || Object.keys(cost).length)) tell(`"${id}" does not last and costs something`);
+  const drawn = Object.values(shop).flatMap(({ draws }) => (draws === undefined ? [] : [{ id: draws }]));
+  twice(tell, drawn);
+  for (const { id } of drawn) if (!pieces.some((piece) => piece.id === id)) tell(`there is no piece "${id}" to draw`);
+}
+
+/** The map is a rectangle, and whoever wishes for something near their door has room for it there. */
+function checkMap(island: IslandContent, content: Catalogue, tell: (problem: string) => void): void {
+  const { map, id } = island;
+  const { cast, homes, outdoors } = content;
+  if (!map) return;
+  if (map.rows.some((row) => row.length !== map.rows[0]?.length)) tell('has rows of different lengths');
+  for (const [who, door] of Object.entries(map.doors)) {
+    if (cast[who]?.lives !== id) tell(`"${who}" does not live here`);
+    const wish = homes[who]?.yard;
+    if (!wish) continue;
+    const piece = outdoors.pieces.find((one) => one.id === wish.what);
+    let room = 0;
+    for (let x = -NEAR; x <= NEAR; x += 1)
+      for (let z = -NEAR; z <= NEAR; z += 1) {
+        const ground = groundAt(map, door.x + x, door.z + z);
+        if (Math.hypot(x, z) < NEAR - 1 && ground !== null && (!piece || ground === (piece.on ?? ground)))
+          room += piece && ground === 'way' ? 0 : 1;
+      }
+    const needs = wish.count * (piece ? piece.size[0] * piece.size[1] : 1);
+    if (room < 3 * needs) tell(`there is hardly any room for what "${who}" wishes for`);
+  }
+}
+
 function twice(tell: (problem: string) => void, list: readonly { id: string }[]): void {
   const seen = new Set<string>();
   for (const { id } of list) {
@@ -317,6 +358,13 @@ function checkHome(home: HomeContent, content: Catalogue, tell: (problem: string
       for (const note of Object.keys(node.noted ?? {}))
         if (!notes.has(note)) tell(`talk "${id}": nothing notes "${note}"`);
   }
+  const { yard } = home;
+  if (yard) {
+    if (![...content.outdoors.pieces, ...content.outdoors.paving].some((one) => one.id === yard.what))
+      tell(`wishes for "${yard.what}", which nobody can put up`);
+    if (!Object.values(content.islands).some(({ map }) => map?.doors[home.id]))
+      tell('has no door to put anything near');
+  }
   for (const good of home.loves) if (!goods[good]) tell(`there is no good "${good}"`);
   const loves = home.flower === undefined ? home.loves : [...home.loves, 'flower'];
   if (home.flower !== undefined && !content.garden.colours.some(({ id }) => id === home.flower))
@@ -324,6 +372,8 @@ function checkHome(home: HomeContent, content: Catalogue, tell: (problem: string
   for (const language of LANGUAGES) {
     const { out, away, habits: notes, loved, lines } = home.texts[language];
     if (indoors && !(out && away)) tell(`leaves no note on the door (${language})`);
+    if (Boolean(yard) !== Boolean(home.texts[language].yard))
+      tell(`wishes for something without saying so (${language})`);
     for (const id of Object.keys(notes)) if (!habits.some((habit) => habit.id === id)) tell(`has no habit "${id}"`);
     for (const good of loves) if (!loved[good]) tell(`says nothing about "${good}" (${language})`);
     for (const good of Object.keys(loved)) if (!loves.includes(good)) tell(`does not love "${good}"`);

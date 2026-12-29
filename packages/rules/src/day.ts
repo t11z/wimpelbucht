@@ -5,6 +5,7 @@ import type { Catalogue } from './catalogue.ts';
 import { growAll } from './garden.ts';
 import { isWorkedOff, listAt } from './jetty.ts';
 import { isThere, yieldOf } from './land.ts';
+import { fade } from './outdoors.ts';
 import { plus, type Stock } from './stock.ts';
 import { demand, type Turn } from './turn.ts';
 import type { Field, Island } from './world.ts';
@@ -76,6 +77,7 @@ function overnight(turn: Turn, id: string, island: Island): void {
     news.push({ what: 'gift', who, island: id, goods: found });
   }
   if (skyOver(content, world, id).weather === 'rain') for (const field of fields) field.wet = isThirsty(field, content);
+  fade(turn, id, island);
 }
 
 const isThirsty = ({ crop, grown }: Field, { crops }: Catalogue): boolean =>

@@ -31,6 +31,8 @@ const count = z.int().min(1).max(999);
 const goods = z.record(id, count);
 const someGoods = goods.refine((stock) => Object.keys(stock).length > 0, 'names no goods');
 const perDay = z.int().min(1).max(50);
+/** A metre of an island, counted to the east and to the south of its middle. */
+const metre = z.int().min(-200).max(200);
 /** A place on the sea chart, in metres to the east and to the south of home. */
 const place = z.strictObject({ x: z.int().min(-9999).max(9999), z: z.int().min(-9999).max(9999) });
 export type Place = z.infer<typeof place>;
@@ -258,6 +260,28 @@ const listSchema = z.strictObject({ id, orders: z.array(orderSchema).min(2).max(
 export type Order = z.infer<typeof orderSchema>;
 export type DeliveryList = z.infer<typeof listSchema>;
 
+/**
+ * Where there is room for something out of doors, metre by metre and row after row from the north-western corner:
+ * a full stop is a meadow, ~ is sand, + is a way that has to stay free, ^ is the lot of an own house, which is a
+ * meadow as far as the house does not reach, and # is anything else.
+ */
+const mapSchema = z.strictObject({
+  x: metre,
+  z: metre,
+  rows: z
+    .array(z.string().regex(/^[.~+^#]+$/))
+    .min(1)
+    .max(400),
+  /** Where the houses of the players stand, by the middle of their nine fields. */
+  lots: z
+    .array(z.strictObject({ x: z.number(), z: z.number() }))
+    .max(6)
+    .default([]),
+  /** The metre in front of the door of whoever lives there, or in front of the place where they work. */
+  doors: z.record(id, z.strictObject({ x: metre, z: metre })).default({}),
+});
+export type IslandMap = z.infer<typeof mapSchema>;
+
 export const islandSchema = z.strictObject({
   id,
   /** It stays there for good. Whoever has found the way once knows it by heart. */
@@ -271,6 +295,8 @@ export const islandSchema = z.strictObject({
   /** What a pennant brings on a full island. */
   full: goods,
   sources: z.array(sourceSchema).max(12),
+  /** Left out where nothing can be put up. */
+  map: mapSchema.optional(),
   /** Kinds of places where somebody may turn up, and how many can be there at the same time. */
   haunts: z.record(id, z.int().min(1).max(12)).default({}),
   trades: z.array(tradeSchema).max(24),
@@ -362,6 +388,8 @@ export const homeSchema = z.strictObject({
   habits: z.array(habitSchema).max(12).default([]),
   /** Up and about while everybody else is asleep. */
   nocturnal: z.boolean().default(false),
+  /** What they would like to have near their door, and the stars for whoever puts it up. */
+  yard: z.strictObject({ what: id, count: z.int().min(1).max(9), stars: z.int().min(1).max(3) }).optional(),
   /** What they talk about in their house and what they talk about out of doors. */
   talks: z.strictObject({ inside: z.record(id, talkSchema).default({}), outside: z.record(id, talkSchema) }),
   texts: perLanguage(
@@ -376,6 +404,8 @@ export const homeSchema = z.strictObject({
       thanks: z.array(bubble).min(1).max(4),
       /** What they say to whoever has talked to them today already. */
       later: bubble,
+      /** What they wish for near their door, and what they say once it is there. */
+      yard: z.strictObject({ wish: bubble, glad: bubble }).optional(),
       lines: linesSchema,
     }),
   ),
@@ -491,6 +521,8 @@ export const wareSchema = z.strictObject({
   crates: z.int().min(1).max(4).optional(),
   /** More rows of beds in the garden. */
   rows: z.int().min(1).max(4).optional(),
+  /** A piece for out of doors that nobody can put up without its drawing. */
+  draws: id.optional(),
   texts: perLanguage(z.strictObject({ name })),
 });
 export type Ware = z.infer<typeof wareSchema>;
@@ -502,6 +534,41 @@ export const modelSchema = z.strictObject({
   texts: perLanguage(z.strictObject({ name })),
 });
 export type Model = z.infer<typeof modelSchema>;
+
+/** What can be put up out of doors. None of it makes anything, and all of it comes back when it is taken away. */
+export const outdoorsSchema = z.strictObject({
+  /** How much of it an island can hold, so that a world stays small enough to be sent. */
+  most: z.strictObject({ pieces: z.int().min(1).max(2000), paving: z.int().min(1).max(5000) }),
+  /** What lies on the ground, by the metre. */
+  paving: z
+    .array(z.strictObject({ id, cost: someGoods, texts: perLanguage(z.strictObject({ name })) }))
+    .min(1)
+    .max(20),
+  pieces: z
+    .array(
+      z.strictObject({
+        id,
+        /** Metres from west to east and from north to south, as long as it is not turned. */
+        size: z.tuple([z.int().min(1).max(6), z.int().min(1).max(6)]),
+        cost: goods,
+        /** Takes a flower as well and shows its colour. */
+        flower: z.literal(true).optional(),
+        /** Can be painted in the colours of the furniture. */
+        tones: z.literal(true).optional(),
+        /** Stands on this kind of ground only. */
+        on: z.enum(['meadow', 'sand']).optional(),
+        /** It can only be made then, and it is gone once that is over. */
+        seasons,
+        /** The rain takes it away. */
+        washes: z.literal(true).optional(),
+        texts: perLanguage(z.strictObject({ name })),
+      }),
+    )
+    .min(1)
+    .max(80),
+});
+export type OutdoorsContent = z.infer<typeof outdoorsSchema>;
+export type PieceContent = OutdoorsContent['pieces'][number];
 
 const prices = z.tuple([goods, goods, goods]);
 export const buildingSchema = z.strictObject({

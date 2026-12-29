@@ -1,0 +1,91 @@
+{
+  "most": { "pieces": 240, "paving": 600 },
+  "paving": [
+    { "id": "stepping", "cost": { "stone": 1 }, "texts": { "de": { "name": "Trittsteine" } } },
+    { "id": "boards", "cost": { "driftwood": 1 }, "texts": { "de": { "name": "Bohlenweg" } } },
+    { "id": "bricks", "cost": { "tile": 1 }, "texts": { "de": { "name": "Ziegelweg" } } }
+  ],
+  "pieces": [
+    {
+      "id": "lantern",
+      "size": [1, 1],
+      "cost": { "driftwood": 2, "glass": 1 },
+      "texts": { "de": { "name": "Laterne" } }
+    },
+    { "id": "stump", "size": [1, 1], "cost": { "driftwood": 2 }, "texts": { "de": { "name": "Baumstumpf" } } },
+    {
+      "id": "bench",
+      "size": [2, 1],
+      "cost": { "plank": 3, "stone": 1 },
+      "tones": true,
+      "texts": { "de": { "name": "Bank" } }
+    },
+    {
+      "id": "table",
+      "size": [2, 2],
+      "cost": { "plank": 5, "blanket": 1 },
+      "tones": true,
+      "texts": { "de": { "name": "Gartentisch" } }
+    },
+    {
+      "id": "chair",
+      "size": [2, 1],
+      "cost": { "plank": 4, "blanket": 1 },
+      "tones": true,
+      "texts": { "de": { "name": "Strandkorb" } }
+    },
+    {
+      "id": "fence",
+      "size": [1, 1],
+      "cost": { "plank": 1 },
+      "tones": true,
+      "texts": { "de": { "name": "Lattenzaun" } }
+    },
+    { "id": "rope", "size": [1, 1], "cost": { "driftwood": 1 }, "texts": { "de": { "name": "Tauzaun" } } },
+    { "id": "hedge", "size": [1, 1], "cost": { "nut": 1 }, "texts": { "de": { "name": "Haselhecke" } } },
+    {
+      "id": "tub",
+      "size": [1, 1],
+      "cost": { "plank": 2 },
+      "flower": true,
+      "tones": true,
+      "texts": { "de": { "name": "Blumenkübel" } }
+    },
+    {
+      "id": "mast",
+      "size": [1, 1],
+      "cost": { "driftwood": 2 },
+      "tones": true,
+      "texts": { "de": { "name": "Wimpelmast" } }
+    },
+    {
+      "id": "pinwheel",
+      "size": [1, 1],
+      "cost": { "plank": 1, "driftwood": 1 },
+      "tones": true,
+      "texts": { "de": { "name": "Windrad" } }
+    },
+    { "id": "birdbath", "size": [1, 1], "cost": { "stone": 3, "glass": 1 }, "texts": { "de": { "name": "Vogelbad" } } },
+    {
+      "id": "firebowl",
+      "size": [1, 1],
+      "cost": { "stone": 5, "driftwood": 2 },
+      "texts": { "de": { "name": "Feuerschale" } }
+    },
+    {
+      "id": "fountain",
+      "size": [3, 3],
+      "cost": { "stone": 16, "tile": 6, "glass": 4 },
+      "texts": { "de": { "name": "Springbrunnen" } }
+    },
+    {
+      "id": "castle",
+      "size": [1, 1],
+      "cost": {},
+      "on": "sand",
+      "washes": true,
+      "texts": { "de": { "name": "Sandburg" } }
+    },
+    { "id": "snowman", "size": [1, 1], "cost": {}, "seasons": ["winter"], "texts": { "de": { "name": "Schneemann" } } }
+  ]
+}

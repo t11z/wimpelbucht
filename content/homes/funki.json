@@ -4,11 +4,29 @@
   "loves": ["umbrella", "meltwater", "doughnut"],
   "flower": "red",
   "habits": [
-    { "id": "brave", "when": ["day"] },
-    { "id": "fly", "when": ["day"] },
-    { "id": "snow", "when": ["day"], "weathers": ["snow"] },
-    { "id": "fire", "when": ["evening"] }
+    {
+      "id": "brave",
+      "when": ["day"]
+    },
+    {
+      "id": "fly",
+      "when": ["day"]
+    },
+    {
+      "id": "snow",
+      "when": ["day"],
+      "weathers": ["snow"]
+    },
+    {
+      "id": "fire",
+      "when": ["evening"]
+    }
   ],
+  "yard": {
+    "what": "mast",
+    "count": 2,
+    "stars": 2
+  },
   "talks": {
     "inside": {
       "dark": {
@@ -163,6 +181,10 @@
         "roar.more": "Mehr? Dann sind das ja … HATSCHI! Ich habe Fans!",
         "roar.quiet": "roar. … Die ist für Schnecken und für ganz früh.",
         "roar.end": "Brüllen ist leicht. Schwer ist, danach Hallo zu sagen. Das übe ich jetzt mal an dir. Hallo!"
+      },
+      "yard": {
+        "wish": "Zwei Wimpelmasten, das wäre eine Ziellinie! Ich fliege nämlich Rennen. Gegen mich.",
+        "glad": "Eine Ziellinie! Ich habe gleich gewonnen. Und bin Zweiter geworden!"
       }
     }
   }

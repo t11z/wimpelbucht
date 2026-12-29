@@ -30,6 +30,7 @@ import {
   type Player,
   pack,
   pick,
+  placeOf,
   plus,
   type Stock,
   seaTalk,
@@ -328,6 +329,35 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     const known = [...(me.quests[quest]?.notes ?? []), ...island.traces];
     return { do: 'step', quest, answers: answersFor(talk ?? {}, known) };
   };
+  // Out of doors most of what one points at is water or somebody's house, so everybody gets some help.
+  const { map } = about;
+  const spot = (): [number, number] => {
+    const at: [number, number] = [map?.x ?? 0, map?.z ?? 0];
+    for (let n = 0; map && n < 9; n += 1) {
+      const row = Math.floor(roll() * map.rows.length);
+      const column = Math.floor(roll() * (map.rows[row]?.length ?? 1));
+      [at[0], at[1]] = [map.x + column, map.z + row];
+      if (map.rows[row]?.[column] !== '#') break;
+    }
+    return at;
+  };
+  const put = (): Action => {
+    const piece = pick(roll, content.outdoors.pieces);
+    const [x, z] = spot();
+    const flower = piece.flower ? pick(roll, flowersOf(content)).good : null;
+    return { do: 'put', what: piece.id, x, z, turn: Math.floor(roll() * 4), tone: null, flower };
+  };
+  const paths = (): Action => {
+    const [x, z] = roll() < 0.4 ? placeOf(pick(roll, [...Object.keys(island.outdoors.paving), '0,0'])) : spot();
+    const metres = Array.from({ length: 1 + Math.floor(roll() * 5) }, (_, n): [number, number] => [x + n, z]);
+    return roll() < 0.3 ? { do: 'bare', metres } : { do: 'pave', what: pick(roll, content.outdoors.paving).id, metres };
+  };
+  const rearrange = (): Action => {
+    const [x, z] = placeOf(pick(roll, [...Object.keys(island.outdoors.pieces), '0,0']));
+    if (roll() < 0.4) return { do: 'lift', x, z };
+    const to: [number, number] = [x + Math.floor(roll() * 3) - 1, z + Math.floor(roll() * 3) - 1];
+    return { do: 'adjust', x, z, to, turn: Math.floor(roll() * 4), tone: null };
+  };
   const wishes: (() => Action)[] = [
     // Abroad there is less to do, and most of it at the jetty.
     ...(game.isHome ? [] : [deliver, deliver, deliver, deliver, step]),
@@ -368,6 +398,10 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     () => ({ do: 'coax', haunt: pick(roll, Object.keys(about.haunts)), spot: Math.floor(roll() * 2) }),
     () => ({ do: 'coax', haunt: pick(roll, Object.keys(about.haunts)), spot: Math.floor(roll() * 2) }),
     () => ({ do: 'portray' }),
+    put,
+    put,
+    paths,
+    rearrange,
     () => ({ do: roll() < 0.3 ? 'sleep' : 'hoist' }),
     () => ({ do: 'rest', until: roll() < 0.5 ? 'evening' : 'night' }),
   ];

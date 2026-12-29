@@ -91,6 +91,19 @@ Every part has a price in goods. The price of a change is the difference between
 
 A house is saved and passed on as a short text such as `AEAd.AAAEBAABCAAHDAABHAABGAADIAADKAFH.AEAAEEED`. The order of every list behind that text is part of saved houses, so those lists only ever grow at the end.
 
+## Out of doors
+
+Paths, fences, lanterns, benches and more can be put up anywhere on an island. They make nothing, so they take no plot and no time.
+
+- The ground is divided into metres. The map of an island says of each whether it is meadow, sand, a way, or nothing one can use: water, a plot, a garden, somebody's house.
+- A way stays free. It may be paved, but nothing can stand on it, so nobody can ever be shut in and every door stays in reach.
+- At home everybody may put things up, move them and take them away. On another island one's own pennant has to be there first.
+- Moving, turning and painting cost nothing, and whatever is taken away comes back whole. A flower that stood in a tub is as fresh as before.
+- The house goes first. When it grows, whatever stands in its way goes back into the store.
+- A sand castle and a snowman are free, and they are not meant to last: the one is gone after the rain, the other after the winter.
+- A few pieces need a drawing, which costs stars once.
+- Eight residents have a wish: a bench in front of the bakery, a fence four pieces long, two masts for a finishing line. Whoever puts it up near their door earns two or three stars. It counts once, and it may be moved again the day after.
+
 ## The people
 
 Everybody has a home of their own, on the island where they live, and it can be visited. Everybody has habits too: things they do out of doors, each at its time of day and some only in one season or one kind of weather. Bolle takes bread from door to door, Funki practises being brave, and Fluffi has been waiting for the rain. Where they are follows from the day and the hour, so everybody in the household finds them in the same place.

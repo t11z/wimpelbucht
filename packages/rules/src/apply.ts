@@ -6,6 +6,7 @@ import { coax, portray } from './gallery.ts';
 import * as garden from './garden.ts';
 import { deliver, hoist, step, trade } from './jetty.ts';
 import * as land from './land.ts';
+import * as outdoors from './outdoors.ts';
 import { give, greet, show } from './people.ts';
 import * as sea from './sea.ts';
 import type { Stock } from './stock.ts';
@@ -41,6 +42,11 @@ const DEEDS: { [D in Deed]: (turn: Turn, action: ActionOf<D>) => void } = {
   shift: garden.shift,
   tint: garden.tint,
   uproot: garden.uproot,
+  put: outdoors.put,
+  adjust: outdoors.adjust,
+  lift: outdoors.lift,
+  pave: outdoors.pave,
+  bare: outdoors.bare,
   coax,
   portray,
   show,

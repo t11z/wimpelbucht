@@ -1,6 +1,11 @@
 {
   "id": "okto",
   "loves": ["paint", "coconut", "glass"],
+  "yard": {
+    "what": "stump",
+    "count": 3,
+    "stars": 2
+  },
   "talks": {
     "outside": {
       "models": {
@@ -151,6 +156,10 @@
         "wrong.yes": "Grün. Ich wollte Blau malen, und Gelb stand im Weg.",
         "wrong.any": "Fast alle! Grün zum Beispiel. Ich wollte Blau malen, und Gelb stand im Weg.",
         "wrong.end": "Seitdem stelle ich das Gelb immer in den Weg. Man weiß ja nie."
+      },
+      "yard": {
+        "wish": "Meine Gäste stehen beim Malen. Drei Baumstümpfe wären höflich. Ich selbst sitze schon, auf acht Arten.",
+        "glad": "Drei Plätze! Die Schnecke ist unterwegs zum ersten. Ich habe die Farben schon wieder eingepackt."
       }
     }
   }

@@ -4,11 +4,30 @@
   "loves": ["flax", "meltwater", "doughnut"],
   "flower": "purple",
   "habits": [
-    { "id": "walk", "when": ["day"] },
-    { "id": "swim", "when": ["day"], "seasons": ["summer"] },
-    { "id": "rain", "when": ["day", "evening"], "weathers": ["rain"] },
-    { "id": "fire", "when": ["evening"] }
+    {
+      "id": "walk",
+      "when": ["day"]
+    },
+    {
+      "id": "swim",
+      "when": ["day"],
+      "seasons": ["summer"]
+    },
+    {
+      "id": "rain",
+      "when": ["day", "evening"],
+      "weathers": ["rain"]
+    },
+    {
+      "id": "fire",
+      "when": ["evening"]
+    }
   ],
+  "yard": {
+    "what": "birdbath",
+    "count": 1,
+    "stars": 3
+  },
   "talks": {
     "inside": {
       "plug": {
@@ -167,6 +186,10 @@
         "dry.suits": "Weiß mit Grau, ja, zeitlos. Aber hinten fehlt ihr eine Tasche für geklaute Brötchen.",
         "dry.sew": "Habe ich. Eine Weste. Sie hat sie gegessen. Der Schnitt sei gut gewesen, sagt sie.",
         "dry.end": "Oh. Es knistert schon hinter den Kiemen. Ich gehe rein, nass werden."
+      },
+      "yard": {
+        "wish": "Ein Vogelbad vor der Tür wäre wunderbar, Liebes. Für die Vögel. Und ein bisschen für meine Kiemen.",
+        "glad": "Ach du liebe Kieme, ist das schön! Das Rotkehlchen und ich haben schon einen Badeplan gemacht."
       }
     }
   }

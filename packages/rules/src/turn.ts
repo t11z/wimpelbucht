@@ -11,7 +11,8 @@ import type { Phase } from './year.ts';
 export const REASONS = [
   'unknown', 'asleep', 'at-sea', 'on-land', 'elsewhere', 'not-yours', 'taken', 'empty', 'picked', 'climate', 'season',
   'missing', 'no-room', 'enough', 'ripe', 'unripe', 'wet', 'fed', 'no-house', 'wish', 'housed', 'stars', 'owned',
-  'not-yet', 'over', 'broken-off', 'nothing-lived', 'hoisted', 'away', 'sleeps', 'colour', 'shown',
+  'not-yet', 'over', 'broken-off', 'nothing-lived', 'hoisted', 'away', 'sleeps', 'colour', 'shown', 'way', 'ground',
+  'house',   'drawing', 'pennant', 'flower',
 ] as const;
 export type Reason = (typeof REASONS)[number];
 
@@ -43,6 +44,7 @@ export type News =
   | { what: 'garden'; who: string; blooms: number; sprouts: number }
   | { what: 'creature'; who: string; id: string; fresh: boolean }
   | { what: 'portraits'; who: string; ids: string[] }
+  | { what: 'pleased'; who: string; island: string }
   | { what: 'night'; day: number }
   | { what: 'time'; phase: Phase };
 

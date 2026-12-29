@@ -31,6 +31,24 @@ export { isSame, partOf, towards } from './house/towards.ts';
 export { isMet, isWorkedOff, listAt, missingOf, newRun, stepOf } from './jetty.ts';
 export { goesLeft, isThere, suits, worthOf, yieldOf } from './land.ts';
 export { type Entry, replay, without } from './log.ts';
+export {
+  canDraw,
+  costOf,
+  drawingOf,
+  type Ground,
+  groundAt,
+  landOf,
+  type Metre,
+  metre,
+  metresOf,
+  NEAR,
+  pavingOf,
+  pieceOf,
+  placeOf,
+  takenBy,
+  whyNotThere,
+  wishesOn,
+} from './outdoors.ts';
 export { homeTalk, SHELF, type Whereabouts, whereabouts } from './people.ts';
 export * from './schemas.ts';
 export { seaTalk } from './sea.ts';

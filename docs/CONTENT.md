@@ -10,10 +10,11 @@ Goods, islands, characters, quests and stories are JSON files in `content/`. The
 | `garden.json`, `flowers.json` | beds, plants, colours and what comes of two of them; every flower as a good of its own |
 | `gallery.json` | who lives in the wild, where, when and in which weather, and what they bring along |
 | `building.json` | the price of every part of a house |
+| `outdoors.json` | what can be put up out of doors, what it costs and how many metres it takes |
 | `houses.json` | houses to copy, as short texts |
-| `islands/*.json` | what lies around, who trades, the delivery lists |
+| `islands/*.json` | what lies around, who trades, the delivery lists, a map of the ground |
 | `cast/*.json` | voices, wishes for a house, morning gifts |
-| `homes/*.json` | how somebody lives, their habits, what they talk about, which presents they love |
+| `homes/*.json` | how somebody lives, their habits, what they talk about, which presents they love, what they wish for near their door |
 | `quests/*.json` | steps, what they need, all talks |
 | `chats/*.json` | what a passenger tells on a voyage |
 | `calendar.json` | the length of a season, the hours of the day, how long things take, the shares of the weather |
@@ -35,6 +36,20 @@ A habit is what somebody does out of doors. `when` lists its times of day: `day`
 ```
 
 The note on the door while they are at it stands under `texts.de.habits` with the id of the habit. Without one the note `out` is used.
+
+## The map of an island
+
+An island where something can be put up out of doors has a `map`. Every letter in it is one metre of ground, every row runs from west to east, and the first letter lies at `x`, `z`.
+
+| Letter | What it means |
+| --- | --- |
+| `.` | meadow |
+| `~` | sand |
+| `+` | a way: it can be paved, and nothing may stand on it |
+| `^` | somebody's lot: a meadow until there is a house on it |
+| `#` | nothing: water, a slope, a plot, a garden, a house |
+
+`lots` names the middle of every lot. `doors` says where the residents come out, because what they wish for has to stand near it.
 
 ## Talks
 
@@ -63,6 +78,8 @@ The game does not start with content that does not fit together. Besides the sha
 - everybody who can be painted turns up somewhere, sooner or later,
 - every colour can be grown, and every flower is there in every colour,
 - whoever lives somewhere can be visited: a house that stands, a shelf in it, something to tell indoors and out of doors, and a word about every present they love,
+- every row of a map is as long as the others, and near the door of everybody who wishes for something there is room for it,
+- a drawing in the shop shows something that can be put up, and what is not meant to last costs nothing,
 - whoever has a house has a habit for any day, whatever the season and the weather, and whoever is up at night has one for the night.
 
 ## How lines are written

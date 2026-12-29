@@ -1,6 +1,11 @@
 {
   "id": "gigi",
   "loves": ["frostseed", "meltwater", "rosehip"],
+  "yard": {
+    "what": "tub",
+    "count": 2,
+    "stars": 2
+  },
   "talks": {
     "outside": {
       "cross": {
@@ -150,6 +155,10 @@
         "feet.talk": "Nur abends. Tagsüber haben sie zu tun.",
         "feet.fast": "Nein. Aber wir gucken uns dabei zu, und dann kommt es uns beiden kürzer vor.",
         "feet.end": "Bleib ruhig sitzen. Mein Tee braucht auch eine Weile, bis er unten ist."
+      },
+      "yard": {
+        "wish": "Zwei Blumenkübel neben dem Stand, das wäre was. Von hier oben sehe ich sonst nur Markise.",
+        "glad": "Blumen von oben! Kaum jemand kennt diese Seite an ihnen. Es ist die schönste."
       }
     }
   }

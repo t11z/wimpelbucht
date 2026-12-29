@@ -124,9 +124,26 @@ export interface Plot {
   use: Use | null;
 }
 
+/** Something that was put up out of doors. */
+export interface Piece {
+  what: string;
+  /** Quarter turns. */
+  turn: number;
+  tone: string | null;
+  flower: string | null;
+}
+export interface Outdoors {
+  /** Both by the metre on which something lies or stands, as "x,z". A piece counts from its north-western corner. */
+  paving: Record<string, string>;
+  pieces: Record<string, Piece>;
+  /** Residents who have got what they wished for. */
+  pleased: string[];
+}
+
 export interface Island {
   store: Stock;
   plots: Plot[];
+  outdoors: Outdoors;
   /** The day on which a spot of a source was last picked. */
   picked: Record<string, Record<number, number>>;
   /** Trades that were made today. */
@@ -172,6 +189,7 @@ export function newWorld(content: Catalogue, seed: number): World {
         {
           store: id === start.home ? { ...start.store } : {},
           plots: Array.from({ length: plots }, () => ({ owner: null, use: null })),
+          outdoors: { paving: {}, pieces: {}, pleased: [] },
           picked: {},
           traded: {},
           list: 0,

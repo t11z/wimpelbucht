@@ -4,11 +4,28 @@
   "loves": ["glass", "bottle", "berrytart"],
   "flower": "green",
   "habits": [
-    { "id": "stroll", "when": ["day"] },
-    { "id": "waves", "when": ["day"] },
-    { "id": "lamps", "when": ["evening"] },
-    { "id": "fire", "when": ["evening"] }
+    {
+      "id": "stroll",
+      "when": ["day"]
+    },
+    {
+      "id": "waves",
+      "when": ["day"]
+    },
+    {
+      "id": "lamps",
+      "when": ["evening"]
+    },
+    {
+      "id": "fire",
+      "when": ["evening"]
+    }
   ],
+  "yard": {
+    "what": "pinwheel",
+    "count": 1,
+    "stars": 2
+  },
   "talks": {
     "inside": {
       "guest": {
@@ -176,6 +193,10 @@
         "beach.has": "Ja. Jedes Mal alles. Ich komme kaum hinterher. Es ist wunderbar.",
         "beach.me": "Ja. Du bist seit gestern 1 Tag älter geworden. Herzlichen Glückwunsch.",
         "beach.end": "Ich muss weiter. Der Nachmittag ist noch völlig ungemessen."
+      },
+      "yard": {
+        "wish": "Ich möchte den Wind messen. Dafür brauche ich ein Windrad vor der Tür. Zählen kann ich selbst.",
+        "glad": "Vierzehn Umdrehungen, dann eine Pause. Ich verstehe den Wind jetzt besser. Er ist auch nur einer, der übt."
       }
     }
   }

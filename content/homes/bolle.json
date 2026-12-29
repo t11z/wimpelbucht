@@ -4,10 +4,24 @@
   "loves": ["coconut", "blanket", "rhubarb"],
   "flower": "yellow",
   "habits": [
-    { "id": "oven", "when": ["day"] },
-    { "id": "rounds", "when": ["day"] },
-    { "id": "fire", "when": ["evening"] }
+    {
+      "id": "oven",
+      "when": ["day"]
+    },
+    {
+      "id": "rounds",
+      "when": ["day"]
+    },
+    {
+      "id": "fire",
+      "when": ["evening"]
+    }
   ],
+  "yard": {
+    "what": "bench",
+    "count": 1,
+    "stars": 2
+  },
   "talks": {
     "inside": {
       "dough": {
@@ -164,6 +178,10 @@
         "nose.where": "Ins Feuer. Da ist jeden Tag etwas anderes. Heute früh war es ein Dackel.",
         "nose.gone": "In einem Brot. Das war ein Versehen. Theo sagt, es war sehr knusprig.",
         "nose.end": "Komm wieder, wenn es riecht. Dann müssen wir beide nicht auf die Uhr gucken."
+      },
+      "yard": {
+        "wish": "Vor dem Backhaus fehlt eine Bank. Krapfen isst man im Sitzen, sonst staubt der Zucker auf die Schuhe.",
+        "glad": "Eine Bank! Ich habe sie schon ausprobiert. Mit vier Krapfen, damit das Ergebnis stimmt."
       }
     }
   }

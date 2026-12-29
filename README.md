@@ -2,7 +2,7 @@
 
 A cosy 3D game about gathering, building and trading between islands, for one household on its own server. "Wimpelbucht" is German for "pennant bay".
 
-You live in a crate at the beach. The lid of the crate is your boat. You gather what the tide leaves behind, turn the crate into a house of up to 27 rooms, grow flowers in colours that nobody has seen yet, sail to other islands and trade there. Wherever you have lived through something you may hoist your own pennant, build and let others move in. The stories are quests that nobody has to take on, and there is no end one could reach.
+You live in a crate at the beach. The lid of the crate is your boat. You gather what the tide leaves behind, turn the crate into a house of up to 27 rooms, lay out paths and gardens around it, grow flowers in colours that nobody has seen yet, sail to other islands and trade there. Wherever you have lived through something you may hoist your own pennant, build and let others move in. The stories are quests that nobody has to take on, and there is no end one could reach.
 
 **There is nothing to play yet.** The rules of a first slice are done: a bay, one other island and the open sea between them, a field, a garden, a workshop, a house to build, neighbours to visit, a gallery of everybody who lives in the wild, a delivery list and a quest. The picture follows.
 

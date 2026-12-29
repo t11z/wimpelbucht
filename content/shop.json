@@ -1,5 +1,72 @@
 [
-  { "id": "crate-five", "price": 6, "crates": 1, "texts": { "de": { "name": "Fünfte Kiste fürs Boot" } } },
-  { "id": "crate-six", "price": 12, "crates": 1, "texts": { "de": { "name": "Sechste Kiste fürs Boot" } } },
-  { "id": "garden-row", "price": 8, "rows": 1, "texts": { "de": { "name": "Dritte Reihe für den Garten" } } }
+  {
+    "id": "crate-five",
+    "price": 6,
+    "crates": 1,
+    "texts": {
+      "de": {
+        "name": "Fünfte Kiste fürs Boot"
+      }
+    }
+  },
+  {
+    "id": "crate-six",
+    "price": 12,
+    "crates": 1,
+    "texts": {
+      "de": {
+        "name": "Sechste Kiste fürs Boot"
+      }
+    }
+  },
+  {
+    "id": "garden-row",
+    "price": 8,
+    "rows": 1,
+    "texts": {
+      "de": {
+        "name": "Dritte Reihe für den Garten"
+      }
+    }
+  },
+  {
+    "id": "drawing-chair",
+    "price": 4,
+    "draws": "chair",
+    "texts": {
+      "de": {
+        "name": "Bauzeichnung für Strandkörbe"
+      }
+    }
+  },
+  {
+    "id": "drawing-firebowl",
+    "price": 5,
+    "draws": "firebowl",
+    "texts": {
+      "de": {
+        "name": "Bauzeichnung für Feuerschalen"
+      }
+    }
+  },
+  {
+    "id": "drawing-birdbath",
+    "price": 4,
+    "draws": "birdbath",
+    "texts": {
+      "de": {
+        "name": "Bauzeichnung für Vogelbäder"
+      }
+    }
+  },
+  {
+    "id": "drawing-fountain",
+    "price": 12,
+    "draws": "fountain",
+    "texts": {
+      "de": {
+        "name": "Bauzeichnung für Springbrunnen"
+      }
+    }
+  }
 ]

@@ -11,6 +11,7 @@ import type {
   HomeContent,
   IslandContent,
   Model,
+  OutdoorsContent,
   Quest,
   Sea,
   Start,
@@ -32,6 +33,7 @@ export interface Catalogue {
   building: Building;
   garden: GardenContent;
   gallery: GalleryContent;
+  outdoors: OutdoorsContent;
   sea: Sea;
   calendar: Calendar;
   start: Start;

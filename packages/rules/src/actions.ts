@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { TONES } from './house/looks.ts';
 import { FEATS, idSchema as id } from './schemas.ts';
 
 /*
@@ -10,6 +11,13 @@ const plot = z.int().min(0).max(99);
 const bed = z.int().min(0).max(99);
 const times = z.int().min(1).max(99);
 const goods = z.record(id, z.int().min(1).max(9999));
+const metre = z.int().min(-200).max(200);
+const metres = z
+  .array(z.tuple([metre, metre]))
+  .min(1)
+  .max(64);
+const turn = z.int().min(0).max(3);
+const tone = z.enum(TONES).nullable();
 const house = z.string().min(1).max(6000);
 /** What was answered in a talk, by number from 0. */
 const answers = z.array(z.int().min(0).max(2)).max(60);
@@ -46,6 +54,12 @@ export const actionSchema = z.discriminatedUnion('do', [
   z.strictObject({ do: z.literal('shift'), bed, to: bed }),
   z.strictObject({ do: z.literal('tint'), bed }),
   z.strictObject({ do: z.literal('uproot'), bed }),
+  // out of doors
+  z.strictObject({ do: z.literal('put'), what: id, x: metre, z: metre, turn, tone, flower: id.nullable() }),
+  z.strictObject({ do: z.literal('adjust'), x: metre, z: metre, to: z.tuple([metre, metre]), turn, tone }),
+  z.strictObject({ do: z.literal('lift'), x: metre, z: metre }),
+  z.strictObject({ do: z.literal('pave'), what: id, metres }),
+  z.strictObject({ do: z.literal('bare'), metres }),
   // with those who live in the wild
   z.strictObject({ do: z.literal('coax'), haunt: id, spot: z.int().min(0).max(99) }),
   z.strictObject({ do: z.literal('portray') }),
