@@ -24,7 +24,7 @@
   {
     "id": "plank",
     "crate": 6,
-    "texts": { "de": { "one": "Brett", "many": "Bretter", "from": "macht die Säge aus Treibholz" } }
+    "texts": { "de": { "one": "Brett", "many": "Bretter", "from": "sägst du aus Treibholz" } }
   },
   {
     "id": "beam",
@@ -42,7 +42,7 @@
   {
     "id": "blanket",
     "crate": 4,
-    "texts": { "de": { "one": "Decke", "many": "Decken", "from": "macht der Webstuhl aus Flachs" } }
+    "texts": { "de": { "one": "Decke", "many": "Decken", "from": "webst du aus Flachs" } }
   },
   {
     "id": "glass",
