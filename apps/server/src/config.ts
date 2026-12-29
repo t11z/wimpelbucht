@@ -1,0 +1,73 @@
+import { existsSync } from 'node:fs';
+import { isIPv4 } from 'node:net';
+import { resolve } from 'node:path';
+
+export type Config = {
+  /** Origin the browser sees, for example https://bucht.example. */
+  origin: string;
+  port: number;
+  host: string;
+  dataDir: string;
+  trustProxy: boolean;
+  /** Whether the origin is encrypted. Without it anybody in the same net could read along. */
+  secure: boolean;
+  /** Directory with the built page, or null when it is served elsewhere (development). */
+  webRoot: string | null;
+  /** Directory with goods, islands and stories. */
+  contentDir: string;
+  rateLimit: boolean;
+};
+
+type Env = Record<string, string | undefined>;
+
+export function dataDirFromEnv(env: Env = process.env): string {
+  return resolve(env.DATA_DIR ?? '/data');
+}
+
+/** An address that only exists in somebody's home. */
+export function isAtHome(hostname: string): boolean {
+  if (hostname === 'localhost' || hostname === '[::1]' || /^\[f[cd]/.test(hostname)) return true;
+  if (isIPv4(hostname)) return /^(127|10)\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^169\.254\./.test(hostname);
+  return !hostname.includes('.') || /\.(local|lan|internal|home\.arpa|fritz\.box)$/.test(hostname);
+}
+
+export function loadConfig(env: Env = process.env): Config {
+  const raw = env.PUBLIC_URL;
+  if (!raw) {
+    throw new Error(
+      'PUBLIC_URL is not set. The server only listens to pages it has delivered itself, so it has to know its address.',
+    );
+  }
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new Error(`PUBLIC_URL is not a valid address: ${raw}`);
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+    throw new Error('PUBLIC_URL must start with https:// or http://');
+  }
+  if (url.protocol === 'http:' && !isAtHome(url.hostname)) {
+    throw new Error('PUBLIC_URL must use https. Plain http only works for addresses within the own home.');
+  }
+  if (url.pathname !== '/' || url.search || url.hash) {
+    throw new Error('PUBLIC_URL must not contain a path. Serving below a sub-path is not supported.');
+  }
+  const port = Number(env.PORT ?? 8080);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error(`PORT is not a valid port: ${env.PORT}`);
+  }
+  const defaultWebRoot = resolve(import.meta.dirname, '../../web/dist');
+  const webRoot = env.WEB_ROOT ? resolve(env.WEB_ROOT) : existsSync(defaultWebRoot) ? defaultWebRoot : null;
+  return {
+    origin: url.origin,
+    port,
+    host: env.HOST ?? '0.0.0.0',
+    dataDir: dataDirFromEnv(env),
+    trustProxy: /^(1|true|yes)$/i.test(env.TRUST_PROXY ?? ''),
+    secure: url.protocol === 'https:',
+    webRoot,
+    contentDir: resolve(env.CONTENT_DIR ?? resolve(import.meta.dirname, '../../../content')),
+    rateLimit: true,
+  };
+}

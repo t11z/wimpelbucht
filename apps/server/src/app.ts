@@ -1,0 +1,333 @@
+import cookie from '@fastify/cookie';
+import rateLimit from '@fastify/rate-limit';
+import fastifyStatic from '@fastify/static';
+import websocket from '@fastify/websocket';
+import { type AppState, BEAT, type DeviceCard, type Hear, type Invitation, type Say } from '@wimpelbucht/protocol';
+import { pairInput, playQuery, saySchema } from '@wimpelbucht/protocol/schemas';
+import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest, LogController } from 'fastify';
+import { ZodError } from 'zod';
+import type { Config } from './config.ts';
+import type { Db } from './db.ts';
+import type { Library } from './library.ts';
+import * as store from './store.ts';
+import type { Seat } from './table.ts';
+import { Tables } from './tables.ts';
+import { realTimers, type Timers } from './timers.ts';
+
+export type Context = {
+  config: Config;
+  db: Db;
+  library: Library;
+  /** The page that belongs to this server. */
+  build?: string | null;
+  /** Injected so tests can move time. */
+  now: () => number;
+  timers?: Timers;
+  logger?: boolean;
+};
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    tables: Tables;
+  }
+}
+
+export class HttpError extends Error {
+  readonly status: number;
+  readonly code: string;
+  constructor(status: number, code: string, message: string) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+/** No player does more than this, not even one who runs through a ripe field. A script might. */
+const BURST = 400;
+const PER_SECOND = 40;
+
+export async function buildApp(ctx: Context): Promise<FastifyInstance> {
+  const { config, db, library, now, timers = realTimers, build = null } = ctx;
+  const app = Fastify({
+    // Requests are not logged one by one: a household does not need an access log.
+    logger: ctx.logger
+      ? { level: process.env.LOG_LEVEL ?? 'info', redact: ['req.headers.cookie', 'req.headers.authorization'] }
+      : false,
+    logController: new LogController({ disableRequestLogging: true }),
+    trustProxy: config.trustProxy,
+    bodyLimit: 64 * 1024,
+  });
+
+  const tables = new Tables({
+    db,
+    library,
+    timers,
+    build,
+    onError: (error, what) => app.log.error({ err: error, what }, 'something went wrong at a table'),
+  });
+  app.decorate('tables', tables);
+  // First of all everybody is let go, or the server would wait for them for ever. This has to come before the hook of the
+  // websockets, which would let them go without a word.
+  app.addHook('preClose', async () => tables.close());
+
+  await app.register(cookie);
+  await app.register(rateLimit, { global: false });
+  await app.register(websocket, { options: { maxPayload: 96 * 1024 } });
+  const limit = (max: number) => ({
+    config: { rateLimit: { max: config.rateLimit ? max : 1_000_000, timeWindow: 60_000 } },
+  });
+  /** Codes are worth guessing at, so whoever tries is slowed down per address. */
+  const throttled = limit(10);
+
+  const cookieName = `${config.secure ? '__Host-' : ''}wimpelbucht`;
+  const cookieBase = { path: '/', httpOnly: true, sameSite: 'strict', secure: config.secure } as const;
+  const deviceCookie = { ...cookieBase, maxAge: Math.floor(store.DEVICE_TTL / 1000) };
+
+  /* ------------------------------------------------------------ for every request */
+
+  const socketOrigin = config.origin.replace(/^http/, 'ws');
+  const POLICY = [
+    "default-src 'self'",
+    // Pictures are painted in the page, and some browsers do not count the socket as the same origin.
+    "img-src 'self' data: blob:",
+    `connect-src 'self' ${socketOrigin}`,
+    "style-src-attr 'unsafe-inline'",
+    "base-uri 'none'",
+    "object-src 'none'",
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+  ].join('; ');
+
+  app.addHook('onRequest', async (request) => {
+    if (!request.url.startsWith('/api/')) return;
+    const isSocket = request.headers.upgrade !== undefined;
+    if (!isSocket && (request.method === 'GET' || request.method === 'HEAD')) return;
+    if (request.headers.origin !== config.origin) {
+      throw new HttpError(403, 'forbidden_origin', 'This request did not come from the game itself.');
+    }
+  });
+
+  app.addHook('onSend', async (request, reply) => {
+    reply.header('Content-Security-Policy', POLICY);
+    reply.header('X-Content-Type-Options', 'nosniff');
+    reply.header('X-Frame-Options', 'DENY');
+    reply.header('Referrer-Policy', 'no-referrer');
+    reply.header('Cross-Origin-Opener-Policy', 'same-origin');
+    reply.header('Cross-Origin-Resource-Policy', 'same-origin');
+    reply.header('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    if (config.secure) reply.header('Strict-Transport-Security', 'max-age=31536000');
+    if (request.url.startsWith('/api/') && !reply.hasHeader('Cache-Control')) reply.header('Cache-Control', 'no-store');
+  });
+
+  app.setErrorHandler((error, request, reply) => {
+    if (error instanceof HttpError)
+      return reply.status(error.status).send({ error: error.code, message: error.message });
+    if (error instanceof ZodError)
+      return reply.status(400).send({ error: 'invalid_input', message: 'The request is incomplete or malformed.' });
+    const status = (error as { statusCode?: number }).statusCode;
+    if (status === 429)
+      return reply
+        .status(429)
+        .send({ error: 'rate_limited', message: 'Too many attempts. Wait a minute and try again.' });
+    if (status && status >= 400 && status < 500)
+      return reply.status(status).send({ error: 'bad_request', message: 'The request could not be processed.' });
+    request.log.error(error);
+    return reply.status(500).send({ error: 'internal', message: 'Something went wrong on the server.' });
+  });
+
+  /* ------------------------------------------------------------------ who asks */
+
+  function currentDevice(request: FastifyRequest): store.Device | null {
+    const secret = request.cookies[cookieName];
+    return secret ? store.useDevice(db, secret, now()) : null;
+  }
+  function requireDevice(request: FastifyRequest): store.Device {
+    const device = currentDevice(request);
+    if (!device) throw new HttpError(401, 'unpaired', 'This device does not belong to a household yet.');
+    return device;
+  }
+  function requireHost(request: FastifyRequest): store.Device {
+    const device = requireDevice(request);
+    if (!device.host) throw new HttpError(403, 'not_host', 'Only a device of the host may do this.');
+    return device;
+  }
+  const roomOf = (household: string): number => {
+    const { start, islands } = library.volumeFor(household).content;
+    return islands[start.home]?.map?.lots.length ?? 0;
+  };
+
+  app.get('/healthz', async () => ({ ok: true }));
+
+  app.get('/api/state', async (request, reply): Promise<AppState> => {
+    const device = currentDevice(request);
+    if (!device) return { household: null };
+    // Renewing the cookie keeps a device that is in use paired. One that nobody uses lapses on its own.
+    reply.setCookie(cookieName, request.cookies[cookieName] ?? '', deviceCookie);
+    const { household, host } = device;
+    const table = tables.peek(household);
+    return {
+      household: {
+        host,
+        content: library.volumeFor(household).id,
+        room: roomOf(household),
+        players: store.cardsOf(store.listPlayers(db, household), (id) => table?.isOn(id) ?? false),
+      },
+    };
+  });
+
+  /** The goods, islands and stories of the household. Whatever has another sum is another content, so it keeps for good. */
+  app.get<{ Params: { id: string } }>('/api/content/:id', async (request, reply) => {
+    const volume = library.volumeFor(requireDevice(request).household);
+    if (request.params.id !== volume.id) throw new HttpError(404, 'not_found', 'There is another content by now.');
+    return reply
+      .header('Cache-Control', 'private, max-age=31536000, immutable')
+      .header('Content-Encoding', 'gzip')
+      .type('application/json')
+      .send(volume.packed);
+  });
+
+  /* ------------------------------------------------------------------ devices */
+
+  app.post('/api/pair', throttled, async (request, reply) => {
+    const { code, label } = pairInput.parse(request.body);
+    const secret = store.pairDevice(db, code, label, now());
+    if (!secret) throw new HttpError(403, 'invalid_code', 'This code is not valid. Maybe it has been used already.');
+    forget(request);
+    reply.setCookie(cookieName, secret, deviceCookie);
+    return { ok: true };
+  });
+
+  /** Whoever joins another household leaves the one they were in. */
+  function forget(request: FastifyRequest): void {
+    const device = currentDevice(request);
+    if (device) store.removeDevice(db, device.household, device.id);
+  }
+  app.post('/api/unpair', async (request, reply) => {
+    forget(request);
+    reply.clearCookie(cookieName, cookieBase);
+    return { ok: true };
+  });
+
+  app.post('/api/invitations', limit(30), async (request): Promise<Invitation> => {
+    const { household } = requireHost(request);
+    return { code: store.createCode(db, household, false, store.CODE_TTL, now()), until: now() + store.CODE_TTL };
+  });
+
+  app.get('/api/devices', async (request): Promise<DeviceCard[]> => {
+    const { household, id } = requireHost(request);
+    return store.listDevices(db, household, id, now());
+  });
+
+  app.delete<{ Params: { id: string } }>('/api/devices/:id', async (request) => {
+    const device = requireHost(request);
+    if (request.params.id === device.id) throw new HttpError(409, 'own_device', 'This is the device you are using.');
+    if (!store.removeDevice(db, device.household, request.params.id))
+      throw new HttpError(404, 'not_found', 'There is no such device.');
+    for (const open of sockets)
+      if (open.device === request.params.id) tables.peek(open.household)?.dismiss(open.player, 'removed');
+    return { ok: true };
+  });
+
+  /* ------------------------------------------------------------------ players */
+
+  app.post('/api/players', limit(20), async (request) => {
+    const { household } = requireDevice(request);
+    const id = store.createPlayer(db, household, roomOf(household), now());
+    if (!id) throw new HttpError(409, 'full', 'There is no lot left for anybody else.');
+    return { id };
+  });
+
+  app.delete<{ Params: { id: string } }>('/api/players/:id', async (request) => {
+    const { household } = requireHost(request);
+    const { id } = request.params;
+    if (!store.listPlayers(db, household).some((player) => player.id === id))
+      throw new HttpError(404, 'not_found', 'There is no such player.');
+    tables.of(household).remove(id);
+    store.removePlayer(db, household, id);
+    return { ok: true };
+  });
+
+  /* ------------------------------------------------------------------ the game */
+
+  /** All connections, and on which device they are. */
+  const sockets = new Set<{ device: string; household: string; player: string }>();
+
+  app.get(
+    '/api/play',
+    {
+      websocket: true,
+      // Whoever may not play hears it before there is a connection.
+      preValidation: async (request) => {
+        const { household } = requireDevice(request);
+        const { player } = playQuery.parse(request.query);
+        if (!store.listPlayers(db, household).some(({ id }) => id === player))
+          throw new HttpError(404, 'not_found', 'There is no such player.');
+      },
+    },
+    (socket, request: FastifyRequest) => {
+      const { id: device, household } = requireDevice(request);
+      const { player, run } = playQuery.parse(request.query);
+      const table = tables.of(household);
+      const entry = { device, household, player };
+      let seat: Seat | null = null;
+      let isAlive = true;
+      let [tokens, filled] = [BURST, now()];
+      let beating: unknown = null;
+
+      const beat = () => {
+        // Whoever has not answered since the last time is not there any more, even if nobody has said so.
+        if (!isAlive) return socket.terminate();
+        isAlive = false;
+        socket.ping();
+        socket.send(JSON.stringify({ t: 'beat' } satisfies Hear));
+        beating = timers.set(beat, BEAT);
+      };
+      socket.on('pong', () => {
+        isAlive = true;
+      });
+      socket.on('message', (data) => {
+        isAlive = true;
+        tokens = Math.min(BURST, tokens + ((now() - filled) / 1000) * PER_SECOND) - 1;
+        filled = now();
+        if (tokens < 0) return socket.close(1008, 'too much at once');
+        let say: Say;
+        try {
+          say = saySchema.parse(JSON.parse(data.toString()));
+        } catch {
+          return socket.close(1008, 'not a message');
+        }
+        if (seat) table.hear(seat, say);
+      });
+      socket.on('close', () => {
+        timers.clear(beating);
+        sockets.delete(entry);
+        if (seat) table.rise(seat);
+      });
+      socket.on('error', (error) => request.log.debug({ err: error }, 'a connection broke'));
+
+      sockets.add(entry);
+      seat = table.sit(player, run, socket);
+      beating = timers.set(beat, BEAT);
+    },
+  );
+
+  /* ------------------------------------------------------------------ the page */
+
+  if (config.webRoot) {
+    await app.register(fastifyStatic, {
+      root: config.webRoot,
+      // The build has packed the large files already.
+      preCompressed: true,
+      setHeaders(reply, path) {
+        // Vite puts a content hash into every file name below assets/, so those may be cached for good.
+        const hashed = path.includes('/assets/');
+        reply.header('Cache-Control', hashed ? 'public, max-age=31536000, immutable' : 'no-cache');
+      },
+    });
+  }
+  app.setNotFoundHandler((_request: FastifyRequest, reply: FastifyReply) =>
+    reply.status(404).send({ error: 'not_found', message: 'Not found.' }),
+  );
+
+  return app;
+}

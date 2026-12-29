@@ -13,12 +13,15 @@
     "apps/*"
   ],
   "scripts": {
-    "build": "npm run build -w @wimpelbucht/rules && npm run build -w @wimpelbucht/web",
-    "dev:web": "npm run build -w @wimpelbucht/rules && npm run dev -w @wimpelbucht/web",
-    "typecheck": "npm run build -w @wimpelbucht/rules && npm run typecheck --workspaces --if-present",
+    "build:packages": "npm run build -w @wimpelbucht/rules && npm run build -w @wimpelbucht/protocol",
+    "build": "npm run build:packages && npm run build -w @wimpelbucht/server && npm run build -w @wimpelbucht/web",
+    "start": "node apps/server/dist/main.js",
+    "dev:server": "npm run build:packages && node --watch --env-file-if-exists=.env apps/server/src/main.ts",
+    "dev:web": "npm run build:packages && npm run dev -w @wimpelbucht/web",
+    "typecheck": "npm run build:packages && npm run typecheck --workspaces --if-present",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "test": "npm run test -w @wimpelbucht/rules",
+    "test": "npm run build:packages && npm run test --workspaces --if-present",
     "days": "node packages/rules/scripts/days.ts"
   },
   "devDependencies": {
