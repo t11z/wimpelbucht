@@ -154,6 +154,13 @@ describe('the server', () => {
     expect((await host.get('/api/nothing')).statusCode).toBe(404);
   });
 
+  it('calls the content the same at the entrance as in the game, or every page would load itself twice', async () => {
+    const bench = await Bench.open();
+    const host = await bench.host();
+    const { content } = await host.household();
+    expect((await host.open(await host.newPlayer())).whole.content).toBe(content);
+  });
+
   it('delivers the content once, and the browser keeps it', async () => {
     const bench = await Bench.open();
     const host = await bench.host();

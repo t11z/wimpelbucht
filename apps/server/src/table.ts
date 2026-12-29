@@ -168,7 +168,7 @@ export class Table {
       members: Object.fromEntries(members),
       notes: seat.notes ?? rows.find(({ id }) => id === seat.player)?.notes ?? null,
       build: this.#ctx.build,
-      content: this.#ctx.volume.version,
+      content: this.#ctx.volume.id,
     });
   }
 
