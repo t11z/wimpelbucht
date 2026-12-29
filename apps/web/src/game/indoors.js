@@ -1,6 +1,8 @@
 /*
  * The chapter inside a house, somebody's or one's own. The house opens where it stands: the roof and the
- * walls in front make way, and one walks through its rooms and up and down its stairs.
+ * walls in front make way, and one walks through its rooms and up and down its stairs. Whoever walks against
+ * the door gets out, and whoever points at a place outside finds the way there, down the stairs and through the
+ * nearest door.
  */
 import * as rules from '@wimpelbucht/rules/play';
 import { towards } from '../actors.js';
@@ -22,6 +24,7 @@ import { nameOf } from './words.js';
 const STEPS = [13, 334];
 const smooth = (t) => t * t * (3 - 2 * t);
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const metres = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export function indoors(game) {
   const { noise, actors, shore } = game;
@@ -33,7 +36,7 @@ export function indoors(game) {
   let here = null;
   let climb = null;
 
-  const storey = (level) => (here.storeys[level] ??= new Storey(here.home, level));
+  const storey = (level) => (here.storeys[level] ??= new Storey(here.home, level, here.isle.terrain));
   const isOwn = () => !here.who;
 
   /** Somebody at home stands where nobody has to squeeze past, not right behind the door. */
@@ -119,6 +122,71 @@ export function indoors(game) {
       if (Math.hypot(at.x - x, at.z - z) < near && home.near.usher(key, at)) noise.door();
   }
 
+  /** How far one walks there on this ground, or nothing if one does not get so near. */
+  function reach(ground, from, to, near) {
+    const way = ground.way(from, ground.settle({ x: to.x, z: to.z }));
+    if (!way || metres(way.at(-1), to) > near) return null;
+    let [far, last] = [0, from];
+    for (const p of way) {
+      far += metres(last, p);
+      last = p;
+    }
+    return far;
+  }
+  /** The place in front of a staircase where its steps begin or end. */
+  const footOf = (ground, { x, z, side }) => ground.world(x, z + side * 1.15);
+  /**
+   * The way to a place outside: the staircases one has to take and the door from which it is nearest, as
+   * [{ x, z, near, deed, ends }]. Nothing if the place is in here, or if one does not get out.
+   */
+  function route(goal) {
+    if (!storey(here.level).beyond(goal)) return [];
+    const { exits, stairs, isle } = here;
+    const open = [{ level: here.level, at: walk.feet, far: 0, legs: [] }];
+    const taken = new Set();
+    let best = null;
+    while (open.length) {
+      open.sort((a, b) => a.far - b.far);
+      const { level, at, far, legs } = open.shift();
+      if (best && far >= best.far) break;
+      const ground = storey(level);
+      // The most promising doors first, so that most of the others need not be tried.
+      const doors = level
+        ? []
+        : exits
+            .map((exit, n) => {
+              const [inside, outside] = [ground.world(...exit.in), ground.world(...exit.out)];
+              return { n, inside, outside, least: far + metres(at, inside) + metres(outside, goal) };
+            })
+            .sort((a, b) => a.least - b.least);
+      for (const { n, inside, outside, least } of doors) {
+        if (best && least >= best.far) break;
+        const first = reach(ground, at, inside, 0.45);
+        if (first === null) continue;
+        const from = isle.terrain.settle({ ...outside });
+        const sum = far + first + (reach(isle.terrain, from, goal, 1.5) ?? 2 * metres(from, goal) + 8);
+        if (!best || sum < best.far)
+          best = { far: sum, legs: [...legs, { ...inside, near: 0.35, deed: ['out', n], ends: true }] };
+      }
+      for (const [n, stair] of stairs.entries()) {
+        const down = stair.to === level;
+        if ((!down && stair.from !== level) || taken.has(`${n} ${down}`)) continue;
+        const first = reach(ground, at, footOf(ground, stair), 0.6);
+        if (first === null) continue;
+        taken.add(`${n} ${down}`);
+        const next = down ? stair.from : stair.to;
+        const there = storey(next);
+        open.push({
+          level: next,
+          at: there.landing(footOf(there, stair)),
+          far: far + first + 5,
+          legs: [...legs, { ...ground.world(stair.x, stair.z), near: 1.1, deed: ['climb', n] }],
+        });
+      }
+    }
+    return best?.legs ?? [];
+  }
+
   /** Is this a point of the door, or of the step in front of it? Of a wall that is cut away only what is left of it counts. */
   function atExit({ key, in: [ix, iz], out: [ox, oz] }, p) {
     const { home, level } = here;
@@ -134,7 +202,16 @@ export function indoors(game) {
 
   const place = {
     walk,
+    route,
     outside: true,
+    /** The doors one can walk against. */
+    *doors() {
+      const { home, exits, level } = here;
+      if (level) return;
+      const turn = home.lot.turn ?? 0;
+      for (const [n, exit] of exits.entries())
+        yield { id: `exit ${n}`, sill: storey(0).world(...exit.mid), leads: exit.turn + turn, wide: exit.wide };
+    },
     asleep: (who) => here.host?.who === who && Boolean(here.host.asleep),
     /** Between walls one looks at a talk from further above. */
     staging: { pitch: 0.42, nearest: 3.6 },
@@ -235,10 +312,12 @@ export function indoors(game) {
       you.at.copy(walk.at);
       if (climb.look !== here.level && (up ? t > 0.4 : t > 0.12)) turnTo(climb.look);
       if (t < 1) return true;
+      const { done } = climb;
       climb = null;
       walk.put(to.x, to.z, walk.heading);
       walk.held = false;
       chapter.changed();
+      done();
       return true;
     },
     move(t, dt, { partner }) {
@@ -278,17 +357,20 @@ export function indoors(game) {
         if (walk.chair) walk.chair.up = true;
       },
       rest: (until) => chapter.rest(until, things.beside(walk.chair.seat)),
-      out(n) {
+      /** goal: where one walks on to from there, if one has said so. */
+      out(n, goal = null) {
         standUp();
         const { home, isle, exits } = here;
         const exit = exits[Number(n)];
         const [x, z] = home.out(...exit.out);
+        // One goes on looking the way one has been looking in here.
         game.go(isle.id, {
-          from: { ...isle.terrain.settle({ x, z }), turn: exit.turn + (home.lot.turn ?? 0) },
+          from: { ...isle.terrain.settle({ x, z }), turn: exit.turn + (home.lot.turn ?? 0), yaw: game.eye.now.yaw },
           glide: true,
-          through: { home, way: exit, at: walk.at.clone() },
+          through: { home, way: exit, at: walk.at.clone(), goal },
         });
       },
+      /** Resolves as soon as one is up there, or down. */
       climb(n) {
         const stair = here.stairs[Number(n)];
         const up = stair.from === here.level;
@@ -298,19 +380,22 @@ export function indoors(game) {
         standUp();
         walk.stop();
         walk.held = true;
-        climb = {
-          stair,
-          up,
-          t: 0,
-          seconds: 1.5 * (stair.to - stair.from),
-          look: goal,
-          from: { x: walk.at.x, z: walk.at.z },
-          to: there.landing(
-            there.world(stair.x, stair.z + stair.side * 1.12),
-            goal ? null : there.world(...here.exits.find(({ key }) => key === here.home.door.key).in),
-          ),
-        };
         noise.stairs(up);
+        return new Promise((done) => {
+          climb = {
+            stair,
+            up,
+            done,
+            t: 0,
+            seconds: 1.5 * (stair.to - stair.from),
+            look: goal,
+            from: { x: walk.at.x, z: walk.at.z },
+            to: there.landing(
+              there.world(stair.x, stair.z + stair.side * 1.12),
+              goal ? null : there.world(...here.exits.find(({ key }) => key === here.home.door.key).in),
+            ),
+          };
+        });
       },
       sleep: (bed) =>
         chapter.sleep(
@@ -342,7 +427,7 @@ export function indoors(game) {
 
   /** The house is another one now. Whoever is a guest while somebody rebuilds it stays, as long as there is still a floor. */
   function rebuilt() {
-    furnish(false);
+    furnish(isOwn());
     if (isOwn()) return;
     const { home, level } = here;
     const [i, k] = [home.inHouse(walk.at).x, home.inHouse(walk.at).z].map((v) => Math.round(v / R) + 1);

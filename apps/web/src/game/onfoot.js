@@ -3,6 +3,7 @@
  * one. Only where there is a choice the thing shows it on itself as soon as one points at it or stands at it (tag.js).
  * A finger cannot point, so there the first tap only shows the ways. What is flat is there to be walked on: whatever
  * it offers appears when one stands on it. A card on the bench says more, and people talk and take presents.
+ * A door opens for whoever walks against it.
  * Where one is, and what there is, comes from a place:
  *
  *   walk        whoever walks there, and how the camera follows (walk.js)
@@ -17,6 +18,9 @@
  *               goes(deed): does this deed lead there by itself?
  *               stand(): where one has to stand for it, if any place within reach will not do
  *               idle: it is only for fun, so it steps back where there is something to do on the ground below
+ *   doors()     the doors one can walk against: { id: of the thing, sill, leads, wide }, see Walk.presses
+ *   route(goal) what has to be done on the way there, as [{ x, z, near, deed: [verb, …], ends }]: stairs and doors.
+ *               ends: this one leads into another chapter
  *   under(x,z)  what one stands on, if there is nothing else, as { id, x, z, offer() }
  *   hit(p)      the thing somebody means who points at p, if things() does not say so
  *   refresh()   looks at the world again
@@ -37,6 +41,9 @@ import { Tag } from './tag.js';
 import { tell } from './tales.js';
 import { whereIs } from './where.js';
 import { because, morning, text } from './words.js';
+
+/** What a door is good for. Everything else at it has to be asked for. */
+const LEADS = new Set(['home', 'visit', 'out']);
 
 export function onFoot(game, place) {
   const { talk, actors, bench, hud, noise } = game;
@@ -65,6 +72,8 @@ export function onFoot(game, place) {
   };
   /** Only the last errand counts. */
   let errand = 0;
+  /** The door one is walking against, and for how long. */
+  const push = { id: null, t: 0 };
   /** For how many seconds one has been standing still. */
   let still = 0;
   /** null, 'talk', 'panel', 'play' or 'night'. */
@@ -224,6 +233,40 @@ export function onFoot(game, place) {
     here = now;
     stale = true;
     if (act) run(act);
+  }
+  /** Walks there. Where stairs and doors lie in between, one takes those. */
+  async function travel(goal, stop) {
+    const mine = (errand += 1);
+    chosen = null;
+    const { walk } = place;
+    for (const {
+      x,
+      z,
+      near,
+      deed: [verb, ...rest],
+      ends,
+    } of place.route?.(goal) ?? []) {
+      const came = await walk.to(x, z, near);
+      if (!came || mine !== errand || busy) return;
+      await DO[verb](...rest, goal);
+      // Behind the door another chapter begins, and that one goes on to the goal.
+      if (ends || mine !== errand) return;
+    }
+    walk.to(goal.x, goal.z, stop);
+  }
+  /** Whoever walks against a door for a moment means to go through it. If nobody opens, there may be something to read on it. */
+  function press(dt) {
+    const { walk } = place;
+    const free = game.keys.size && !busy && !place.carried && !walk.away && !walk.chair;
+    const door = (free && [...(place.doors?.() ?? [])].find((one) => walk.presses(one))) || null;
+    if (door?.id !== push.id) Object.assign(push, { id: door?.id ?? null, t: 0 });
+    if (!door) return;
+    push.t += dt;
+    if (push.t < 0.1) return;
+    const one = [...place.things()].find(({ id }) => id === door.id);
+    const way = one && wayOf(one.offer());
+    if (way && LEADS.has(way.act.split(':')[0])) run(way.act);
+    else if (one) chosen = { ...one, shows: true };
   }
   /** Does what a sign says, and for a moment nothing hangs in front of it. */
   function run(deed) {
@@ -573,13 +616,11 @@ export function onFoot(game, place) {
     get walk() {
       return place.walk;
     },
-    /** Walks to that place, however far away it is. */
+    /** Walks to that place, however far away it is, and out of the house if one has to. */
     send({ x, z, stop = 0.15 }) {
       if (busy || place.carried || place.walk.away) return;
       place.jobs?.finish();
-      errand += 1;
-      chosen = null;
-      place.walk.to(x, z, stop);
+      travel({ x, z }, stop);
     },
     jobs: place.jobs ?? null,
     shut,
@@ -695,6 +736,7 @@ export function onFoot(game, place) {
         errand += 1;
         place.jobs?.finish();
       }
+      press(dt);
       if (busy !== 'night') place.pass?.();
       if (playing) {
         if (game.keys.size) played('keys');
@@ -740,7 +782,6 @@ export function onFoot(game, place) {
         shut();
         return;
       }
-      const { walk } = place;
       const hit = under(x, y);
       if (!hit) return;
       const { thing } = hit;
@@ -749,10 +790,8 @@ export function onFoot(game, place) {
         go(thing, null, { look: touch && several && chosen?.id !== thing.id });
         return;
       }
-      errand += 1;
-      chosen = null;
       game.mark(hit);
-      walk.to(hit.x, hit.z);
+      travel(hit);
     },
     /** Enter does what the big button says. */
     enterKey() {

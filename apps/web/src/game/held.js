@@ -334,13 +334,16 @@ export function held(id) {
  * inside out. The one that drifts in the sea lies upside down, this one is the right way up.
  */
 export function umbrella() {
-  const R = 0.7;
+  // Wide and high enough for a big head with a lot of hair, or a hat, although the hand is beside it.
+  const R = 0.86;
+  const HIGH = 0.97;
+  const DEEP = 0.37;
   const RIBS = 8;
   const cloth = new Kit();
   const at = (a, r) => {
     const inside = Math.abs(Math.sin((a * RIBS) / 2));
     const wide = r * (1 - 0.1 * inside * (r / R) ** 3);
-    return V(Math.sin(a) * wide, -0.33 * (r / R) ** 2.1 + 0.045 * inside * (r / R), Math.cos(a) * wide);
+    return V(Math.sin(a) * wide, -DEEP * (r / R) ** 2.1 + 0.05 * inside * (r / R), Math.cos(a) * wide);
   };
   for (let k = 0; k < RIBS; k += 1)
     for (const under of [false, true])
@@ -355,17 +358,17 @@ export function umbrella() {
       );
   const stick = new Kit();
   stick
-    .add(limb([0, -0.88, 0], [0, 0.1, 0], 0.017, 0.017, 10), STEEL)
+    .add(limb([0, -HIGH - 0.04, 0], [0, 0.1, 0], 0.017, 0.017, 10), STEEL)
     .add(ball(0.024, 0.03, 0.024, 10), DARK, { p: [0, 0.11, 0] });
   stick.add(
     sweep(
       [
-        [0, -0.74, 0],
-        [0, -0.96, 0],
-        [0, -1.05, 0.05],
-        [0, -1.05, 0.13],
-        [0, -0.96, 0.17],
-      ],
+        [0, 0.1],
+        [0, -0.12],
+        [0.05, -0.21],
+        [0.13, -0.21],
+        [0.17, -0.12],
+      ].map(([z, y]) => [0, y - HIGH, z]),
       0.03,
       { rows: 26, seg: 12 },
     ),
@@ -377,8 +380,8 @@ export function umbrella() {
     const a = (k / RIBS) * TAU;
     ribs.add(
       sweep(
-        [0.05, 0.25, 0.47, 0.68].map((r) => {
-          const p = at(a, r);
+        [0.07, 0.36, 0.67, 0.97].map((r) => {
+          const p = at(a, r * R);
           return [p.x, p.y - 0.022, p.z];
         }),
         0.006,
@@ -393,11 +396,11 @@ export function umbrella() {
   canopy.add(top, rods);
   group.add(canopy, stick.mesh());
   // The hand is where the wood begins.
-  for (const part of group.children) part.position.y = 0.84;
+  for (const part of group.children) part.position.y = HIGH;
   const state = { open: 0, flip: 0 };
   const set = () => {
     const k = state.open;
-    const wide = 0.09 + 0.91 * k;
+    const wide = 0.075 + 0.925 * k;
     const tall = (1.95 - 0.95 * k) * (1 - 1.9 * state.flip);
     canopy.scale.set(wide, Math.abs(tall) < 0.03 ? 0.03 : tall, wide);
   };
@@ -405,6 +408,7 @@ export function umbrella() {
   return {
     group,
     R,
+    HIGH,
     open(k) {
       state.open = k;
       set();
@@ -414,7 +418,7 @@ export function umbrella() {
       set();
     },
     /** A place on it, in its own frame: which way, and how far out from 0 to 1. */
-    top: (a, r) => at(a, r * R).add(V(0, 0.84, 0)),
+    top: (a, r) => at(a, r * R).add(V(0, HIGH, 0)),
   };
 }
 

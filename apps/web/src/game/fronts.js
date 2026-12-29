@@ -580,7 +580,7 @@ export function fronts() {
 /** At every yard where nobody lives yet, a sign at the end of its lane. show(taken): the lots of all who live here. */
 export function vacancies() {
   const group = new THREE.Group();
-  const signs = YARDS.map(({ x, z }) => plaque('Hier ist noch Platz.', { x: x + 2.6, z: z + 7.1, turn: -0.14 }));
+  const signs = YARDS.map(({ x, z }) => plaque('Hier ist noch Platz.', { x: x + 2.6, z: z + 6.4, turn: -0.14 }));
   for (const sign of signs) group.add(sign.group);
   return {
     group,

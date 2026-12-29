@@ -13,6 +13,8 @@ const GAP = { room: 0.74, terrace: 0.62 };
 /** A piece of furniture leaves a little of its tiles free. */
 const SLACK = 0.05;
 const STAIR = 0.7;
+/** So far from its rooms one is outside a house: behind its walls. */
+const OUT = 0.3;
 /** Where walls can stand on any storey. */
 const SEAMS = BORDERS.map(parse).filter(({ axis, j }) => axis !== 'y' && !j);
 
@@ -46,7 +48,7 @@ function middleOf(key) {
     : { at: [(i - 1.5) * R, (k - 1) * R], along: [0, 1], over: [1, 0] };
 }
 
-/** All ways out of the house: a place inside, one outside, and where one looks when one leaves. */
+/** All ways out of the house: the middle of the threshold, a place inside, one outside, how far to either side it reaches, and where one looks when one leaves. */
 export function exitsOf(plan) {
   const out = [];
   for (const key of BORDERS) {
@@ -58,8 +60,10 @@ export function exitsOf(plan) {
     out.push({
       key,
       room: s > 0 ? first : second,
+      mid: at,
       in: place(-0.72),
       out: place(1.35),
+      wide: plan.of(key) === OPEN ? R / 2 - 0.3 : 0.62,
       turn: Math.atan2(over[0] * s, over[1] * s),
     });
   }
@@ -67,8 +71,8 @@ export function exitsOf(plan) {
 }
 
 export class Storey extends Terrain {
-  /** home: a dwelling. level: which storey, from 0. */
-  constructor(home, level) {
+  /** home: a dwelling. level: which storey, from 0. land: the ground around the house. */
+  constructor(home, level, land = null) {
     const { plan, at, lot } = home;
     const place = { x: at.x, z: at.z, turn: lot.turn ?? 0 };
     const y = at.y + level * H;
@@ -89,7 +93,8 @@ export class Storey extends Terrain {
       cell: TILE / 4,
       net: place,
     });
-    Object.assign(this, { plan, place, level, y });
+    Object.assign(this, { home, land, plan, place, level, y });
+    this.rooms = [...plan.high.keys()].filter((n) => plan.high[n]).map((n) => spot(n % N, Math.floor(n / N)));
     this.put('walls', { boxes: this.walls() });
     this.put('things', { boxes: this.furniture() });
     this.put('stairs', {
@@ -106,6 +111,21 @@ export class Storey extends Terrain {
   inHouse({ x, z }) {
     const [u, v] = local(this.place, x, z);
     return { x: u, z: v };
+  }
+
+  /** Is this place in the world outside the house, whatever storey one is on? */
+  beyond({ x, z }) {
+    const [u, v] = local(this.place, x, z);
+    return this.rooms.every(([a, b]) => Math.max(Math.abs(u - a), Math.abs(v - b)) > R / 2 + OUT);
+  }
+  /**
+   * Beside the floor of this storey a ray meets the ground outside. But walls, roofs and furniture may be in front of
+   * it, and whoever points at them does not mean what lies behind them.
+   */
+  meets(p, ray, far) {
+    if (!this.land || this.inside(p.x, p.z) > -OUT) return super.meets(p);
+    const ground = this.land.meets(p);
+    return ground && (this.home.stops(ray, this.level, far) ?? ground);
   }
 
   /** The doors with leaves one walks through without being asked: glass doors to a terrace, and doors to a courtyard. */

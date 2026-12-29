@@ -119,7 +119,12 @@ export class Dwelling {
     };
     /** All doors on the ground, the front door first: some houses have parts that one gets into only from outside. */
     this.ways = exitsOf(this.plan)
-      .map((way) => ({ ...way, at: onGround(...way.out) }))
+      .map((way) => ({
+        ...way,
+        at: onGround(...way.out),
+        leads: way.turn + (this.lot.turn ?? 0),
+        sill: onGround(...way.mid),
+      }))
       .sort((a, b) => (b.key === door.key) - (a.key === door.key));
     this.top = Math.max(...rooms.map(([, , n]) => n)) * H + RISE * 2;
     if (this.mast) this.mast.group.position.copy(place(0.55, 1.62));
@@ -133,6 +138,12 @@ export class Dwelling {
   /** Opens a door for whoever stands at this place in the world, as long as it is called. See House.usher. */
   usher(key, place) {
     return this.detail().usher(key, this.inHouse(place));
+  }
+  /** Where a ray in the world meets a wall or a piece of furniture on this storey, if it does so before it has come that far. */
+  stops(ray, level, far) {
+    const own = ray.clone().applyMatrix4(this.group.matrixWorld.clone().invert());
+    const met = Math.min(far, this.near?.hit(own)?.far ?? far, this.inside?.hit(own, level)?.far ?? far);
+    return met < far ? ray.at(met, new THREE.Vector3()) : null;
   }
   /** How high one stands on the way through a door: on the floor, on the steps, on the ground. far: metres from the wall, outwards. */
   doorstep({ x, z }, far) {

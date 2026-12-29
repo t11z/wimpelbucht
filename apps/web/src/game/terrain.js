@@ -38,7 +38,10 @@ export class Terrain {
     for (const deck of this.decks) if (deck.on(x, z)) h = Math.max(h, deck.high(x, z));
     return h;
   }
-  /** Keeps a walker out of things and out of the water. */
+  /** Where a ray that has come so far meets the ground, or null. p: where it is by now. */
+  meets(p) {
+    return p.y < this.floorAt(p.x, p.z) ? { x: p.x, y: p.y, z: p.z } : null;
+  }
   /** The nearest place to stand from which one gets to a goal, for whoever appears somewhere. */
   landing(p, goal = null) {
     const good = (x, z) => {
@@ -55,6 +58,7 @@ export class Terrain {
       }
     return this.settle({ ...p });
   }
+  /** Keeps a walker out of things and out of the water. */
   settle(p, r = this.girth) {
     for (const c of this.circles) {
       const [dx, dz] = [p.x - c.x, p.z - c.z];

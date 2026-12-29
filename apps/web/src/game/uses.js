@@ -319,12 +319,16 @@ function umbrellaUse(hand) {
   const { game } = hand;
   const { noise, hud } = game;
   const model = umbrella();
-  const OPEN = { x: -1.6, z: 0.5, out: [2, 14, 10] };
+  /** The hand comes in front of the shoulder, so that the stick passes beside the cheek and the cloth lies over the head. */
+  const OPEN = { x: -1.72, z: 0.2, out: [6, 12, 12] };
   /** On the shoulder, as long as it is shut. */
   const SHUT = { x: -1.05, z: 0.5, out: [0, 0, 6] };
   let [want, k, fast, flip] = [0, 0, 0, 0];
   let [turned, lifted, gust, drum] = [0, 0, 2.4, 0];
-  const top = () => hand.root.localToWorld(V(0, 0.9, 0));
+  /** Whoever has hair that stands up, or a high hat, holds it by the lower end. */
+  const higher = () =>
+    clamp(new THREE.Box3().setFromObject(hand.you.figure.head).max.y - hand.you.at.y - 1.42, 0, 0.12);
+  const top = () => hand.root.localToWorld(V(0, model.HIGH + 0.06, 0));
   const flap = (much = 6) => hand.flurry.burst('drop', top(), { many: much, wide: 0.7, tall: 0.1, up: 1.2, out: 1.6 });
   return {
     model: { ...model, how: 'fist', high: 1, wide: 0.3, deep: 0.3 },
@@ -343,6 +347,7 @@ function umbrellaUse(hand) {
         if (game.weather.over(store.me.at).weather === 'rain' && !game.within) flap(16);
         return;
       }
+      model.group.position.y = higher();
       hand.you.feel('happy', 1.6);
       if (game.within)
         once(
@@ -366,7 +371,7 @@ function umbrellaUse(hand) {
       const inside = turned > 0 ? 1 : 0;
       flip += (inside - flip) * ease(17, dt);
       model.flip(flip);
-      hand.tilt.set(mix(-0.95, -0.08, clamp(k)), 0, mix(-0.24, 0.32, clamp(k)));
+      hand.tilt.set(mix(-0.95, -0.25, clamp(k)), 0, mix(-0.24, 0.23, clamp(k)));
       const { weather } = game.weather.over(store.me.at);
       const wind = !game.within ? game.wind : 0;
       const { speed } = game.chapter.walk;

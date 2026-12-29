@@ -85,7 +85,7 @@ const HABITS = {
       places: [
         at(43.8, -11.4, 0, 'think'),
         at(31.4, -10.8, NORTH),
-        at(17.4, -10.4, 0.4),
+        at(17.4, -9.2, 0.4),
         at(1.4, -7.2, 0.6, 'wave'),
         at(-0.4, -14.6, 0.8, 'think'),
         at(4.6, -21, 0.4),
@@ -97,7 +97,7 @@ const HABITS = {
       places: [
         at(0.6, -10.6, -0.9, 'gaze', [5, 8]),
         before(PLACES.gate, -1.2, 2.6, 'gaze', [5, 8]),
-        at(12.6, -9.9, NORTH - 0.5, 'gaze', [5, 8]),
+        at(12.6, -9.2, NORTH - 0.5, 'gaze', [5, 8]),
         before(PLACES.stall, 0.9, 3.2, 'gaze', [5, 8]),
       ],
     }),

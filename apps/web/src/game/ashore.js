@@ -197,9 +197,10 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
     folk.refresh();
   }
 
+  const doorId = (who, key) => (who ? `door ${who} ${key}` : `home ${key}`);
   /** The door of a house, or one of its doors. Whoever points at the house means it, wherever that is. */
   const wayIn = (who, { key, at }) => ({
-    id: who ? `door ${who} ${key}` : `home ${key}`,
+    id: doorId(who, key),
     x: at.x,
     z: at.z,
     r: who ? 2.1 : 2.4,
@@ -279,6 +280,12 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
     isle,
     jobs,
     outside: true,
+    /** The doors one can walk against. */
+    *doors() {
+      for (const [who, { ways }] of [...isle.doors, ...isle.friends, [null, isle.home ?? { ways: [] }]])
+        for (const { key, sill, leads, wide } of ways)
+          yield { id: doorId(who, key), sill, leads: leads + Math.PI, wide };
+    },
     *things() {
       for (const [who, { ways }] of [...isle.doors, ...isle.friends]) for (const way of ways) yield wayIn(who, way);
       for (const way of isle.home?.ways ?? []) yield wayIn(null, way);
@@ -610,7 +617,8 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
     },
     /**
      * from: where one comes from, as { x, z, turn }, with the yaw of the camera if it matters. glide: the camera goes
-     * along instead of jumping there. through: { home, way, at } the door one comes out of, and where one stands inside.
+     * along instead of jumping there. through: { home, way, at, goal } the door one comes out of, where one stands
+     * inside, and where one goes on to, if one has said so.
      */
     enter({ from = null, fresh = false, glide = false, through = null } = {}) {
       // The house may be another one by now, and its door is where one begins.
@@ -624,7 +632,13 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
       if (through) {
         walk.at.copy(through.at);
         you.place(through.at.x, through.at.y, through.at.z, at.turn);
-        walk.through(through.home, through.way, { goal: at });
+        const { goal } = through;
+        // Whoever takes to the keys on the way out goes elsewhere.
+        walk.through(through.home, through.way, {
+          goal: at,
+          on: Boolean(goal),
+          done: goal && (() => game.keys.size || chapter.send(goal)),
+        });
       }
       walk.slow = glide ? 1 : 0;
       walk.look(0, { now: Boolean(at) && !glide });

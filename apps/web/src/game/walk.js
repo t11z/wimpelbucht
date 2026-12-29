@@ -50,7 +50,7 @@ export class Walk {
   gait = 1;
   /** What one sits on: { seat, from, k: 0…1, up: about to rise }. */
   chair = null;
-  /** On the way through a door: { home, way, track, s, in, done }. */
+  /** On the way through a door: { home, way, track, s, wait, in, on, done }. */
   passage = null;
   /** While something else says where one is, over a fence for instance: { seconds, k, at, done }. */
   led = null;
@@ -75,16 +75,20 @@ export class Walk {
     Object.assign(this, { goal: null, way: [], speed: 0, stuck: 0, turnTo: null });
   }
 
+  /** Where one stands, or will stand as soon as one has got up. */
+  get feet() {
+    return this.chair?.from ?? this.at;
+  }
   /** Walks somewhere, around everything that stands in between. Says whether it got there. */
   to(x, z, stop = 0.15) {
     this.goal?.done(false);
     const end = this.terrain.settle({ x, z });
-    const { terrain } = this;
+    const { terrain, feet } = this;
     const ends = (list) => (list ? Math.hypot(list.at(-1).x - end.x, list.at(-1).z - end.z) : 1e9);
-    let way = terrain.way(this.at, end);
+    let way = terrain.way(feet, end);
     // Where it is narrow, between cushions around a fire for instance, one has to look more closely.
-    if (ends(way) > 0.3 && Math.hypot(end.x - this.at.x, end.z - this.at.z) < 9) {
-      const closer = terrain.way(this.at, end, { cell: 0.2, most: 6000 });
+    if (ends(way) > 0.3 && Math.hypot(end.x - feet.x, end.z - feet.z) < 9) {
+      const closer = terrain.way(feet, end, { cell: 0.2, most: 6000 });
       if (ends(closer) < ends(way)) way = closer;
     }
     way ??= [end];
@@ -103,23 +107,28 @@ export class Walk {
     this.stop();
     this.chair = { seat, from: this.at.clone(), k: 0, up: false };
   }
+  /** Does one walk against this door? sill: the middle of its threshold. leads: the way through it. wide: how far to either side it reaches. */
+  presses({ sill, leads, wide }) {
+    if (this.speed < 1.2 || this.back || Math.cos(this.heading - leads) < 0.75) return false;
+    const [dx, dz] = [this.at.x - sill.x, this.at.z - sill.z];
+    const far = dx * Math.sin(leads) + dz * Math.cos(leads);
+    return far > -0.62 && far < 0.1 && Math.abs(dx * Math.cos(leads) - dz * Math.sin(leads)) < wide;
+  }
   /**
    * Goes through a door: it opens, one walks through, and it falls shut behind one. way: one of the ways of the
-   * house. goal: { x, z } on the other side. done: called once one is there.
+   * house. goal: { x, z } on the other side. on: one walks on from there. done: called once one is there.
    */
-  through(home, way, { goal, done = null }) {
+  through(home, way, { goal, on = false, done = null }) {
     this.stop();
-    const [mx, mz] = [0, 1].map((n) => way.in[n] + ((way.out[n] - way.in[n]) * 0.72) / 2.07);
+    const [mx, mz] = way.mid;
     const sill = home.inHouse(this.at);
     const far = (sill.x - mx) * Math.sin(way.turn) + (sill.z - mz) * Math.cos(way.turn);
-    // One steps in front of the door first, or one would walk through the wall beside it.
-    const [bx, bz] = home.out(
-      mx + Math.sin(way.turn) * (far > 0 ? 0.75 : -0.6),
-      mz + Math.cos(way.turn) * (far > 0 ? 0.75 : -0.6),
-    );
-    const [ax, az] = home.out(
-      mx - Math.sin(way.turn) * (far > 0 ? 0.45 : -0.6),
-      mz - Math.cos(way.turn) * (far > 0 ? 0.45 : -0.6),
+    const side = far > 0 ? 1 : -1;
+    // One steps in front of the door first, or one would walk through the wall beside it. But nobody steps back for that.
+    const before = side * Math.min(far > 0 ? 0.75 : 0.6, Math.max(0.3, Math.abs(far)));
+    const behind = far > 0 ? -0.45 : 0.6;
+    const [[bx, bz], [ax, az]] = [before, behind].map((s) =>
+      home.out(mx + Math.sin(way.turn) * s, mz + Math.cos(way.turn) * s),
     );
     const track = new Track([
       { x: this.at.x, z: this.at.z },
@@ -127,14 +136,30 @@ export class Walk {
       { x: ax, z: az },
       { x: goal.x, z: goal.z },
     ]);
-    this.passage = { home, way, track, s: 0, sill: [mx, mz], in: far > 0, crossed: false, done };
+    // Whoever stands close to it already waits a moment until it is open.
+    this.passage = {
+      home,
+      way,
+      track,
+      s: 0,
+      sill: [mx, mz],
+      in: far > 0,
+      on,
+      wait: Math.abs(far) < 0.55 ? 0.14 : 0,
+      crossed: false,
+      done,
+    };
+    this.heading = track.at(0.01).turn ?? this.heading;
     if (home.usher(way.key, this.at)) this.game.noise.door();
   }
   pass(dt) {
     const { passage } = this;
     const { home, way, track, sill } = passage;
     const left = track.length - passage.s;
-    this.speed += (DOORWAY * Math.min(1, 0.35 + left * 1.4) - this.speed) * ease(8, dt);
+    // Whoever walks on does not slow down first.
+    const last = passage.on || this.game.keys.size ? 1 : Math.min(1, 0.35 + left * 1.4);
+    passage.wait -= dt;
+    this.speed += ((passage.wait > 0 ? 0 : DOORWAY * last) - this.speed) * ease(8, dt);
     passage.s = Math.min(track.length, passage.s + this.speed * dt);
     const { x, z, turn } = track.at(passage.s);
     const here = home.inHouse({ x, z });
@@ -199,7 +224,7 @@ export class Walk {
     this.turnTo = seat.face;
     if (chair.up && !chair.k) Object.assign(this, { chair: null, turnTo: null });
   }
-  /** The place one points at, on the bent ground. hit(p, floor): something that stands there. */
+  /** The place one points at, on the bent ground. hit(p): something that stands there. */
   point(x, y, hit = () => null) {
     const { stage } = this.game.eye;
     const [w, h] = stage.size;
@@ -212,7 +237,8 @@ export class Walk {
       p.y += world.uBend.value * ((p.x - fx) ** 2 + (p.z - fz) ** 2);
       const thing = hit(p);
       if (thing) return { thing };
-      if (p.y < this.terrain.floorAt(p.x, p.z)) return { x: p.x, z: p.z };
+      const ground = this.terrain.meets(p, ray.ray, s);
+      if (ground) return { x: ground.x, y: ground.y, z: ground.z };
     }
     return null;
   }

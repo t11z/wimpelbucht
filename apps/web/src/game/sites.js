@@ -30,7 +30,7 @@ const SPOTS = {
   // What grows wild on the meadows, each in its own season: free places beside the paths, clear of lots and trees.
   rhubarb: wild([5.4, 14.6], [12.4, -22.4], [32.4, 8], [36.4, -8.4], [0.8, -33.5]),
   berries: wild([22, 13.8], [5.4, -25.9], [26, 21.4], [17, -14.4], [43.3, -8.4]),
-  nuts: wild([15.4, -7.6], [5, 38.6], [32.4, 28], [20.3, -28.6], [-6.9, -34.3]),
+  nuts: wild([18.4, -12.4], [5, 38.6], [32.4, 28], [20.3, -28.6], [-6.9, -34.3]),
   rosehips: wild([22, 13.8], [36, 38.6], [30.1, -8.2], [28.7, -29.4], [6.6, -31.6]),
 };
 

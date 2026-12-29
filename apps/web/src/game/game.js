@@ -258,8 +258,8 @@ export const game = {
     chapter?.where?.(how);
   },
   /** A ring where somebody has pointed. */
-  mark({ x, z }) {
-    const p = eye.project({ x, y: 0.1 + (chapter.terrain?.floorAt(x, z) ?? 0), z });
+  mark({ x, y = null, z }) {
+    const p = eye.project({ x, y: 0.1 + (y ?? chapter.terrain?.floorAt(x, z) ?? 0), z });
     const ring = document.createElement('i');
     ring.className = 'tap';
     ring.style.translate = `${p.x}px ${p.y}px`;
