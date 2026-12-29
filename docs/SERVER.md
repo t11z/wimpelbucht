@@ -27,6 +27,8 @@ What the others look like and where they stand is no part of the world. It is pa
 | `notes` | page | what the page remembers for its player, such as which hints they have seen |
 | `beat`, `stop` | server | still there, and that this page has to end |
 
+Whoever travels in the boat of somebody else is where the page of the one who steers says that boat is. The same goes for the sea around it: what drifts by and where the whale comes up is part of that `here`, and so is the place that a passenger points at.
+
 A message that makes no sense is written into the log and ignored, so that an older page plays on.
 
 ## Time

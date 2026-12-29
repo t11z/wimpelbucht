@@ -181,6 +181,16 @@ The boat holds four crates, later up to six. A crate holds one kind of goods, an
 
 All of it is voluntary. The rules do not know where a boat is, only what happened out there and where it lands, so the picture may shorten a way that somebody knows.
 
+### In one boat
+
+Whoever is ashore may step into the boat of somebody who is on the same island, without asking and without a word of leave (`board`). Whoever owns the boat steers, casts off and lands, and everybody on board goes along.
+
+- **Everybody's own boat comes too**, on a rope behind the first one, with whatever is in it. So there is always room: a boat has two places, and whoever finds none in the first one stands in the next.
+- **Nobody depends on a captain.** One can climb over into the own boat at any time, let go of the rope and sail on alone, also when whoever steered has gone to bed in the middle of the sea.
+- **What drifts by is for all of them.** One of them pulls it out of the water, and everybody has found it as if they had been out alone, up to three things a day each. The boat that leads decides how much drifts by, and that is as much as whoever has found the least today may still find.
+- **The day goes on as if everybody on board had sailed alone.** Whoever comes along neither wins nor loses any time.
+- Any other deed ashore means that one has got out again. Whoever steps into the boat of a guest travels with the one who steers, and brings the own guests along.
+
 ## Another island
 
 Norwegen trades glass, meltwater and paint for blankets. At its jetty hangs a delivery list, and a quest is waiting there too. Either of them earns the right to hoist the own pennant, and they take about the same time. A pennant brings a plot on that island. On Norwegen it is worth having: frostflowers grow nowhere else and give paint, and the ice saw makes glass from driftwood.
@@ -194,6 +204,7 @@ One household shares one world, and there is room in it for four players. The da
 - The bay has four homesteads of the same size, each with a lot for the house and a garden in front of it. Whoever comes first lives closest to the harbour, and everybody stays where they are for good.
 - As long as nobody lives on a lot, it is a meadow like any other. What has been put up there goes back into the store when somebody moves in.
 - A fifth player finds no room. The answer is `full`, and nothing has happened.
+- They can [travel in one boat](#in-one-boat), and everybody can still go home alone.
 
 ## How the code is put together
 
