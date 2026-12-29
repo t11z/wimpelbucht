@@ -49,7 +49,7 @@ export {
 } from './outdoors.ts';
 export { homeTalk, SHELF, whereabouts } from './people.ts';
 export { renew } from './renew.ts';
-export { seaTalk } from './sea.ts';
+export { hostOf, partyOf, seaTalk } from './sea.ts';
 export * from './stock.ts';
 export { after, freshest, hear, longest, nextOf } from './talk.ts';
 export { cratesOf, inHand, roomFor } from './turn.ts';

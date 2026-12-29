@@ -70,8 +70,8 @@ export function phaseOf({ calendar: { hours } }: Catalogue, { time }: World): Ph
 }
 
 /** What somebody does takes its time, and the less of it the more people are up. At night the clock stops. */
-export function pass({ content: { calendar }, world }: Turn, action: Action): void {
-  const minutes = (calendar.takes[action.do] ?? 0) * ('times' in action ? action.times : 1);
+export function pass({ content: { calendar }, world, hands }: Turn, action: Action): void {
+  const minutes = (calendar.takes[action.do] ?? 0) * ('times' in action ? action.times : 1) * hands;
   world.time = Math.min(
     world.time + Math.round(minutes / Math.max(1, awake(world).length)),
     calendar.hours.late * HOUR,

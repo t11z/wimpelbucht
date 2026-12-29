@@ -42,6 +42,7 @@ import {
   type Plan,
   type Player,
   pack,
+  partyOf,
   pick,
   placeOf,
   plus,
@@ -334,7 +335,10 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
   const { content, me } = game;
   const { about, island } = game.island;
   if (me.voyage) {
-    const { finds } = me.voyage;
+    const [[helm = '', { voyage }] = ['', me]] = partyOf(game.world, game.by);
+    const finds = voyage?.finds ?? [];
+    // Whoever is not at the helm climbs over into the own boat now and then.
+    if (helm !== game.by && roll() < 0.1) return { do: 'board', boat: null };
     if (finds.length && roll() < 0.6) return { do: 'catch', find: pick(roll, finds) };
     if (roll() < 0.4) return game.meeting(pick(roll, content.sea.encounters).id);
     if (roll() < 0.3) return roll() < 0.1 ? { do: 'achieve', feat: pick(roll, FEATS) } : { do: 'listen' };
@@ -454,6 +458,7 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     () => ({ do: 'load', goods: some(island.store) }),
     () => ({ do: 'unload', goods: some(me.hold) }),
     () => ({ do: 'sail', crew: roll() < 0.3 ? null : pick(roll, Object.keys(content.cast)) }),
+    () => ({ do: 'board', boat: roll() < 0.2 ? null : pick(roll, Object.keys(game.world.players)) }),
     () => game.greeting(pick(roll, Object.keys(content.homes))),
     () => ({ do: 'give', who: pick(roll, Object.keys(content.homes)), good: pick(roll, Object.keys(content.goods)) }),
     () => ({ do: 'plant', bed: bed(), seed: pick(roll, content.garden.plants).seed }),

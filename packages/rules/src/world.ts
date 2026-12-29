@@ -81,6 +81,8 @@ export interface Player {
   voyage: Voyage | null;
   /** Who came along on the last voyage. */
   crew: string | null;
+  /** Who of the household sits in the own boat, in the order in which they got in. Their own boats come along in tow. */
+  guests: string[];
   trips: number;
   /** Everything one was told, the latest last: chats, and talks as "bolle.oven". */
   heard: string[];
@@ -274,6 +276,7 @@ export function newPlayer({ start }: Catalogue, lot: number): Player {
     at: start.home,
     voyage: null,
     crew: null,
+    guests: [],
     trips: 0,
     heard: [],
     hold: {},

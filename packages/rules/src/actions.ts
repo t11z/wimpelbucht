@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { TONES } from './house/looks.ts';
-import { FEATS, idSchema as id } from './schemas.ts';
+import { FEATS, idSchema as id, playerIdSchema } from './schemas.ts';
 import { ROWS } from './world.ts';
 
 /*
@@ -96,6 +96,8 @@ export const actionSchema = z.discriminatedUnion('do', [
   // at sea
   z.strictObject({ do: z.literal('load'), goods }),
   z.strictObject({ do: z.literal('unload'), goods }),
+  /** Gets into the boat of somebody else, or out of it again. */
+  z.strictObject({ do: z.literal('board'), boat: playerIdSchema.nullable() }),
   z.strictObject({ do: z.literal('sail'), crew: id.nullable() }),
   z.strictObject({ do: z.literal('listen') }),
   z.strictObject({ do: z.literal('catch'), find: id }),

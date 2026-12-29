@@ -46,6 +46,7 @@ const playerSchema = z.strictObject({
     })
     .nullable(),
   crew: word.nullable(),
+  guests: words,
   trips: whole,
   heard: words,
   hold: stock,
@@ -207,6 +208,15 @@ function isSettled({ islands, start }: Catalogue, { players }: World): boolean {
   );
 }
 
+/** Whoever is out in the boat of somebody else is so together with them, and in no second one. */
+function isTogether({ players }: World): boolean {
+  const all = Object.values(players).flatMap(({ guests }) => guests);
+  return (
+    new Set(all).size === all.length &&
+    all.every((id) => Object.hasOwn(players, id) && players[id]?.voyage && !players[id].guests.length)
+  );
+}
+
 export type Brought = { ok: true; world: World } | { ok: false; why: 'broken' | 'strange' };
 
 /**
@@ -216,10 +226,12 @@ export type Brought = { ok: true; world: World } | { ok: false; why: 'broken' | 
 export function unboxed(content: Catalogue, saved: unknown): Brought {
   try {
     const world = worldSchema.parse(renew(content, saved as World));
-    for (const player of Object.values(world.players))
+    for (const player of Object.values(world.players)) {
       Object.assign(player, { present: false, asleep: false, resting: null });
+      if (!player.voyage) player.guests = [];
+    }
     if (strangers(content, world).length) return { ok: false, why: 'strange' };
-    if (!isSettled(content, world)) return { ok: false, why: 'broken' };
+    if (!isSettled(content, world) || !isTogether(world)) return { ok: false, why: 'broken' };
     // One evening and one night in it, just to see. What does not work out would come to light now.
     let trial = world;
     for (const by of Object.keys(world.players))

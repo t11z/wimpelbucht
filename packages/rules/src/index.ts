@@ -68,7 +68,7 @@ export {
 export { homeTalk, SHELF, type Whereabouts, whereabouts } from './people.ts';
 export { renew } from './renew.ts';
 export * from './schemas.ts';
-export { seaTalk } from './sea.ts';
+export { hostOf, partyOf, seaTalk } from './sea.ts';
 export * from './stock.ts';
 export { after, type Heard, hear, longest, nextOf } from './talk.ts';
 export { cratesOf, inHand, type News, REASONS, type Reason, roomFor } from './turn.ts';

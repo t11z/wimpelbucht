@@ -8,7 +8,52 @@ import type { Talk } from './schemas.ts';
 import { isEmpty, lacking, minus, plus } from './stock.ts';
 import { freshest, hear } from './talk.ts';
 import { ashore, cratesOf, demand, earnStars, Refused, stow, type Turn, told } from './turn.ts';
-import type { Player, Voyage } from './world.ts';
+import type { Player, Voyage, World } from './world.ts';
+
+/* ------------------------------------------------------------------ in the same boat */
+
+/** In whose boat somebody sits, or null. */
+export const hostOf = ({ players }: World, who: string): string | null =>
+  Object.keys(players).find((id) => players[id]?.guests.includes(who)) ?? null;
+
+/** Everybody who travels with somebody: first whoever is at the helm, then the others as they got in. */
+export function partyOf(world: World, who: string): [id: string, player: Player][] {
+  const host = hostOf(world, who) ?? who;
+  return [host, ...(world.players[host]?.guests ?? [])].flatMap((id): [string, Player][] => {
+    const player = world.players[id];
+    return player ? [[id, player]] : [];
+  });
+}
+
+/** Whoever sits in somebody else's boat gets out of it. */
+export function stepOut({ players }: World, who: string): void {
+  for (const player of Object.values(players)) player.guests = player.guests.filter((id) => id !== who);
+}
+
+/**
+ * Gets into the boat of somebody else, or out of it again. There is always room, because the own boat comes along in
+ * tow: whoever finds no seat in the first boat sits in the next one. At sea one climbs out into the own boat and lets go
+ * of the rope. So nobody ever sits there and waits for a captain who has gone to bed.
+ */
+export function board(turn: Turn, { boat }: ActionOf<'board'>): void {
+  const { world, by, player } = turn;
+  if (boat === null) {
+    demand(hostOf(world, by), 'over');
+    stepOut(world, by);
+    if (player.voyage) Object.assign(player.voyage, drawn(turn));
+    return;
+  }
+  const { id } = ashore(turn);
+  const [[host, { at, voyage }] = [null, player]] = partyOf(world, boat);
+  demand(host && host !== by, 'unknown');
+  demand(at === id && !voyage, 'away');
+  stepOut(world, by);
+  // Whoever has guests of their own brings them along.
+  world.players[host]?.guests.push(by, ...player.guests);
+  player.guests = [];
+}
+
+/* ------------------------------------------------------------------ the voyage */
 
 export function load(turn: Turn, { goods }: ActionOf<'load'>): void {
   const { store } = ashore(turn).island;
@@ -37,11 +82,20 @@ export function sail(turn: Turn, { crew }: ActionOf<'sail'>): void {
     const where = whereabouts(content, turn.world, crew);
     demand(where?.island === id && where.place !== 'away', 'away');
   }
+  const { finds, encounter } = drawn(turn);
+  for (const [other, guest] of partyOf(turn.world, turn.by).slice(1)) {
+    // Whoever came here with them goes back with them as well.
+    const along = guest.crew !== null && whereabouts(content, turn.world, guest.crew)?.place === 'along';
+    guest.trips += 1;
+    guest.voyage = { crew: along ? guest.crew : null, chat: null, finds: [], encounter, met: [], tow: {} };
+    if (!turn.world.today.includes(other)) turn.world.today.push(other);
+  }
   player.trips += 1;
   player.voyage = {
     crew,
     chat: freshest(player.heard, storiesOf(content, crew)) ?? null,
-    ...drawn(turn),
+    finds,
+    encounter,
     met: [],
     tow: {},
   };
@@ -54,14 +108,16 @@ const storiesOf = ({ chats }: Catalogue, crew: string | null): string[] =>
 function drawn({ content, world, by, player }: Turn): Pick<Voyage, 'finds' | 'encounter'> {
   const { finds, perDay, encounters } = content.sea;
   const roll = chance(seedOf(world.seed, 'sea', by, player.trips));
+  const party = partyOf(world, by).map(([, one]) => one);
+  const caught = Math.min(...party.map((one) => one.caught));
   const left = finds.map(({ id }) => id);
   const adrift: string[] = [];
-  while (left.length && adrift.length < perDay - player.caught)
+  while (left.length && adrift.length < perDay - caught)
     adrift.push(...left.splice(Math.floor(roll() * left.length), 1));
   const roaming = encounters.flatMap(({ id, place }) => (place ? [] : [id]));
-  const anybody = player.met || !roaming.length ? null : pick(roll, roaming);
+  const anybody = party.every(({ met }) => met) || !roaming.length ? null : pick(roll, roaming);
   // Whoever a quest is waiting for turns up on the very next voyage. Nobody has to hope for luck.
-  const sought = roaming.find((who) => questFor(content, player, who));
+  const sought = roaming.find((who) => party.some((one) => questFor(content, one, who)));
   return { finds: adrift, encounter: sought ?? anybody };
 }
 
@@ -107,15 +163,24 @@ export function listen(turn: Turn): void {
   voyage.chat = storiesOf(turn.content, voyage.crew).find((id) => !player.heard.includes(id)) ?? null;
 }
 
-/** Pulls something out of the water. What does not fit into the boat is towed to the next jetty. */
+/**
+ * Pulls something out of the water. What does not fit into the boat is towed to the next jetty. Whoever is on board has
+ * found it as well, as if they had been out on their own, up to so many a day for each of them.
+ */
 export function catchFind(turn: Turn, { find: id }: ActionOf<'catch'>): void {
-  const voyage = atSea(turn);
-  const find = turn.content.sea.finds.find((f) => f.id === id);
-  demand(find && voyage.finds.includes(id), 'unknown');
-  voyage.finds = voyage.finds.filter((f) => f !== id);
-  turn.player.caught += 1;
-  earnStars(turn, turn.by, find.stars ?? 0);
-  if (find.gives) stow(turn, find.gives, voyage.tow, 'tow');
+  atSea(turn);
+  const { finds, perDay } = turn.content.sea;
+  const party = partyOf(turn.world, turn.by);
+  const afloat = party[0]?.[1].voyage;
+  const find = finds.find((f) => f.id === id);
+  demand(afloat && find && afloat.finds.includes(id), 'unknown');
+  afloat.finds = afloat.finds.filter((f) => f !== id);
+  for (const [who, player] of party) {
+    if (player.caught >= perDay) continue;
+    player.caught += 1;
+    earnStars(turn, who, find.stars ?? 0);
+    if (find.gives && player.voyage) stow(turn, who, find.gives, player.voyage.tow, 'tow');
+  }
 }
 
 export function meet(turn: Turn, { who, answers }: ActionOf<'meet'>): void {
@@ -147,16 +212,22 @@ export function achieve(turn: Turn, { feat }: ActionOf<'achieve'>): void {
   earnStars(turn, turn.by, turn.content.sea.feats[feat].stars);
 }
 
-/** Makes fast at a jetty. Whatever was towed is left there. */
+/** Makes fast at a jetty, with everybody who is on board. Whatever was towed is left there. */
 export function land(turn: Turn, { at }: ActionOf<'land'>): void {
-  const { crew, tow } = atSea(turn);
-  const { player, news } = turn;
+  atSea(turn);
+  const { world, by, news } = turn;
   const { home, charted } = turn.content.start;
-  const island = turn.world.islands[at];
+  const island = world.islands[at];
   demand(island && (at === home || charted.includes(at)), 'unknown');
-  Object.assign(player, { at, crew, voyage: null });
-  if (!player.routes.includes(at)) player.routes.push(at);
-  if (isEmpty(tow)) return;
-  plus(island.store, tow);
-  news.push({ what: 'got', goods: tow, where: 'jetty' });
+  demand(!hostOf(world, by), 'steered');
+  const party = partyOf(world, by);
+  turn.hands = party.filter(([, { present }]) => present).length;
+  for (const [who, player] of party) {
+    const { crew, tow } = player.voyage ?? { crew: null, tow: {} };
+    Object.assign(player, { at, crew, voyage: null, guests: [] });
+    if (!player.routes.includes(at)) player.routes.push(at);
+    if (isEmpty(tow)) continue;
+    plus(island.store, tow);
+    news.push({ what: 'got', goods: tow, where: 'jetty', ...(who === by ? {} : { who }) });
+  }
 }

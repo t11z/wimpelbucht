@@ -2,6 +2,7 @@ import { contentsOf } from './belongings.ts';
 import type { Catalogue } from './catalogue.ts';
 import { cropOf, plantOf } from './garden.ts';
 import { bill } from './house/bill.ts';
+import { stepOut } from './sea.ts';
 import { change, plus, type Stock, sum } from './stock.ts';
 import { houseOf, inHand } from './turn.ts';
 import type { World } from './world.ts';
@@ -27,6 +28,8 @@ export function farewell(content: Catalogue, before: World, who: string): World 
   for (const { plots } of Object.values(world.islands))
     for (const plot of plots) if (plot.owner === who) plot.owner = null;
   world.today = world.today.filter((other) => other !== who);
+  // Whoever sat in their boat goes on in the own one.
+  stepOut(world, who);
   delete world.players[who];
   return world;
 }

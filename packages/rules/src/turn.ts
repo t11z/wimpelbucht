@@ -12,7 +12,7 @@ export const REASONS = [
   'unknown', 'asleep', 'awake', 'at-sea', 'on-land', 'elsewhere', 'not-yours', 'taken', 'empty', 'picked', 'climate', 'season',
   'missing', 'no-room', 'enough', 'ripe', 'unripe', 'wet', 'fed', 'no-house', 'wish', 'housed', 'stars', 'owned',
   'not-yet', 'over', 'broken-off', 'nothing-lived', 'hoisted', 'away', 'sleeps', 'colour', 'shown', 'way', 'ground',
-  'house', 'drawing', 'pennant', 'flower', 'stove', 'fire', 'full', 'inedible',
+  'house', 'drawing', 'pennant', 'flower', 'stove', 'fire', 'full', 'inedible', 'steered',
 ] as const;
 export type Reason = (typeof REASONS)[number];
 
@@ -35,7 +35,8 @@ export function demand(condition: unknown, reason: Reason): asserts condition {
 
 /** What happened besides what was asked for. The picture shows it and forgets it. */
 export type News =
-  | { what: 'got'; goods: Stock; where: 'store' | 'hold' | 'jetty' | 'tow' }
+  /** who: somebody else than the one who did it, as when two in one boat find something. */
+  | { what: 'got'; goods: Stock; where: 'store' | 'hold' | 'jetty' | 'tow'; who?: string }
   | { what: 'paid'; goods: Stock }
   | { what: 'stars'; who: string; count: number }
   | { what: 'lived'; who: string; island: string; id: string }
@@ -69,6 +70,8 @@ export interface Turn {
   readonly by: string;
   readonly player: Player;
   readonly news: News[];
+  /** How many of those who are up have done it together. It takes each of them their time. */
+  hands: number;
 }
 
 /** The island somebody stands on, awake. */
@@ -144,7 +147,7 @@ export function pay(turn: Turn, price: Stock): void {
 export function bring(turn: Turn, more: Stock): void {
   if (isEmpty(more)) return;
   const { id, island } = ashore(turn);
-  if (id !== turn.content.start.home) stow(turn, more, island.store, 'jetty');
+  if (id !== turn.content.start.home) stow(turn, turn.by, more, island.store, 'jetty');
   else {
     plus(island.store, more);
     turn.news.push({ what: 'got', goods: more, where: 'store' });
@@ -152,7 +155,15 @@ export function bring(turn: Turn, more: Stock): void {
 }
 
 /** Fills the hold with as much as fits. The rest goes elsewhere. */
-export function stow({ content, player, news }: Turn, more: Stock, elsewhere: Stock, where: 'jetty' | 'tow'): void {
+export function stow(
+  { content, world, by, news }: Turn,
+  who: string,
+  more: Stock,
+  elsewhere: Stock,
+  where: 'jetty' | 'tow',
+): void {
+  const player = world.players[who];
+  if (!player) return;
   const rest: Stock = {};
   for (const [id, count] of Object.entries(more)) {
     const good = content.goods[id];
@@ -163,8 +174,9 @@ export function stow({ content, player, news }: Turn, more: Stock, elsewhere: St
   }
   plus(elsewhere, rest);
   const stowed = minus({ ...more }, rest);
-  if (!isEmpty(stowed)) news.push({ what: 'got', goods: stowed, where: 'hold' });
-  if (!isEmpty(rest)) news.push({ what: 'got', goods: rest, where });
+  const other = who === by ? {} : { who };
+  if (!isEmpty(stowed)) news.push({ what: 'got', goods: stowed, where: 'hold', ...other });
+  if (!isEmpty(rest)) news.push({ what: 'got', goods: rest, where, ...other });
 }
 
 export function earnStars(turn: Turn, who: string, count: number): void {
