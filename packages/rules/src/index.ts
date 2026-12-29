@@ -6,6 +6,7 @@ export type { Catalogue } from './catalogue.ts';
 export { chance, pick, seedOf } from './chance.ts';
 export { type Edges, far, near } from './chart.ts';
 export { check } from './check.ts';
+export { creatureOf, type Guest, guestsOn, hauntOf, isKnown } from './gallery.ts';
 export {
   bedsOf,
   blooms,

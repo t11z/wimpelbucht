@@ -71,7 +71,7 @@ export function homeTalk(
 }
 
 /** One goes to see somebody, in the house or wherever they are on the island. */
-function visit(turn: Turn, who: string) {
+export function visit(turn: Turn, who: string) {
   const { id } = ashore(turn);
   const home = turn.content.homes[who];
   const where = whereabouts(turn.content, turn.world, who);

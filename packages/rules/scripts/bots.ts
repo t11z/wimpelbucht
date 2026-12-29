@@ -13,6 +13,8 @@ import {
   FEATS,
   flowersOf,
   goesLeft,
+  guestsOn,
+  hauntOf,
   homeTalk,
   isEmpty,
   isMet,
@@ -45,8 +47,10 @@ const SECONDS: Partial<Record<Action['do'], number>> = {
   gather: 3, water: 3, feed: 3, harvest: 3, sow: 4, dig: 8, install: 10, settle: 60, clear: 8, make: 5, load: 6, unload: 4,
   sail: 100, land: 20, catch: 4, meet: 30, trade: 6, deliver: 8, build: 45, invite: 20, hoist: 20, buy: 10, sleep: 6,
   greet: 12, give: 6,
-  plant: 4, sprinkle: 8, pluck: 2, shift: 4, tint: 4, uproot: 4, show: 6,
+  plant: 4, sprinkle: 8, pluck: 2, shift: 4, tint: 4, uproot: 4, show: 6, portray: 15,
 };
+/** Meeting somebody takes longer or shorter, by the way it is done. */
+const SECONDS_TO_MEET = { lure: 14, still: 10, knock: 8 };
 const SECONDS_PER_BUBBLE = 4;
 
 export class Game {
@@ -92,6 +96,7 @@ export class Game {
     if (action.do === 'sleep') this.evenings.push(this.world.time / 60);
     this.world = outcome.world;
     this.seconds += SECONDS[action.do] ?? 0;
+    if (action.do === 'coax') this.seconds += SECONDS_TO_MEET[hauntOf(this.content, action.haunt)?.way ?? 'lure'];
     for (const news of outcome.news) {
       if (news.what === 'got' || news.what === 'gift') plus(this.got, news.goods);
       if (news.what === 'paid') plus(this.paid, news.goods);
@@ -115,6 +120,12 @@ export class Game {
       for (let spot = 0; spot < source.spots; spot += 1)
         if (isThere(this.content, this.world, this.me.at, source, spot))
           this.must({ do: 'gather', source: source.id, spot });
+  }
+
+  /** Everybody who is about right now. */
+  meetAll(): void {
+    for (const { haunt, spot } of guestsOn(this.content, this.world, this.me, this.me.at))
+      this.try({ do: 'coax', haunt, spot });
   }
 
   /** Harvests, waters and feeds everything on the island. */
@@ -354,6 +365,9 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     () => (roll() < 0.2 ? { do: 'uproot', bed: bed() } : { do: 'shift', bed: bed(), to: bed() }),
     () => ({ do: 'tint', bed: bed() }),
     () => ({ do: 'show', good: pick(roll, flowersOf(content)).good }),
+    () => ({ do: 'coax', haunt: pick(roll, Object.keys(about.haunts)), spot: Math.floor(roll() * 2) }),
+    () => ({ do: 'coax', haunt: pick(roll, Object.keys(about.haunts)), spot: Math.floor(roll() * 2) }),
+    () => ({ do: 'portray' }),
     () => ({ do: roll() < 0.3 ? 'sleep' : 'hoist' }),
     () => ({ do: 'rest', until: roll() < 0.5 ? 'evening' : 'night' }),
   ];
@@ -386,6 +400,25 @@ function abroad(game: Game, wanted: readonly (readonly [string, number])[], erra
   if (game.try({ do: 'hoist' })) game.read(game.content.islands[ABROAD]?.talks?.hoisted);
   game.sail(game.content.start.home);
   game.unload();
+}
+
+/** Somebody who only wants to fill the gallery. "late" is how long they stay up, "abroad" how often they sail. */
+export function collector(game: Game, late: 'day' | 'evening' | 'night', often: number): void {
+  const { home } = game.content.start;
+  if (often && game.world.day % often === 0) {
+    game.sail(ABROAD);
+    game.meetAll();
+    game.sail(home);
+  }
+  game.meetAll();
+  for (const until of late === 'day'
+    ? []
+    : late === 'evening'
+      ? (['evening'] as const)
+      : (['evening', 'night'] as const))
+    if (game.try({ do: 'rest', until })) game.meetAll();
+  game.try({ do: 'portray' });
+  game.must({ do: 'sleep' });
 }
 
 /** Drops in on everybody who is about, with a present if there is one that they would love. */

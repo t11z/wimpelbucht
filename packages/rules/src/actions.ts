@@ -46,6 +46,9 @@ export const actionSchema = z.discriminatedUnion('do', [
   z.strictObject({ do: z.literal('shift'), bed, to: bed }),
   z.strictObject({ do: z.literal('tint'), bed }),
   z.strictObject({ do: z.literal('uproot'), bed }),
+  // with those who live in the wild
+  z.strictObject({ do: z.literal('coax'), haunt: id, spot: z.int().min(0).max(99) }),
+  z.strictObject({ do: z.literal('portray') }),
   // with somebody who lives there
   z.strictObject({ do: z.literal('show'), good: id }),
   z.strictObject({ do: z.literal('greet'), who: id, answers }),

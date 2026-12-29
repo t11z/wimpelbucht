@@ -2,6 +2,7 @@ import type { Action, ActionOf, Deed } from './actions.ts';
 import { pass, rest } from './calendar.ts';
 import type { Catalogue } from './catalogue.ts';
 import { come, leave, sleep } from './day.ts';
+import { coax, portray } from './gallery.ts';
 import * as garden from './garden.ts';
 import { deliver, hoist, step, trade } from './jetty.ts';
 import * as land from './land.ts';
@@ -40,6 +41,8 @@ const DEEDS: { [D in Deed]: (turn: Turn, action: ActionOf<D>) => void } = {
   shift: garden.shift,
   tint: garden.tint,
   uproot: garden.uproot,
+  coax,
+  portray,
   show,
   greet,
   give,

@@ -41,6 +41,8 @@ export type News =
   | { what: 'plot'; island: string; plot: number }
   | { what: 'gift'; who: string; island: string; goods: Stock }
   | { what: 'garden'; who: string; blooms: number; sprouts: number }
+  | { what: 'creature'; who: string; id: string; fresh: boolean }
+  | { what: 'portraits'; who: string; ids: string[] }
   | { what: 'night'; day: number }
   | { what: 'time'; phase: Phase };
 

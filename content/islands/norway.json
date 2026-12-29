@@ -21,6 +21,7 @@
       "more": "snow"
     }
   ],
+  "haunts": { "icehole": 2, "snow": 1 },
   "trades": [
     {
       "id": "glass",

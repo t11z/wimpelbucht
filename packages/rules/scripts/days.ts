@@ -7,8 +7,8 @@
  */
 import { fileURLToPath } from 'node:url';
 import { readContent } from '../src/files.ts';
-import { chance, type Stock, sum, towards, unpack } from '../src/index.ts';
-import { builder, Game, lister, quester, rounds, whim } from './bots.ts';
+import { chance, newWorld, type Stock, sum, towards, unpack } from '../src/index.ts';
+import { builder, collector, Game, lister, quester, rounds, whim } from './bots.ts';
 
 const content = readContent(fileURLToPath(new URL('../../../content', import.meta.url)));
 
@@ -80,6 +80,38 @@ console.log(
     game.must({ do: 'sleep' });
   }
   console.log(`  ${show(mute)}; ${minutes(spent / (game.world.day - 1))} minutes a day`);
+}
+
+console.log('\nThe gallery: days until so many of the portraits hang, on average over 20 worlds');
+{
+  const all = content.gallery.creatures.length;
+  const goals = [content.gallery.you, all / 2, all * 0.75, all - 2, all];
+  for (const [late, abroad] of [
+    ['day', 0],
+    ['day', 7],
+    ['evening', 7],
+    ['night', 7],
+  ] as const) {
+    const sums = goals.map(() => 0);
+    let spent = 0;
+    let days = 0;
+    for (let seed = 1; seed <= 20; seed += 1) {
+      const game = new Game(content, 'mia', newWorld(content, seed));
+      const bloom = { plant: 'tulip', colour: 'red', grown: content.garden.bloom };
+      game.me.garden.beds = { 0: { ...bloom }, 1: { ...bloom } };
+      goals.forEach((goal, n) => {
+        while (game.me.portraits.length < goal && game.world.day <= 224) collector(game, late, abroad);
+        sums[n] = (sums[n] ?? 0) + game.world.day - 1;
+      });
+      spent += game.seconds;
+      days += game.world.day - 1;
+    }
+    console.log(
+      `  up until ${late.padEnd(7)}, ${abroad ? `abroad every ${abroad} days` : 'never abroad'}: ` +
+        goals.map((goal, n) => `${goal} after ${Math.round((sums[n] ?? 0) / 20)}`).join(', ') +
+        `; ${minutes(spent / days)} minutes a day`,
+    );
+  }
 }
 
 console.log('\nSomebody who presses everything, for 1000 days');

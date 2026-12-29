@@ -18,6 +18,7 @@ Everybody arrives in a crate at the beach. It has no roof, because the lid is th
 | Glass, meltwater, paint | Norwegen, for blankets | windows, fertilizer, walls |
 | Rhubarb, blackberries, hazelnuts, rose hips | grow wild, each in its own season | Bolle bakes something out of each of them, Gigi gives a plant for four |
 | Flowers | the own garden | presents, and Gigi's plant book |
+| Portraits | whoever one meets at the jetty, on the meadow and at the beach | Okto's gallery |
 
 Nothing spoils. A ripe field waits, a delivery list stays until it is worked off, a quest can be left in the middle and picked up a month later. The day ends when everybody who is present has gone to sleep.
 
@@ -58,6 +59,24 @@ Gigi trades in seeds at her stand by the jetty, each kind in its own season. The
 - Plants can be moved at any time. Digging one up gives back what was planted, and only its colour is gone.
 
 That makes nine colours of every kind and 36 flowers. Gigi keeps one of each in her book and gives stars for it, one for the easy ones and three for black. Everybody in the bay has a favourite colour, and a flower that has it counts as a present they love.
+
+## The gallery
+
+A herring has a house of its own on Norwegen, so nobody in this game is eaten, sold or put into a tank. Whoever lives in the wild is asked to sit for a portrait. Okto paints it at the beach, the picture goes up on the line, and the model goes home. There are 32 of them, and as many blank sheets.
+
+| Where | How one gets to know them |
+| --- | --- |
+| At the jetty, at the ice hole | with a biscuit on a string. There is no hook |
+| On the meadow, at the own flowers, at the lantern, on the snow | by holding still until they come |
+| At the beach | by knocking |
+
+- Who is about follows from the season, the weather and the time of day. Every place draws its lots anew in the evening and at night, and whoever is worth more stars turns up less often. A snail comes out only when it rains, and three of them only at night.
+- The garden has as many guests as it has flowers in bloom.
+- They are the same for everybody in the household, and nobody takes one away from anybody else.
+- The first time, somebody agrees to be painted and goes ahead to the easel. Okto paints everybody who waits there in one go and gives one to three stars for each. After that they bring something whenever one meets them: a fish some driftwood, a dung beetle its bulbs.
+- After twelve portraits it is the player's turn to be painted.
+
+The rules want to know who was met, not how well. Whether somebody was quick enough with the biscuit is the business of the picture, and it never costs more than another try.
 
 ## The house
 

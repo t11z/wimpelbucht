@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { COVERS, ROOFINGS, WALLS, WINDOWS } from './house/looks.ts';
 import { FURNITURE_IDS } from './house/things.ts';
-import { SEASONS, WEATHERS } from './year.ts';
+import { PHASES, SEASONS, WEATHERS } from './year.ts';
 
 /*
  * The shape of everything the game ships as data instead of code. A quest or an island from
@@ -145,6 +145,55 @@ export const gardenSchema = z.strictObject({
 });
 export type GardenContent = z.infer<typeof gardenSchema>;
 
+/* ------------------------------------------------------------------ who can be met, and painted */
+
+/**
+ * How one gets to know somebody who lives in the wild: with a biscuit on a string, by holding still until
+ * they come, or by knocking. The picture makes something of it, the rules only want to know that it worked.
+ */
+export const WAYS = ['lure', 'still', 'knock'] as const;
+export type Way = (typeof WAYS)[number];
+
+/** A kind of place where somebody may turn up. Islands say which of them they have. */
+const hauntSchema = z.strictObject({
+  id,
+  way: z.enum(WAYS),
+  /** There are only as many guests as there are flowers in bloom in the garden. */
+  blooms: z.literal(true).optional(),
+  texts: perLanguage(z.strictObject({ name })),
+});
+export type Haunt = z.infer<typeof hauntSchema>;
+
+const creatureSchema = z.strictObject({
+  id,
+  /** The haunts where they turn up, on every island that has them. */
+  at: z.array(id).min(1).max(6),
+  seasons,
+  /** Times of day and kinds of weather in which they are about. Left out if they do not mind. */
+  phases: z.array(z.enum(PHASES)).min(1).max(2).optional(),
+  weather: z.array(z.enum(WEATHERS)).min(1).max(5).optional(),
+  /** For the portrait. Whoever is worth more turns up less often. */
+  stars: z.int().min(1).max(3),
+  /** What they bring along as soon as their picture hangs, every time they are met. */
+  gives: someGoods,
+  texts: perLanguage(z.strictObject({ name, note: bubble })),
+});
+export type Creature = z.infer<typeof creatureSchema>;
+
+export const gallerySchema = z.strictObject({
+  /** Who paints them all. */
+  by: id,
+  /** After so many portraits it is the player's turn to be painted. */
+  you: z.int().min(1).max(99),
+  /** Lots for a creature worth one, two and three stars, and for nobody being there. */
+  often: z.tuple([count, count, count]),
+  nobody: z.int().min(0).max(99),
+  haunts: z.array(hauntSchema).min(1).max(30),
+  /** The pictures hang in this order. */
+  creatures: z.array(creatureSchema).min(1).max(200),
+});
+export type GalleryContent = z.infer<typeof gallerySchema>;
+
 /* ------------------------------------------------------------------ talks */
 
 const nodeSchema = z.strictObject({
@@ -222,6 +271,8 @@ export const islandSchema = z.strictObject({
   /** What a pennant brings on a full island. */
   full: goods,
   sources: z.array(sourceSchema).max(12),
+  /** Kinds of places where somebody may turn up, and how many can be there at the same time. */
+  haunts: z.record(id, z.int().min(1).max(12)).default({}),
   trades: z.array(tradeSchema).max(24),
   /** Worked off one after the other and then again, so that whoever comes later finds something to deliver. */
   lists: z.array(listSchema).max(12),

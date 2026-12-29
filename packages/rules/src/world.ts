@@ -81,9 +81,14 @@ export interface Player {
   garden: Garden;
   /** Flowers that were shown to whoever collects them. */
   shown: string[];
+  /** Creatures one has met: those who wait to be painted, and those whose picture hangs. */
+  sitters: string[];
+  portraits: string[];
   quests: Record<string, Run>;
   /** Kinds of presents that were given so far, by who got them. */
   presents: Record<string, string[]>;
+  /** Today: spots where one has met somebody. */
+  visited: string[];
   /** Today: finds that were pulled out of the water, whether somebody turned up at sea, who was talked to and who got a present. */
   caught: number;
   met: boolean;
@@ -201,6 +206,9 @@ export function newPlayer({ start }: Catalogue): Player {
     drawing: null,
     garden: { beds: {}, wet: false },
     shown: [],
+    sitters: [],
+    portraits: [],
+    visited: [],
     quests: {},
     presents: {},
     caught: 0,

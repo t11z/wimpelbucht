@@ -34,7 +34,15 @@ function endOfDay(turn: Turn): void {
   world.day += 1;
   world.time = morning(turn.content);
   for (const player of Object.values(world.players))
-    Object.assign(player, { asleep: false, resting: null, caught: 0, met: false, greeted: [], gave: [] });
+    Object.assign(player, {
+      asleep: false,
+      resting: null,
+      visited: [],
+      caught: 0,
+      met: false,
+      greeted: [],
+      gave: [],
+    });
   news.push({ what: 'night', day: world.day });
   for (const [id, island] of Object.entries(world.islands)) overnight(turn, id, island);
   growAll(turn);

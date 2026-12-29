@@ -8,6 +8,7 @@ Goods, islands, characters, quests and stories are JSON files in `content/`. The
 | --- | --- |
 | `goods.json`, `crops.json`, `crafts.json` | what there is, what grows, what a workshop makes |
 | `garden.json`, `flowers.json` | beds, plants, colours and what comes of two of them; every flower as a good of its own |
+| `gallery.json` | who lives in the wild, where, when and in which weather, and what they bring along |
 | `building.json` | the price of every part of a house |
 | `houses.json` | houses to copy, as short texts |
 | `islands/*.json` | what lies around, who trades, the delivery lists |
@@ -44,6 +45,7 @@ The game does not start with content that does not fit together. Besides the sha
 - everybody who is looking for a home likes at least one of the houses to copy,
 - every island where a pennant brings a plot has a list or a quest that earns one,
 - every island has enough sea around it, up to the next one and up to the edge of the chart,
+- everybody who can be painted turns up somewhere, sooner or later,
 - every colour can be grown, and every flower is there in every colour,
 - whoever lives somewhere can be visited: a house that stands, a shelf in it, something to tell indoors and out of doors, and a word about every present they love.
 

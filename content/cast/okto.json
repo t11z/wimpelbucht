@@ -1,0 +1,14 @@
+{
+  "id": "okto",
+  "voice": {
+    "pitch": 330,
+    "pace": 1.05,
+    "timbre": "round"
+  },
+  "lives": "bay",
+  "texts": {
+    "de": {
+      "name": "Okto"
+    }
+  }
+}

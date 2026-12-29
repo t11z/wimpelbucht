@@ -80,6 +80,7 @@
       "seasons": ["winter"]
     }
   ],
+  "haunts": { "jetty": 2, "beach": 2, "meadow": 2, "garden": 2, "lamp": 1 },
   "trades": [
     {
       "id": "oven",

@@ -64,7 +64,17 @@ describe('the content', () => {
       ['leaves no note on the door', at('homes/bodo/texts/de/out')],
       ['says nothing about "box"', at('homes/bodo/texts/de/loved', { plank: 'Ein Brett!' })],
       ['does not love "gold"', at('homes/bodo/texts/de/loved/gold', 'Gold!')],
-      ['home bodo: nobody can get hold of "box"', at('sea/finds', content.sea.finds.slice(0, 1))],
+      [
+        'home bolle: nobody can get hold of "coconut"',
+        at('sea/finds', content.sea.finds.slice(0, 1)),
+        at('gallery/creatures/28/gives', { stone: 1 }),
+      ],
+      ['there is no haunt "volcano"', at('islands/bay/haunts', { volcano: 1 })],
+      ['"garden" needs a garden, and "norway" has none', at('islands/norway/haunts', { garden: 1 })],
+      ['"redfish" never turns up', at('islands/norway/haunts', {})],
+      ['"snail" never turns up', at('gallery/creatures/20/weather', ['snow'])],
+      ['paints everybody and does not live on the home island', at('gallery/by', 'norway')],
+      ['never gets round to the player', at('gallery/you', 99)],
     ];
     for (const [problem, ...changes] of cases) expect(broken(...changes).join('\n'), problem).toContain(problem);
   });

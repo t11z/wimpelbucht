@@ -5,6 +5,7 @@ import type {
   Chat,
   Craft,
   Crop,
+  GalleryContent,
   GardenContent,
   Good,
   HomeContent,
@@ -30,6 +31,7 @@ export interface Catalogue {
   houses: Readonly<Record<string, Model>>;
   building: Building;
   garden: GardenContent;
+  gallery: GalleryContent;
   sea: Sea;
   calendar: Calendar;
   start: Start;
