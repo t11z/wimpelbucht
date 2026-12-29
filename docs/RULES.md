@@ -18,6 +18,8 @@ Everybody arrives in a crate at the beach. It has no roof, because the lid is th
 | Glass, meltwater, paint | Norwegen, for blankets | windows, fertilizer, walls |
 | Rhubarb, blackberries, hazelnuts, rose hips | grow wild, each in its own season | Bolle bakes something out of each of them, Gigi gives a plant for four |
 | Flowers | the own garden | presents, and Gigi's plant book |
+| Potatoes, peas, tomatoes, pumpkins, kale | the own garden, from Gigi's seeds | the pot on the own stove |
+| Dishes | the own stove | presents, the evening fire, Norwegen's board |
 | Portraits | whoever one meets at the jetty, on the meadow and at the beach | Okto's gallery |
 
 Nothing spoils. A ripe field waits, a delivery list stays until it is worked off, a quest can be left in the middle and picked up a month later. The day ends when everybody who is present has gone to sleep.
@@ -49,7 +51,7 @@ Somebody moves in if the house is as they wish, and then they do something for t
 
 Next to every house there is a garden. It takes no plot, and nothing that is traded for a living grows in it: flax and frostflowers stay on their fields, so the plots stay scarce. It has two rows of eight beds. A third one costs stars.
 
-Gigi trades in seeds at her stand by the jetty, each kind in its own season. There are four flowers, one for every season, and four bushes that bear at home what grows wild in the bay.
+Gigi trades in seeds at her stand by the jetty, each kind in its own season. There are four flowers, one for every season, four bushes that bear at home what grows wild in the bay, and five vegetables: one for every season, and potatoes, which grow all year.
 
 - Everything grows by itself. A night brings one step, a watered one two, and one can is enough for all of the beds. After four steps it blooms, and once picked it needs two more.
 - Nothing withers. A flower waits in its bed until somebody picks it, even in the snow, and a plant whose season is over rests until it comes round again.
@@ -59,6 +61,18 @@ Gigi trades in seeds at her stand by the jetty, each kind in its own season. The
 - Plants can be moved at any time. Digging one up gives back what was planted, and only its colour is gone.
 
 That makes nine colours of every kind and 36 flowers. Gigi keeps one of each in her book and gives stars for it, one for the easy ones and three for black. Everybody in the bay has a favourite colour, and a flower that has it counts as a present they love.
+
+## The kitchen
+
+Whoever has a stove in the own house can cook. Three things go into the pot, always three, and something to eat comes of them, whatever they are.
+
+- Nothing can be spoiled. If three things fit nothing in the book, they still make a surprise soup, and somebody will eat it.
+- The order does not matter. The rules go through the book from the top, and the first dish that the three things fit into is the one that comes out: three peas make pea soup before they make a stew.
+- There is neither meat nor fish. A fish that has sat for its portrait yesterday is not on the menu today.
+- The book has 21 pages. A page that nobody has cooked yet shows a hint, and cooking it for the first time earns one or two stars. It is a book of the player's own, like Gigi's and unlike Okto's gallery.
+- A dish is a good like any other. It can be given away, and everybody has a favourite.
+
+Somebody who has cooked can put the pot up at the evening fire. Everybody who sits there gets a bowl, one pot is enough for all of them, and there is one an evening. Those whose favourite it is are as happy as over a present, and one of the guests tells how to cook something that is not in the player's book yet. Cooking blindly fills the book as well, only more slowly.
 
 ## The gallery
 

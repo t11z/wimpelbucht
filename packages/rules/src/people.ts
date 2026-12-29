@@ -140,11 +140,16 @@ export function give(turn: Turn, { who, good }: ActionOf<'give'>): void {
   // Of flowers in the right colour it does not matter which kind they are.
   const colour = flowerOf(turn.content, good)?.colour;
   const right = colour !== undefined && colour === flower;
-  const kind = right ? 'flower' : good;
-  const before = player.presents[who] ?? [];
-  if (before.includes(kind)) return;
-  player.presents[who] = [...before, kind];
-  if (right || loves.includes(good)) earnStars(turn, by, 1);
+  const first = firstTime(player, who, right ? 'flower' : good);
+  if (first && (right || loves.includes(good))) earnStars(turn, by, 1);
+}
+
+/** Remembers that somebody has got something from a player, and says whether that was the first time. */
+export function firstTime({ presents }: Player, who: string, kind: string): boolean {
+  const before = presents[who] ?? [];
+  if (before.includes(kind)) return false;
+  presents[who] = [...before, kind];
+  return true;
 }
 
 /** Whoever collects the colours keeps one flower of each and gives stars for it. */

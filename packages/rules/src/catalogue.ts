@@ -10,6 +10,7 @@ import type {
   Good,
   HomeContent,
   IslandContent,
+  KitchenContent,
   Model,
   OutdoorsContent,
   Quest,
@@ -32,6 +33,7 @@ export interface Catalogue {
   houses: Readonly<Record<string, Model>>;
   building: Building;
   garden: GardenContent;
+  kitchen: KitchenContent;
   gallery: GalleryContent;
   outdoors: OutdoorsContent;
   sea: Sea;

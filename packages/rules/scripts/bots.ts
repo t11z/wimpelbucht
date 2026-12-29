@@ -315,6 +315,7 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     const [good, count] = pick(roll, goods);
     return { [good]: 1 + Math.floor(roll() * count) };
   };
+  const ingredient = () => pick(roll, content.kitchen.ingredients).id;
   const source = about.sources.length ? pick(roll, about.sources) : undefined;
   const orders = listAt(island, about)?.orders ?? [];
   const movers = Object.values(content.cast).flatMap(({ id, moves }) => (moves ? [id] : []));
@@ -398,6 +399,9 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     () => ({ do: 'coax', haunt: pick(roll, Object.keys(about.haunts)), spot: Math.floor(roll() * 2) }),
     () => ({ do: 'coax', haunt: pick(roll, Object.keys(about.haunts)), spot: Math.floor(roll() * 2) }),
     () => ({ do: 'portray' }),
+    () => ({ do: 'cook', of: [ingredient(), ingredient(), ingredient()] }),
+    () => ({ do: 'cook', of: [ingredient(), ingredient(), ingredient()] }),
+    () => ({ do: 'serve', good: pick(roll, content.kitchen.dishes).id }),
     put,
     put,
     paths,

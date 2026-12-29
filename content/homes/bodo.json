@@ -1,7 +1,7 @@
 {
   "id": "bodo",
   "house": "AJEk9r.AAAIBAACCAAHHAAAGAAFIAAFFAACDAICKAFHKAEHKAOGLAEB.HHLeHHXcBEVGEEBEFDAGFDCGHDMOBDUDANUcKNgT",
-  "loves": ["plank", "box", "rhubarbcake"],
+  "loves": ["plank", "box", "rhubarbcake", "mash"],
   "flower": "white",
   "habits": [
     {
@@ -143,6 +143,7 @@
         "plank": "Ein Brett! Gerade, trocken und ohne eigene Meinung. So eins findet man selten.",
         "box": "Eine Kiste in einer Kiste. Das nenne ich Innenausbau.",
         "rhubarbcake": "Rhabarberkuchen. Drei Schichten, sauber verfugt. Bolle kann was.",
+        "mash": "Berg, See, Damm. Alles aus Kartoffelbrei. Und wenn er hält, wird er gegessen. So baut man.",
         "flower": "Weiß. Also noch nicht gestrichen. Gut so. Die lasse ich, wie sie ist."
       },
       "thanks": [

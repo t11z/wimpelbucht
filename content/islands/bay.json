@@ -440,6 +440,90 @@
           "text": "Vier Hagebutten, eine Heckenrose. Sie hat Dornen. Das meint sie nicht persönlich."
         }
       }
+    },
+    {
+      "id": "potatoes",
+      "by": "gigi",
+      "takes": {
+        "stone": 1
+      },
+      "gives": {
+        "seedpotato": 1
+      },
+      "perDay": 4,
+      "texts": {
+        "de": {
+          "text": "Ein Stein, eine Saatkartoffel. Verwechsle sie nicht. Mir ist es schon zweimal passiert."
+        }
+      }
+    },
+    {
+      "id": "peas",
+      "by": "gigi",
+      "takes": {
+        "reed": 2
+      },
+      "gives": {
+        "peaseed": 1
+      },
+      "perDay": 4,
+      "seasons": ["spring"],
+      "texts": {
+        "de": {
+          "text": "Zwei Bündel Schilf, eine Tüte Erbsen. Sie klettern daran hoch, weil sie mich besser sehen wollen."
+        }
+      }
+    },
+    {
+      "id": "tomatoes",
+      "by": "gigi",
+      "takes": {
+        "driftwood": 2
+      },
+      "gives": {
+        "tomatoseed": 1
+      },
+      "perDay": 4,
+      "seasons": ["summer"],
+      "texts": {
+        "de": {
+          "text": "Zwei Stück Holz, eine Tüte Tomaten. Das Holz ist die Stütze. Tomaten lassen sich sonst hängen."
+        }
+      }
+    },
+    {
+      "id": "pumpkins",
+      "by": "gigi",
+      "takes": {
+        "plank": 2
+      },
+      "gives": {
+        "pumpkinseed": 1
+      },
+      "perDay": 4,
+      "seasons": ["autumn"],
+      "texts": {
+        "de": {
+          "text": "Zwei Bretter, ein Kern. Aus den Brettern wird ein Schild. Darauf steht: Vorsicht, wird breiter."
+        }
+      }
+    },
+    {
+      "id": "kales",
+      "by": "gigi",
+      "takes": {
+        "driftwood": 2
+      },
+      "gives": {
+        "kaleseed": 1
+      },
+      "perDay": 4,
+      "seasons": ["winter"],
+      "texts": {
+        "de": {
+          "text": "Zwei Stück Holz, eine Tüte Grünkohl. Er mag den Frost. Ich nicht, aber wir verstehen uns."
+        }
+      }
     }
   ],
   "lists": [],

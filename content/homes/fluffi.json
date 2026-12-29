@@ -1,7 +1,7 @@
 {
   "id": "fluffi",
   "house": "AJAIuB.AAADBAAACAAGDAOEHAAAGAAGIAAGFAADKAEBKAFFLAEFKAODLAOC.BDNFCDPAGDAAGDCBHDSOKDGLFEAGHEXYINZVLNCBKNiT",
-  "loves": ["flax", "meltwater", "doughnut"],
+  "loves": ["flax", "meltwater", "doughnut", "rosehiptea"],
   "flower": "purple",
   "habits": [
     {
@@ -145,6 +145,7 @@
         "flax": "Flachs! Das wird erst Garn, dann Hemd, dann Lieblingshemd.",
         "meltwater": "Süßwasser! Ganz ohne Suppe! Das kommt sofort in mein Bett.",
         "doughnut": "Ein Krapfen mit Füllung! Fast ein Kissen. Ich nähe ihm sofort einen Bezug.",
+        "rosehiptea": "Eine ganze Kanne! Darin ist es fast so schön wie in meiner Wanne. Ich trinke nur den Rand.",
         "flower": "Lila! Das ist genau mein Faden. Nein, andersherum. Mein Faden ist ab heute genau sie."
       },
       "thanks": [

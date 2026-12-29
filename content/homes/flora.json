@@ -1,6 +1,6 @@
 {
   "id": "flora",
-  "loves": ["bottle", "frostseed", "nut"],
+  "loves": ["bottle", "frostseed", "nut", "heaven"],
   "flower": "black",
   "habits": [
     { "id": "watch", "when": ["day"] },
@@ -82,6 +82,7 @@
         "bottle": "Eine Nachricht! „Bitte wenden.“ Aha! Ich drehe mich sofort um!",
         "frostseed": "Eine Blume, die im Frost wächst? Davon steht nichts in meinem Buch. Noch nicht!",
         "nut": "Haselnüsse! Im Buch steht: Vorrat vergraben. Wo man ihn wiederfindet, steht da nicht.",
+        "heaven": "Der Himmel liegt oben, die Erde unten. Auf dem Teller auch! Ich habe es sofort nachgemessen.",
         "flower": "Eine schwarze Blume! Aha! Woran merkt die, dass Nacht ist? Das prüfe ich sofort nach!"
       },
       "thanks": [

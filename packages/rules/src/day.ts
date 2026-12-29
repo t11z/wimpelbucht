@@ -58,6 +58,7 @@ function overnight(turn: Turn, id: string, island: Island): void {
     island.given = {};
   }
   island.traded = {};
+  island.pot = null;
   const fields: Field[] = [];
   for (const { use } of island.plots) {
     if (use?.kind === 'workshop') use.made = 0;

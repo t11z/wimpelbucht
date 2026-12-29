@@ -6,12 +6,14 @@ import { hauntOf } from './gallery.ts';
 import { flowersOf } from './garden.ts';
 import { COUNTABLE, fulfils, type HouseWish } from './house/facts.ts';
 import { TASTES, unpack } from './house/share.ts';
+import { dishOf } from './kitchen.ts';
 import { groundAt, NEAR } from './outdoors.ts';
 import {
   ANSWER_MAX,
   type Character,
   type HomeContent,
   type IslandContent,
+  KINDS,
   LANGUAGES,
   type Lines,
   type Quest,
@@ -117,6 +119,7 @@ export function check(content: Catalogue): string[] {
   priced('building', ...[roofing, window, paint, furniture].flatMap((prices) => Object.values(prices)));
 
   checkGarden(content, say('garden'));
+  checkKitchen(content, say('kitchen'));
   checkGallery(content, say('gallery'));
   checkOutdoors(content, say('outdoors'));
   for (const island of Object.values(islands)) checkMap(island, content, say(`island ${island.id}, map`));
@@ -148,6 +151,7 @@ export function check(content: Catalogue): string[] {
   for (const craft of Object.values(crafts)) wanted(`craft ${craft.id}`, craft.cost, craft.takes);
   wanted('garden', ...garden.plants.map(({ seed }) => ({ [seed]: 1 })), garden.tint.takes);
   wanted('outdoors', ...[...outdoors.paving, ...outdoors.pieces].map(({ cost }) => cost));
+  wanted('kitchen', ...content.kitchen.dishes.map(({ id }) => ({ [id]: 1 })));
   wanted('building', ...Object.values(wall).flat(), ...base, ...inner, ...ceiling, cap, terrace);
   wanted('building', ...[roofing, window, paint, furniture].flatMap((prices) => Object.values(prices)));
   return out;
@@ -155,7 +159,7 @@ export function check(content: Catalogue): string[] {
 
 /** Every good that can be had in the end, starting with nothing but what lies in the store on the first day. */
 function obtainable(content: Catalogue): Set<string> {
-  const { crops, crafts, islands, quests, garden, gallery, sea, start } = content;
+  const { crops, crafts, islands, quests, garden, gallery, sea, start, building } = content;
   const got = new Set([...Object.keys(start.store), ...sea.finds.flatMap(({ gives }) => Object.keys(gives ?? {}))]);
   const has = (...stocks: Record<string, number>[]) =>
     stocks.every((s) => Object.keys(s).every((good) => got.has(good)));
@@ -176,6 +180,7 @@ function obtainable(content: Catalogue): Set<string> {
         for (const { good, plant, colour } of flowersOf(content))
           if (plant === id && coloured.has(colour)) got.add(good);
     }
+    if (has(building.furniture.stove)) for (const id of potsOf(content, (good) => got.has(good))) got.add(id);
     for (const quest of Object.values(quests))
       if (has(...quest.steps.map(({ takes }) => takes))) add(quest.reward.goods);
     for (const { sources, haunts, trades, lists, full } of near) {
@@ -222,6 +227,41 @@ function checkGarden(content: Catalogue, tell: (problem: string) => void): void 
   for (const { good } of flowersOf(content)) if (!goods[good]) tell(`there is no good "${good}"`);
   const more = Object.values(shop).reduce((sum, ware) => sum + (ware.rows ?? 0), rows);
   if (more !== most) tell(`has room for ${most} rows, and ${more} can be had`);
+}
+
+/** Every dish that three of the ingredients at hand can become. */
+function potsOf(content: Catalogue, isThere: (good: string) => boolean = () => true): Set<string> {
+  const here = content.kitchen.ingredients.map(({ id }) => id).filter(isThere);
+  const out = new Set<string>();
+  for (const [n, one] of here.entries())
+    for (const [m, two] of here.slice(n).entries())
+      for (const three of here.slice(n + m)) out.add(dishOf(content, [one, two, three])?.id ?? '');
+  return out;
+}
+
+/** Whatever goes into the pot, something comes out, and every page of the cookbook can be filled. */
+function checkKitchen(content: Catalogue, tell: (problem: string) => void): void {
+  const { kitchen, goods, homes, start, cast } = content;
+  const { fire, ingredients, dishes } = kitchen;
+  twice(tell, ingredients);
+  twice(tell, dishes);
+  const words = [...KINDS, 'any'];
+  for (const { id } of [...ingredients, ...dishes]) {
+    if (!goods[id]) tell(`there is no good "${id}"`);
+    if (words.includes(id)) tell(`"${id}" is a word for something else`);
+  }
+  for (const { id, of } of dishes) {
+    if (ingredients.some((one) => one.id === id)) tell(`"${id}" goes into the pot and comes out of it`);
+    for (const slot of of)
+      if (!words.includes(slot) && !ingredients.some((one) => one.id === slot)) tell(`"${id}" asks for "${slot}"`);
+  }
+  const pots = potsOf(content);
+  if (pots.has('')) tell('something goes into the pot and nothing comes out');
+  for (const { id } of dishes) if (!pots.has(id)) tell(`nobody can ever cook "${id}"`);
+  const sits = Object.values(homes).some(
+    (home) => cast[home.id]?.lives === start.home && home.habits.some(({ id }) => id === fire),
+  );
+  if (!sits) tell(`nobody sits at "${fire}"`);
 }
 
 /** Everybody who can be painted turns up somewhere, sooner or later. */

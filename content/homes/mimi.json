@@ -1,6 +1,6 @@
 {
   "id": "mimi",
-  "loves": ["blanket", "reed", "rosehip"],
+  "loves": ["blanket", "reed", "rosehip", "berryjam"],
   "flower": "pink",
   "habits": [{ "id": "listen", "when": ["day"] }, { "id": "fire", "when": ["evening"] }],
   "talks": {
@@ -85,6 +85,7 @@
         "blanket": "Oh … so weich. Darauf hört man sich nicht einmal hinsetzen.",
         "reed": "Schilf … Wenn man es hinstellt, flüstert es noch eine Weile weiter.",
         "rosehip": "Hagebutten … Die leuchten ganz leise.",
+        "berryjam": "Brombeermarmelade … Wenn man den Deckel aufmacht, seufzt sie. Hör mal.",
         "flower": "Rosa … aber ganz leise. Ich stelle sie ans Fenster. Dann hat der Morgen jemanden zum Reden."
       },
       "thanks": [

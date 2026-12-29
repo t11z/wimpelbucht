@@ -1,7 +1,7 @@
 {
   "id": "funki",
   "house": "AIASB.AAAHBAADCAABDAAEHAAAGAAAIAAAFAABKAFALAFDKAOELAOB.FESOEEEAIEQZCEKAANECKNgTHNde",
-  "loves": ["umbrella", "meltwater", "doughnut"],
+  "loves": ["umbrella", "meltwater", "doughnut", "ice"],
   "flower": "red",
   "habits": [
     {
@@ -141,6 +141,7 @@
         "umbrella": "Ein Schirm! Damit springe ich von der DRITTEN Stufe! … Irgendwann!",
         "meltwater": "Löschwasser! Für die Vorhänge! Also für die nächsten Vorhänge!",
         "doughnut": "Ein Krapfen! Innen heiß und außen lieb! Genau wie ich!",
+        "ice": "Eis! Ich puste nicht! Ich puste nicht! … Jetzt ist es Saft! Auch gut!",
         "flower": "Rot wie Feuer! Und sie hat kein bisschen Angst vor mir! … Ich halte mal die Luft an."
       },
       "thanks": [

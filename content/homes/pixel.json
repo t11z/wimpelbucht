@@ -1,7 +1,7 @@
 {
   "id": "pixel",
   "house": "AMA10E.AAAEBAAACAACDAADHAACGAADIAACFAADKAFCLAFEKAOFKAXELAXB.FEEGBEPBCEUDNNDGNNEGNNFGHNRaMWReKWEDHWiR",
-  "loves": ["glass", "bottle", "berrytart"],
+  "loves": ["glass", "bottle", "berrytart", "peasoup"],
   "flower": "green",
   "habits": [
     {
@@ -150,6 +150,7 @@
         "glass": "Eine Scheibe. Fast unsichtbar. Ich habe sie trotzdem gezählt. Ergebnis: 1.",
         "bottle": "Vorne steht „Bitte wenden“. Hinten auch. Ich fange sofort an. Warte bitte nicht auf mich.",
         "berrytart": "Ergebnis: Meine Zähne sind jetzt blau. Ich habe keine Zähne. Ich bin beeindruckt.",
+        "peasoup": "Rund, grün, alle gleich groß. Endlich ein Essen, das man ordentlich zählen kann.",
         "flower": "Grün. Bei mir bedeutet das: alles in Ordnung. Bei der Blume offenbar auch."
       },
       "thanks": [

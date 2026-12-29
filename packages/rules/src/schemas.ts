@@ -152,6 +152,36 @@ export const gardenSchema = z.strictObject({
 });
 export type GardenContent = z.infer<typeof gardenSchema>;
 
+/* ------------------------------------------------------------------ the kitchen */
+
+/** What a recipe can ask for without saying which. "any" takes everything that can go into a pot. */
+export const KINDS = ['fruit', 'vegetable'] as const;
+
+const dishSchema = z.strictObject({
+  /** The good that comes out of the pot. */
+  id,
+  /** Three ingredients. Each is a good, one of a kind, or "any". */
+  of: z.tuple([id, id, id]),
+  /** For cooking it for the first time. */
+  stars: z.int().min(1).max(3),
+  /** "hint" stands in the book as long as nobody has cooked it, "note" from then on. */
+  texts: perLanguage(z.strictObject({ hint: bubble, note: bubble })),
+});
+export type Dish = z.infer<typeof dishSchema>;
+
+export const kitchenSchema = z.strictObject({
+  /** The habit for which everybody sits around the fire. A pot that is put up there is for all of them. */
+  fire: id,
+  /** What goes into a pot. */
+  ingredients: z
+    .array(z.strictObject({ id, kind: z.enum(KINDS).optional() }))
+    .min(1)
+    .max(60),
+  /** The pages of the cookbook. Of all dishes that three things fit into, the first one counts. */
+  dishes: z.array(dishSchema).min(1).max(120),
+});
+export type KitchenContent = z.infer<typeof kitchenSchema>;
+
 /* ------------------------------------------------------------------ who can be met, and painted */
 
 /**

@@ -8,6 +8,7 @@ Goods, islands, characters, quests and stories are JSON files in `content/`. The
 | --- | --- |
 | `goods.json`, `crops.json`, `crafts.json` | what there is, what grows, what a workshop makes |
 | `garden.json`, `flowers.json` | beds, plants, colours and what comes of two of them; every flower as a good of its own |
+| `kitchen.json` | what can go into a pot, every dish with its three slots, its stars, a hint and a note |
 | `gallery.json` | who lives in the wild, where, when and in which weather, and what they bring along |
 | `building.json` | the price of every part of a house |
 | `outdoors.json` | what can be put up out of doors, what it costs and how many metres it takes |
@@ -51,6 +52,16 @@ An island where something can be put up out of doors has a `map`. Every letter i
 
 `lots` names the middle of every lot. `doors` says where the residents come out, because what they wish for has to stand near it.
 
+## Dishes
+
+A dish has three slots, and each of them takes one good, any good of a `kind` (`fruit` or `vegetable`), or `any`.
+
+```json
+{ "id": "curry", "of": ["coconut", "vegetable", "vegetable"], "stars": 2 }
+```
+
+The order in the file counts: the first dish that three things fit into is cooked. Precise recipes stand above loose ones, and the last one takes three of `any`, so that every pot becomes something.
+
 ## Talks
 
 A talk is a set of bubbles. It starts at `begin`. A bubble goes on to the next one, asks with two or three answers, or ends the talk. It can leave a note that a later talk picks up.
@@ -76,6 +87,7 @@ The game does not start with content that does not fit together. Besides the sha
 - every island where a pennant brings a plot has a list or a quest that earns one,
 - every island has enough sea around it, up to the next one and up to the edge of the chart,
 - everybody who can be painted turns up somewhere, sooner or later,
+- every dish can be cooked and none is hidden behind one above it, and three of whatever can go into a pot make something,
 - every colour can be grown, and every flower is there in every colour,
 - whoever lives somewhere can be visited: a house that stands, a shelf in it, something to tell indoors and out of doors, and a word about every present they love,
 - every row of a map is as long as the others, and near the door of everybody who wishes for something there is room for it,

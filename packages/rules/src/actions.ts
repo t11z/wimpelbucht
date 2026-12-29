@@ -60,6 +60,9 @@ export const actionSchema = z.discriminatedUnion('do', [
   z.strictObject({ do: z.literal('lift'), x: metre, z: metre }),
   z.strictObject({ do: z.literal('pave'), what: id, metres }),
   z.strictObject({ do: z.literal('bare'), metres }),
+  // on the own stove, and at the evening fire
+  z.strictObject({ do: z.literal('cook'), of: z.tuple([id, id, id]) }),
+  z.strictObject({ do: z.literal('serve'), good: id }),
   // with those who live in the wild
   z.strictObject({ do: z.literal('coax'), haunt: id, spot: z.int().min(0).max(99) }),
   z.strictObject({ do: z.literal('portray') }),

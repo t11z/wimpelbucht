@@ -1,7 +1,7 @@
 {
   "id": "bolle",
   "house": "AGAyp.AAAABAAACAADHAABGAAEIAADJAABKAEAKAFFLAFDKANB.EEAAEECBFEEGBEOGHEXeDDSLNDEGKDDDAMDAOMTDGMSJ",
-  "loves": ["coconut", "blanket", "rhubarb"],
+  "loves": ["coconut", "blanket", "rhubarb", "friedpotatoes"],
   "flower": "yellow",
   "habits": [
     {
@@ -137,6 +137,7 @@
         "coconut": "Eine Kokosnuss! Daraus mache ich Makronen. Da passt keine einzige Rosine hinein.",
         "blanket": "Eine Decke! Für den Teig. Er hat schon gefragt, wann mal jemand an ihn denkt.",
         "rhubarb": "Rhabarber! So sauer, dass der Zucker weint. Setz dich, das wird was.",
+        "friedpotatoes": "Bratkartoffeln! Endlich etwas, das ich nicht selbst gebacken habe. Riech mal. Riech noch mal.",
         "flower": "Gelb wie Butter. Die kommt neben den Teig, dann gibt er sich mehr Mühe."
       },
       "thanks": [

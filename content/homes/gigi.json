@@ -1,6 +1,6 @@
 {
   "id": "gigi",
-  "loves": ["frostseed", "meltwater", "rosehip"],
+  "loves": ["frostseed", "meltwater", "rosehip", "kalestew"],
   "yard": {
     "what": "tub",
     "count": 2,
@@ -114,7 +114,8 @@
       "loved": {
         "frostseed": "Eisblumensamen! Die gieße ich mit Geduld. Alles andere friert ja ein.",
         "meltwater": "Zweihundert Jahre altes Wasser. Meine Bohnen werden gar nicht wissen, was sie sagen sollen.",
-        "rosehip": "Hagebutten. Das sind Rosen, die zu Ende gedacht haben."
+        "rosehip": "Hagebutten. Das sind Rosen, die zu Ende gedacht haben.",
+        "kalestew": "Grünkohl. Krause Blätter, weicher Kern. Davon habe ich schon als kleine Giraffe geträumt."
       },
       "thanks": [
         "Wie schön. Halt es ein bisschen höher, ich bin gleich mit dem Kopf da.",

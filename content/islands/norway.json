@@ -276,6 +276,55 @@
           }
         }
       ]
+    },
+    {
+      "id": "supper",
+      "orders": [
+        {
+          "id": "table",
+          "good": "plank",
+          "count": 6,
+          "stars": 1,
+          "texts": {
+            "de": {
+              "text": "Sechs Bretter für einen Tisch. Bisher essen wir auf dem Hering. Er sagt nichts, aber er sagt es laut."
+            }
+          }
+        },
+        {
+          "id": "fried",
+          "good": "friedpotatoes",
+          "count": 2,
+          "stars": 2,
+          "texts": {
+            "de": {
+              "text": "Zwei Pfannen Bratkartoffeln. Eine zum Essen und eine, damit es hier so riecht."
+            }
+          }
+        },
+        {
+          "id": "weight",
+          "good": "stone",
+          "count": 6,
+          "stars": 1,
+          "texts": {
+            "de": {
+              "text": "Sechs Steine auf den Tisch. Bei Wind geht er sonst schon mal vor."
+            }
+          }
+        },
+        {
+          "id": "mash",
+          "good": "mash",
+          "count": 2,
+          "stars": 2,
+          "texts": {
+            "de": {
+              "text": "Zwei Schüsseln Kartoffelbrei. Ich möchte wissen, wie es ist, wenn der Berg weich ist."
+            }
+          }
+        }
+      ]
     }
   ],
   "texts": {

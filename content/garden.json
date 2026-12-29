@@ -58,6 +58,41 @@
       "seed": "rosestock",
       "fruit": { "rosehip": 2 },
       "texts": { "de": { "one": "Heckenrose", "many": "Heckenrosen" } }
+    },
+    {
+      "id": "potato",
+      "seasons": ["spring", "summer", "autumn", "winter"],
+      "seed": "seedpotato",
+      "fruit": { "potato": 2 },
+      "texts": { "de": { "one": "Kartoffelpflanze", "many": "Kartoffelpflanzen" } }
+    },
+    {
+      "id": "pea",
+      "seasons": ["spring"],
+      "seed": "peaseed",
+      "fruit": { "pea": 2 },
+      "texts": { "de": { "one": "Erbsenranke", "many": "Erbsenranken" } }
+    },
+    {
+      "id": "tomato",
+      "seasons": ["summer"],
+      "seed": "tomatoseed",
+      "fruit": { "tomato": 2 },
+      "texts": { "de": { "one": "Tomatenpflanze", "many": "Tomatenpflanzen" } }
+    },
+    {
+      "id": "pumpkin",
+      "seasons": ["autumn"],
+      "seed": "pumpkinseed",
+      "fruit": { "pumpkin": 1 },
+      "texts": { "de": { "one": "Kürbisranke", "many": "Kürbisranken" } }
+    },
+    {
+      "id": "kale",
+      "seasons": ["winter"],
+      "seed": "kaleseed",
+      "fruit": { "kale": 1 },
+      "texts": { "de": { "one": "Grünkohlpflanze", "many": "Grünkohlpflanzen" } }
     }
   ],
   "colours": [
@@ -97,7 +132,10 @@
       "id": "purple",
       "stars": 2,
       "texts": {
-        "de": { "name": "Lila", "hint": "Rot und Blau nebeneinander. Erst streiten sie, dann werden sie sehr vornehm." }
+        "de": {
+          "name": "Lila",
+          "hint": "Rot und Blau nebeneinander. Erst streiten sie, dann werden sie sehr vornehm."
+        }
       }
     },
     {

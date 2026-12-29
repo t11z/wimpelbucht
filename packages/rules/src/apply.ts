@@ -5,6 +5,7 @@ import { come, leave, sleep } from './day.ts';
 import { coax, portray } from './gallery.ts';
 import * as garden from './garden.ts';
 import { deliver, hoist, step, trade } from './jetty.ts';
+import { cook, serve } from './kitchen.ts';
 import * as land from './land.ts';
 import * as outdoors from './outdoors.ts';
 import { give, greet, show } from './people.ts';
@@ -47,6 +48,8 @@ const DEEDS: { [D in Deed]: (turn: Turn, action: ActionOf<D>) => void } = {
   lift: outdoors.lift,
   pave: outdoors.pave,
   bare: outdoors.bare,
+  cook,
+  serve,
   coax,
   portray,
   show,

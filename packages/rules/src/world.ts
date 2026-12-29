@@ -81,6 +81,9 @@ export interface Player {
   garden: Garden;
   /** Flowers that were shown to whoever collects them. */
   shown: string[];
+  /** Dishes that came out of the own pot, and those somebody has told the recipe of. */
+  cooked: string[];
+  recipes: string[];
   /** Creatures one has met: those who wait to be painted, and those whose picture hangs. */
   sitters: string[];
   portraits: string[];
@@ -151,6 +154,8 @@ export interface Island {
   /** The number of the delivery list at the jetty, and who has brought how much of each order. */
   list: number;
   given: Record<string, Record<string, number>>;
+  /** The dish that hangs over the fire tonight. */
+  pot: string | null;
   /** What quests have left here for good. */
   traces: string[];
 }
@@ -194,6 +199,7 @@ export function newWorld(content: Catalogue, seed: number): World {
           traded: {},
           list: 0,
           given: {},
+          pot: null,
           traces: [],
         },
       ]),
@@ -224,6 +230,8 @@ export function newPlayer({ start }: Catalogue): Player {
     drawing: null,
     garden: { beds: {}, wet: false },
     shown: [],
+    cooked: [],
+    recipes: [],
     sitters: [],
     portraits: [],
     visited: [],

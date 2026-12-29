@@ -1,7 +1,7 @@
 {
   "id": "hugo",
   "house": "AKAOYRS.AAACBAAECAAAHAABGAABIAABFAABKAEGKAFAKANDKAOF.FDAGFDCGFDMOHDYIHDgRBDNDFEAGHEXbAMADHMCGHMgVMMYOFNAGHNXZLNfQ",
-  "loves": ["boot", "stone", "nutring"],
+  "loves": ["boot", "stone", "nutring", "roastednuts"],
   "flower": "orange",
   "habits": [
     {
@@ -150,6 +150,7 @@
         "boot": "Ein linker! Rechte habe ich elf. Jetzt kann endlich einer davon loslaufen.",
         "stone": "Ein Stein! Genau den hatte ich noch nicht. Ich hatte nur alle anderen.",
         "nutring": "Ein Nusskranz! Die Nüsse zähle ich zu den Nüssen, den Kranz zu den Kränzen.",
+        "roastednuts": "Gebrannte Nüsse! Erstens zählen, zweitens in die Backe. Für drittens ist da kein Platz mehr.",
         "flower": "Orange! Darauf reimt sich nichts. Dafür mache ich eine eigene Liste auf!"
       },
       "thanks": [

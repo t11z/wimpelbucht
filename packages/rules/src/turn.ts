@@ -12,7 +12,7 @@ export const REASONS = [
   'unknown', 'asleep', 'at-sea', 'on-land', 'elsewhere', 'not-yours', 'taken', 'empty', 'picked', 'climate', 'season',
   'missing', 'no-room', 'enough', 'ripe', 'unripe', 'wet', 'fed', 'no-house', 'wish', 'housed', 'stars', 'owned',
   'not-yet', 'over', 'broken-off', 'nothing-lived', 'hoisted', 'away', 'sleeps', 'colour', 'shown', 'way', 'ground',
-  'house',   'drawing', 'pennant', 'flower',
+  'house', 'drawing', 'pennant', 'flower', 'stove', 'fire',
 ] as const;
 export type Reason = (typeof REASONS)[number];
 
@@ -45,6 +45,17 @@ export type News =
   | { what: 'creature'; who: string; id: string; fresh: boolean }
   | { what: 'portraits'; who: string; ids: string[] }
   | { what: 'pleased'; who: string; island: string }
+  | { what: 'dish'; who: string; id: string; fresh: boolean }
+  | {
+      what: 'meal';
+      who: string;
+      good: string;
+      /** Who sat there, whose favourite it was, and who told which recipe. */
+      guests: string[];
+      glad: string[];
+      teller: string;
+      recipe: string | null;
+    }
   | { what: 'night'; day: number }
   | { what: 'time'; phase: Phase };
 

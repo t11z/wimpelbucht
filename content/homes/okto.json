@@ -1,6 +1,6 @@
 {
   "id": "okto",
-  "loves": ["paint", "coconut", "glass"],
+  "loves": ["paint", "coconut", "glass", "redgrits"],
   "yard": {
     "what": "stump",
     "count": 3,
@@ -115,7 +115,8 @@
       "loved": {
         "paint": "Farbe! Sag nicht, welche. Ich rate sie am Deckel.",
         "coconut": "Eine Kokosnuss! Zwei Hälften, und schon galoppiert das Orchester.",
-        "glass": "Glas! Davor sieht alles gerahmt aus. Sogar der Regen."
+        "glass": "Glas! Davor sieht alles gerahmt aus. Sogar der Regen.",
+        "redgrits": "Rot! Davon male ich erst ein Bild. Bis es fertig ist, ist sie kalt. So gehört sie auch."
       },
       "thanks": [
         "Für mich? Moment, ich lege schnell alle Pinsel weg. So viele Arme wollen sich freuen.",

@@ -1,6 +1,6 @@
 {
   "id": "norway",
-  "loves": ["umbrella", "coconut", "rhubarbcake"],
+  "loves": ["umbrella", "coconut", "rhubarbcake", "ice"],
   "flower": "red",
   "talks": {
     "outside": {
@@ -76,6 +76,7 @@
         "umbrella": "Ein Schirm! Ab jetzt regnet es nur noch neben mir. So etwas haben sonst nur große Länder.",
         "coconut": "Die kommt von einer Insel mit Sommer. Sag ihr bitte noch nicht, wo sie hier ist.",
         "rhubarbcake": "Kuchen! Ab heute bin ich ein Land mit Kaffeezeit.",
+        "ice": "Das ist mein Cousin! Stell ihn bitte in den Schatten. Wir haben uns ewig nicht gesehen.",
         "flower": "Rot! So rot ist hier sonst nur meine Flagge. Ich stelle die beiden einander gleich vor."
       },
       "thanks": [
