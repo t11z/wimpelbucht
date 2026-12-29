@@ -113,6 +113,8 @@ export const BEAT = 20_000;
 /* ------------------------------------------------------------------ before the game */
 
 export interface AppState {
+  /** The address of the server as it knows it. Nothing works on a page that was opened under another one. */
+  origin: string;
   /** What a device without a household gets to see is a field for a code. */
   household: Household | null;
 }

@@ -169,6 +169,11 @@
   justify-content: center;
   gap: 10px;
 }
+.door-ways a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
 @media (max-width: 480px) {
   .door-line button {
     width: 47%;

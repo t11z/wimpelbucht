@@ -114,10 +114,13 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
     reply.header('X-Content-Type-Options', 'nosniff');
     reply.header('X-Frame-Options', 'DENY');
     reply.header('Referrer-Policy', 'no-referrer');
-    reply.header('Cross-Origin-Opener-Policy', 'same-origin');
     reply.header('Cross-Origin-Resource-Policy', 'same-origin');
     reply.header('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-    if (config.secure) reply.header('Strict-Transport-Security', 'max-age=31536000');
+    if (config.secure) {
+      reply.header('Strict-Transport-Security', 'max-age=31536000');
+      // Without encryption the browser ignores this one, and complains about it.
+      reply.header('Cross-Origin-Opener-Policy', 'same-origin');
+    }
     if (request.url.startsWith('/api/') && !reply.hasHeader('Cache-Control')) reply.header('Cache-Control', 'no-store');
   });
 
@@ -162,12 +165,14 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
 
   app.get('/api/state', async (request, reply): Promise<AppState> => {
     const device = currentDevice(request);
-    if (!device) return { household: null };
+    const { origin } = config;
+    if (!device) return { origin, household: null };
     // Renewing the cookie keeps a device that is in use paired. One that nobody uses lapses on its own.
     reply.setCookie(cookieName, request.cookies[cookieName] ?? '', deviceCookie);
     const { household, host } = device;
     const table = tables.peek(household);
     return {
+      origin,
       household: {
         host,
         content: library.volumeFor(household).id,

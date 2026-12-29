@@ -219,6 +219,10 @@ export function presentWorld(db: Db, household: string, content: Catalogue): (Wo
   return { ...row, world, seq: tail.at(-1)?.seq ?? row.seq, dropped: dropped.length };
 }
 
+/** The rules and the content every world was played with last. */
+export const listVersions = (db: Db): { household: string; version: string }[] =>
+  db.prepare('SELECT household, version FROM worlds').all() as { household: string; version: string }[];
+
 export const epochOf = (db: Db, household: string): number =>
   (db.prepare('SELECT epoch FROM worlds WHERE household = ?').get(household) as { epoch: number } | undefined)?.epoch ??
   -1;

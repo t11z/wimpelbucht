@@ -40,6 +40,16 @@ export class Tables {
     this.#tables.set(household, table);
     return table;
   }
+  /** Has a look at a world in which nobody plays. */
+  visit(household: string): void {
+    if (this.#tables.has(household)) return;
+    try {
+      this.of(household).close();
+    } catch (error) {
+      this.#ctx.onError(error, household);
+    }
+    this.#tables.delete(household);
+  }
   peek(household: string): Table | undefined {
     return this.#tables.get(household);
   }

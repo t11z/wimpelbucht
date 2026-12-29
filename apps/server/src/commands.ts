@@ -1,5 +1,6 @@
-import { existsSync, mkdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { renew } from '@wimpelbucht/rules';
 import { dataDirFromEnv } from './config.ts';
 import { backupName, backupTo, DB_FILE, type Db, LATEST_SCHEMA_VERSION, openDb, schemaVersion, tx } from './db.ts';
@@ -17,11 +18,15 @@ const USAGE = `Usage: wimpelbucht <command>
   back <number> [household]    Go back to one of them. What was done since stays in the list, so there is a way
                                forward again. Works while the server runs.
   backup [file]                Write a consistent copy of the database. Works while the server runs.
+  restore [file]               Take a copy in the place of the database, or list the copies there are. The server has
+                               to be stopped. What was there until now becomes a copy as well.
   status                       Show the version of the database and what is in it.
   health                       Exit with 0 if the server answers on its port.
 `;
 
 type Out = (line: string) => void;
+
+const backupDir = (): string => join(dataDirFromEnv(), 'backups');
 
 function openExisting(): Db {
   const file = join(dataDirFromEnv(), DB_FILE);
@@ -42,6 +47,52 @@ async function health(): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+/** Puts everything into the one file, for whoever wants to move it. Nobody else may have it open. */
+function settle(file: string): void {
+  const db = openDb(file);
+  try {
+    db.exec('PRAGMA busy_timeout = 0; PRAGMA journal_mode = DELETE;');
+  } catch {
+    throw new Error('The server is still running. Stop it first.');
+  } finally {
+    db.close();
+  }
+}
+
+/** The version a copy was written with. It is only looked at and stays as it is. */
+function versionOf(file: string): number {
+  try {
+    const copy = new DatabaseSync(file, { readOnly: true });
+    const version = schemaVersion(copy);
+    copy.close();
+    return version;
+  } catch {
+    return 0;
+  }
+}
+
+/** Returns where the database went that has been in use until now. */
+function restore(file: string, now: number): string | null {
+  if (!existsSync(file))
+    throw new Error(`There is no ${file}. Without a name this command lists the copies there are.`);
+  const version = versionOf(file);
+  if (version < 1) throw new Error(`${file} is no copy of a Wimpelbucht.`);
+  if (version > LATEST_SCHEMA_VERSION)
+    throw new Error(
+      `${file} is from a newer version of the game (${version}, this one knows ${LATEST_SCHEMA_VERSION}).`,
+    );
+  const present = join(dataDirFromEnv(), DB_FILE);
+  let kept: string | null = null;
+  if (existsSync(present)) {
+    settle(present);
+    kept = join(backupDir(), backupName('before-restore', now));
+    mkdirSync(backupDir(), { recursive: true });
+    renameSync(present, kept);
+  }
+  copyFileSync(file, present);
+  return kept;
 }
 
 /** By its name or its id. Whoever names none means the only one there is. */
@@ -122,12 +173,25 @@ export async function runCommand(command: string, args: string[], out: Out = con
       });
     case 'backup':
       return withDb((db) => {
-        const target = resolve(args[0] ?? join(dataDirFromEnv(), 'backups', backupName('manual', Date.now())));
+        const target = resolve(args[0] ?? join(backupDir(), backupName('manual', Date.now())));
         if (existsSync(target)) throw new Error(`${target} already exists. Choose another file name.`);
         mkdirSync(dirname(target), { recursive: true });
         backupTo(db, target);
         out(`Backup written to ${target}`);
       });
+    case 'restore': {
+      const [name] = args;
+      if (name) {
+        const kept = restore(resolve(backupDir(), name), Date.now());
+        out(`${name} has taken the place of the database. Start the server again.`);
+        if (kept) out(`What was there until now is in ${kept}`);
+        return 0;
+      }
+      const copies = existsSync(backupDir()) ? readdirSync(backupDir()).filter((file) => file.endsWith('.sqlite')) : [];
+      for (const file of copies.toSorted()) out(file);
+      if (!copies.length) out(`There is no copy in ${backupDir()}.`);
+      return 0;
+    }
     case 'status':
       return withDb((db) => {
         const all = store.listHouseholds(db);

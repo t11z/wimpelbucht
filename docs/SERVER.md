@@ -1,6 +1,6 @@
 # The server
 
-How one world is shared by the pages of a household. The code is in `apps/server`, the messages are in `packages/protocol`, and what the game does stands in [the rules](RULES.md).
+How one world is shared by the pages of a household. The code is in `apps/server`, the messages are in `packages/protocol`, and what the game does stands in [the rules](RULES.md). How to set one up and look after it is in [running a Wimpelbucht at home](OPERATIONS.md).
 
 ## Who has the last word
 
@@ -45,7 +45,12 @@ Everything is in one file, `wimpelbucht.sqlite` in the data folder.
 
 ## Updates
 
-The server knows the content by its checksum. When it has changed, the world as it was is kept, `renew()` adds whatever is new, and that is kept too. A page that belongs to an older server loads itself again. Before the shape of the database changes, a copy of it is put into the folder `backups`.
+The server knows the rules and the content by their checksums. When one of them has changed, it does the following before anybody comes to play:
+
+1. It puts a copy of the whole database into the folder `backups`, because an older version may not understand what a newer one writes. The last five of them are kept, and `restore` takes one of them back.
+2. It keeps every world as it was among the mornings, and `renew()` adds whatever is new.
+
+A page that belongs to an older server loads itself again. Before the shape of the database changes there is a copy as well.
 
 ## Who may come in
 

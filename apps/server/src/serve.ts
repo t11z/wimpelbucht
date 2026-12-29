@@ -5,6 +5,7 @@ import { loadConfig } from './config.ts';
 import { DB_FILE, migrate, openDb } from './db.ts';
 import { openLibrary } from './library.ts';
 import * as store from './store.ts';
+import { update } from './update.ts';
 
 const PURGE_INTERVAL = 60 * 60_000;
 
@@ -31,11 +32,14 @@ export async function serve(): Promise<void> {
   const config = loadConfig();
   mkdirSync(config.dataDir, { recursive: true });
   const db = openDb(join(config.dataDir, DB_FILE));
-  const migration = migrate(db, { backupDir: join(config.dataDir, 'backups') });
+  const backupDir = join(config.dataDir, 'backups');
+  const migration = migrate(db, { backupDir });
   const library = openLibrary(config.contentDir);
   const app = await buildApp({ config, db, library, build: buildOf(config.webRoot), now: Date.now, logger: true });
   if (migration.from !== migration.to)
     app.log.info({ from: migration.from, to: migration.to, backup: migration.backup }, 'database schema updated');
+  const updated = update(db, library, app.tables, backupDir, Date.now());
+  if (updated) app.log.info(updated, 'the game is a newer one, and so are the worlds now');
   if (!config.secure) app.log.warn('PUBLIC_URL is not encrypted. Anybody in the same net could read along.');
 
   store.purgeExpired(db, Date.now());

@@ -32,3 +32,30 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  image:
+    name: Container builds and starts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: cp .env.example .env
+      - run: docker compose build
+      - name: Start it the way it is started at home, and wait until it says that it is well
+        run: |
+          docker compose up -d --wait || { docker compose logs; exit 1; }
+          docker compose logs wimpelbucht | grep -q 'Code:'
+          [ "$(docker compose exec -T wimpelbucht id -u)" != 0 ]
+          curl --fail --silent --show-error http://localhost:8080/ | grep -q Wimpelbucht
+      - name: Type the commands of the manual
+        run: |
+          tell() { docker compose exec -T wimpelbucht wimpelbucht "$@"; }
+          tell status
+          tell code
+          tell household Nebenan
+          tell households
+          tell backup
+          copy=$(tell restore | tail -1)
+          docker compose stop wimpelbucht
+          docker compose run --rm wimpelbucht restore "$copy"
+          docker compose up -d --wait
+          tell households | grep Nebenan

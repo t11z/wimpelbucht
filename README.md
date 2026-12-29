@@ -13,23 +13,30 @@ The look and most of the characters come from [Plauderkiste](https://github.com/
 - [The rules](docs/RULES.md): what the game does, and how the code is put together
 - [The content](docs/CONTENT.md): how goods, islands, quests and talks are written
 - [The server](docs/SERVER.md): how a household shares one world, what is kept, and who may come in
+- [Running a Wimpelbucht at home](docs/OPERATIONS.md): setting it up, copies, updates, and what to do when something does not work
 
 ## Try it
 
-Node.js 22.18 or newer is all it takes.
+With Docker, on a computer that is on whenever somebody wants to play:
+
+```sh
+git clone https://github.com/t11z/wimpelbucht.git && cd wimpelbucht
+cp .env.example .env
+docker compose up -d
+docker compose logs wimpelbucht
+```
+
+The log shows an address and a code. Open the address in a browser and enter the code. If the others in your home are to play as well, `.env` needs the address of the computer first. [The manual](docs/OPERATIONS.md) says how, and everything else.
+
+Without Docker, Node.js 22.18 or newer is all it takes:
 
 ```sh
 npm ci
 npm run build
-```
-
-Copy `.env.example` to `.env`. If others in your home are to play as well, put the address of your computer into it, such as `http://192.168.1.20:8080`. Everybody opens the game under this address then, your own browser too. Start the server:
-
-```sh
 npm start
 ```
 
-It prints an address and a code. Open the address in a browser and enter the code. The world is kept in the folder `data`.
+The world is kept in the folder `data` then. Copy `.env.example` to `.env` here as well.
 
 ## Development
 
@@ -42,6 +49,7 @@ The repository is an npm workspace.
 | `apps/server` | the server of a household: Fastify, SQLite and a WebSocket |
 | `apps/web` | the page: three.js, no framework |
 | `content` | goods, islands, characters and stories as data |
+| `deploy` | what goes with the container |
 
 ```sh
 npm ci

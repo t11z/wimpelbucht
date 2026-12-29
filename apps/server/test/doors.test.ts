@@ -2,12 +2,12 @@ import { gunzipSync } from 'node:zlib';
 import type { DeviceCard, Invitation } from '@wimpelbucht/protocol';
 import { describe, expect, it } from 'vitest';
 import * as store from '../src/store.ts';
-import { ABOUT, Bench, Browser, content, volume } from './bench.ts';
+import { ABOUT, Bench, Browser, content, ORIGIN, volume } from './bench.ts';
 
 describe('a device', () => {
   it('without a household sees nothing but that', async () => {
     const browser = new Browser(await Bench.open());
-    expect((await browser.get('/api/state')).json()).toEqual({ household: null });
+    expect((await browser.get('/api/state')).json()).toEqual({ origin: ORIGIN, household: null });
     for (const [method, url] of [
       ['GET', `/api/content/${volume.id}`],
       ['GET', '/api/devices'],
@@ -75,7 +75,7 @@ describe('a device', () => {
     expect((await host.delete(`/api/devices/${other}`)).statusCode).toBe(200);
     await bench.settle();
     expect([page.stopped, page.closed]).toEqual(['removed', 4003]);
-    expect((await guest.get('/api/state')).json()).toEqual({ household: null });
+    expect((await guest.get('/api/state')).json()).toEqual({ origin: ORIGIN, household: null });
     expect((await host.delete(`/api/devices/${other}`)).statusCode).toBe(404);
   });
 

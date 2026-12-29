@@ -8,6 +8,7 @@ export type Config = {
   port: number;
   host: string;
   dataDir: string;
+  /** Whether to believe what the header X-Forwarded-For says about who is asking. */
   trustProxy: boolean;
   /** Whether the origin is encrypted. Without it anybody in the same net could read along. */
   secure: boolean;
@@ -57,6 +58,7 @@ export function loadConfig(env: Env = process.env): Config {
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error(`PORT is not a valid port: ${env.PORT}`);
   }
+  const secure = url.protocol === 'https:';
   const defaultWebRoot = resolve(import.meta.dirname, '../../web/dist');
   const webRoot = env.WEB_ROOT ? resolve(env.WEB_ROOT) : existsSync(defaultWebRoot) ? defaultWebRoot : null;
   return {
@@ -64,8 +66,9 @@ export function loadConfig(env: Env = process.env): Config {
     port,
     host: env.HOST ?? '0.0.0.0',
     dataDir: dataDirFromEnv(env),
-    trustProxy: /^(1|true|yes)$/i.test(env.TRUST_PROXY ?? ''),
-    secure: url.protocol === 'https:',
+    // The server speaks no https itself, so with such an address there is a proxy in front of it.
+    trustProxy: env.TRUST_PROXY ? /^(1|true|yes)$/i.test(env.TRUST_PROXY) : secure,
+    secure,
     webRoot,
     contentDir: resolve(env.CONTENT_DIR ?? resolve(import.meta.dirname, '../../../content')),
     rateLimit: true,

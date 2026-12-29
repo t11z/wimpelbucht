@@ -56,13 +56,28 @@ function kindOf() {
   return [device, browser].filter(Boolean).join(', ');
 }
 
+/** The server only listens to pages under its own address. Whoever has come by another one is sent there. */
+function elsewhere(origin, code) {
+  room.innerHTML = `<div class="door-sheet">
+    <h2>Diese Bucht hat eine andere Adresse</h2>
+    <p>Nur dort kommst du an Land:</p>
+    <div class="door-ways"><a class="main-button"></a></div>
+    <p class="door-small">Führt der Knopf ins Leere, kennt der Server seine eigene Adresse nicht. Sie steht in seinen Einstellungen, als PUBLIC_URL.</p>
+  </div>`;
+  const way = room.querySelector('a');
+  way.href = `${origin}/${code ? `#${encodeURIComponent(code)}` : ''}`;
+  way.textContent = origin.replace(/^https?:\/\//, '');
+}
+
 /** The household this device belongs to, or null. Without an answer the question is asked again. */
-async function household() {
+async function household(code) {
   for (;;) {
     try {
-      const { household: ours } = await ask('state');
+      const { household: ours, origin } = await ask('state');
       say();
-      return ours;
+      if (origin === location.origin) return ours;
+      elsewhere(origin, code);
+      await new Promise(() => {});
     } catch (refused) {
       say(because(refused));
       await pause(2500);
@@ -231,7 +246,7 @@ export async function enter() {
   document.body.append(box);
   const code = codeInAddress();
   let last = sessionStorage.getItem(LAST);
-  for (let ours = await household(); ; ours = await household()) {
+  for (let ours = await household(code); ; ours = await household(code)) {
     if (!ours) {
       await pair(code);
       continue;

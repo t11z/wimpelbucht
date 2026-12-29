@@ -15,7 +15,7 @@
   "scripts": {
     "build:packages": "npm run build -w @wimpelbucht/rules && npm run build -w @wimpelbucht/protocol",
     "build": "npm run build:packages && npm run build -w @wimpelbucht/server && npm run build -w @wimpelbucht/web",
-    "start": "node --env-file-if-exists=.env apps/server/dist/main.js",
+    "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env apps/server/dist/main.js",
     "dev:server": "npm run build:packages && node --watch --env-file-if-exists=.env apps/server/src/main.ts",
     "dev:web": "npm run build:packages && npm run dev -w @wimpelbucht/web",
     "typecheck": "npm run build:packages && npm run typecheck --workspaces --if-present",
