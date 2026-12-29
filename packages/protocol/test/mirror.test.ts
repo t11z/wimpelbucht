@@ -25,10 +25,9 @@ class Judge {
     this.lines.set(by, line);
     return line;
   }
-  whole(by: string): Hear {
-    const { seq, world } = this;
-    const n = this.judged.get(by) ?? 0;
-    return { t: 'world', seq, n, world: structuredClone(world), by, members: {}, notes: null, build: null };
+  whole(by: string): Extract<Hear, { t: 'world' }> {
+    const [n, world] = [this.judged.get(by) ?? 0, structuredClone(this.world)];
+    return { t: 'world', seq: this.seq, n, world, by, members: {}, notes: null, build: null, content: 'one' };
   }
   /** The server acts by itself, as it does when somebody comes or leaves. */
   server(by: string, action: Action): void {
@@ -64,7 +63,7 @@ class Line {
   constructor(judge: Judge, by: string) {
     this.#judge = judge;
     this.by = by;
-    this.mirror = new Mirror(content, judge.whole(by) as Extract<Hear, { t: 'world' }>, (say) => this.up.push(say));
+    this.mirror = new Mirror(content, judge.whole(by), (say) => this.up.push(say));
   }
   arrive(count = Number.POSITIVE_INFINITY): void {
     for (let i = 0; i < count && this.up.length; i += 1) this.#judge.hear(this.by, this.up.shift() as Say);
@@ -154,6 +153,20 @@ describe('a page', () => {
     mia.read();
     expect(judge.seq).toBe(4);
     expect(mia.mirror.world).toEqual(judge.world);
+  });
+
+  it('hands over what is still open before its page loads itself again, and shows nothing of the new world', () => {
+    const judge = new Judge(3);
+    const mia = judge.join('mia');
+    for (const spot of [0, 1, 2]) mia.mirror.act(gather(spot));
+    mia.arrive(1);
+    mia.up.length = 0;
+    const shown = mia.mirror.world;
+    mia.mirror.leave(judge.whole('mia'));
+    expect(mia.up).toHaveLength(2);
+    mia.arrive();
+    expect(judge.seq).toBe(4);
+    expect(mia.mirror.world).toBe(shown);
   });
 
   it('asks for everything once more when it has lost the thread', () => {

@@ -5,11 +5,8 @@
 import './door.css';
 import { ask } from './ask.js';
 import { Link } from './link.js';
-import { LAST, opened } from './opened.js';
+import { isOld, LAST, opened } from './opened.js';
 import { pennant } from './pennant.js';
-
-/** The page that was loaded again because the server had another one. Once is enough. */
-const TURNED = 'wimpelbucht.erneuert';
 
 const WORDS = {
   invalid_code: 'Dieser Code gilt nicht. Jeder funktioniert nur einmal, und nur eine Viertelstunde lang.',
@@ -226,15 +223,14 @@ async function join(player, { content }) {
   room.innerHTML = '';
   say('Die Flut bringt etwas Neues');
   opened.content = await ask(`content/${content}`);
-  const link = new Link({ player, content: opened.content });
+  const link = new Link({ player, content: opened.content, version: content });
   const late = setTimeout(() => say(WORDS.offline), 6000);
   const over = new Promise((done) => link.on(({ what, state }) => what === 'line' && state === 'over' && done('over')));
   const how = await Promise.race([link.ready, over]);
   clearTimeout(late);
   if (how === 'over') return false;
   // The server may have got another page than the one that lies in this browser.
-  if (__BUILD__ && link.build && link.build !== __BUILD__ && sessionStorage.getItem(TURNED) !== link.build) {
-    sessionStorage.setItem(TURNED, link.build);
+  if (isOld(link.latest, content)) {
     location.reload();
     await new Promise(() => {});
   }

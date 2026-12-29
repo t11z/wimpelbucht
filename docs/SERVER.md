@@ -50,7 +50,7 @@ The server knows the rules and the content by their checksums. When one of them 
 1. It puts a copy of the whole database into the folder `backups`, because an older version may not understand what a newer one writes. The last five of them are kept, and `restore` takes one of them back.
 2. It keeps every world as it was among the mornings, and `renew()` adds whatever is new.
 
-A page that belongs to an older server loads itself again. Before the shape of the database changes there is a copy as well.
+The first message of every connection names the page and the content that belong to the server. A page that is open and has others says again what the server has not judged yet, and then loads itself anew. Before the shape of the database changes there is a copy as well.
 
 ## Who may come in
 

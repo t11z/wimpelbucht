@@ -55,6 +55,8 @@ export interface Whole {
   notes: string | null;
   /** The page that belongs to this server. Another one loads itself again. */
   build: string | null;
+  /** The content that belongs to this world. A page that has another one loads itself again as well. */
+  content: string;
 }
 
 export interface Done {

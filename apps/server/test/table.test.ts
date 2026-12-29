@@ -240,6 +240,8 @@ describe('the world', () => {
     await bench.start();
     await mia.connect();
     expect(Object.keys(mia.whole.world.islands)).toEqual(['bay', 'norway', 'denmark']);
+    // A page that has loaded another content than this one knows by it that it has to load itself again.
+    expect(mia.whole.content).toBe(bench.volume.version);
     expect(mia.whole.world).toEqual(renew(more, before));
     const household = householdOf(bench);
     const [after, former] = store.listSnapshots(bench.db, household);

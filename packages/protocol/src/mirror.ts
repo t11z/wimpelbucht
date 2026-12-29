@@ -63,6 +63,15 @@ export class Mirror {
     return outcome;
   }
 
+  /**
+   * For a page that is about to load itself again, because the game has become another one meanwhile: what the server has
+   * not judged yet is said once more. The world is not shown any more, for this page would not understand it.
+   */
+  leave({ n }: Whole): void {
+    this.#waiting = this.#waiting.filter((waiting) => waiting.n > n);
+    this.repeat();
+  }
+
   /** What was said on a connection that broke may never have arrived. It is said again on the next one. */
   repeat(): void {
     for (const { n, action } of this.#waiting) this.#send({ t: 'do', n, action });

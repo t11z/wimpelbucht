@@ -4,6 +4,7 @@
  */
 import { Mirror } from '@wimpelbucht/protocol';
 import { Line } from './line.js';
+import { isOld } from './opened.js';
 
 /** After so much time what has been noted is on its way to the server, in milliseconds. */
 const SOON = 600;
@@ -15,8 +16,10 @@ export class Link {
   members = {};
   /** What was noted for the player the last time, as text. */
   notes = null;
-  /** The page that belongs to the server. */
-  build = null;
+  /** The page and the content that belong to the server: { build, content }. */
+  latest = null;
+  /** The game has become another one, and this page only waits to load itself again. */
+  #left = false;
   #mirror = null;
   #about = null;
   #told = null;
@@ -24,9 +27,9 @@ export class Link {
   #ears = new Set();
   #first = null;
 
-  constructor({ player, content }) {
-    this.player = player;
-    this.content = content;
+  /** version: the name under which the server keeps this content. */
+  constructor({ player, content, version }) {
+    Object.assign(this, { player, content, version });
     /** It holds as soon as the world has arrived. */
     this.ready = new Promise((done) => (this.#first = done));
     this.line = new Line({
@@ -39,13 +42,17 @@ export class Link {
   get world() {
     return this.#mirror.world;
   }
+  get isLeft() {
+    return this.#left;
+  }
   act(action) {
     return this.#mirror.act(action);
   }
   /**
    * hear(change): a deed of somebody else, { what: 'deed', by, action, news, before }, or what has come to nothing
    * after all: { what: 'refused', action, reason, goods }. 'whole': everything may look different. 'member': somebody
-   * has come, gone, moved or changed clothes: { who }. 'line': { state }.
+   * has come, gone, moved or changed clothes: { who }. 'line': { state }. 'old': the game has become another one, and
+   * this page has to load itself again.
    */
   on(hear) {
     this.#ears.add(hear);
@@ -85,6 +92,7 @@ export class Link {
   }
 
   #hear(message) {
+    if (this.#left) return;
     const { t, who } = message;
     if (t === 'world') this.#begin(message);
     else if (t === 'about' || t === 'here') {
@@ -99,9 +107,9 @@ export class Link {
     }
   }
   #begin(message) {
-    const { members, notes, build } = message;
+    const { members, notes, build, content } = message;
     this.members = members;
-    this.build = build;
+    this.latest = { build, content };
     if (!this.#mirror) {
       this.#mirror = new Mirror(this.content, message, (say) => this.line.say(say));
       this.notes = notes;
@@ -109,13 +117,19 @@ export class Link {
       this.#first();
       return;
     }
-    const before = this.world;
-    this.#mirror.hear(message);
-    this.#mirror.repeat();
     // What was noted while there was no line has not arrived. Nobody else notes anything for this player.
     this.#told = { notes, about: null };
     // The line opens only after this message has been heard.
     setTimeout(() => this.#send(), 0);
+    if (isOld(this.latest, this.version)) {
+      this.#left = true;
+      this.#mirror.leave(message);
+      this.#tell({ what: 'old' });
+      return;
+    }
+    const before = this.world;
+    this.#mirror.hear(message);
+    this.#mirror.repeat();
     this.#tell({ what: 'whole', before });
   }
 }

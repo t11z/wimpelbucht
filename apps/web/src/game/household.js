@@ -12,11 +12,15 @@ const $ = (id) => document.getElementById(id);
 const [IDLE, HIDDEN] = [4 * 60_000, 60_000];
 /** A line that is gone for a moment is nobody's business. Then it is said, and after a while the game waits for it. */
 const [SAID, HALTED] = [2500, 12_000];
+/** Long enough to read why the page loads itself again, and for the last deeds to get to the server. */
+const RENEWED = 2200;
 const night = ({ what }) => what === 'night';
 
 export class Household {
   /** The game waits, because what is done now might come to nothing. */
   halted = false;
+  /** The page is about to load itself again. */
+  leaving = false;
   away = false;
   touched = performance.now();
   /** Lies in bed and waits for the others: { day, look, end }. */
@@ -34,6 +38,9 @@ export class Household {
     this.sheet.setAttribute('role', 'alertdialog');
     document.body.append(this.sheet);
     link.on((change) => this[change.what]?.(change));
+    // It may have happened while the game was still being put together.
+    if (link.isLeft) this.old();
+    else if (link.line.state === 'over') this.line(link.line);
     for (const type of ['pointerdown', 'pointermove', 'keydown', 'wheel'])
       addEventListener(type, () => this.touch(), { capture: true, passive: true });
     setInterval(() => this.watch(), 1000);
@@ -83,7 +90,14 @@ export class Household {
     one.addEventListener('click', act);
     one.focus();
   }
+  /** The server has got a new game, and this page still plays the old one. What was done last is on its way there. */
+  old() {
+    this.leaving = true;
+    this.halt('Es gibt etwas Neues', 'Die Bucht lädt es gerade. Gleich geht es weiter.');
+    setTimeout(() => location.reload(), RENEWED);
+  }
   line({ state }) {
+    if (this.leaving) return;
     if (state === 'open') {
       this.halted = false;
       this.sheet.hidden = true;
