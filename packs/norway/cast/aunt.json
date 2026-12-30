@@ -9,6 +9,7 @@
   "texts": {
     "de": {
       "name": "Die Tante",
+      "calls": { "is": "die Tante", "to": "der Tante" },
       "came": "Über Nacht ist jemand in Dänemark eingezogen. Es hat zweimal geschwappt."
     }
   }

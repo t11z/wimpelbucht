@@ -60,6 +60,14 @@
       "news": {
         "who": "norway",
         "mood": "amazed",
+        "noted": {
+          "aunt": "front"
+        },
+        "go": "day"
+      },
+      "front": {
+        "who": "norway",
+        "mood": "thinking",
         "go": "day"
       },
       "day": {
@@ -217,10 +225,21 @@
       "thursday": {
         "who": "norway",
         "mood": "caring",
+        "noted": {
+          "aunt": "promise"
+        },
         "go": "wave"
       },
       "decide": {
         "who": "norway",
+        "noted": {
+          "aunt": "promise"
+        },
+        "go": "wave"
+      },
+      "promise": {
+        "who": "norway",
+        "mood": "thinking",
         "go": "wave"
       },
       "wave": {
@@ -237,8 +256,16 @@
       "begin": {
         "who": "norway",
         "mood": "amazed",
+        "noted": {
+          "aunt": "near"
+        },
         "go": "aunt",
         "cue": "arrive"
+      },
+      "near": {
+        "who": "aunt",
+        "mood": "happy",
+        "go": "carpet"
       },
       "aunt": {
         "who": "aunt",
@@ -336,7 +363,15 @@
       "again": {
         "who": "norway",
         "mood": "happy",
+        "noted": {
+          "aunt": "short"
+        },
         "go": "entry"
+      },
+      "short": {
+        "who": "aunt",
+        "mood": "happy",
+        "go": "gift"
       },
       "entry": {
         "who": "aunt",
@@ -368,6 +403,7 @@
         "letter.begin.2": "Darf die Post das?",
         "letter.allowed": "Dienstags ist er die Post. Da muss er wissen, was er trägt.",
         "letter.news": "Ein Staatsbesuch! Die Tante des Wals kommt. Am Donnerstag!",
+        "letter.front": "Sie wohnt zwar hinten in Dänemark. Aber Staatsbesuch kommt von vorn.",
         "letter.day": "Ich habe gar keinen Donnerstag. Ich habe Eis und einen Hering.",
         "letter.day.1": "Ich bringe dir einen mit.",
         "letter.day.2": "Was braucht man denn für so was?",
@@ -414,9 +450,11 @@
         "report.ding": "Ding? Aber das bin ja ich! Das ist meine Klingel!",
         "report.thursday": "Und der Donnerstag? … Ah. Ein bisschen zerknittert. Den hänge ich über Nacht auf.",
         "report.decide": "Dann ist morgen Donnerstag. Ich habe es gerade beschlossen. Als Land darf man das.",
+        "report.promise": "Der Tante habe ich zwar versprochen, dass hier nie wieder einer wird. Aber der ist ja für sie.",
         "report.wave": "Schlaf eine Nacht und komm wieder. Und bring etwas zum Winken mit. Alles, was wackelt, gilt.",
         "tomorrow.begin": "Donnerstag wird es erst, wenn du geschlafen hast. So sind Donnerstage.",
         "visit.begin": "Sie ist da. Ich bin so aufgeregt, ich tropfe schon auf der Nordseite.",
+        "visit.near": "Guten Tag. Heute bin ich nicht von hier. Heute bin ich Besuch.",
         "visit.aunt": "Guten Tag. Ich suche Norwegen. Groß, grün, mit Bergen.",
         "visit.aunt.1": "Das hier ist Norwegen.",
         "visit.aunt.2": "Das hier ist das zum Mitnehmen.",
@@ -442,6 +480,7 @@
         "visit.empty": "Es ist noch leer. Wir wollten es nicht abnutzen.",
         "visit.again": "Auf Seite eins steht sie schon. Seite zwei ist auch für sie.",
         "visit.entry": "Ich schreibe: „Kleines Land, großer Empfang. Ich komme wieder.“",
+        "visit.short": "Ich schreibe: „Schon wieder ein großer Empfang. Ich hatte es nicht weit.“",
         "visit.moved": "Sie will wiederkommen! Das tut sonst keiner. … Außer dir.",
         "visit.gift": "Hier, Eisblumensamen. Die wachsen nur bei mir und nur für Leute, die wiederkommen.",
         "visit.mast": "Und dein Wimpel gehört an meinen Mast. Der steht seit zweihundert Jahren da, nur für den Fall."

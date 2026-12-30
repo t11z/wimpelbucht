@@ -46,6 +46,17 @@ const HERRING = { x: -1.9, high: 1.12, z: 4.9 };
 
 /* ------------------------------------------------------------------ the guest */
 
+/** How far a guest who has set out so many seconds ago has come: along the way, and up out of the water. From 0 to 1. */
+function swum(seconds) {
+  const k = clamp(seconds / 3.1, 0, 1);
+  return { come: 1 - (1 - k) ** 2.4, up: smooth(0.12, 0.62, k) };
+}
+/** She says that she is coming long before one sees her. */
+function calls(sound) {
+  sound.tone(98, { to: 147, seconds: 1.2, level: 0.12 });
+  sound.tone(147, { to: 110, at: 1.1, seconds: 1.2, level: 0.1 });
+}
+
 /** A whale that looks to +x, with a hat, a string of pearls and eyeglasses on a chain. */
 function guest() {
   const root = new THREE.Group();
@@ -256,16 +267,25 @@ function guest() {
     wave: 0,
     jet: 0,
     waveUntil: 0,
+    asleep: false,
   };
   return {
     root,
     state,
+    /** What a law makes everybody wear has its place on her as well, see worn.js. */
+    made: { group: root, joints: new Map(Object.entries({ hat: { group: hat }, trunk: { group: trunk } })) },
+    wears: {
+      head: { joint: 'hat', at: [0, 0.34, 0], turn: [0, 90, 0], size: 0.74 },
+      lip: { joint: 'trunk', at: [2.5, 0.03, 0], turn: [0, 90, 0], size: 1.3 },
+    },
     talk: (seconds) => (state.talkUntil = state.t + seconds),
     hush: () => (state.talkUntil = 0),
     feel(mood, seconds = 3) {
       Object.assign(state, { mood, until: state.t + seconds });
     },
     wave: (seconds = 2) => (state.waveUntil = state.t + seconds),
+    /** Shuts her eyes until somebody needs her. */
+    doze: (on) => (state.asleep = on),
     /** share: how far it has come up out of the water, 0 to 1. */
     move(dt, share) {
       state.t += dt;
@@ -283,7 +303,8 @@ function guest() {
         ease(16, dt);
       lips.scale.set(0.5 + 0.5 * state.open, 0.05 + 0.95 * state.open, 0.55 + 0.45 * state.open);
       if (t > state.blink + 0.26) state.blink = t + 2.6 + Math.random() * 3;
-      const rest = { neutral: 0.4, happy: 0.55, amazed: 0, caring: 0.62, thinking: 0.5 }[mood] ?? 0.4;
+      const awake = { neutral: 0.4, happy: 0.55, amazed: 0, caring: 0.62, thinking: 0.5 }[mood] ?? 0.4;
+      const rest = state.asleep ? 1 : awake;
       const shut =
         t > state.blink ? rest + (1 - rest) * Math.sin(clamp((t - state.blink) / 0.26, 0, 1) * Math.PI) : rest;
       state.lid += (shut - state.lid) * ease(30, dt);
@@ -315,6 +336,83 @@ function guest() {
       );
       trunk.rotation.z = 0.03 * Math.sin(t * 1.3) + (talking ? 0.018 * Math.sin(t * 8.1) : 0) + 0.26 * (1 - share);
       trunk.position.y = 0.05 * Math.sin(t * 1.5);
+    },
+  };
+}
+
+/** So far away she is, in metres, when she sets out for the place where she wants to stay. */
+const FAR = 9;
+/** Her chin lies on the edge of the land, and the rest of her in the water. */
+const TILT = 0.15;
+/** Whoever comes closer than this is waved at, and once more only after they have been farther away than that. */
+const [NEAR, GONE] = [9, 14];
+/**
+ * She has come to stay, at { x, y, z, turn }: that is how high the water carries her, and which way she looks. What
+ * comes back is what residents.js wants of somebody who lives somewhere.
+ */
+export function swimmer({ sound, noise, splash, shore, wait }, { x, y, z, turn }) {
+  const lady = guest();
+  const root = new THREE.Group().add(lady.root);
+  root.position.set(x, y, z);
+  root.rotation.y = turn;
+  // As a guest she looks along x, and whoever stands somewhere in a pack looks along z.
+  lady.root.rotation.set(0, -Math.PI / 2, TILT, 'YXZ');
+  const world = (u, v, w) => root.localToWorld(V(u, v, w));
+  /** Seconds since she has set out, and until she is pleased about something again. */
+  const now = { out: 99, joy: 12, near: false, hums: 0 };
+  return {
+    root,
+    made: lady.made,
+    wears: lady.wears,
+    actor: { ...lady, jump: () => lady.wave(1.8) },
+    head: () => world(0, 1.75, 1.9),
+    face: () => world(0, 0.3, 2.2),
+    /** She comes in from the sea. */
+    async arrive() {
+      now.out = 0;
+      root.updateMatrixWorld(true);
+      const [from, to] = [world(0, 0, -FAR), world(0, 0, -1)];
+      splash.at(from.x, from.z, 2.4);
+      calls(sound);
+      await wait(1.5);
+      splash.at(to.x, to.z, 1.8);
+      await wait(1.2);
+      noise.put();
+      lady.feel('amazed', 1.8);
+      lady.wave(2.4);
+      now.near = true;
+      await wait(1.2);
+    },
+    /** far: so many metres away whoever could look at her is. */
+    move(dt, far) {
+      now.out += dt;
+      const { come, up } = swum(now.out);
+      lady.root.position.set(0, -3.1 * (1 - up), -FAR * (1 - come));
+      const { state } = lady;
+      const talks = state.t < state.talkUntil;
+      const sleeps = shore.dusk > 0.7 && far > 6 && !talks && now.out > 20;
+      lady.doze(sleeps);
+      if (sleeps) {
+        // Asleep she hums, and one hears it from the plots.
+        now.hums -= dt;
+        if (now.hums < 0 && far < 20) {
+          sound.tone(73, { to: 98, seconds: 2.2, level: 0.05 * (1 - far / 20) });
+          sound.tone(98, { to: 73, at: 2.4, seconds: 2.4, level: 0.04 * (1 - far / 20) });
+        }
+        if (now.hums < 0) now.hums = 7;
+      } else if (now.near ? far > GONE : far < NEAR) {
+        now.near = !now.near;
+        if (now.near) lady.feel('happy', 2.6);
+      } else if (!talks) {
+        now.joy -= dt;
+        if (now.joy < 0) {
+          now.joy = 14 + Math.random() * 12;
+          // From far away one sees the water, and from nearby that she waves.
+          if (far > NEAR) lady.feel('amazed', 1.6);
+          else lady.wave(1.8);
+        }
+      }
+      lady.move(dt, up);
     },
   };
 }
@@ -545,7 +643,6 @@ export function visit(parent, { game, host, herring, floor }) {
     blush: 0,
     blushTo: 0,
     guest: null,
-    swim: 1,
     piano: null,
     slide: 1,
     fly: [null, null, null],
@@ -597,8 +694,7 @@ export function visit(parent, { game, host, herring, floor }) {
       ground.visible = laid;
       book.visible = written;
       if (!run.playing) for (const mesh of [lady.root, purse, piano.group]) mesh.visible = here;
-      if (here && !run.playing)
-        Object.assign(run, { guest: null, swim: 1, piano: null, slide: 1, blush: 1, blushTo: 1 });
+      if (here && !run.playing) Object.assign(run, { guest: null, piano: null, slide: 1, blush: 1, blushTo: 1 });
       else if (laid && !run.playing) run.blush = run.blushTo = 0.34;
       for (const one of pieces) one.blush(run.blush);
     },
@@ -654,12 +750,10 @@ export function visit(parent, { game, host, herring, floor }) {
     /** The guest comes up beside the jetty, and the anthem comes across the ice. */
     async arrive() {
       run.guest = run.clock;
-      run.swim = 0;
       lady.root.visible = true;
       const wide = world(GUEST.from - 1, 0, LINE);
       splash.at(wide.x, wide.z, 2.4);
-      sound.tone(98, { to: 147, seconds: 1.2, level: 0.12 });
-      sound.tone(147, { to: 110, at: 1.1, seconds: 1.2, level: 0.1 });
+      calls(sound);
       await game.wait(1.1);
       run.piano = run.clock;
       run.slide = 0;
@@ -756,9 +850,7 @@ export function visit(parent, { game, host, herring, floor }) {
         book.scale.setScalar(Math.max(0.01, 1 + 2.6 * k ** 3 + 1.6 * k ** 2));
       }
       if (lady.root.visible) {
-        if (run.guest !== null) run.swim = clamp((t - run.guest) / 3.1, 0, 1);
-        const come = 1 - (1 - run.swim) ** 2.4;
-        const up = smooth(0.12, 0.62, run.swim);
+        const { come, up } = swum(run.guest === null ? 99 : t - run.guest);
         lady.root.position.set(GUEST.from + (GUEST.x - GUEST.from) * come, -3.1 + (3.1 + GUEST.y) * up, GUEST.z);
         lady.move(dt, up);
       }

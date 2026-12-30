@@ -1,4 +1,4 @@
-import { idSchema, LANGUAGES, wordSchema } from '@wimpelbucht/rules';
+import { idSchema, LANGUAGES, SHELF, wordSchema } from '@wimpelbucht/rules';
 import { z } from 'zod';
 import { degrees, long, metres, pointSchema, sketchSchema, WORN } from './art.ts';
 import { line } from './names.ts';
@@ -135,6 +135,23 @@ export type Places = z.infer<typeof placesSchema>;
 export const ROLES = ['bell', 'mail', 'list', 'swap', 'mast', 'law'] as const;
 export type Role = (typeof ROLES)[number];
 
+/* ------------------------------------------------------------------ who lives there */
+
+/**
+ * Where one talks to somebody who lives on the island and has no house: one stands "at", and "view" is what one sees
+ * meanwhile. Whoever is in one of its rooms is in the drawing of that room instead.
+ */
+const residentSchema = whereSchema.extend({
+  view: viewSchema,
+  /** For whoever comes to stay: here they are from that morning on, and nobody is there before. "above" as for a stand. */
+  stand: standSchema.omit({ thing: true }).optional(),
+  /** Presents stand here, each in a place of its own and no larger than there is room for. */
+  shelf: z
+    .strictObject({ spots: z.array(pointSchema).min(1).max(SHELF), room: z.tuple([long, long, long]), turn: degrees })
+    .optional(),
+});
+export type Resident = z.infer<typeof residentSchema>;
+
 /* ------------------------------------------------------------------ what a law does there */
 
 /** How everybody gets from one place to another: with the back in front, or on both feet at once. */
@@ -216,6 +233,8 @@ export const islandArtSchema = z.strictObject({
   haunts: z.record(idSchema, z.array(spotSchema).min(1).max(12)).default({}),
   /** What people have brought stays there for good: one thing for every order, by the list and the order on it. */
   brought: z.record(wordSchema, z.record(wordSchema, broughtSchema)).default({}),
+  /** Whoever lives there and can be talked to out of doors, by who they are. */
+  people: z.record(idSchema, residentSchema).default({}),
   /** What a law looks like on the day it holds, by its id. Whatever only is on paper is not in here. */
   laws: z.record(wordSchema, lawArtSchema).default({}),
   sea: z.strictObject({

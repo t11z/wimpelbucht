@@ -97,6 +97,8 @@ export function stateVisit(game, { quest, land, known, chapter }) {
   return {
     root: guests.root,
     people: { aunt: { actor: guests.lady, head: guests.head.aunt } },
+    /** Whoever is a guest right now is not at home. */
+    has: (who) => who === 'aunt' && guests.here,
     grand: (id) => STAGED.includes(id),
     loud: (cue) => LOUD.includes(cue),
     stand,

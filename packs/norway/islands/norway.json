@@ -439,7 +439,8 @@
         "herring": { "who": "herring", "go": "doors" },
         "doors": { "who": "norway", "mood": "thinking", "go": "eyes" },
         "eyes": { "who": "norway", "go": "dark" },
-        "dark": { "who": "norway", "cue": "dark", "go": "museum" },
+        "dark": { "who": "norway", "cue": "dark", "go": "roof" },
+        "roof": { "who": "norway", "mood": "happy", "go": "museum" },
         "museum": { "who": "norway", "mood": "happy", "go": "how" },
         "how": { "who": "norway", "mood": "thinking", "ask": ["blue", "tidy"] },
         "blue": { "who": "norway", "mood": "caring", "go": "end" },
@@ -455,7 +456,8 @@
         { "id": "view", "after": { "list": "roof", "order": "view" } },
         { "id": "mountains", "after": { "list": "tent", "order": "mountains" } },
         { "id": "tent", "after": { "list": "tent", "order": "tent" } },
-        { "id": "annex", "after": { "list": "annex", "order": "annex" } }
+        { "id": "annex", "after": { "list": "annex", "order": "annex" } },
+        { "id": "aunt", "after": { "who": "aunt" } }
       ],
       "museum": "norway",
       "curios": ["uvula", "marks", "letter", "numbers", "files", "cupboard", "pool"],
@@ -476,6 +478,7 @@
             "hello.doors": "Ja, er war eben noch draußen. Er sagt, es gibt zwei Türen. Ich kenne bloß eine.",
             "hello.eyes": "Oben sind die Fenster. Von außen heißen sie Augen. Du darfst gern mal durchgucken.",
             "hello.dark": "Nur wenn ich blinzle, ist hier kurz Nacht. So. Bitte nicht erschrecken.",
+            "hello.roof": "Neben den Fenstern geht es aufs Dach. Hinauf führt eine Treppe, hinunter ein Schlitten.",
             "hello.museum": "In der Ecke ist das Museum. Da steht alles, was mir je einer geschenkt hat.",
             "hello.how": "Sag mal, wie sieht es denn aus? Ich war hier selbst noch nie drin.",
             "hello.how.1": "Sehr blau.",
@@ -493,7 +496,8 @@
             "view": "Das Treibholz. Es steht nur zum Angucken da. Du hast es getan, und jetzt hat es frei.",
             "mountains": "Das Gebirge. Erst von hier oben merkt man, wie wenig Platz so ein Berg braucht.",
             "tent": "Das Zelt. Der Hering macht dort Urlaub im eigenen Land. Dienstags ist er zurück.",
-            "annex": "Dänemark. Es wächst. Norwegen tut so, als hätte es das noch nicht bemerkt."
+            "annex": "Dänemark. Es wächst. Norwegen tut so, als hätte es das noch nicht bemerkt.",
+            "aunt": "Die Tante. Sie winkt herauf. Von hier oben sieht man, dass Dänemark hinten weitergeht."
           },
           "curios": {
             "uvula": [

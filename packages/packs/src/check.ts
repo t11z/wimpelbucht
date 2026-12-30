@@ -157,6 +157,13 @@ const broughtTo = ({ brought }: IslandArt): Stand[] =>
     Object.values(list).flatMap((one) => (one.on ? [one, one.on.until] : [one])),
   );
 
+/** Everybody who comes to stay on an island and is one of its things, there where they are from then on. */
+const comers = ({ people }: IslandArt, cast: Pack['art']['cast']): Stand[] =>
+  Object.entries(people).flatMap(([who, { stand }]) => {
+    const one = cast[who];
+    return stand && one && 'thing' in one ? [{ thing: one.thing, ...stand }] : [];
+  });
+
 /** Everything that stands around on an island because of one of its laws, and what people wear for it. */
 const forLaws = ({ laws }: IslandArt): Stand[] => Object.values(laws).flatMap(({ stands }) => stands);
 const worn = ({ laws }: IslandArt): string[] => Object.values(laws).flatMap(({ wears }) => wears?.thing ?? []);
@@ -189,7 +196,12 @@ function checkArt({ ships, content, art }: Pack, finds: readonly string[], say: 
   both('quests', Object.keys(quests));
   both('cast', Object.keys(cast));
   const stands = [
-    ...Object.values(art.islands).flatMap((island) => [...island.stands, ...broughtTo(island), ...forLaws(island)]),
+    ...Object.values(art.islands).flatMap((island) => [
+      ...island.stands,
+      ...broughtTo(island),
+      ...comers(island, art.cast),
+      ...forLaws(island),
+    ]),
     ...Object.values(art.rooms).flatMap((room) => room.stands),
     ...Object.values(art.quests).flatMap((quest) => ('leaves' in quest ? [quest.leaves] : [])),
   ];
@@ -198,9 +210,11 @@ function checkArt({ ships, content, art }: Pack, finds: readonly string[], say: 
       if (!ships) say(`art/cast ${id}`)('only a pack that ships with the game can count on a figure of the game');
       continue;
     }
-    const home = art.islands[cast[id]?.lives ?? ''];
-    if (home && home.stands.filter(({ thing }) => thing === one.thing).length !== 1)
+    const { lives, stays } = cast[id] ?? {};
+    const there = art.islands[lives ?? stays?.island ?? '']?.stands.filter(({ thing }) => thing === one.thing);
+    if (lives && there && there.length !== 1)
       say(`art/cast ${id}`)(`"${one.thing}" has to stand on the island where they live, once`);
+    if (stays && there?.length) say(`art/cast ${id}`)(`"${one.thing}" stands there before they have come to stay`);
   }
   for (const [id, one] of Object.entries(art.quests))
     if ('stage' in one && !ships)
@@ -257,8 +271,8 @@ function checkArt({ ships, content, art }: Pack, finds: readonly string[], say: 
 
 /** What belongs to an island besides itself: the quests that happen there, what stands around, and all who can write. */
 interface Around {
-  content: Pick<Pack['content'], 'quests'>;
-  art: Pick<Pack['art'], 'things' | 'quests' | 'slides' | 'rooms'>;
+  content: Pick<Pack['content'], 'quests' | 'cast' | 'homes'>;
+  art: Pick<Pack['art'], 'things' | 'quests' | 'slides' | 'rooms' | 'cast'>;
   people: readonly string[];
 }
 /** So many people may be on an island at once, and each of them wears what the law wants. */
@@ -311,6 +325,22 @@ export function checkIsland(island: IslandContent, art: IslandArt, around: Aroun
     }
   }
 
+  // Whoever has no door that one could knock at is somewhere out of doors, or in a room that one can enter.
+  const indoors = new Set(island.rooms.flatMap(({ id }) => Object.keys(all.rooms[id]?.people ?? {})));
+  const residents = Object.values(content.cast).filter(
+    ({ id, lives, stays }) => (lives ?? stays?.island) === island.id && !content.homes[id]?.house,
+  );
+  for (const { id, stays } of residents) {
+    const one = art.people[id];
+    if (!one && !indoors.has(id)) tell(`nobody can talk to "${id}"`);
+    if (one && indoors.has(id)) tell(`"${id}" is out of doors and in one of its rooms at the same time`);
+    if (one && all.cast[id] && !all.cast[id].sign) tell(`"${id}" is on its map, and there is no picture of them there`);
+    if (Boolean(one?.stand) !== Boolean(stays))
+      tell(stays ? `"${id}" comes to stay, and nobody knows where` : `"${id}" is there already and comes to stay`);
+  }
+  for (const id of Object.keys(art.people))
+    if (!residents.some((one) => one.id === id)) tell(`one can talk to "${id}", who does not live there`);
+
   for (const [id, { curio }] of Object.entries(art.laws)) {
     const law = island.laws.find((one) => one.id === id);
     if (!law) tell(`shows what comes of the law "${id}", which is none`);
@@ -320,12 +350,12 @@ export function checkIsland(island: IslandContent, art: IslandArt, around: Aroun
   for (const { id, texts } of island.laws)
     if (texts.de.curio && !art.laws[id]) tell(`law "${id}": has something to say and no place for it`);
 
-  // As full as it will ever be: everything has been brought, and every quest has left something behind.
+  // As full as it will ever be: everything has been brought, everybody is there, and every quest has left something behind.
   const left = quests.flatMap(({ id }) => {
     const quest = all.quests[id];
     return quest && 'leaves' in quest ? [quest.leaves] : [];
   });
-  const standing: Stand[] = [...stands, ...broughtTo(art), ...left];
+  const standing: Stand[] = [...stands, ...broughtTo(art), ...comers(art, all.cast), ...left];
   const slides = island.slides.flatMap(({ id }) => {
     const slide = all.slides[id];
     return slide ? [{ id, slide, course: courseOf(slide.path) }] : [];
@@ -357,6 +387,7 @@ export function checkIsland(island: IslandContent, art: IslandArt, around: Aroun
     ...([...ROLES, 'votes'] as const).flatMap((role): [string, Spot][] =>
       places[role] ? [[role, places[role].at]] : [],
     ),
+    ...Object.entries(art.people).map(([who, { at }]): [string, Spot] => [who, at]),
     ...Object.entries(art.laws).flatMap(([id, { curio }]): [string, Spot][] =>
       curio ? [[`law ${id}`, curio.at]] : [],
     ),

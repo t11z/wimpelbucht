@@ -445,6 +445,9 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
       return own.hit?.(p) ?? null;
     },
     guest: own.guest,
+    person: own.person,
+    view: own.view,
+    keeps: own.keeps,
     leave() {
       // Nobody takes a bench along.
       const { from } = walk.chair ?? walk.ride ?? {};
@@ -486,7 +489,7 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
       can.move(dt);
       bag.move(dt);
       reaper.move(dt);
-      own.move?.(t, dt, { here: busy ? null : here });
+      own.move?.(t, dt, { here: busy ? null : here, busy });
       return nearest;
     },
     DO: {

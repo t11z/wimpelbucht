@@ -19,6 +19,7 @@ import { Isle } from './isle.js';
 import { Marvels } from './marvels.js';
 import { outdoors } from './outdoors.js';
 import { boatPanel, listPanel, swapPanel, timesPanel } from './panels.js';
+import { residents } from './residents.js';
 import { together } from './spots.js';
 import { content, store } from './store.js';
 import { tell } from './tales.js';
@@ -40,8 +41,8 @@ const BESIDE = [
 ];
 /** What is brought flies to the bell, or, where nobody lives, up to the board. */
 const TAKES = 1.2;
-/** Whoever has come has so many seconds to look around before they are told what holds today. */
-const SOON = 0.5;
+/** Whoever has come has so many seconds to look around before they are told what is new, and as many more before the next. */
+const [SOON, LATER] = [0.5, 3.5];
 const button = (act, label, icon) => ({ buttons: [{ act, label, icon, main: true }] });
 
 export function abroad(game, id) {
@@ -614,6 +615,22 @@ export function abroad(game, id) {
     return spot ? { ...spot, y: level(spot) + (haunt === 'icehole' ? HOLE.high : 0) } : null;
   }
 
+  const settled = residents(game, {
+    isle: id,
+    land,
+    chapter: () => chapter,
+    atHost: atBell,
+    taken: (who) => all((show) => Boolean(show.has?.(who))).includes(true),
+  });
+  /** What everybody there wants to see or hear once: who has come to stay, and which law holds. */
+  async function herald() {
+    const { news } = settled;
+    if (news) await chapter.scene(news.look, news.tell);
+    else if (isNews()) await chapter.scene(atBell, proclaim);
+    else return;
+    quiet = -LATER;
+  }
+
   /* ---------------------------------------------------------------- all of it */
 
   const chapter = ashore(game, {
@@ -626,6 +643,7 @@ export function abroad(game, id) {
       return { ...nearQuay(...BESIDE[here.length]), turn: quay.turn };
     },
     own: together(
+      settled,
       wild(game, { island: id, parent: isle.root, places: whereabouts, chapter: () => chapter }),
       outdoors(game, () => chapter),
       // The own boat lies between the quay and those of the others.
@@ -657,7 +675,7 @@ export function abroad(game, id) {
           if (hoisted()) land.hoist(pennantOf(state.flag), { still: true });
           else land.lower();
         },
-        move(t, dt) {
+        move(t, dt, { busy }) {
           const wet = chapter.folk.here.get('fluffi');
           game.tub.visible = Boolean(wet);
           if (wet) game.tub.position.set(wet.x, level(wet), wet.z);
@@ -665,8 +683,8 @@ export function abroad(game, id) {
           chapter.live(t, dt, gaze);
           game.shore.lamp(0, game.boat.lantern, 5.5);
           chapter.light();
-          quiet = chapter.busy ? 0 : quiet + dt;
-          if (quiet > SOON && isNews()) chapter.scene(atBell, proclaim);
+          quiet = busy ? Math.min(quiet, 0) : quiet + dt;
+          if (quiet > SOON) herald();
         },
       },
     ),
@@ -678,6 +696,7 @@ export function abroad(game, id) {
     set(on) {
       land.visible = isle.root.visible = on;
       for (const { root } of shows.values()) root.visible = on;
+      settled.look();
     },
   });
   /** Somebody may answer the bell who lives elsewhere. As long as one is here they are heard above it. */
@@ -703,9 +722,11 @@ export function abroad(game, id) {
     land,
     host,
     mate,
+    residents: settled,
     /** Whatever goes on there by itself, also while one looks at it from the boat. gaze: whom those with eyes look at. */
     live(t, dt, gaze) {
       for (const show of shows.values()) show.move(t, dt);
+      settled.live(dt, gaze);
       land.move(t, dt, gaze, game.wind);
     },
     /** Where one stands in front of the door of a room. */

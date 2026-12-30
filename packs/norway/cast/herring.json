@@ -8,7 +8,8 @@
   "lives": "norway",
   "texts": {
     "de": {
-      "name": "Hering"
+      "name": "Hering",
+      "calls": { "is": "der Hering", "to": "dem Hering" }
     }
   }
 }

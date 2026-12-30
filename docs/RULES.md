@@ -205,6 +205,8 @@ Norwegen has a law for every day, and fourteen of them so far. A new one begins 
 
 Most laws only change how one lives there: everybody walks backwards, or wears a bucket. A few are good for trade: something on top of every swap, more swaps a day, or twice as many icicles. None of them ever takes anything away, so nobody has to be there on a certain day.
 
+One more moves in. The aunt of the whale comes on a state visit in the quest there, and writes into the guest book that she will be back. The last delivery list builds an annex on the southern tip of the floe and calls it Denmark. In the night after its last beam she comes to stay (`moveIn`, `people.ts`), but only if somebody has had her there as a visitor before. From then on one can talk to her every day and bring her something, like anybody else.
+
 ## Four at one table
 
 One household shares one world, and there is room in it for four players. The day, the clock and the weather are the same for everybody, and the more hands there are the more gets done until the evening. The store, the plots and the lists belong to everybody. The figure, the boat, the house and what lies in its furniture, the garden, the stars, the pennants and the progress in a quest belong to each player.

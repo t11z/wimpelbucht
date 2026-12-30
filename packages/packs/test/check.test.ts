@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { check, checkAll, checkDrawing, type Drawing, lost, MOST } from '../src/index.ts';
-import { base, type Change, changed, files, lived, packOf, plain, twin } from './sample.ts';
+import { base, type Change, changed, dot, files, lived, packOf, plain, seat, twin } from './sample.ts';
 
 /** What the check says about the sample with these things changed in it. */
 const about = (...changes: [string, Change | null][]) =>
@@ -260,7 +260,11 @@ describe('the check of a pack', () => {
     expect(check(base, packOf(plain, { ships: true }))).toEqual([]);
     const { 'art/things/loop.json': _, ...rest } = lived(plain, '');
     const staged = packOf(
-      { ...rest, 'art/cast/crab.json': file({ figure: 'crab' }), 'art/quests/loop.json': file({ stage: 'crab' }) },
+      {
+        ...rest,
+        'art/cast/crab.json': file({ figure: 'crab', sign: dot }),
+        'art/quests/loop.json': file({ stage: 'crab' }),
+      },
       { ships: true },
     );
     expect(check(base, staged)).toEqual([]);
@@ -276,12 +280,52 @@ describe('the check of a pack', () => {
         base,
         packOf({
           ...lived(files, 'sample.'),
-          'art/cast/crab.json': JSON.stringify({ thing, head: [0, 2, 0], face: [0, 1, 1] }),
+          'art/cast/crab.json': JSON.stringify({ thing, head: [0, 2, 0], face: [0, 1, 1], sign: dot }),
         }),
       );
     expect(check(base, packOf(lived(files, 'sample.')))).toEqual(['art/cast: there is no picture of "sample.crab"']);
     expect(as('hill')).toEqual([]);
     expect(as('loop')).toEqual(['art/cast sample.crab: "loop" has to stand on the island where they live, once']);
+  });
+
+  it('asks where one talks to whoever lives there', () => {
+    const fellow = 'sample.knot';
+    /** Something else about where he is. */
+    const his = (change: Change) => sees(({ people }) => change(people[fellow]));
+    finds([
+      [`nobody can talk to "${fellow}"`, sees((one) => (one.people = {}))],
+      [`"${fellow}" comes to stay, and nobody knows where`, his((one) => Reflect.deleteProperty(one, 'stand'))],
+      ['one can talk to "sample.crab", who does not live there', sees((one) => (one.people['sample.crab'] = seat))],
+      [`nobody gets to "${fellow}" on foot`, his((one) => (one.at = [2, 6.8]))],
+      [`"${fellow}" lies in the water`, his((one) => (one.at = [2, 16]))],
+      [
+        `"${fellow}" is on its map, and there is no picture of them there`,
+        ['art/cast/knot.json', (one) => Reflect.deleteProperty(one, 'sign')],
+      ],
+      [
+        `"${fellow}" is out of doors and in one of its rooms at the same time`,
+        den((one) => Object.assign(one, { people: { [fellow]: { ...ghost(one), thing: 'fellow' } } })),
+      ],
+      [
+        '"fellow" stands there before they have come to stay',
+        sees((one) => one.stands.push({ thing: 'fellow', at: [-6, 3] })),
+      ],
+      ['"sample.isle" has no list "last"', ['cast/knot.json', (one) => Object.assign(one.stays, { list: 'last' })]],
+      [
+        'triangles, and 250000 are enough',
+        [
+          'art/things/fellow.json',
+          (one) => one.parts.push(...Array(24).fill({ ...one.parts[0].parts[0], fine: 40, rows: 120 })),
+        ],
+      ],
+    ]);
+    // Whoever is there from the start stands there as a thing of the island, and nowhere else.
+    const crab = changed(
+      'art/islands/isle.json',
+      ({ people }) => (people['sample.crab'].stand = { at: [2.4, 6] }),
+      lived(files, 'sample.'),
+    );
+    expect(check(base, packOf(crab)).join('\n')).toContain('"sample.crab" is there already and comes to stay');
   });
 
   it('looks at one drawing alone, for whoever is still drawing', () => {

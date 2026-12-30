@@ -90,13 +90,13 @@ export class Guide {
   /** Everybody who can be found on the island right now: { who, x, z, plays }. plays: one of the household, indoors as well. */
   get people() {
     const { game, ground } = this;
-    const out = [...ground.folk.here.values()].filter(({ leaves }) => !leaves);
+    const out = [...[...ground.folk.here.values()].filter(({ leaves }) => !leaves), ...(ground.residents?.here ?? [])];
     return [...out, ...(game.household?.others?.ashore(ground.isle.id) ?? [])];
   }
   /** Whoever one looks for, and how far above them the chip hovers (pointer.js). */
   #somebody(who) {
-    const { game } = this;
-    const one = game.actors[who] ?? game.household?.others?.actorOf(who);
+    const { game, ground } = this;
+    const one = game.actors[who] ?? ground.residents?.person(who) ?? game.household?.others?.actorOf(who);
     return { who, name: nameOf(who), high: (one?.figure.height ?? 0.8) + 0.7 };
   }
   get place() {

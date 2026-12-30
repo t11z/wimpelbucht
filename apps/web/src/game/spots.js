@@ -68,6 +68,16 @@ export function together(...parts) {
     (...args) => {
       for (const part of parts) part[name]?.(...args);
     };
+  /** The first of them that has an answer. */
+  const one =
+    (name) =>
+    (...args) => {
+      for (const part of parts) {
+        const answer = part[name]?.(...args);
+        if (answer) return answer;
+      }
+      return undefined;
+    };
   return {
     DO: Object.assign({}, ...parts.map(({ DO }) => DO)),
     hit(p) {
@@ -101,6 +111,9 @@ export function together(...parts) {
       for (const part of parts) if (part.free) yield* part.free(seed);
     },
     guest: parts.find(({ guest }) => guest)?.guest,
+    person: one('person'),
+    view: one('view'),
+    keeps: one('keeps'),
     bed: parts.find(({ bed }) => bed)?.bed,
     enter: all('enter'),
     leave: all('leave'),

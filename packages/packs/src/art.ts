@@ -468,21 +468,6 @@ export const sourceArtSchema = z.strictObject({
 });
 export type SourceArt = z.infer<typeof sourceArtSchema>;
 
-/** Somebody who comes with the pack. "pen" is the colour in which they write on maps. */
-export const castArtSchema = z.union([
-  /** A thing that is alive: its joints are what they move. */
-  z.strictObject({
-    thing: wordSchema,
-    /** Where their words come from, and where one looks while they speak. Both in the frame of the thing. */
-    head: pointSchema,
-    face: pointSchema,
-    pen: hex.optional(),
-  }),
-  /** A figure that the game itself has. Only for a pack that ships with it. */
-  z.strictObject({ figure: wordSchema, pen: hex.optional() }),
-]);
-export type CastArt = z.infer<typeof castArtSchema>;
-
 /* ------------------------------------------------------------------ on paper */
 
 /** A colour, the ink that all outlines on a map are drawn with, or the colour of the pennant that somebody has put up there. */
@@ -504,3 +489,24 @@ export const sketchSchema = z
   .min(1)
   .max(60);
 export type Sketch = z.infer<typeof sketchSchema>;
+
+/** Somebody who comes with the pack: who they are to look at, and how they are known on paper. */
+const known = {
+  /** The colour in which they write on maps. */
+  pen: hex.optional(),
+  /** Their picture on the map of an island, half a metre to every side. */
+  sign: sketchSchema.optional(),
+};
+export const castArtSchema = z.union([
+  /** A thing that is alive: its joints are what they move. */
+  z.strictObject({
+    thing: wordSchema,
+    /** Where their words come from, and where one looks while they speak. Both in the frame of the thing. */
+    head: pointSchema,
+    face: pointSchema,
+    ...known,
+  }),
+  /** A figure that the game itself has. Only for a pack that ships with it. */
+  z.strictObject({ figure: wordSchema, ...known }),
+]);
+export type CastArt = z.infer<typeof castArtSchema>;

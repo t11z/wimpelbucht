@@ -26,7 +26,8 @@
     "waves": {
       "who": "norway",
       "mood": "caring",
-      "go": "end"
+      "go": "end",
+      "cue": "wave"
     },
     "end": {
       "who": "aunt",

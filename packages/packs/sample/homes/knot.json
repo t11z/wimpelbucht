@@ -1,0 +1,52 @@
+{
+  "id": "sample.knot",
+  "loves": ["sample.rope"],
+  "hello": {
+    "begin": {
+      "who": "gull",
+      "mood": "amazed",
+      "go": "here"
+    },
+    "here": {
+      "who": "sample.knot",
+      "cue": "arrive",
+      "go": "end"
+    },
+    "end": {
+      "who": "gull",
+      "mood": "caring"
+    }
+  },
+  "talks": {
+    "outside": {
+      "friend": {
+        "begin": {
+          "who": "sample.knot",
+          "mood": "happy"
+        }
+      },
+      "ends": {
+        "begin": {
+          "who": "sample.knot",
+          "mood": "thinking"
+        }
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "loved": {
+        "sample.rope": "Verwandtschaft! Setz dich, Seil. Wir haben viel zu verknüpfen."
+      },
+      "thanks": ["Danke. Das halte ich fest. Festhalten ist mein Beruf."],
+      "later": "Bis morgen. Ich gehe nirgendwohin. Ich habe es versucht.",
+      "lines": {
+        "hello.begin": "Auf meiner Bank sitzt jemand. Er lässt sich nicht lösen.",
+        "hello.here": "Ich war mal ein Seil. Dann ist mir etwas dazwischengekommen.",
+        "hello.end": "Na gut. Einer muss die Insel ja zusammenhalten.",
+        "friend.begin": "Wer mich aufmacht, hat ein Seil. Wer mich zulässt, hat einen Freund.",
+        "ends.begin": "Ich habe zwei Enden. Einen Anfang suche ich noch."
+      }
+    }
+  }
+}

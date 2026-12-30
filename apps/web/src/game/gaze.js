@@ -40,6 +40,7 @@ export function gaze(game, { here, chapter, island, inside }) {
     const { isle, about } = store;
     return here().about.sights.filter(({ after }) => {
       if (!after) return true;
+      if (after.who) return isle.traces.includes(after.who);
       const n = about.lists.findIndex(({ id }) => id === after.list);
       if (isle.list !== n) return isle.list > n;
       return (
@@ -133,8 +134,10 @@ export function gaze(game, { here, chapter, island, inside }) {
           noise.swish();
           const list = sights();
           for (let n = 0, did = 'next'; did && did !== 'stop'; n += 1) {
-            const { id } = list[n % list.length];
+            const { id, after } = list[n % list.length];
             towards(places[id]);
+            // Whoever lives there feels it at once when somebody looks out up here.
+            if (after?.who) island().residents.person(after.who)?.wave();
             show(
               card({
                 words: texts.sights[id],

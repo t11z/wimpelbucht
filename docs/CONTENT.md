@@ -64,7 +64,7 @@ An island where something can be put up out of doors has a `map`. Every letter i
 Under `rooms` an island names what one can enter there: what it is called, what stands on its door, and what there is to say in it. What the room looks like comes with the [pack](PACKS.md#a-room).
 
 - `hello` is a talk for the first visit. After that nobody is stopped at the door.
-- `sights` is what one sees through its windows, one after the other. A sight can wait for an order: `"after": { "list": "roof", "order": "lamp" }`.
+- `sights` is what one sees through its windows, one after the other. A sight can wait for an order, `"after": { "list": "roof", "order": "lamp" }`, or for somebody who [comes to stay](#whoever-comes-to-stay): `"after": { "who": "aunt" }`. Whoever is looked at waves back.
 - `curios` have up to eight lines each. Whoever touches the same thing again hears the next one.
 - `museum` names somebody. Everything they have ever been given stands there, each with a card.
 
@@ -77,6 +77,20 @@ Under `rooms` an island names what one can enter there: what it is called, what 
 `laws` are at least four. The first one holds when somebody comes there for the first time, and every other one has to be voted for. A law has a `title`, and a `text` that the host reads out. It may do something to the goods: `adds`, `goes` and `doubles`. What it does to the people is a matter of [what it looks like](PACKS.md#a-law-for-every-day).
 
 What is said about laws as such stands once, under `laws` in the texts of the island: `first` for whoever hears of them for the first time, `won` and `tied` for the morning after a vote, `next` on the board, `thanks` at the ballot box. The game fills in `{law}`, `{one}`, `{other}`, `{for}` and `{against}`.
+
+## Whoever comes to stay
+
+Most people live somewhere from the start (`lives`), and some are looking for a house in the bay (`moves`). A few come to stay on an island as soon as there is room for them:
+
+```json
+"stays": { "island": "norway", "list": "annex", "after": "aunt" }
+```
+
+`list` is what has to be brought there first, down to the last thing on it. `after` is a quest that has to be finished on that island, so nobody moves in where they have never been. The next morning they are there for good. `came` in their texts is what the morning says to that, and `hello` in their home is what is said on their arrival.
+
+`calls` is for names that change in a sentence: „die Tante“ is there, and something is for „der Tante“. Without it the name stays as it is, like „Norwegen“.
+
+From then on their id is a note that everybody knows. Any talk can ask for it under `noted`, like for whatever a quest leaves behind: Norwegen speaks differently of a state visit once the visitor lives round the corner.
 
 ## Dishes
 
@@ -131,6 +145,7 @@ The game does not start with content that does not fit together. Besides the sha
 - no season has two feasts, whoever calls for one lives in the bay, and all that is asked for it is known,
 - nobody describes a wardrobe that does not stand in their house, and whoever has written a book has a house where one can find it,
 - whoever lives somewhere can be visited: a house that stands, a shelf in it, something to tell indoors and out of doors, and a word about every present they love,
+- whoever comes to stay has no home yet, waits for a list and a quest that are there, and the morning has something to say about it,
 - every row of a map is as long as the others, and near the door of everybody who wishes for something there is room for it,
 - a drawing in the shop shows something that can be put up, and what is not meant to last costs nothing,
 - whoever has a house has a habit for any day, whatever the season and the weather, and whoever is up at night has one for the night.

@@ -7,7 +7,7 @@ import { unpack } from '../house/share.js';
 import { noticeOf } from './panels.js';
 import { content, store } from './store.js';
 import { toBuild } from './where.js';
-import { callsOf, join, nameOf, text } from './words.js';
+import { callsOf, join, lacksIt, nameOf, text } from './words.js';
 
 /** Is the own house still the crate that everybody starts with? Whoever takes a roof off later wants a courtyard. */
 export const roofless = (house = store.me.house) =>
@@ -83,9 +83,7 @@ function away(id) {
   if (store.trades.some(isPaid))
     return { text: 'Das fehlt deinem Bauplan, und hier gibt es das.', goods: fromAbroad(false), at: 'swap' };
   const goods = wants(id);
-  return Object.keys(goods).length
-    ? { text: `Was ${nameOf(content.islands[id].host)} noch fehlt:`, goods, at: 'list' }
-    : null;
+  return Object.keys(goods).length ? { text: `Was ${lacksIt(id)} noch fehlt:`, goods, at: 'list' } : null;
 }
 
 /** What there is to be done on an island over there, for somebody who is at home. */

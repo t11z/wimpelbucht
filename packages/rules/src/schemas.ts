@@ -397,9 +397,17 @@ const roomSchema = z.strictObject({
   id,
   /** Said once, as soon as somebody comes in for the first time. */
   hello: talkSchema.optional(),
-  /** What one sees from its windows, one after the other. What has been brought is there only once it has been brought. */
+  /**
+   * What one sees from its windows, one after the other. What has been brought is there only once it has been brought, and
+   * whoever comes to stay once they have.
+   */
   sights: z
-    .array(z.strictObject({ id: word, after: z.strictObject({ list: word, order: word }).optional() }))
+    .array(
+      z.strictObject({
+        id: word,
+        after: z.union([z.strictObject({ list: word, order: word }), z.strictObject({ who: id })]).optional(),
+      }),
+    )
     .max(16)
     .default([]),
   /** Whose presents are shown there. */
@@ -647,6 +655,8 @@ export const characterSchema = z.strictObject({
   texts: perLanguage(
     z.strictObject({
       name,
+      /** The name in a sentence, for one with an article: there they are, and something is for them. */
+      calls: z.strictObject({ is: name, to: name }).optional(),
       wish: bubble.optional(),
       glad: bubble.optional(),
       /** What the morning says there as soon as they have come to stay. */

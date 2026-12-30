@@ -1,0 +1,23 @@
+{
+  "id": "sample.knot",
+  "voice": {
+    "pitch": 210,
+    "pace": 0.85,
+    "timbre": "reedy"
+  },
+  "stays": {
+    "island": "sample.isle",
+    "list": "first",
+    "after": "sample.loop"
+  },
+  "texts": {
+    "de": {
+      "name": "Der Knoten",
+      "calls": {
+        "is": "der Knoten",
+        "to": "dem Knoten"
+      },
+      "came": "Auf der Bank sitzt ein Knoten. Er sagt, er bleibt hier hängen."
+    }
+  }
+}

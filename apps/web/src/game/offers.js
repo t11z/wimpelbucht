@@ -15,7 +15,7 @@ import { burning } from './hearth.js';
 import { dealsOf } from './panels.js';
 import { row, sign, ware } from './pictures.js';
 import { content, store } from './store.js';
-import { count, nameOf, nights, text } from './words.js';
+import { count, nameOf, nights, text, toWhom } from './words.js';
 
 /** What makes every plant grow faster. */
 const [FEED] = Object.keys(content.start.feed);
@@ -89,7 +89,7 @@ export function atDoor(who, way) {
   // Whoever belongs to the household comes and goes.
   if (!content.cast[who])
     return {
-      buttons: [{ act: `visit:${who}:${way}`, label: `Zu ${nameOf(who)} reingehen`, icon: 'door', main: true }],
+      buttons: [{ act: `visit:${who}:${way}`, label: `Zu ${toWhom(who)} reingehen`, icon: 'door', main: true }],
     };
   const { place, habit, asleep } = rules.whereabouts(content, store.world, who) ?? {};
   const lines = text(content.homes[who]);
@@ -100,9 +100,9 @@ export function atDoor(who, way) {
       buttons: [{ act: `visit:${who}:${way}`, label: 'Leise reingehen', icon: 'door', main: true }],
     };
   if (place === 'inside')
-    return { buttons: [{ act: `visit:${who}:${way}`, label: `Bei ${nameOf(who)} klopfen`, icon: 'door', main: true }] };
+    return { buttons: [{ act: `visit:${who}:${way}`, label: `Bei ${toWhom(who)} klopfen`, icon: 'door', main: true }] };
   return {
-    title: `Zettel an der Tür von ${nameOf(who)}`,
+    title: `Zettel an der Tür von ${toWhom(who)}`,
     words: quote(
       place === 'outside'
         ? (lines.habits?.[habit] ?? (habit === rules.FEAST ? 'Bin beim Fest. Unten am Strand. Komm auch!' : lines.out))
@@ -219,7 +219,7 @@ export const atSleeper = (who) => ({
 export function atPerson(who, { fresh = true, trade = null, guest = false } = {}) {
   const gifts = !guest && givesTo(who);
   const buttons = [
-    { act: `talk:${who}`, label: `Mit ${nameOf(who)} reden`, say: 'Reden', icon: 'talk', main: fresh || !trade },
+    { act: `talk:${who}`, label: `Mit ${toWhom(who)} reden`, say: 'Reden', icon: 'talk', main: fresh || !trade },
   ];
   if (trade) buttons.push(trade);
   if (gifts) buttons.push({ act: `gift:${who}`, label: 'Etwas schenken', say: 'Schenken', icon: 'gift', plain: true });

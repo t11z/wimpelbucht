@@ -64,12 +64,17 @@ export function face(ctx, who, size) {
     disc(ctx, 0, 0, size / 2 - size * 0.04, size / 2 - size * 0.04, null, flag.a, size * 0.08);
     return;
   }
-  if (n >= 0 && FACES.complete) {
+  // Whoever has come with a pack has brought their picture along.
+  const { sign } = art.cast[who] ?? {};
+  if (sign || (n >= 0 && FACES.complete)) {
     ctx.save();
     ctx.beginPath();
     ctx.arc(0, 0, size / 2 - size * 0.05, 0, TAU);
     ctx.clip();
-    ctx.drawImage(FACES, (n % cols) * w, Math.floor(n / cols) * h, w, h, -size / 2, -size / 2, size, size);
+    if (sign) {
+      ctx.scale(size, size);
+      sketch(ctx, sign, { ink: INK });
+    } else ctx.drawImage(FACES, (n % cols) * w, Math.floor(n / cols) * h, w, h, -size / 2, -size / 2, size, size);
     ctx.restore();
   }
   disc(ctx, 0, 0, size / 2 - size * 0.04, size / 2 - size * 0.04, null, TONES[who]?.[1] ?? INK, size * 0.08);

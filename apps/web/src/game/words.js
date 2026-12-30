@@ -8,6 +8,16 @@ export const text = (thing) => thing.texts[LANGUAGE];
 export const nameOf = (id) =>
   content.cast[id] ? text(content.cast[id]).name : (store.link?.members[id]?.about?.name ?? 'jemand Neues');
 
+/** The same in the middle of a sentence: "die Tante" lives here, and one talks to "der Tante". */
+const inside = (id, how) => (content.cast[id] && text(content.cast[id]).calls?.[how]) ?? nameOf(id);
+export const isWho = (id) => inside(id, 'is');
+export const toWhom = (id) => inside(id, 'to');
+/** Whom something is lacking on an island, or where, if nobody lives there. */
+export const lacksIt = (island) => {
+  const { host } = content.islands[island];
+  return host ? toWhom(host) : callsOf(island).in;
+};
+
 /** The same, and oneself by the own name. */
 export const giverOf = (id) => (id === store.by && store.self.name) || nameOf(id);
 
@@ -186,6 +196,10 @@ export function morning(news, world, at, { bay, here }) {
       );
     else lines.push(`${nameOf(who)} hilft heute mit.`);
   }
+  // Somebody who comes to stay is news everywhere.
+  for (const { what, who, island } of news)
+    if (what === 'stays')
+      lines.push(`${island === at ? '' : `${text(content.islands[island]).name}: `}${text(content.cast[who]).came}`);
   // The garden lies in the bay, and only whoever wakes up there sees it.
   if (bay.date === 1 && world.day > 1 && at === content.start.home) {
     const asleep = Object.values(world.players[ME].garden.beds).filter(

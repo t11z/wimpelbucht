@@ -378,7 +378,7 @@ function checkMap(island: IslandContent, content: Catalogue, tell: (problem: str
 /** Whatever is there in a room has something to say, and nothing is talked about that is not there. */
 function checkRoom(
   { hello, sights, museum, curios, texts }: RoomContent,
-  { host, lists }: IslandContent,
+  { id: island, host, lists }: IslandContent,
   { cast, homes }: Catalogue,
   tell: (problem: string) => void,
 ): void {
@@ -389,8 +389,11 @@ function checkRoom(
     curios.map((id) => ({ id })),
   );
   for (const { id, after } of sights) {
-    const list = lists.find((one) => one.id === after?.list);
-    if (after && !list?.orders.some((order) => order.id === after.order))
+    if (!after) continue;
+    if ('who' in after) {
+      if (cast[after.who]?.stays?.island !== island)
+        tell(`"${id}" waits for "${after.who}", who never comes to stay there`);
+    } else if (!lists.find((one) => one.id === after.list)?.orders.some((order) => order.id === after.order))
       tell(`"${id}" waits for "${after.order}" on "${after.list}", and nobody asks for that`);
   }
   if (museum !== undefined && !homes[museum]) tell(`nobody can give anything to "${museum}"`);

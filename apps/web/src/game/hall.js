@@ -15,6 +15,7 @@ import { Marvels } from './marvels.js';
 import { atPerson } from './offers.js';
 import { onFoot } from './onfoot.js';
 import { museumPanel } from './panels.js';
+import { portrait, standing } from './residents.js';
 import { content, store } from './store.js';
 import { tell } from './tales.js';
 import { strides, Walk } from './walk.js';
@@ -22,8 +23,6 @@ import { Wares } from './wares.js';
 import { nameOf, text } from './words.js';
 
 const DEG = Math.PI / 180;
-/** Whoever is as tall as a house takes a present at this height. */
-const TALL = 2.8;
 /** How far a mouth opens for whoever goes through it. 1 is as far as while it speaks. */
 export const WIDE = 2.2;
 const button = (act, label, icon) => ({ buttons: [{ act, label, icon, main: true }] });
@@ -93,14 +92,12 @@ export function hall(game, island) {
     const all = Object.entries(art.rooms[room.id].people).map(([who, one]) => {
       const { actor, made } = room.people.get(who);
       const place = (at) => () => made.group.localToWorld(new THREE.Vector3(...at));
-      const stands = {
-        ...actor,
+      const stands = standing(actor, {
         at: place([0, 0, 0])(),
         turn: room.turn + made.group.rotation.y,
-        figure: { height: Math.min(TALL, one.head[1]), root: made.group },
-        hop: actor.jump,
-        wave: actor.jump,
-      };
+        tall: one.head[1],
+        root: made.group,
+      });
       return [who, { ...one, alive: actor, actor: stands, head: place(one.head), face: place(one.face) }];
     });
     return new Map(all);
@@ -111,18 +108,7 @@ export function hall(game, island) {
   /** Whoever is as large as the room is seen from where the pack says, and the child with them. */
   function viewOf(who) {
     const { view } = here.people.get(who) ?? {};
-    if (!view) return null;
-    return () => {
-      const [w, h] = stage.size;
-      const { beside, low } = game.room();
-      const { points, look, ...more } = here.room.view(view, w < h);
-      eye.show(points, look, {
-        ...more,
-        margins: [h < 520 ? 84 : w < 700 ? 150 : 170, w < 700 ? 14 : 50, low],
-        beside,
-        pace: 2.2,
-      });
-    };
+    return view ? portrait(game, here.room, view) : null;
   }
   /** The light, the sky and the sea are those of the room, or those outside. */
   function inside(on) {

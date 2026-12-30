@@ -1,6 +1,8 @@
 /* The small pictures of goods, crafts and signs, and the rows of costs that are made of them. */
 import { SHEETS } from '../house/sheets.js';
-import { flagIcon } from '../voyage/paper.js';
+import { art } from '../packs/art.js';
+import { sketch } from '../packs/sketch.js';
+import { flagIcon, INK } from '../voyage/paper.js';
 import * as portraits from './portraits.js';
 import { content, store } from './store.js';
 import { COLUMNS, KEYS } from './tray.js';
@@ -18,27 +20,34 @@ export function animal(id, { sketch = false } = {}) {
   const n = all.indexOf(id);
   return `<i class="pic is-tier${sketch ? ' is-sketch' : ''}" style="background-position:${((n % wide) / (wide - 1)) * 100}% ${(Math.floor(n / wide) / (Math.ceil(all.length / wide) - 1)) * 100}%"></i>`;
 }
-/** Pennants, each drawn once. */
-const pennants = new Map();
+/** Whoever is not on the sheet, drawn once: by whom, and with what. */
+const drawn = new Map();
 const SIDE = 168;
-/** Whoever belongs to the household is known by their pennant. */
-function pennant(flag) {
-  const key = JSON.stringify(flag);
-  if (!pennants.has(key)) {
+/** Whoever has come with a pack has brought their picture along, and whoever belongs to the household is known by their pennant. */
+function picture(who) {
+  const shapes = art.cast[who]?.sign;
+  const { flag } = store.link?.members[who]?.about ?? {};
+  if (!shapes && !flag) return null;
+  const key = JSON.stringify([who, flag]);
+  if (!drawn.has(key)) {
     const canvas = Object.assign(document.createElement('canvas'), { width: SIDE, height: SIDE });
     const ctx = canvas.getContext('2d');
     ctx.scale(SIDE, SIDE);
-    ctx.translate(0.26, 0.88);
-    flagIcon(ctx, flag, 0.78);
-    pennants.set(key, canvas.toDataURL());
+    ctx.translate(0.5, 0.5);
+    if (shapes) sketch(ctx, shapes, { ink: INK });
+    else {
+      ctx.translate(-0.24, 0.38);
+      flagIcon(ctx, flag, 0.78);
+    }
+    drawn.set(key, canvas.toDataURL());
   }
-  return pennants.get(key);
+  return drawn.get(key);
 }
 /** The face of somebody, as they are drawn. */
 export function portrait(who) {
-  const { flag } = store.link?.members[who]?.about ?? {};
-  if (flag)
-    return `<i class="pic is-bewohner" style="background-image:url(${pennant(flag)});background-size:contain;background-position:center"></i>`;
+  const own = picture(who);
+  if (own)
+    return `<i class="pic is-bewohner" style="background-image:url(${own});background-size:contain;background-position:center"></i>`;
   const { keys, cols } = SHEETS.bewohner;
   const n = keys.indexOf(who);
   return `<i class="pic is-bewohner" style="background-position:${((n % cols) / (cols - 1)) * 100}% ${Math.floor(n / cols) * 100}%"></i>`;

@@ -76,6 +76,11 @@ export function landOf(scene, id) {
     group.add(made.group);
     return made;
   }
+  /** Somebody is there now, and one can talk to them. */
+  function moves({ name, head, face }, made, actor) {
+    const at = (place) => () => made.group.localToWorld(V(...place));
+    people.set(name, { actor, head: at(head), face: at(face) });
+  }
   /** The lamps of a thing and its smoke, as places in the world. */
   function glows(stand) {
     const { lamps: lit = [], smoke: steams = [] } = one.things[stand.thing];
@@ -116,8 +121,7 @@ export function landOf(scene, id) {
       const actor = alive(made, thing.moves);
       actors.push(actor);
       bearers.push({ made, wears: thing.wears });
-      const at = (place) => () => made.group.localToWorld(V(...place));
-      if (person) people.set(person.name, { actor, head: at(person.head), face: at(person.face) });
+      if (person) moves(person, made, actor);
     }
     const glow = glows(stand);
     lamps.push(...glow.lamps);
@@ -182,6 +186,10 @@ export function landOf(scene, id) {
       const { leaves } = art.quests[quest.id] ?? {};
       if (quest.island === id && leaves && state.traces.includes(quest.leaves)) all.push([quest.id, leaves]);
     }
+    for (const [name, { stand }] of Object.entries(one.people)) {
+      const { thing } = art.cast[name];
+      if (thing && stand && state.traces.includes(name)) all.push([`stays ${name}`, { ...stand, thing }]);
+    }
     const law = one.laws[state.law?.id];
     for (const [n, stand] of (law?.stands ?? []).entries()) all.push([`law ${state.law.id} ${n}`, stand]);
     return new Map(all);
@@ -240,6 +248,8 @@ export function landOf(scene, id) {
           cloud.group.visible = group.visible;
           scene.add(cloud.group);
         }
+        const person = who.get(stand.thing);
+        if (person) moves(person, made, actor);
         // What has been there before one came needs no fuss.
         brought.set(name, { actor, made, stand, ...glow, grow: shown === null ? 1 : 0 });
       }
@@ -258,6 +268,8 @@ export function landOf(scene, id) {
       const guests = [...brought.values()].map(({ made, stand }) => ({ made, wears: one.things[stand.thing].wears }));
       bare = wears ? dressed(id, wears, [...bearers, ...guests]) : () => {};
     },
+    /** Somebody else there has a place for what a law makes everybody wear: { made, wears }. */
+    bear: (one) => bearers.push(one),
     /** What one votes on, and how many are for it: { title, votes } for each of the two sheets. */
     poll: (all) => all.forEach((one, n) => sheets[n](one)),
     /** A pennant goes up at the mast, or has been up there for a long time. */

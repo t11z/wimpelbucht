@@ -32,7 +32,7 @@ The game knows the verbs, a pack brings the nouns. Ringing, swapping, delivering
 
 A file that is not in this table is refused. Wild animals, garden flowers and paving are missing here because nothing in a pack can say yet what they look like. Models from files are planned (`"shape": "model"`) and cannot be read yet.
 
-Somebody who lives on an island can be a thing that is alive, like the iceberg or the herring: a drawing whose joints are what they move. A figure with arms and legs is still something only the game can build. A pack that ships with it may use one by its name.
+Somebody who lives on an island can be a thing that is alive, like the iceberg or the herring: a drawing whose joints are what they move. A figure with arms and legs is still something only the game can build. A pack that ships with it may use one by its name. Either way `art/cast/<name>.json` has a `sign`, the picture of them on the maps and in every note about them. [Where one meets them](#somebody-who-lives-there) stands with the island.
 
 ## Names
 
@@ -80,6 +80,7 @@ A good also says how it is held, what one can do with it in the hand, and what c
 - **`ground`** has a kind. So far there is one, a floe.
 - **`places`** are where one stands to do something, by role: `quay` and `mate` always, `bell`, `mail`, `list`, `swap`, `mast` and `law` if the content needs them.
 - **`plots`**, **`spots`** and **`haunts`** are the places that the content counts.
+- **`people`** are those who [live there](#somebody-who-lives-there) out of doors.
 - **`brought`** is what stands there once an order has been delivered, by the list and the order on it. Some of it belongs on something else that was ordered, like a bowl on a table. Then `on` names that order and says where the thing lies `until` the other one has arrived.
 - **`sea`** is where a boat gets through and where it is made fast.
 - **`paper`** is what the island looks like on the sea chart and on its own map: areas, ovals and lines, and what somebody has written beside them.
@@ -96,6 +97,24 @@ An island may have up to four rooms that one enters and that exist only there. `
 - **`places`**: the `door`, `windows` through which one looks out at the island, and a `museum` for all that somebody has ever been given.
 - **`panes`** are round windows that nobody looks out of, such as a hatch.
 - **`people`** are things that are alive in there, and **`curios`** whatever else has something to say when it is touched.
+
+## Somebody who lives there
+
+Whoever lives on an island can be talked to and brought something. Those out of doors stand under `people` in `art/islands/<name>.json`, those indoors under `people` of their room, and nobody can be in both. There it says
+
+- where one stands to talk to them (`at`) and how near one has to be for it (`reach`),
+- how much room they take (`body`), so that nobody walks through them,
+- what one sees meanwhile (`view`),
+- where they are themselves (`stand`), and
+- where their presents go (`shelf`): up to six places and how large a present may be there.
+
+**Somebody may come to stay.** Then `cast/<name>.json` says under `stays` which list has to be worked off before they do, and which quest somebody has to have finished on that island, if there is one. They arrive in the night after that, and nothing on the island may show them before. In the morning the note says so in the words of `came`, to everybody and wherever they wake up. What they say on their arrival is the talk `hello` in `homes/<name>.json`. Everybody sees it once, as soon as they are on the island and have a moment to look around, and hears the other talks from then on.
+
+A bubble of `hello` may have a `cue` for the picture. With `arrive` they come, and before that nobody sees them. With `wave` the camera stays with them while somebody else speaks, and they wave.
+
+Their arrival leaves a trace on the island under their id, as a quest does. So every talk can have another answer once they live there, and so can what one sees [through a window](#a-room).
+
+The knot on the sample island is a small one who does all of that.
 
 ## A slide
 
@@ -136,6 +155,7 @@ A pack with a problem is not delivered. `open` looks at each file, `check` at ho
 - Every good, crop, workshop, piece, island and quest has its picture, and there is no picture of anything else.
 - Nothing is too heavy. Triangles are counted from the numbers, without building anything. One good may have 12,000, a field 75,000, a thing 60,000 and an island 250,000.
 - On an island one gets to every place on foot, starting at the jetty, with everything standing there that ever will. The same goes for a room, from its door.
+- Whoever lives there and has something to tell has one place where one can talk to them, and a picture for the map. Whoever comes to stay is on no picture of the island before that.
 - An island with laws has a bell where they are read out, a sheet that says which one holds, and one place to vote. One gets everywhere whichever law holds, and even with everybody wearing something at once it is not too heavy.
 - A slide has no bend that is too sharp, nobody gets stuck on it, all of its bells can be rung on one ride, and every time on its board can be beaten. It leads across no plot, and no boat runs into it.
 - A newer version has everything the older one had (`lost`), its islands lie where they were, and its slides lead where they did, because the times on their boards stay.

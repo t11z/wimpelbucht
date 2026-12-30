@@ -18,11 +18,14 @@ import {
   giverOf,
   hourWords,
   inNights,
+  isWho,
   join,
+  lacksIt,
   nameOf,
   SEASONS,
   text,
   titleOf,
+  toWhom,
   WEATHERS,
   weatherWords,
 } from './words.js';
@@ -86,7 +89,7 @@ function usedPanel(n, use) {
     workshop:
       use.craft &&
       `${text(content.crafts[use.craft]).about} Heute noch ${rules.goesLeft(content, store.world, store.isle, use, store.by)} Mal.${helpers.length ? ` ${nameOf(helpers[0])} hilft mit.` : ''}`,
-    home: use.who ? `Hier wohnt ${nameOf(use.who)}.` : 'Hier wohnt noch niemand.',
+    home: use.who ? `Hier wohnt ${isWho(use.who)}.` : 'Hier wohnt noch niemand.',
   }[use.kind];
   const why = store.why({ do: 'clear', plot: n });
   return {
@@ -239,7 +242,7 @@ export function giftPanel(who, where = 'Beim nächsten Besuch steht es im Regal.
   const mine = store.me.presents[who] ?? [];
   return {
     view: `gift ${who}`,
-    body: `${head(`Was schenkst du ${nameOf(who)}?`, `Ein Geschenk am Tag. ${where}`.trim())}${tiles(store.reach, `give:${who}`, (good) => (mine.includes(good) ? '<em class="price is-own">schon mal</em>' : ''))}`,
+    body: `${head(`Was schenkst du ${toWhom(who)}?`, `Ein Geschenk am Tag. ${where}`.trim())}${tiles(store.reach, `give:${who}`, (good) => (mine.includes(good) ? '<em class="price is-own">schon mal</em>' : ''))}`,
   };
 }
 
@@ -309,7 +312,7 @@ export function listPanel() {
   const done = open.every(({ left }) => left <= 0);
   return {
     view: 'list',
-    body: `${head(`Was ${text(about).name} fehlt`, done ? 'Alles da. Morgen fällt bestimmt wieder etwas ein.' : 'Die Liste hängt, bis alles da ist. Eilig ist nichts.')}<ul class="notices">${cards.join('')}</ul>`,
+    body: `${head(`Was ${lacksIt(about.id)} fehlt`, done ? 'Alles da. Morgen fällt bestimmt wieder etwas ein.' : 'Die Liste hängt, bis alles da ist. Eilig ist nichts.')}<ul class="notices">${cards.join('')}</ul>`,
   };
 }
 
