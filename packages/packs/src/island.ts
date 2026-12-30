@@ -2,6 +2,7 @@ import { idSchema, LANGUAGES, SHELF, wordSchema } from '@wimpelbucht/rules';
 import { z } from 'zod';
 import { degrees, long, metres, pointSchema, sketchSchema, WORN } from './art.ts';
 import { line } from './names.ts';
+import { peepSchema } from './peep.ts';
 
 /*
  * What an island looks like as a whole: its ground, what stands on it, where one stands to do something, and
@@ -17,6 +18,9 @@ export type Spot = z.infer<typeof spotSchema>;
 /** x, z and a radius. */
 const circleSchema = z.tuple([metres, metres, z.number().min(0.1).max(200)]);
 export type Circle = z.infer<typeof circleSchema>;
+/** The same for a plot, and which way the front of whatever is put up there looks, if not to the south. */
+const plotSchema = z.tuple([metres, metres, z.number().min(0.1).max(200), degrees.default(0)]);
+export type PlotArt = z.infer<typeof plotSchema>;
 
 /* ------------------------------------------------------------------ the ground */
 
@@ -31,8 +35,103 @@ const floeSchema = z.strictObject({
   middle: spotSchema,
   tones: z.strictObject({ top: wordSchema, hem: wordSchema, shelf: wordSchema, edge: wordSchema, wall: wordSchema }),
 });
-/** So far there is one kind of ground. The next one comes with the first island that needs it. */
-export const groundSchema = z.discriminatedUnion('kind', [floeSchema]);
+const high = z.number().min(0.1).max(60);
+/**
+ * A tree that is an island: a meadow at its foot, stairs that wind around its trunk, decks on its branches, and bridges
+ * that lead there. The trunk stands in the middle of the island. Nothing one can walk on lies above anything else one can
+ * walk on, so every place has one height, as on a map. Railings and branches come by themselves.
+ */
+const treeSchema = z.strictObject({
+  kind: z.literal('tree'),
+  /** How high the meadow lies above the water: at its rim, and nine metres and more away from it. */
+  high: z.tuple([z.number().min(0.1).max(5), z.number().min(0.1).max(5)]),
+  /** The rim of the meadow, corner by corner. It runs around behind the trunk. */
+  rim: z.array(spotSchema).min(5).max(80),
+  /** A place from which one sees the whole rim. */
+  middle: spotSchema,
+  /** Within these circles the meadow ends in sand, and the sand in the water. */
+  beach: z.array(circleSchema).max(4).default([]),
+  /** Where so many have walked that no grass grows. */
+  paths: z.array(z.array(spotSchema).min(2).max(24)).max(10).default([]),
+  trunk: z.strictObject({
+    /** Half its thickness, evenly spread from the water to its top. */
+    r: z.array(z.number().min(0.5).max(20)).min(2).max(12),
+    high,
+    /** Roots: in which direction, how far from the middle they reach, and half their thickness where they begin. */
+    roots: z
+      .array(z.tuple([degrees, metres, z.number().min(0.1).max(3)]))
+      .max(20)
+      .default([]),
+  }),
+  /**
+   * Stairs around the trunk. "far" is how far from the middle they reach. The way goes from place to place: degrees around
+   * the trunk, and metres above the water. Where two places are as high as each other one walks on the level.
+   */
+  stairs: z
+    .array(
+      z
+        .strictObject({
+          far: metres,
+          way: z
+            .array(z.tuple([z.number().min(-360).max(720), high]))
+            .min(2)
+            .max(24),
+        })
+        .refine(({ way }) => {
+          const turns = way.slice(1).map(([a], n) => a - (way[n]?.[0] ?? a));
+          return turns.every((t) => t > 0) || turns.every((t) => t < 0);
+        }, 'turns back on its way')
+        .refine(({ way }) => Math.abs((way.at(-1)?.[0] ?? 0) - (way[0]?.[0] ?? 0)) < 350, 'leads across itself'),
+    )
+    .max(3)
+    .default([]),
+  /** Decks with straight sides. r: from their middle to the middle of a side. */
+  decks: z
+    .array(
+      z.strictObject({
+        at: spotSchema,
+        r: z.number().min(1).max(15),
+        high,
+        sides: z.int().min(4).max(24).default(10),
+        turn: degrees.default(0),
+      }),
+    )
+    .max(16)
+    .default([]),
+  /** Within these circles there is no railing, because something leads away there through the air. */
+  open: z.array(circleSchema).max(8).default([]),
+  /** Bridges from one height to another: x, metres above the water, z. "sags" is how far they hang through in the middle. */
+  bridges: z
+    .array(
+      z.strictObject({
+        from: pointSchema,
+        to: pointSchema,
+        wide: z.number().min(1.4).max(5),
+        sags: z.number().min(0).max(1.5).default(0),
+        /** A jetty has no railings. */
+        rails: z.boolean().default(true),
+      }),
+    )
+    .max(16)
+    .default([]),
+  tones: z.strictObject({
+    /** The earth below the grass, seen from the water. */
+    earth: wordSchema,
+    bark: wordSchema,
+    /** The grooves in the bark. */
+    groove: wordSchema,
+    /** One plank after the other, and what is below them. */
+    planks: z.array(wordSchema).min(1).max(5),
+    beam: wordSchema,
+    post: wordSchema,
+    rope: wordSchema,
+    /** The lanterns on the posts. */
+    lantern: wordSchema,
+  }),
+});
+export type Tree = z.infer<typeof treeSchema>;
+/** The next kind of ground comes with the first island that needs it. */
+export const groundSchema = z.discriminatedUnion('kind', [floeSchema, treeSchema]);
 export type Ground = z.infer<typeof groundSchema>;
 
 /* ------------------------------------------------------------------ what stands there */
@@ -113,18 +212,31 @@ const placesSchema = z.strictObject({
   }),
   /** Whoever has come along waits here. */
   mate: z.strictObject({ at: spotSchema, turn: degrees }),
-  /** Where one rings to talk to whoever the island belongs to. What people bring for them flies to "takes". */
-  bell: whereSchema.extend({ view: viewSchema, takes: pointSchema }).optional(),
-  /** Letters begin a quest. */
-  mail: whereSchema.optional(),
+  /**
+   * Where one rings to talk to whoever the island belongs to. What people bring for them flies to "takes". Somebody with
+   * legs is not there all day: "comes" is where they stop once they have come running.
+   */
+  bell: whereSchema.extend({ view: viewSchema, takes: pointSchema, comes: spotSchema.optional() }).optional(),
+  /**
+   * Letters begin a quest. If the mailbox does not stand beside the bell, "view" is what one sees while somebody talks there,
+   * and "comes" is where each of those stops who has something to say to it. Whoever is not on the island is heard out of the
+   * box: that is what letters are for.
+   */
+  mail: whereSchema
+    .extend({ view: viewSchema.optional(), comes: z.record(idSchema, spotSchema).default({}) })
+    .optional(),
   /** The board with the delivery list. The game writes on its sheet what is still missing. */
   list: whereSchema.extend({ sheet: sheetSchema.extend({ title: z.record(z.enum(LANGUAGES), line(24)) }) }).optional(),
   /** Where things are swapped. They fly over at this height. */
   swap: whereSchema.extend({ high: z.number().min(0).max(5) }).optional(),
-  /** Where the pennant goes up: from which place, how far, which way it flies there, and how large it is. */
+  /**
+   * Where the pennant goes up: from which place, how far, which way it flies there, and how large it is. Whoever comes when
+   * it rings comes here as well, to see it.
+   */
   mast: whereSchema
     .extend({
       view: viewSchema,
+      comes: spotSchema.optional(),
       pennant: z.strictObject({
         at: pointSchema,
         high: long,
@@ -159,6 +271,53 @@ const residentSchema = whereSchema.extend({
     .optional(),
 });
 export type Resident = z.infer<typeof residentSchema>;
+
+/** What somebody does again and again while they stay at a place. The game knows what each of them looks like. */
+export const ACTS = [
+  'wave',
+  'hop',
+  'think',
+  'peer',
+  'knead',
+  'knock',
+  'count',
+  'listen',
+  'gaze',
+  'cheer',
+  'marvel',
+] as const;
+/** Metres a second, for whoever does not simply walk. */
+export const paceSchema = z.number().min(0.4).max(4.5);
+const seconds = z.number().min(1).max(600);
+/** Where somebody goes to stay for a while, and what they do there. */
+const staySchema = z.strictObject({
+  at: spotSchema,
+  turn: degrees,
+  /** They sit down there, and this is how high it is what they sit on. */
+  seat: z.number().min(0.15).max(1.2).optional(),
+  act: z.enum(ACTS).optional(),
+  stay: z.tuple([seconds, seconds]).default([5, 9]),
+});
+export type Stay = z.infer<typeof staySchema>;
+/** The house of somebody who lives on the island, and what they do out of doors. The house itself is in the content. */
+const homeArtSchema = z.strictObject({
+  /** The middle of its rooms, and which way its front looks. */
+  at: spotSchema,
+  turn: degrees.default(0),
+  /** The tone of the pennant beside the door. It is up as long as somebody is in. */
+  flag: wordSchema,
+  /** Every habit of theirs: from which place to which one goes, and what one does there for how long. */
+  habits: z
+    .record(
+      wordSchema,
+      z.strictObject({
+        places: z.array(staySchema).min(1).max(12),
+        pace: paceSchema.optional(),
+      }),
+    )
+    .default({}),
+});
+export type HomeArt = z.infer<typeof homeArtSchema>;
 
 /* ------------------------------------------------------------------ what a law does there */
 
@@ -195,6 +354,44 @@ export const lawArtSchema = z.strictObject({
     .optional(),
 });
 export type LawArt = z.infer<typeof lawArtSchema>;
+
+/* ------------------------------------------------------------------ a case for every day */
+
+/** Something that lies around there, without saying what: that changes every day. */
+const laidSchema = standSchema.omit({ thing: true });
+/**
+ * What one sees of the case of the day. A trace looks like what it tells, reaches half a metre from its middle to any side,
+ * and may lie in any of the spots. Beside it stands one of the signs, with its number. "gone" is what somebody has taken with
+ * them: a drawing that stands there and shows its front, for the picture on the board and for wherever it is found.
+ */
+const casesArtSchema = z.strictObject({
+  signs: z.tuple([wordSchema, wordSchema, wordSchema]),
+  traces: z.record(wordSchema, wordSchema),
+  spots: z.record(wordSchema, laidSchema),
+  gone: z.record(wordSchema, wordSchema),
+  /** Where all of it hangs: a sheet for what has gone, and one for each of the four who may have it. */
+  board: whereSchema.extend({
+    sheet: sheetSchema,
+    pictures: z.tuple([sheetSchema, sheetSchema, sheetSchema, sheetSchema]),
+  }),
+});
+
+/* ------------------------------------------------------------------ whoever lives in the wild */
+
+/**
+ * A place on the ground, or one at any height, such as on a railing or above the water. "at" is counted from the middle of
+ * the island then, like a hole that one can look into, and one meets whoever is there from where one stands.
+ */
+const hauntPlaceSchema = z.union([spotSchema, z.strictObject({ at: pointSchema, turn: degrees, stand: spotSchema })]);
+/**
+ * Where a portrait hangs, counted from the middle of the island as well. On whatever does not stand upright, such as the trunk
+ * of a tree, its upper edge leans back by so many degrees.
+ */
+const portraitSchema = z.strictObject({
+  at: pointSchema,
+  turn: degrees,
+  lean: z.number().min(-30).max(30).default(0),
+});
 
 /* ------------------------------------------------------------------ on the maps */
 
@@ -234,17 +431,26 @@ export const islandArtSchema = z.strictObject({
   stands: z.array(landmarkSchema).min(1).max(300),
   places: placesSchema,
   /** Where the plots are: first those that belong to everybody, then those that come with a pennant. */
-  plots: z.array(circleSchema).max(18).default([]),
+  plots: z.array(plotSchema).max(18).default([]),
   /** Where the things of a source lie, by the id of the source. */
   spots: z.record(idSchema, z.array(spotSchema).min(1).max(40)).default({}),
   /** Where somebody may turn up, by the kind of place. */
-  haunts: z.record(idSchema, z.array(spotSchema).min(1).max(12)).default({}),
+  haunts: z.record(idSchema, z.array(hauntPlaceSchema).min(1).max(12)).default({}),
+  /** Where the portraits of those hang that come with the same pack, by who they are: at home, where everybody knows them. */
+  portraits: z.record(idSchema, portraitSchema).default({}),
   /** What people have brought stays there for good: one thing for every order, by the list and the order on it. */
   brought: z.record(wordSchema, z.record(wordSchema, broughtSchema)).default({}),
   /** Whoever lives there and can be talked to out of doors, by who they are. */
   people: z.record(idSchema, residentSchema).default({}),
+  /** Whoever has a house there, by who they are. */
+  homes: z.record(idSchema, homeArtSchema).default({}),
+  /** Where whoever comes along in a boat goes to see something, by what it is. They look at one after the other. */
+  stops: z.record(wordSchema, staySchema).default({}),
+  /** What one can look into there, by its name. What it is called and what is said in there is in the content. */
+  peeps: z.record(wordSchema, peepSchema).default({}),
   /** What a law looks like on the day it holds, by its id. Whatever only is on paper is not in here. */
   laws: z.record(wordSchema, lawArtSchema).default({}),
+  cases: casesArtSchema.optional(),
   sea: z.strictObject({
     /** How big it is on the chart. */
     r: z.number().min(2).max(120),
@@ -262,8 +468,14 @@ export const islandArtSchema = z.strictObject({
 export type IslandArt = z.infer<typeof islandArtSchema>;
 
 export const questArtSchema = z.union([
-  /** What a quest leaves behind for good, and where on its island that stands. */
-  z.strictObject({ leaves: standSchema }),
+  z.strictObject({
+    /** What a quest leaves behind for good, and where on its island that stands. */
+    leaves: landmarkSchema,
+    /** What lies around there as long as nobody has got to its end. */
+    until: standSchema.optional(),
+    /** Where it goes on once the letter has been read: where one rings, or at the mailbox again. */
+    at: z.enum(['bell', 'mail']).default('bell'),
+  }),
   /** A show that the game itself puts on for it, with everything that stays of it. Only for a pack that ships with it. */
   z.strictObject({ stage: wordSchema }),
 ]);

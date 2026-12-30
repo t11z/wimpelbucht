@@ -2,8 +2,9 @@
  * What drifts on the open sea: things to fish out, the foam behind the boat, and skerries that come
  * up over the horizon. Metres, y = 0 is the surface of the water.
  */
+import { rockOf } from '@wimpelbucht/packs/rock';
 import * as THREE from 'three';
-import { bottle, dice, picture, sheet, write } from '../bay.js';
+import { bottle, picture, sheet, write } from '../bay.js';
 import { ball, band, grid, Kit, limb, paint, plate, ring, slab, sweep, through, toon, turned } from '../kit.js';
 
 const TAU = Math.PI * 2;
@@ -428,45 +429,9 @@ const SAND = ['#FFE9BD', '#EBCB93'];
  * lower, given as a share of the height for every place around it, "grow" makes a hat of the same
  * shape that fits over it, "front" makes it flat there: z at the water and how far it leans back.
  */
-export function crag({
-  rx,
-  rz = rx,
-  h,
-  seed,
-  sides = 7,
-  profile = [1.06, 1, 0.78, 0.47, 0.02],
-  twist = 0.1,
-  lean = [0, 0],
-  from = null,
-  to = 1,
-  grow = 0,
-  front = null,
-  fine = 8,
-  rows = 24,
-}) {
-  const roll = dice(seed);
-  const out = Array.from({ length: sides }, () => 0.84 + roll() * 0.3);
-  const line = through([0, 0.2, 0.62, 0.9, 1], profile);
-  return grid(
-    (u, q) => {
-      const low = from ? from(u * TAU) : 0;
-      const v = low + (to - low) * q;
-      // Corners lie on the columns of the net, so the borders between light and shade are straight.
-      const k = Math.min(sides - 1e-6, u * sides);
-      const i = Math.floor(k);
-      const f = k - i;
-      const facet = Math.cos(Math.PI / sides) / Math.cos(((f - 0.5) * TAU) / sides);
-      const w = (out[i] * (1 - f) + out[(i + 1) % sides] * f) * (0.12 + 0.88 * facet) * line(v);
-      const a = (u + twist * v) * TAU;
-      const y = -0.7 + (h + 0.7) * Math.min(1, v * 1.03);
-      let z = Math.cos(a) * (rz * w + grow) + lean[1] * v * v;
-      if (front) z = Math.min(z, front[0] - front[1] * Math.max(0, y) + grow);
-      return V(Math.sin(a) * (rx * w + grow) + lean[0] * v * v, y + grow * v, z);
-    },
-    sides * fine,
-    rows,
-    { exact: true },
-  );
+export function crag({ sides = 7, fine = 8, rows = 24, ...rock }) {
+  const surface = rockOf({ sides, ...rock });
+  return grid((u, q) => V(...surface(u, q)), sides * fine, rows, { exact: true });
 }
 /** Rock with a dark hem at the water and a green cap. */
 function rock(kit, { cap = 0.72, at = [0, 0, 0], ground = ROCK, ...shape }) {

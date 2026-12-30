@@ -237,7 +237,7 @@ const WAYS = [
   ],
 ];
 /** A line through all corners, without any corner. */
-function bends(corners) {
+export function bends(corners) {
   const at = (n) => corners[Math.min(corners.length - 1, Math.max(0, n))];
   const out = [corners[0]];
   for (let n = 0; n < corners.length - 1; n += 1) {
@@ -468,11 +468,26 @@ function map() {
       data[k + 2] = half(clamp(d - edge, -60, 60));
       data[k + 3] = one;
     }
-  field = new THREE.DataTexture(data, CELLS, CELLS, THREE.RGBAFormat, THREE.HalfFloatType);
-  field.magFilter = THREE.LinearFilter;
-  field.minFilter = THREE.LinearFilter;
-  field.needsUpdate = true;
+  field = fieldOf(data, CELLS);
   return field;
+}
+function fieldOf(data, cells) {
+  const texture = new THREE.DataTexture(data, cells, cells, THREE.RGBAFormat, THREE.HalfFloatType);
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+/** A field for a small island: zone(x, z) says all three numbers of a place. */
+export function charted(zone, [x, z], size, cells = 256) {
+  const half = THREE.DataUtils.toHalfFloat;
+  const data = new Uint16Array(cells * cells * 4);
+  for (let j = 0; j < cells; j += 1)
+    for (let i = 0; i < cells; i += 1) {
+      const all = zone(x + ((i + 0.5) / cells) * size, z + ((j + 0.5) / cells) * size);
+      data.set([...all.map((v) => half(clamp(v, -60, 60))), half(1)], (j * cells + i) * 4);
+    }
+  return fieldOf(data, cells);
 }
 /** Is there grass here? For everything that grows. */
 export const isMeadow = (x, z, margin = 0.6) => {
@@ -503,6 +518,72 @@ const HASH = /* glsl */ `
   float edge(float at, float v) { float w = fwidth(v) + 0.004; return smoothstep(at - w, at + w, v); }
 `;
 
+const MEADOW = /* glsl */ `
+    vec2 at = vWorld.xz;
+    vec3 zone = texture2D(uField, (at - uFieldAt.xy) / uFieldAt.z).rgb;
+    // Dry sand, with a few drawn ripples.
+    lightTone = ${vec('#F8E6BE')}; darkTone = ${vec('#E0C693')};
+    vec2 cell = floor(at * vec2(0.55, 0.9)); vec2 in1 = fract(at * vec2(0.55, 0.9)) - 0.5;
+    float r1 = hash(cell);
+    float ripple = step(0.72, r1) * (1.0 - edge(0.030, abs(in1.y + 0.10 * sin(in1.x * 7.0 + r1 * 9.0)))) * (1.0 - edge(0.26, abs(in1.x)));
+    lightTone = mix(lightTone, ${vec('#E9D09B')}, ripple); darkTone = mix(darkTone, ${vec('#CDAF7B')}, ripple);
+    // Wet sand along the water. Its border breathes with the waves.
+    float wash = 0.28 * sin(uTime * 0.8 + at.y * 0.35) + 0.12 * sin(at.y * 1.9);
+    float wet = 1.0 - edge(1.25 + wash, zone.r);
+    lightTone = mix(lightTone, ${vec('#E2C690')}, wet); darkTone = mix(darkTone, ${vec('#C8A973')}, wet);
+    // The foam runs up the sand. It also hides the line where the nets of land and sea meet.
+    float foam = 1.0 - edge(0.66 + 0.4 * wash, zone.r);
+    lightTone = mix(lightTone, vec3(1.0), foam); darkTone = mix(darkTone, ${vec('#D9DDF0')}, foam);
+    // The meadow, edged with a darker line like a cut sheet of paper.
+    float grass = edge(0.0, zone.b); float inner = edge(0.20, zone.b);
+    vec2 big = floor(at * 0.19); float patchy = sin(at.x * 0.42 + 1.7 * sin(at.y * 0.23)) * sin(at.y * 0.37 + 1.3 * sin(at.x * 0.19));
+    vec3 green = mix(uGreen, uGreen2, edge(0.28, patchy));
+    vec3 greenDark = mix(uGreenDark, uGreenDark2, edge(0.28, patchy));
+    lightTone = mix(lightTone, mix(uHem, green, inner), grass);
+    darkTone = mix(darkTone, mix(uHemDark, greenDark, inner), grass);
+    // Paths through the meadow.
+    float path = (1.0 - edge(0.95 + 0.14 * sin(at.y * 1.3) + 0.10 * sin(at.x * 2.1 + at.y), zone.g)) * grass;
+    float hem = (1.0 - edge(1.12 + 0.14 * sin(at.y * 1.3) + 0.10 * sin(at.x * 2.1 + at.y), zone.g)) * grass;
+    lightTone = mix(lightTone, uHem, hem); darkTone = mix(darkTone, uHemDark, hem);
+    lightTone = mix(lightTone, uPath, path); darkTone = mix(darkTone, uPathDark, path);
+    // Leaves that have fallen, one to a cell of a loose net.
+    if (uLitter > 0.0) {
+      for (int n = 0; n < 2; n++) {
+        vec2 net = at * (n == 0 ? 1.25 : 1.05) + float(n) * 7.3; vec2 c = floor(net); vec2 q = fract(net) - 0.5; float r = hash(c + 31.0);
+        q -= (vec2(hash(c + 5.0), hash(c + 9.0)) - 0.5) * 0.55; float a = r * 43.0; q = mat2(cos(a), sin(a), -sin(a), cos(a)) * q;
+        float leaf = (1.0 - edge(1.0, length(q / vec2(0.135, 0.075 * (1.2 + 1.4 * q.x))))) * step(1.0 - uLitter, fract(r * 17.0)) * edge(-1.5, zone.b);
+        vec3 tint = mix(uLitterA, uLitterB, step(0.5, fract(r * 5.0)));
+        lightTone = mix(lightTone, tint, leaf); darkTone = mix(darkTone, tint * vec3(0.70, 0.66, 0.74), leaf);
+      }
+    }
+    // Snow comes in patches, stays longest on the meadow, and is trodden down on the paths. The sea licks it off the beach.
+    if (uSnow > 0.0) {
+      float heap = 0.5 + 0.34 * patchy + 0.10 * sin(at.x * 1.7 + 2.0 * sin(at.y * 0.9)) * sin(at.y * 2.1 + sin(at.x)) + 0.03 * sin(at.x * 5.1) * sin(at.y * 4.7);
+      float trodden = (1.0 - smoothstep(0.25, 1.5, zone.g + 0.22 * sin(at.x * 1.1 + 1.3 * sin(at.y * 0.8)))) * smoothstep(-1.2, 0.6, zone.b);
+      float bar = 1.12 - 1.18 * uSnow + 0.30 * (1.0 - smoothstep(-1.0, 0.6, zone.b)) + 0.74 * trodden;
+      float white = edge(bar, heap) * edge(2.5 + wash, zone.r); float rim = edge(bar + 0.028, heap) * edge(2.7 + wash, zone.r);
+      vec3 snow = mix(${vec('#FBFCFF')}, ${vec('#EEF4FE')}, edge(0.2, sin(at.x * 0.33 + 1.1 * sin(at.y * 0.4)) * sin(at.y * 0.29 + 2.0)));
+      lightTone = mix(lightTone, mix(${vec('#D3E0F7')}, snow, rim), white); darkTone = mix(darkTone, mix(${vec('#AFC0E6')}, ${vec('#C3D2F2')}, rim), white);
+    }
+`;
+/**
+ * What a meadow by the sea is painted with. field: a texture that says for every place how far it is to the shore (r) and to
+ * a path (g), and how far one is in the meadow (b). from, size: the square it covers, in metres.
+ */
+export const meadow = (field, [x, z], size) =>
+  toon({
+    uniforms: {
+      uField: { value: field },
+      uFieldAt: { value: new THREE.Vector3(x, z, size) },
+      ...soil,
+    },
+    tones: {
+      key: 'ground',
+      head: `uniform sampler2D uField; uniform vec3 uFieldAt; uniform vec3 uGreen; uniform vec3 uGreen2; uniform vec3 uGreenDark; uniform vec3 uGreenDark2; uniform vec3 uHem; uniform vec3 uHemDark;
+        uniform vec3 uPath; uniform vec3 uPathDark; uniform float uLitter; uniform vec3 uLitterA; uniform vec3 uLitterB; ${HASH}`,
+      body: MEADOW,
+    },
+  });
 export function ground() {
   const geometry = grid(
     (u, v) => {
@@ -514,62 +595,7 @@ export function ground() {
     { inside: true, exact: true },
   );
   paint(geometry, ['#FFFFFF']);
-  const material = toon({
-    uniforms: { uField: { value: map() }, ...soil },
-    tones: {
-      key: 'ground',
-      head: `uniform sampler2D uField; uniform vec3 uGreen; uniform vec3 uGreen2; uniform vec3 uGreenDark; uniform vec3 uGreenDark2; uniform vec3 uHem; uniform vec3 uHemDark;
-        uniform vec3 uPath; uniform vec3 uPathDark; uniform float uLitter; uniform vec3 uLitterA; uniform vec3 uLitterB; ${HASH}`,
-      body: /* glsl */ `
-        vec2 at = vWorld.xz;
-        vec3 zone = texture2D(uField, (at - vec2(${FROM[0].toFixed(1)}, ${FROM[1].toFixed(1)})) / ${SIZE.toFixed(1)}).rgb;
-        // Dry sand, with a few drawn ripples.
-        lightTone = ${vec('#F8E6BE')}; darkTone = ${vec('#E0C693')};
-        vec2 cell = floor(at * vec2(0.55, 0.9)); vec2 in1 = fract(at * vec2(0.55, 0.9)) - 0.5;
-        float r1 = hash(cell);
-        float ripple = step(0.72, r1) * (1.0 - edge(0.030, abs(in1.y + 0.10 * sin(in1.x * 7.0 + r1 * 9.0)))) * (1.0 - edge(0.26, abs(in1.x)));
-        lightTone = mix(lightTone, ${vec('#E9D09B')}, ripple); darkTone = mix(darkTone, ${vec('#CDAF7B')}, ripple);
-        // Wet sand along the water. Its border breathes with the waves.
-        float wash = 0.28 * sin(uTime * 0.8 + at.y * 0.35) + 0.12 * sin(at.y * 1.9);
-        float wet = 1.0 - edge(1.25 + wash, zone.r);
-        lightTone = mix(lightTone, ${vec('#E2C690')}, wet); darkTone = mix(darkTone, ${vec('#C8A973')}, wet);
-        // The foam runs up the sand. It also hides the line where the nets of land and sea meet.
-        float foam = 1.0 - edge(0.66 + 0.4 * wash, zone.r);
-        lightTone = mix(lightTone, vec3(1.0), foam); darkTone = mix(darkTone, ${vec('#D9DDF0')}, foam);
-        // The meadow, edged with a darker line like a cut sheet of paper.
-        float grass = edge(0.0, zone.b); float inner = edge(0.20, zone.b);
-        vec2 big = floor(at * 0.19); float patchy = sin(at.x * 0.42 + 1.7 * sin(at.y * 0.23)) * sin(at.y * 0.37 + 1.3 * sin(at.x * 0.19));
-        vec3 green = mix(uGreen, uGreen2, edge(0.28, patchy));
-        vec3 greenDark = mix(uGreenDark, uGreenDark2, edge(0.28, patchy));
-        lightTone = mix(lightTone, mix(uHem, green, inner), grass);
-        darkTone = mix(darkTone, mix(uHemDark, greenDark, inner), grass);
-        // Paths through the meadow.
-        float path = (1.0 - edge(0.95 + 0.14 * sin(at.y * 1.3) + 0.10 * sin(at.x * 2.1 + at.y), zone.g)) * grass;
-        float hem = (1.0 - edge(1.12 + 0.14 * sin(at.y * 1.3) + 0.10 * sin(at.x * 2.1 + at.y), zone.g)) * grass;
-        lightTone = mix(lightTone, uHem, hem); darkTone = mix(darkTone, uHemDark, hem);
-        lightTone = mix(lightTone, uPath, path); darkTone = mix(darkTone, uPathDark, path);
-        // Leaves that have fallen, one to a cell of a loose net.
-        if (uLitter > 0.0) {
-          for (int n = 0; n < 2; n++) {
-            vec2 net = at * (n == 0 ? 1.25 : 1.05) + float(n) * 7.3; vec2 c = floor(net); vec2 q = fract(net) - 0.5; float r = hash(c + 31.0);
-            q -= (vec2(hash(c + 5.0), hash(c + 9.0)) - 0.5) * 0.55; float a = r * 43.0; q = mat2(cos(a), sin(a), -sin(a), cos(a)) * q;
-            float leaf = (1.0 - edge(1.0, length(q / vec2(0.135, 0.075 * (1.2 + 1.4 * q.x))))) * step(1.0 - uLitter, fract(r * 17.0)) * edge(-1.5, zone.b);
-            vec3 tint = mix(uLitterA, uLitterB, step(0.5, fract(r * 5.0)));
-            lightTone = mix(lightTone, tint, leaf); darkTone = mix(darkTone, tint * vec3(0.70, 0.66, 0.74), leaf);
-          }
-        }
-        // Snow comes in patches, stays longest on the meadow, and is trodden down on the paths. The sea licks it off the beach.
-        if (uSnow > 0.0) {
-          float heap = 0.5 + 0.34 * patchy + 0.10 * sin(at.x * 1.7 + 2.0 * sin(at.y * 0.9)) * sin(at.y * 2.1 + sin(at.x)) + 0.03 * sin(at.x * 5.1) * sin(at.y * 4.7);
-          float trodden = (1.0 - smoothstep(0.25, 1.5, zone.g + 0.22 * sin(at.x * 1.1 + 1.3 * sin(at.y * 0.8)))) * smoothstep(-1.2, 0.6, zone.b);
-          float bar = 1.12 - 1.18 * uSnow + 0.30 * (1.0 - smoothstep(-1.0, 0.6, zone.b)) + 0.74 * trodden;
-          float white = edge(bar, heap) * edge(2.5 + wash, zone.r); float rim = edge(bar + 0.028, heap) * edge(2.7 + wash, zone.r);
-          vec3 snow = mix(${vec('#FBFCFF')}, ${vec('#EEF4FE')}, edge(0.2, sin(at.x * 0.33 + 1.1 * sin(at.y * 0.4)) * sin(at.y * 0.29 + 2.0)));
-          lightTone = mix(lightTone, mix(${vec('#D3E0F7')}, snow, rim), white); darkTone = mix(darkTone, mix(${vec('#AFC0E6')}, ${vec('#C3D2F2')}, rim), white);
-        }
-      `,
-    },
-  });
+  const material = meadow(map(), FROM, SIZE);
   const mesh = new THREE.Mesh(geometry, material);
   mesh.receiveShadow = true;
   mesh.frustumCulled = false;

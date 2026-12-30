@@ -381,9 +381,9 @@ export async function bodo(drawing) {
   hat.add(
     turned(
       [
-        [88, 379.5],
-        [91, 370],
         [80, 368],
+        [91, 370],
+        [88, 379.5],
       ],
       40,
     ),

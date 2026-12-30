@@ -495,11 +495,20 @@
   border-radius: 22px;
   background: #fff;
 }
-.crew button:hover {
+.crew button:hover:not(:disabled) {
   border-color: #c9cff2;
 }
 .crew button[aria-pressed="true"] {
   border-color: var(--berry);
+}
+.crew button:disabled {
+  background: transparent;
+  color: #8a88a3;
+  cursor: default;
+}
+.crew button:disabled .pic {
+  filter: grayscale(1);
+  opacity: 0.5;
 }
 .crew b {
   display: block;
@@ -515,11 +524,6 @@
   width: 84px;
   border-radius: 16px;
   background-color: #cfe8fb;
-}
-.is-crew {
-  aspect-ratio: 1;
-  background-image: url(/img/mitfahrer.webp);
-  background-size: 400% 100%;
 }
 .is-boot {
   aspect-ratio: 1;

@@ -31,6 +31,22 @@ export class Track {
   }
 }
 
+/** Half of how thick something is that one leaps over, for whoever goes around it. */
+const THIN = 0.1;
+
+/** The ground without the people on it: they step aside for each other. leaps: does one leap over what is low? */
+export function groundOf(terrain, { leaps = true } = {}) {
+  const parts = [...terrain.parts].filter(([name]) => name !== 'folk').map(([, part]) => part);
+  const low = leaps ? [] : parts.flatMap(({ bars }) => bars);
+  return Object.assign(Object.create(terrain), {
+    circles: parts.flatMap(({ circles }) => circles),
+    boxes: [
+      ...parts.flatMap(({ boxes }) => boxes),
+      ...low.map(({ x, z, turn, wide }) => ({ place: { x, z, turn }, x: 0, z: 0, w: wide / 2, d: THIN })),
+    ],
+  });
+}
+
 export class Roads {
   nodes = [];
   /** lines: the paths, as [[x, z], …]. */
@@ -58,14 +74,8 @@ export class Roads {
     b.to.push([a, far(a, b)]);
   }
 
-  /** The ground without the people on it: they step aside for each other. */
   get ground() {
-    const { terrain } = this;
-    const parts = [...terrain.parts].filter(([name]) => name !== 'folk').map(([, part]) => part);
-    return Object.assign(Object.create(terrain), {
-      circles: parts.flatMap(({ circles }) => circles),
-      boxes: parts.flatMap(({ boxes }) => boxes),
-    });
+    return groundOf(this.terrain);
   }
 
   /** The track from a to b. */

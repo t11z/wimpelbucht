@@ -1,0 +1,479 @@
+{
+  "set": {
+    "walls": [
+      {
+        "shape": "turned",
+        "profile": [
+          [0, -3.7],
+          [2.6, -3.7],
+          [2.6, -0.3],
+          [2.4, -0.3],
+          [2.5, -1.26],
+          [2.35, -2.34],
+          [1.8, -3.168],
+          [0.9, -3.528],
+          [0, -3.6]
+        ],
+        "fine": 40,
+        "tone": "hollow",
+        "at": [0, 0.25, 0],
+        "turn": [90, 0, 0],
+        "scale": [1, 1, 0.92]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 1.73],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank",
+        "at": [-2.222, -1.08, -1.185]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 2.511],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank",
+        "at": [-1.667, -1.08, -1.575]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 2.945],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank",
+        "at": [-1.111, -1.08, -1.792]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 3.176],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank",
+        "at": [-0.556, -1.08, -1.908]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 3.25],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank",
+        "at": [0, -1.08, -1.945]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 3.176],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank",
+        "at": [0.556, -1.08, -1.908]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 2.945],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank",
+        "at": [1.111, -1.08, -1.792]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 2.511],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank",
+        "at": [1.667, -1.08, -1.575]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 1.73],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank",
+        "at": [2.222, -1.08, -1.185]
+      },
+      {
+        "shape": "slab",
+        "size": [5.2, 3.8, 0.1],
+        "round": 0,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "hollow",
+        "at": [0, 0.1, -2.75]
+      },
+      {
+        "shape": "ring",
+        "r": 0.24,
+        "thick": 0.012,
+        "fine": 40,
+        "sides": 8,
+        "tone": "plank",
+        "at": [-1.05, 0.75, -2.698],
+        "scale": [1, 0.86, 1]
+      },
+      {
+        "shape": "ring",
+        "r": 0.5,
+        "thick": 0.012,
+        "fine": 40,
+        "sides": 8,
+        "tone": "plank",
+        "at": [-1.05, 0.75, -2.698],
+        "scale": [1, 0.86, 1]
+      },
+      {
+        "shape": "ring",
+        "r": 0.82,
+        "thick": 0.012,
+        "fine": 40,
+        "sides": 8,
+        "tone": "plank",
+        "at": [-1.05, 0.75, -2.698],
+        "scale": [1, 0.86, 1]
+      },
+      {
+        "shape": "ball",
+        "r": [0.2, 0.2, 0.012],
+        "fine": 28,
+        "tone": "gape",
+        "at": [0.3, -0.36, -2.69]
+      },
+      {
+        "shape": "ring",
+        "r": 0.215,
+        "thick": 0.05,
+        "fine": 30,
+        "sides": 8,
+        "tone": "post",
+        "at": [0.3, -0.36, -2.68]
+      },
+      {
+        "shape": "slab",
+        "size": [0.92, 0.22, 0.03],
+        "round": 0.02,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "white",
+        "at": [0.3, 0.16, -2.69]
+      },
+      {
+        "shape": "words",
+        "size": [0.84, 0.17],
+        "text": {
+          "de": "Nicht gucken!"
+        },
+        "high": 0.13,
+        "tone": "ink",
+        "at": [0.3, 0.16, -2.673]
+      },
+      {
+        "shape": "slab",
+        "size": [0.78, 0.2, 1],
+        "round": 0.07,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "white",
+        "at": [1.15, -0.78, -2.05]
+      },
+      {
+        "shape": "slab",
+        "size": [0.8, 0.12, 0.66],
+        "round": 0.05,
+        "edge": 0.04,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "teal",
+        "at": [1.15, -0.67, -1.9]
+      },
+      {
+        "shape": "ball",
+        "r": [0.24, 0.08, 0.15],
+        "fine": 18,
+        "tone": "white",
+        "at": [1.15, -0.63, -2.4]
+      },
+      {
+        "shape": "slab",
+        "size": [0.8, 0.5, 0.07],
+        "round": 0.06,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank-warm",
+        "at": [1.15, -0.72, -2.58]
+      }
+    ],
+    "parts": [
+      {
+        "shape": "group",
+        "at": [-1.15, -1.02, -2.2],
+        "turn": 14,
+        "parts": [
+          {
+            "shape": "slab",
+            "size": [0.5, 0.05, 0.4],
+            "round": 0.02,
+            "edge": 0.012,
+            "fine": 2,
+            "bevel": 2,
+            "tone": "post",
+            "at": [0, 0.4, 0]
+          },
+          {
+            "shape": "sweep",
+            "path": [[-0.19, 0.02, -0.14], [-0.19, 0.38, -0.14]],
+            "r": [0.026, 0.022],
+            "fine": 6,
+            "rows": 2,
+            "open": true,
+            "tone": "post"
+          },
+          {
+            "shape": "sweep",
+            "path": [[-0.19, 0.02, 0.14], [-0.19, 0.38, 0.14]],
+            "r": [0.026, 0.022],
+            "fine": 6,
+            "rows": 2,
+            "open": true,
+            "tone": "post"
+          },
+          {
+            "shape": "sweep",
+            "path": [[0.19, 0.02, -0.14], [0.19, 0.38, -0.14]],
+            "r": [0.026, 0.022],
+            "fine": 6,
+            "rows": 2,
+            "open": true,
+            "tone": "post"
+          },
+          {
+            "shape": "sweep",
+            "path": [[0.19, 0.02, 0.14], [0.19, 0.38, 0.14]],
+            "r": [0.026, 0.022],
+            "fine": 6,
+            "rows": 2,
+            "open": true,
+            "tone": "post"
+          },
+          {
+            "shape": "ball",
+            "r": [0.13, 0.03, 0.13],
+            "fine": 18,
+            "tone": "white",
+            "at": [0, 0.44, 0]
+          },
+          {
+            "shape": "ball",
+            "r": [0.09, 0.05, 0.09],
+            "fine": 14,
+            "tone": "cookie",
+            "at": [0, 0.48, 0]
+          }
+        ]
+      },
+      {
+        "shape": "joint",
+        "id": "who",
+        "at": [0.3, -0.36, -2.66],
+        "parts": [
+          {
+            "shape": "ball",
+            "r": [0.058, 0.058, 0.029],
+            "fine": 20,
+            "tone": "eye",
+            "at": [-0.075, 0, 0]
+          },
+          {
+            "shape": "joint",
+            "id": "eye-a",
+            "at": [-0.075, 0, 0.024],
+            "parts": [
+              {
+                "shape": "ball",
+                "r": [0.032, 0.036, 0.012],
+                "fine": 16,
+                "tone": "ink",
+                "at": [0, 0, 0]
+              },
+              {
+                "shape": "ball",
+                "r": 0.01,
+                "fine": 8,
+                "tone": "spark",
+                "at": [-0.012, 0.014, 0.008]
+              }
+            ]
+          },
+          {
+            "shape": "lid",
+            "r": 0.065,
+            "shut": 0.05,
+            "fine": 20,
+            "rows": 10,
+            "tone": "gape",
+            "at": [-0.075, 0, 0.038]
+          },
+          {
+            "shape": "ball",
+            "r": [0.058, 0.058, 0.029],
+            "fine": 20,
+            "tone": "eye",
+            "at": [0.075, 0, 0]
+          },
+          {
+            "shape": "joint",
+            "id": "eye-b",
+            "at": [0.075, 0, 0.024],
+            "parts": [
+              {
+                "shape": "ball",
+                "r": [0.032, 0.036, 0.012],
+                "fine": 16,
+                "tone": "ink",
+                "at": [0, 0, 0]
+              },
+              {
+                "shape": "ball",
+                "r": 0.01,
+                "fine": 8,
+                "tone": "spark",
+                "at": [-0.012, 0.014, 0.008]
+              }
+            ]
+          },
+          {
+            "shape": "lid",
+            "r": 0.065,
+            "shut": 0.05,
+            "fine": 20,
+            "rows": 10,
+            "tone": "gape",
+            "at": [0.075, 0, 0.038]
+          }
+        ]
+      }
+    ],
+    "moves": [
+      {
+        "joint": "eye-a",
+        "does": "look",
+        "slide": [0.02, 0.014, 0]
+      },
+      {
+        "joint": "eye-b",
+        "does": "look",
+        "slide": [0.02, 0.014, 0]
+      }
+    ]
+  },
+  "cast": {
+    "small": {
+      "you": true,
+      "at": [-0.14, -1.02, -2.28],
+      "turn": 140,
+      "size": 0.66
+    }
+  },
+  "dark": {
+    "line": "dark-own",
+    "does": [
+      {
+        "joint": "who",
+        "keys": [
+          {
+            "when": [0, 0],
+            "size": 0.01
+          }
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "line": "home"
+    },
+    {
+      "line": "peeping",
+      "does": [
+        {
+          "who": "small",
+          "act": "peer",
+          "t": 0.1
+        }
+      ]
+    },
+    {
+      "line": "turn",
+      "does": [
+        {
+          "who": "small",
+          "keys": [
+            {
+              "when": [1.4, 2.1],
+              "turn": [0, -140, 0],
+              "at": [-0.12, 0, 0.35]
+            }
+          ]
+        },
+        {
+          "who": "small",
+          "act": "wave",
+          "t": 2.1
+        }
+      ],
+      "sounds": [
+        {
+          "t": 1.5,
+          "make": "steps"
+        },
+        {
+          "t": 1.8,
+          "make": "steps"
+        }
+      ]
+    },
+    {
+      "line": "behind",
+      "does": [
+        {
+          "joint": "who",
+          "keys": [
+            {
+              "when": [0.6, 0.85],
+              "size": 1,
+              "how": "pop"
+            }
+          ]
+        }
+      ],
+      "sounds": [
+        {
+          "t": 0.6,
+          "make": "squeak"
+        }
+      ],
+      "long": 1.6
+    }
+  ]
+}

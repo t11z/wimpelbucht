@@ -1,0 +1,7 @@
+{
+  "granite": { "light": "#A9AFBE", "shade": "#858CA2" },
+  "slate": { "light": "#8A93A8", "shade": "#69738D" },
+  "sand": { "light": "#D8CDBB", "shade": "#B6A890" },
+  "paper": { "light": "#FFFDF4", "shade": "#D8D0E6" },
+  "stamp": { "light": "#E2574C", "shade": "#C03A38" }
+}

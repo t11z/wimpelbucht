@@ -24,7 +24,7 @@ What the others look like and where they stand is no part of the world. It is pa
 | `about` | both | name, look, voice, pennant and boat of a player |
 | `here`, `gone` | both, server | where somebody is, what they are doing, and that their page is closed |
 | `away` | page | nobody has touched it for four minutes, or somebody has again |
-| `notes` | page | what the page remembers for its player, such as which hints they have seen |
+| `notes` | page | what the page remembers for its player, such as which of the first steps they know |
 | `beat`, `stop` | server | still there, and that this page has to end |
 
 Whoever travels in the boat of somebody else is where the page of the one who steers says that boat is. The same goes for the sea around it: what drifts by and where the whale comes up is part of that `here`, and so is the place that a passenger points at.
@@ -75,6 +75,15 @@ There are no accounts and no passwords. A device is let in with a code that work
 - The host invites others, sees all devices and can send one away, or a player. Whatever belonged to that player goes to the store at home.
 - On the device one taps the figure one is. Everybody in a household trusts everybody else in it: a device may play any of its figures, but only one page at a time plays the same one.
 - `code` prints a new code for a host, in case the last device of a host is lost.
+
+A device is easily left lying about, and a host does more than play. So a household can have passkeys, for the hosts and for nobody else:
+
+- As soon as there is one, the server answers `unconfirmed` to whoever wants to invite somebody, to send somebody away or to change the passkeys. The page then asks the browser for it, and the server believes this device for a quarter of an hour.
+- At the entrance a passkey takes the place of a code. The device that shows it becomes one of a host.
+- The browser has to have made sure that somebody is there and who it is (`userVerification`), by a finger, a face or a number. Every question is asked once and forgotten when the server starts anew.
+- A passkey belongs to the name in `PUBLIC_URL`. Without encryption or without a name there are none, and the page does not speak of them. `forget-passkeys` removes all of them.
+
+Children need none. Their devices come in with a code and stay, for as long as they are used once in 400 days.
 
 ## Moving in with a bay of one's own
 

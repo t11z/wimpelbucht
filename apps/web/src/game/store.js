@@ -9,11 +9,13 @@ import { opened } from '../door/opened.js';
 import { START } from '../voyage/boat.js';
 import { washed } from '../voyage/choices.js';
 import { aboutOf } from './about.js';
-import { furnished, turned } from './probe.js';
+import { furnished, helped, turned } from './probe.js';
 
 export { content };
 
 const { link } = opened;
+// Whoever loads this before somebody has come in would play alone, and nobody would notice.
+if (!link && import.meta.env.MODE !== 'alone') throw new Error('the game begins before anybody has come in');
 /** Who plays here. */
 export const ME = link?.player ?? 'me';
 const KEY = 'wimpelbucht.ausschnitt';
@@ -22,6 +24,9 @@ const PROBE = link ? `wimpelbucht.probe.${ME}` : `${KEY}.probe`;
 /** Somebody of a household wants to look around there, once the page is loaded again. */
 const ASIDE = 'wimpelbucht.probe';
 const FORMAT = 1;
+
+/** What somebody is like at home, where they live by now. */
+export const homeNow = (who) => rules.homeNow(content, store.world, who);
 
 /** Clothes and parts of the boat are wares like any other: "hat krone" is sold as "hat-krone". */
 export const wareOf = (piece) => piece.replace(' ', '-');
@@ -203,7 +208,7 @@ export const store = {
     } catch {
       saved = null;
     }
-    world = saved?.world ?? furnished(content, ME);
+    world = saved ? helped(content, saved.world, ME) : furnished(content, ME);
     world.players[ME].at = content.start.home;
     world.players[ME].voyage = null;
     self = {
@@ -212,7 +217,7 @@ export const store = {
       crew: null,
       ready: true,
       folded: true,
-      seen: { ...saved?.self.seen, lessons: mine.seen.lessons, hello: [...content.start.charted] },
+      seen: { ...saved?.self.seen, hello: [...content.start.charted] },
       sea: { met: [...content.start.charted, 'piano'], flag: null, opened: true },
     };
     this.save();
@@ -272,3 +277,5 @@ const kept = await Promise.race([
   new Promise((done) => setTimeout(done, 1500)),
 ]);
 store.open(kept?.spiel ?? null);
+/** Has this page gone on where the one before it has been a moment ago? Then nobody has to begin anew. */
+export const resumed = Boolean(kept?.spiel);

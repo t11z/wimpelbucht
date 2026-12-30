@@ -1,3 +1,4 @@
+import { inOrder } from './ground.ts';
 import type { Circle, Spot } from './island.ts';
 import type { Hall } from './room.ts';
 
@@ -52,6 +53,43 @@ export function heightIn({ decks, ramps }: Floor, spot: Spot): number {
     high = Math.max(high, from[1] + (to[1] - from[1]) * share);
   }
   return high;
+}
+
+type Point = readonly [number, number, number];
+/** So wide a facet is at the floor, more or less. Metres. */
+const FACET = 1.75;
+/** The line in the middle of a hall, from its floor to where the walls meet: the place on it that is so high. */
+export function coreOf({ middle, top, walls }: Hall): (y: number) => Point {
+  const high = walls.at(-1)?.[0] ?? 1;
+  return (y) => {
+    const k = Math.min(1, y / high);
+    return [middle[0] + (top[0] - middle[0]) * k, y, middle[1] + (top[1] - middle[1]) * k];
+  };
+}
+/**
+ * The corners of the large facets that its walls are made of: row above row, and in each of them one beside the other all
+ * around. roll: dice with the seed of the hall. Whoever draws it goes on rolling them.
+ */
+export function facetsOf(hall: Hall, roll: () => number): Point[][] {
+  const { middle, walls, rough } = hall;
+  const floor = inOrder(hall.floor);
+  const core = coreOf(hall);
+  const columns = floor.flatMap(([ax, az], n) => {
+    const [bx, bz] = floor[(n + 1) % floor.length] as Spot;
+    const many = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / FACET));
+    return Array.from({ length: many }, (_, i): Spot => [ax + ((bx - ax) * i) / many, az + ((bz - az) * i) / many]);
+  });
+  return walls.map(([y, share], n) =>
+    columns.map(([x, z]): Point => {
+      const [cx, , cz] = core(y);
+      const [dx, dz] = [x - middle[0], z - middle[1]];
+      // At the floor the line of the wall is the one that one bumps into.
+      const out = n ? (roll() - 0.5) * 2 * rough : 0;
+      const up = n && n < walls.length - 1 ? (roll() - 0.5) * rough : 0;
+      const k = share * (1 + out / Math.hypot(dx, dz));
+      return [cx + dx * k, y + up, cz + dz * k];
+    }),
+  );
 }
 
 /** Posts along every edge that one would fall over, as [x, z, radius]. */

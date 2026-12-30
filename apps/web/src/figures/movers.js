@@ -225,8 +225,8 @@ export async function mimi(drawing) {
   right.add(
     turned(
       [
-        [0.01, 24.6],
         [18, 24],
+        [0.01, 24.6],
       ],
       26,
     ),

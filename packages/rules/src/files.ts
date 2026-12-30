@@ -104,6 +104,7 @@ function own(folder: string): Catalogue {
     islands: many(schemas.islandSchema, 'islands'),
     cast: many(schemas.characterSchema, 'cast'),
     homes: many(schemas.homeSchema, 'homes'),
+    moved: {},
     quests: existsSync(join(folder, 'quests')) ? many(schemas.questSchema, 'quests') : {},
     chats: many(schemas.chatSchema, 'chats'),
     building: parse(schemas.buildingSchema, 'building.json'),

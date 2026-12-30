@@ -1,6 +1,8 @@
 {
   "wood": { "light": "#DDA56A", "shade": "#C98A52" },
   "dark": { "light": "#A56B42", "shade": "#8A5633" },
+  "maple": { "light": "#F0CDA0", "shade": "#D9A878" },
+  "curl": { "light": "#FFE3B0", "shade": "#E8BE82" },
   "rope": { "light": "#E8C878", "shade": "#CDA852" },
   "moss": { "light": "#8CCB7A", "shade": "#5FA45A" },
   "paper": { "light": "#FFFDF4", "shade": "#D8D0E6" },

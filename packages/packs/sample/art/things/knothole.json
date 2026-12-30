@@ -1,0 +1,19 @@
+{
+  "parts": [
+    { "shape": "ring", "r": 0.25, "thick": 0.05, "fine": 20, "sides": 8, "tone": "maple" },
+    {
+      "shape": "slab",
+      "size": [0.5, 0.17, 0.03],
+      "round": 0.02,
+      "edge": 0.01,
+      "tone": "paper",
+      "at": [0, 0.41, 0.01],
+      "turn": [0, 0, 4]
+    }
+  ],
+  "hole": {
+    "at": [0, 0, 0],
+    "r": 0.22,
+    "name": { "at": [0, 0.41, 0.028], "size": [0.46, 0.14], "tone": "ink" }
+  }
+}

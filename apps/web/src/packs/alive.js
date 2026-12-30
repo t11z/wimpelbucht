@@ -40,7 +40,56 @@ const DOES = {
     const way = (4.6 * Math.max(0, (k - 0.55) * time) ** 2) / Math.hypot(...slide);
     return { way, turn: 0, size: way < 1 ? Math.min(1, k * 2.2) : 0 };
   },
+  // Every joint has a time of its own, so two ears do not twitch at once.
+  flick({ t }, _, n) {
+    const k = Math.max(0, Math.sin(t * (0.83 - 0.06 * (n % 5)) + n * 2.1)) ** 40;
+    return { way: k, turn: k };
+  },
+  step: ({ step }) => ({ way: step, turn: step }),
+  // Wings are folded on whoever sits. In the air they beat all the way up, and only half of it down.
+  flap({ t, air }) {
+    const k = air * (0.66 + 0.34 * Math.sin(t * 31));
+    return { way: k, turn: k };
+  },
+  // Something has just run through a ribbon. Both ends of it flutter for a moment. Lids rattle as long as they are shut.
+  part({ t, parts, apart, ajar }) {
+    const k = parts + 0.16 * Math.exp(-1.7 * (t - apart)) * Math.sin((t - apart) * 11) + ajar * (1 - parts);
+    return { way: parts, turn: k };
+  },
 };
+/** What each of them has to know, before anything has happened. */
+export const CALM = {
+  t: 0,
+  talks: 0,
+  mood: 'neutral',
+  until: 0,
+  open: 0,
+  gaze: [0, 0],
+  blink: 3,
+  ring: -9,
+  jump: -9,
+  up: 1,
+  high: true,
+  work: 0,
+  gape: 0,
+  /** Whether a ribbon is torn or a lid open, since when, how far it has come, and how far a shut one stands open. */
+  torn: false,
+  apart: -99,
+  parts: 0,
+  ajar: 0,
+  /** Until then it keeps its eyes shut. */
+  dark: -9,
+  /** The leg that is in front right now, from -1 to 1, and 0 for whoever stands. */
+  step: 0,
+  /** Whether it flies, and how far its wings are open. */
+  flies: false,
+  air: 0,
+};
+/** How far a mouth is open: all the time that somebody talks, and in some moods. */
+export const opens = ({ t, talks, mood }) =>
+  t < talks
+    ? 0.19 + 0.8 * Math.abs(Math.sin(t * 7.3)) * (0.6 + 0.4 * Math.sin(t * 2.7))
+    : ({ happy: 0.32, amazed: 0.8 }[mood] ?? 0);
 /** How far somebody has got with a leap, 0 for whoever stands on the ground. */
 const leap = ({ t, jump }) => (t - jump > 0 && t - jump < 0.9 ? (t - jump) / 0.9 : 0);
 const on = (k, axis) => (typeof k === 'number' ? k : k[axis]);
@@ -58,47 +107,31 @@ function drape({ mesh, r, rest }, share) {
 }
 
 /**
- * Somebody or something out of a drawing: what draw.js has made of it, and its moves. It is what the talks want of whoever
- * speaks: talk(), hush() and feel(). feel() makes them hop as well, if they can.
+ * All joints of a drawing that do something. put() brings them to where they are right now, and now is what is going on, see
+ * CALM. unit: how long a metre is in the frame that they hang in.
  */
-export function alive({ group, joints, lids }, moves = []) {
-  const now = {
-    t: 0,
-    talks: 0,
-    mood: 'neutral',
-    until: 0,
-    open: 0,
-    gaze: [0, 0],
-    blink: 3,
-    ring: -9,
-    jump: -9,
-    up: 1,
-    high: true,
-    work: 0,
-    gape: 0,
-    /** Until then it keeps its eyes shut. */
-    dark: -9,
-  };
-  const all = [...joints].flatMap(([id, joint]) => {
+export function movers(joints, moves, now, unit = 1) {
+  const all = [...joints].flatMap(([id, joint], n) => {
     const own = moves.filter((move) => move.joint === id);
     // Eyes and drops cast no shadow on the face they belong to.
     if (own.some(({ does }) => does === 'look' || does === 'drip'))
       joint.group.traverse((o) => {
         o.castShadow = false;
       });
-    return own.length ? [{ ...joint, size: joint.group.scale.clone(), moves: own }] : [];
+    return own.length ? [{ ...joint, n, size: joint.group.scale.clone(), moves: own }] : [];
   });
-  for (const lid of lids) lid.share = lid.shut;
   const [way, turn, spin] = [new THREE.Vector3(), new THREE.Euler(), new THREE.Quaternion()];
   function put() {
-    for (const { group: one, at, turn: rests, size, moves: own } of all) {
+    for (const { group: one, at, turn: rests, size, moves: own, n } of all) {
       way.set(0, 0, 0);
       turn.set(0, 0, 0);
       let k = 1;
       for (const move of own) {
         const { slide = NONE, turn: wide = NONE } = move;
-        const { way: far, turn: round, size: grown = 1 } = DOES[move.does](now, move);
-        way.set(way.x + slide[0] * on(far, 0), way.y + slide[1] * on(far, 1), way.z + slide[2] * on(far, 2));
+        const { way: far, turn: round, size: grown = 1 } = DOES[move.does](now, move, n);
+        way.x += slide[0] * unit * on(far, 0);
+        way.y += slide[1] * unit * on(far, 1);
+        way.z += slide[2] * unit * on(far, 2);
         turn.x += wide[0] * DEG * on(round, 0);
         turn.y += wide[1] * DEG * on(round, 1);
         turn.z += wide[2] * DEG * on(round, 2);
@@ -110,6 +143,18 @@ export function alive({ group, joints, lids }, moves = []) {
       one.scale.copy(size).multiplyScalar(k || 1);
     }
   }
+  return { all, put };
+}
+
+/**
+ * Somebody or something out of a drawing: what draw.js has made of it, and its moves. It is what the talks want of whoever
+ * speaks: talk(), hush() and feel(). feel() makes them hop as well, if they can.
+ */
+export function alive({ group, joints, lids }, moves = []) {
+  const now = { ...CALM };
+  const { all, put } = movers(joints, moves, now);
+  const way = new THREE.Vector3();
+  for (const lid of lids) lid.share = lid.shut;
   const eyes = all.filter(({ moves: own }) => own.some(({ does }) => does === 'look'));
   /** How high up its eyes are, in its own frame. */
   let brow = null;
@@ -139,6 +184,8 @@ export function alive({ group, joints, lids }, moves = []) {
   }
   return {
     group,
+    /** Brings all joints to where they are right now, after somebody else has turned one of them. */
+    put,
     talk: (seconds) => (now.talks = now.t + seconds),
     hush: () => (now.talks = 0),
     feel(mood, seconds = 3) {
@@ -152,6 +199,14 @@ export function alive({ group, joints, lids }, moves = []) {
     doze: (seconds) => (now.dark = now.t + seconds),
     /** Something waits to be fetched, or it does no longer. */
     raise: (high) => (now.high = high),
+    /** Somebody has run through it, or it is whole again. */
+    tear(torn) {
+      Object.assign(now, { torn }, torn && { apart: now.t });
+    },
+    /** Something knocks against it from the inside. k: how far it opens for a moment, 1 is all the way. */
+    ajar: (k) => (now.ajar = k),
+    /** Takes off, or sits down again. */
+    fly: (high) => (now.flies = high),
     /** Somebody works with it. k: -1 to 1, from one end to the other. */
     work(k) {
       now.work = k;
@@ -165,12 +220,10 @@ export function alive({ group, joints, lids }, moves = []) {
     move(dt, look = null) {
       now.t += dt;
       if (now.t > now.until) now.mood = 'neutral';
-      const says =
-        now.t < now.talks
-          ? 0.19 + 0.8 * Math.abs(Math.sin(now.t * 7.3)) * (0.6 + 0.4 * Math.sin(now.t * 2.7))
-          : ({ happy: 0.32, amazed: 0.8 }[now.mood] ?? 0);
-      now.open += (Math.max(says, now.gape) - now.open) * ease(now.gape ? 7 : 16, dt);
+      now.open += (Math.max(opens(now), now.gape) - now.open) * ease(now.gape ? 7 : 16, dt);
       now.up += ((now.high ? 1 : 0) - now.up) * Math.min(1, dt * 6);
+      now.parts += ((now.torn ? 1 : 0) - now.parts) * ease(now.torn ? 9 : 3, dt);
+      now.air += ((now.flies ? 1 : 0) - now.air) * ease(now.flies ? 14 : 9, dt);
       watch(look, dt);
       blink(dt);
       put();

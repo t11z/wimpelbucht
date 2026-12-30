@@ -1,0 +1,65 @@
+{
+  "id": "sample.sea",
+  "who": "sample.mannequin",
+  "talks": {
+    "one": {
+      "begin": {
+        "who": "sample.mannequin",
+        "ask": ["now", "wood"]
+      },
+      "now": {
+        "who": "sample.mannequin",
+        "mood": "thinking",
+        "go": "end"
+      },
+      "wood": {
+        "who": "sample.mannequin",
+        "mood": "happy",
+        "go": "end"
+      },
+      "end": {
+        "who": "sample.mannequin",
+        "mood": "caring"
+      }
+    },
+    "two": {
+      "begin": {
+        "who": "sample.mannequin",
+        "mood": "happy",
+        "ask": ["done", "sway"]
+      },
+      "done": {
+        "who": "sample.mannequin",
+        "mood": "amazed",
+        "go": "end"
+      },
+      "sway": {
+        "who": "sample.mannequin",
+        "mood": "thinking",
+        "go": "end"
+      },
+      "end": {
+        "who": "sample.mannequin",
+        "mood": "happy"
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "lines": {
+        "one.begin": "Ich fahre zum ersten Mal auf dem Meer. Im Katalog war es blau und ganz flach.",
+        "one.begin.1": "Und jetzt?",
+        "one.begin.2": "Hast du Angst?",
+        "one.now": "Jetzt bewegt es sich. Das stand nicht dabei.",
+        "one.wood": "Ich bin aus Holz. Im schlimmsten Fall bin ich das Boot.",
+        "one.end": "Ich halte mich mal am Mast fest. Nur, damit man sieht, wie das geht.",
+        "two.begin": "So. Jetzt kann ich es. Man sitzt still, und das Meer macht die Bewegungen.",
+        "two.begin.1": "Dann bist du ja fertig!",
+        "two.begin.2": "Und wenn es schaukelt?",
+        "two.done": "Fertig! Das hat noch nie jemand zu mir gesagt.",
+        "two.sway": "Dann schaukle ich mit. Ich glaube, das nennt man Talent.",
+        "two.end": "Im nächsten Katalog steht dann bei mir: auch zum Mitnehmen."
+      }
+    }
+  }
+}

@@ -40,23 +40,27 @@ export const eyeSize = (r) => {
   return { rx: kind.rx * s, ry: kind.ry * s, r: kind.r * s };
 };
 
-/** "at" holds where the features sit: eyes at (±ex, ey), the mouth at my, y pointing up. */
+/**
+ * "at" holds where the features sit: eyes at (±ex, ey), the mouth at my, y pointing up. eye: how large the eyes are, if not as
+ * large as the recipe makes them. Whoever comes with a pack says more about their colours than a child does: line, bead and
+ * freckles.
+ */
 export function drawFace(r, at) {
-  const { rx, ry, r: ir } = eyeSize(r);
+  const { rx, ry, r: ir } = at.eye ?? eyeSize(r);
   const ey = -at.ey;
   const fur = r.colours.fur;
-  const inkOf = lightness(fur) < 0.42 ? '#120B08' : INK;
+  const dark = lightness(fur) < 0.42;
+  const inkOf = r.colours.line ?? (dark ? '#120B08' : INK);
+  const bead = r.colours.bead ?? (dark ? '#F6EFE6' : '#22140D');
   const eye = (side) => {
     const x = side * at.ex;
     const s = side;
     const line = inkOf;
     const parts = [];
     if (r.eyes === 'knopf') {
+      parts.push(`<ellipse cx="${n(x)}" cy="${n(ey)}" rx="${n(rx)}" ry="${n(ry)}" fill="${bead}"/>`);
       parts.push(
-        `<ellipse cx="${n(x)}" cy="${n(ey)}" rx="${n(rx)}" ry="${n(ry)}" fill="${lightness(fur) < 0.42 ? '#F6EFE6' : '#22140D'}"/>`,
-      );
-      parts.push(
-        `<g class="pupil"><circle cx="${n(x - rx * 0.32)}" cy="${n(ey - ry * 0.36)}" r="${n(rx * 0.34)}" fill="${lightness(fur) < 0.42 ? '#22140D' : '#FFFFFF'}"/></g>`,
+        `<g class="pupil"><circle cx="${n(x - rx * 0.32)}" cy="${n(ey - ry * 0.36)}" r="${n(rx * 0.34)}" fill="${lightness(bead) < 0.75 ? '#FFFFFF' : '#22140D'}"/></g>`,
       );
     } else {
       parts.push(`<ellipse cx="${n(x)}" cy="${n(ey)}" rx="${n(rx)}" ry="${n(ry)}" fill="#FFFFFF"/>`);
@@ -150,7 +154,7 @@ export function drawFace(r, at) {
     punkte: [-1, 1]
       .map(
         (s) =>
-          `<g class="blush" fill="${deep(fur, 2)}" opacity=".8">${[
+          `<g class="blush" fill="${r.colours.freckles ?? deep(fur, 2)}" opacity=".8">${[
             [-9, -3],
             [0, 2],
             [9, -3],

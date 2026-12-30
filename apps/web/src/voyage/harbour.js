@@ -15,8 +15,9 @@ import { PLACES } from '../land.js';
 import { clothes, escaped, STAR, swatches, tile } from './bench.js';
 import { BOWS, Boat, HULLS, PICTURES, PRICES, SAILS, START } from './boat.js';
 import { COLOURS, PRINTS } from './choices.js';
+import { aboardOf, absent, askable, mates, visits } from './crew.js';
 import { pennantOf } from './emblems.js';
-import { BOAT_LINES, CREW } from './lines.js';
+import { BOAT_LINES } from './lines.js';
 import { Places } from './places.js';
 import { bathtub } from './sewing.js';
 
@@ -45,10 +46,11 @@ const POTS = {
 };
 const LEAF = ['#5DBB78', '#3D9467'];
 
-/** A picture out of one of the two sheets, by its place. */
-const cut = (kind, n, columns, rows) =>
-  `<i class="pic ${kind}" style="background-position:${((n % columns) / (columns - 1)) * 100}% ${rows > 1 ? (Math.floor(n / columns) / (rows - 1)) * 100 : 0}%"></i>`;
-const boatPic = (key) => cut('is-boot', PICTURES.indexOf(key), 5, 3);
+/** A picture out of the sheet of all boats: five in a row, three rows. */
+function boatPic(key) {
+  const n = PICTURES.indexOf(key);
+  return `<i class="pic is-boot" style="background-position:${(n % 5) * 25}% ${Math.floor(n / 5) * 50}%"></i>`;
+}
 
 export function harbour(game) {
   const { state, talk, eye, sound, bench, actors, stage, avatar } = game;
@@ -64,14 +66,17 @@ export function harbour(game) {
   boat.set({ ...state.boat });
 
   const wooden = (x, z) => () => new THREE.Vector3(x, jettyHeight(PLACES.jetty.x - x), z);
-  /** Where everybody waits on the jetty. */
-  const homes = {
+  /** Where those who live here wait on the jetty. */
+  const FRONT = {
     pixel: wooden(-8.05, -8.25),
     bolle: wooden(-6.75, -8.55),
     flora: wooden(-5.5, -8.3),
     fluffi: wooden(-4.15, -8.6),
   };
-  game.homes = homes;
+  /** Whoever is here for a visit looks through the gaps between them. */
+  const BACK = [-7.4, -4.8, -6.1, -3.5].map((x) => wooden(x, -9.25));
+  /** The place of everybody who can be asked today. */
+  let homes = {};
 
   /** build: the boat is put together. crew: somebody comes along, and the hold is packed. */
   let phase = 'build';
@@ -133,8 +138,6 @@ export function harbour(game) {
     () => draw(),
     () => ({ flights, shore: pile }),
   );
-  /** Why somebody cannot come along today, or null. */
-  const absent = (id) => store.why({ do: 'sail', crew: id });
   /** The other players who are on board already. Then nobody else is needed for company. */
   const guests = () => rowOf(ME).slice(1);
   let aboard = 0;
@@ -195,12 +198,7 @@ export function harbour(game) {
         ? `<h2>Was nimmst du mit?</h2><p class="lead">Ein Tipp packt eine Kiste voll. Ein Tipp auf die Kiste packt sie wieder aus.</p>${cargoBody()}`
         : guests().length
           ? company()
-          : `<h2>Wer kommt mit?</h2><p class="lead">Unterwegs redet man. Mit jedem über etwas anderes.</p><div class="crew">${CREW.map(
-              ({ id, name, why }, n) => {
-                const no = absent(id);
-                return `<button type="button" data-do="mate:${id}" aria-pressed="${state.crew === id}"${no ? ' disabled' : ''}>${cut('is-crew', n, 4, 1)}<div><b>${name}</b><span>${no ? 'Ist heute unterwegs.' : why}</span></div></button>`;
-              },
-            ).join('')}</div>`;
+          : `<h2>Wer kommt mit?</h2><p class="lead">Unterwegs redet man. Mit jedem über etwas anderes.</p>${mates(Object.keys(homes), state.crew)}`;
     bench.show({ tabs: READY, tab: page, section: 0, view: page, body });
     game.deed(
       `<button type="button" class="plain-button" data-do="ashore">An Land</button><button type="button" class="main-button" data-do="cast"${ready ? '' : ' aria-disabled="true"'}>Leinen los</button>`,
@@ -247,7 +245,13 @@ export function harbour(game) {
     state.crew = id;
     game.save();
     drawCrew();
-    if (before) spots.leap(before, homes[before], { high: 1.3, seconds: 0.7 });
+    // Whoever gets the seat back need not go on about having lost it.
+    if (talk.bubble?.id === id) talk.hush();
+    if (before) {
+      spots.leap(before, homes[before], { high: 1.3, seconds: 0.7 });
+      // A visitor who loses the seat gets home without any help.
+      if (visits(before, 'bay')) talk.say(before, aboardOf(before).yields, { free: true });
+    }
     actors[id].feel('happy', 3);
     sound.tone(360, { to: 720, seconds: 0.2, level: 0.05 });
     await spots.leap(id, () => boat.seat(1), { high: 1.3, seconds: 0.7 });
@@ -264,7 +268,7 @@ export function harbour(game) {
     tried = null;
     draw();
     look();
-    for (const { id } of CREW) if (spots.of.has(id)) actors[id].feel('happy', 2.5);
+    for (const id of Object.keys(homes)) if (spots.of.has(id)) actors[id].feel('happy', 2.5);
   }
 
   return {
@@ -273,15 +277,20 @@ export function harbour(game) {
       // Whoever knows the own boat already chooses somebody to come along.
       phase = state.seen.boat ? 'crew' : 'build';
       page = 'mannschaft';
-      state.crew = null;
       aboard = guests().length;
+      // Whoever came along to see the bay takes it for granted that they go back together.
+      state.crew = !aboard && visits(store.me.crew, 'bay') ? store.me.crew : null;
       side = 'a';
       spots.of.clear();
-      for (const { id } of CREW) {
+      // Whoever is on board already stands first.
+      const all = askable('bay').sort((a, b) => (b === state.crew) - (a === state.crew));
+      const back = all.filter((id) => !FRONT[id]);
+      homes = Object.fromEntries(all.map((id) => [id, FRONT[id] ?? BACK[back.indexOf(id) % BACK.length]]));
+      for (const id of all) {
         // Pixel never misses it when something is put into the water.
         const here = !absent(id) || id === 'pixel';
-        actors[id].figure.root.visible = here;
-        if (here) spots.put(id, homes[id]);
+        Object.assign(actors[id], { seat: 0 }).figure.root.visible = here;
+        if (here) spots.put(id, id === state.crew ? () => boat.seat(1) : homes[id]);
       }
       spots.put('you', () => boat.seat(0));
       avatar.root.visible = true;
@@ -298,8 +307,9 @@ export function harbour(game) {
       };
       draw();
       look();
-      if (phase === 'crew') tell('crew');
-      else if (!state.seen.boat) {
+      if (phase === 'crew') {
+        if (!state.crew) tell('crew');
+      } else if (!state.seen.boat) {
         state.seen.boat = true;
         fall.from = game.clock + 0.4;
         game.wait(1.2).then(() => tell('first'));
@@ -381,10 +391,11 @@ export function harbour(game) {
       place('you');
       const { x, z } = MOORING;
       const { you } = actors;
+      const crowd = [...spots.of.keys()].filter((id) => id !== 'you');
       you.update(dt, {
         look:
           phase === 'crew'
-            ? (game.household?.others?.actorOf(guests()[0]) ?? actors[state.crew ?? 'flora']).at
+            ? (game.household?.others?.actorOf(guests()[0]) ?? actors[state.crew ?? crowd[crowd.length >> 1]]).at
             : talk.bubble?.id === 'pixel'
               ? { x: actors.pixel.at.x, y: 1.6, z: actors.pixel.at.z }
               : lens,
@@ -392,8 +403,7 @@ export function harbour(game) {
         wind: game.wind,
       });
       tub.visible = spots.of.has('fluffi');
-      for (const { id } of CREW) {
-        if (!spots.of.has(id)) continue;
+      for (const id of crowd) {
         const at = place(id, id === 'fluffi' ? 0.05 : 0);
         if (id === 'fluffi') tub.position.copy(at);
         const onBoard = state.crew === id;
@@ -403,8 +413,9 @@ export function harbour(game) {
       }
     },
     tap(px, py) {
-      const near = CREW.filter(({ id }) => spots.of.has(id))
-        .map(({ id }) => {
+      const near = Object.keys(homes)
+        .filter((id) => spots.of.has(id))
+        .map((id) => {
           const p = eye.project({
             x: actors[id].at.x,
             y: actors[id].at.y + actors[id].figure.height * 0.55,

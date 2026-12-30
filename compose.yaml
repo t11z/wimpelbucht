@@ -11,10 +11,9 @@ name: wimpelbucht
 
 services:
   wimpelbucht:
-    image: wimpelbucht
-    # Built from this folder, and again whenever something in it is new.
+    image: ghcr.io/t11z/wimpelbucht:${WIMPELBUCHT_VERSION:-latest}
+    # Only for whoever has changed something: docker compose build
     build: .
-    pull_policy: build
     restart: unless-stopped
     environment:
       PUBLIC_URL: ${PUBLIC_URL:?Set PUBLIC_URL in .env, for example http://192.168.1.20:8080}

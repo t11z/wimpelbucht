@@ -98,13 +98,14 @@ A first feast can be held after five days, with the three bulbs everybody starts
 
 ## The gallery
 
-A herring has a house of its own on Norwegen, so nobody in this game is eaten, sold or put into a tank. Whoever lives in the wild is asked to sit for a portrait. Okto paints it at the beach, the picture goes up on the line, and the model goes home. There are 32 of them, and as many blank sheets.
+A herring has a house of its own on Norwegen, so nobody in this game is eaten, sold or put into a tank. Whoever lives in the wild is asked to sit for a portrait. Okto paints it at the beach, the picture goes up on the line, and the model goes home. There are 32 of them, and as many blank sheets. The Baumhausinsel has fourteen more. Their portraits hang along its stairs, because whoever lives in a tree wants to be looked at there.
 
 | Where | How one gets to know them |
 | --- | --- |
 | At the jetty, at the ice hole | with a biscuit on a string. There is no hook |
 | On the meadow, at the own flowers, at the lantern, on the snow | by holding still until they come |
-| At the beach | by knocking |
+| At the beach, behind the bark of a trunk | by knocking |
+| On a twig | by singing their own song back to them |
 
 - Who is about follows from the season, the weather and the time of day. Every place draws its lots anew in the evening and at night, and whoever is worth more stars turns up less often. A snail comes out only when it rains, and three of them only at night.
 - The garden has as many guests as it has flowers in bloom.
@@ -112,7 +113,7 @@ A herring has a house of its own on Norwegen, so nobody in this game is eaten, s
 - The first time, somebody agrees to be painted and goes ahead to the easel. Okto paints everybody who waits there in one go and gives one to three stars for each. After that they bring something whenever one meets them: a fish some driftwood, a dung beetle its bulbs.
 - After twelve portraits it is the player's turn to be painted.
 
-The rules want to know who was met, not how well. Whether somebody was quick enough with the biscuit is the business of the picture, and it never costs more than another try.
+The rules want to know who was met, not how well. Whether somebody was quick enough with the biscuit, or hit the right notes, is the business of the picture, and it never costs more than another try.
 
 ## The house
 
@@ -166,7 +167,13 @@ Everybody has a home of their own, on the island where they live, and it can be 
 
 - There is one talk a day with each of them. In their house people talk about other things than on the beach, and nobody tells anything twice before everything else has been told. What happens in a quest is soon talked about on every island.
 - Each of them takes one present a day. It stands on their shelf from then on, next to the five before it. Something they love earns a star the first time.
-- Whoever comes along in a boat is not at home as long as it is away.
+- Whoever comes along in a boat is not at home as long as it is away, and nobody sits in two boats.
+
+### For a visit
+
+Whoever has come along does not stay on the jetty. They look around on the island until the boat sails on, and in the bay until the next morning. There they go to the feast if there is one, and on a dry evening they sit by the fire with everybody else, where they count as one more guest for the soup. At night they sleep beside the boat. In the morning they are at home again by themselves, so nobody has to bring anybody back.
+
+On the way back one may ask somebody else along, whoever is on that island. Whoever has lost the seat gets home alone.
 
 ## The boat and the sea
 
@@ -205,7 +212,9 @@ Norwegen has a law for every day, and fourteen of them so far. A new one begins 
 
 Most laws only change how one lives there: everybody walks backwards, or wears a bucket. A few are good for trade: something on top of every swap, more swaps a day, or twice as many icicles. None of them ever takes anything away, so nobody has to be there on a certain day.
 
-One more moves in. The aunt of the whale comes on a state visit in the quest there, and writes into the guest book that she will be back. The last delivery list builds an annex on the southern tip of the floe and calls it Denmark. In the night after its last beam she comes to stay (`moveIn`, `people.ts`), but only if somebody has had her there as a visitor before. From then on one can talk to her every day and bring her something, like anybody else.
+On the Baumhausinsel something small has gone every day (`caseAt`, `cases.ts`). Four of those who live in the trunk may have it, three traces lie around on the island, and only one of the four is all that they tell. It is the same case for everybody in the household, and each player solves it for themselves, by asking whoever has it (`solve`). They get something small for it, and now and then a better title and a star. Whoever asks somebody else hears an excuse, and that is all: nothing is lost, and a case that nobody cares about has gone by the next day. What has gone and who has it are dealt out like cards, too, so everything has its turn before anything comes again.
+
+One more moves in on Norwegen. The aunt of the whale comes on a state visit in the quest there, and writes into the guest book that she will be back. The last delivery list builds an annex on the southern tip of the floe and calls it Denmark. In the night after its last beam she comes to stay (`moveIn`, `people.ts`), but only if somebody has had her there as a visitor before. From then on one can talk to her every day and bring her something, like anybody else.
 
 ## Four at one table
 

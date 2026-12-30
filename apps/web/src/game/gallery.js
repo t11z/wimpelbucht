@@ -5,11 +5,14 @@
  */
 import * as THREE from 'three';
 import { dice, FLAGS, picture, sheet, write } from '../bay.js';
+import { content, text } from '../content.js';
 import { ball, grid, Kit, limb, paint, plate, ring, slab, sweep, toon, turned, VEIL } from '../kit.js';
 import { heightAt } from '../land.js';
+import { art as drawn } from '../packs/art.js';
+import { toneOf } from '../packs/draw.js';
+import { isDrawn } from '../packs/wild.js';
 import { COLUMNS, KEYS } from './portraits.js';
-import { content } from './store.js';
-import { text } from './words.js';
+import { shot } from './shots.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const TAU = Math.PI * 2;
@@ -91,7 +94,8 @@ export const LANTERN = { stand: inside(2.6, 2.25), from: STUDIO.turn - 0.7 };
 
 /* ------------------------------------------------------------------ what is on a sheet */
 
-const [CW, CH] = [192, 232];
+/** The frame that a sheet is drawn in. */
+export const [CW, CH] = [192, 232];
 /** Two washes for each haunt, as a brush would lay them. */
 const WASH = {
   jetty: ['#BDE3F5', '#9ACDEB'],
@@ -102,6 +106,10 @@ const WASH = {
   snow: ['#DCE8FB', '#C3D6F4'],
   beach: ['#FADDB8', '#F7CDC2'],
 };
+/** Whoever lives where only a pack knows its way has the colours that it says. */
+const washOf = (haunt) => WASH[haunt] ?? drawn.haunts[haunt].wash.map((name) => toneOf(drawn.haunts[haunt], name)[0]);
+/** Everybody has a number, so that no two sheets are done with the same strokes. */
+const numberOf = (id) => (isDrawn(id) ? KEYS.length + Object.keys(drawn.creatures).indexOf(id) : KEYS.indexOf(id));
 const art = new Image();
 art.src = 'img/tiere.webp';
 const loaded = art.decode().then(
@@ -113,11 +121,14 @@ const cells = new Map();
 function cell(id, outline) {
   const key = `${id}${outline ? ' -' : ''}`;
   if (cells.has(key)) return cells.get(key);
-  const px = art.naturalWidth / COLUMNS;
-  const n = KEYS.indexOf(id);
+  const own = isDrawn(id) ? shot('wild', id).canvas : null;
+  const px = own?.width ?? art.naturalWidth / COLUMNS;
   const make = () => Object.assign(document.createElement('canvas'), { width: px, height: px });
-  const plain = make();
-  plain.getContext('2d').drawImage(art, (n % COLUMNS) * px, Math.floor(n / COLUMNS) * px, px, px, 0, 0, px, px);
+  const plain = own ?? make();
+  if (!own) {
+    const n = KEYS.indexOf(id);
+    plain.getContext('2d').drawImage(art, (n % COLUMNS) * px, Math.floor(n / COLUMNS) * px, px, px, 0, 0, px, px);
+  }
   let out = plain;
   if (outline) {
     const tinted = (colour) => {
@@ -141,13 +152,12 @@ function cell(id, outline) {
 /** A sheet in the frame of 192 by 232. k: how far Okto has got with it, 0 only sketched, 1 done. */
 export function leaf(ctx, id, k) {
   const creature = content.gallery.creatures.find((one) => one.id === id);
-  const n = KEYS.indexOf(id);
-  const roll = dice(400 + n * 17);
+  const roll = dice(400 + numberOf(id) * 17);
   ctx.fillStyle = k > 0 ? '#FFFBF2' : '#FBF2DE';
   ctx.fillRect(0, 0, CW, CH);
   if (k > 0) {
     // A wash in slanted strokes, wet in wet.
-    const tones = WASH[creature.at[0]];
+    const tones = washOf(creature.at[0]);
     const strokes = 15;
     ctx.save();
     ctx.lineCap = 'round';
@@ -164,7 +174,7 @@ export function leaf(ctx, id, k) {
     ctx.restore();
   }
   const [x, y, size] = [13, 9, 166];
-  if (!art.naturalWidth) return;
+  if (!isDrawn(id) && !art.naturalWidth) return;
   if (k < 1) ctx.drawImage(cell(id, true), x, y, size, size);
   if (k > 0.35) {
     ctx.save();
@@ -536,11 +546,11 @@ function studio(kit, floor) {
   kit.add(
     turned(
       [
-        [0.001, 0.335],
-        [0.43, 0.333],
-        [0.449, 0.338],
-        [0.449, 0.325],
         [0.001, 0.32],
+        [0.449, 0.325],
+        [0.449, 0.338],
+        [0.43, 0.333],
+        [0.001, 0.335],
       ],
       30,
     ),
@@ -608,11 +618,11 @@ function studio(kit, floor) {
       .add(
         turned(
           [
-            [0.001, 0.2],
-            [0.05, 0.202],
-            [0.057, 0.2],
-            [0.0575, 0.13],
             [0.054, 0.12],
+            [0.0575, 0.13],
+            [0.057, 0.2],
+            [0.05, 0.202],
+            [0.001, 0.2],
           ],
           14,
         ),

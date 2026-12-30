@@ -10,8 +10,7 @@ import * as THREE from 'three';
 import { ball, band, blend, grid, Kit, limb, OPEN, plate, ring, slab, sweep, turned, VEIL } from '../kit.js';
 import { kite as cloth, KITE, petal, reel, SMALL, streamer } from './festive.js';
 import { grow, placed } from './flowers.js';
-import { board, CREAM, LEAF, STEEL, SUN, TIMBER, WOOD } from './goods.js';
-import { FLAMES } from './hearth.js';
+import { board, CREAM, FLAMES, LEAF, STEEL, SUN, TIMBER, WOOD } from './goods.js';
 
 const TAU = Math.PI * 2;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -325,11 +324,11 @@ function stump(kit) {
     kit.add(
       turned(
         [
-          [0.001, 0.075],
-          [0.05, 0.055],
-          [0.078, 0.01],
-          [0.07, 0],
           [0.001, 0.012],
+          [0.07, 0],
+          [0.078, 0.01],
+          [0.05, 0.055],
+          [0.001, 0.075],
         ],
         14,
       ),
@@ -709,12 +708,12 @@ function lantern(kit, { off = false } = {}) {
   kit.add(
     turned(
       [
-        [0.001, 0.3],
-        [0.03, 0.295],
-        [0.045, 0.255],
-        [0.13, 0.185],
-        [0.135, 0.165],
         [0.001, 0.165],
+        [0.135, 0.165],
+        [0.13, 0.185],
+        [0.045, 0.255],
+        [0.03, 0.295],
+        [0.001, 0.3],
       ],
       18,
     ),
@@ -1538,9 +1537,9 @@ function robin() {
   head.add(
     turned(
       [
-        [0.001, 0.036],
-        [0.009, 0.008],
         [0.001, 0],
+        [0.009, 0.008],
+        [0.001, 0.036],
       ],
       7,
     ),

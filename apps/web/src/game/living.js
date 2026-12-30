@@ -4,6 +4,7 @@ import { drape, heightAt } from '../land.js';
 import { feasting } from './feasting.js';
 import { DRAGON, LOGS, LUMBER } from './habits.js';
 import { burning, draft, FIRE, Hearth, skewer } from './hearth.js';
+import { hasMoved } from './offers.js';
 import { TONES } from './sites.js';
 import { content, store } from './store.js';
 import { suppers } from './supper.js';
@@ -34,9 +35,9 @@ function dragon() {
     kit.add(
       turned(
         [
-          [0.001, 0.24],
-          [0.03, 0.12],
           [0.06, 0],
+          [0.03, 0.12],
+          [0.001, 0.24],
         ],
         10,
       ),
@@ -66,9 +67,9 @@ function dragon() {
     kit.add(
       turned(
         [
-          [0.001, r * 2.1],
-          [r * 0.55, r],
           [r, 0],
+          [r * 0.55, r],
+          [0.001, r * 2.1],
         ],
         10,
       ),
@@ -94,9 +95,9 @@ function lumber() {
       kit.add(
         turned(
           [
-            [0.001, 0.012],
-            [r * 0.86, 0.01],
             [r * 0.9, 0],
+            [r * 0.86, 0.01],
+            [0.001, 0.012],
           ],
           14,
         ),
@@ -117,11 +118,11 @@ function lumber() {
     .add(
       turned(
         [
-          [0.001, 0.42],
-          [0.2, 0.42],
-          [0.225, 0.4],
-          [0.215, 0.06],
           [0.25, 0],
+          [0.215, 0.06],
+          [0.225, 0.4],
+          [0.2, 0.42],
+          [0.001, 0.42],
         ],
         18,
       ),
@@ -131,8 +132,8 @@ function lumber() {
     .add(
       turned(
         [
-          [0.001, 0.426],
           [0.195, 0.424],
+          [0.001, 0.426],
         ],
         18,
       ),
@@ -193,6 +194,7 @@ export function living(game, chapter) {
       hearth.look({ ...fire, who });
       supper.refresh();
       feast.refresh();
+      shore.camp.leave(hasMoved('flora'));
       shore.lend(feast.lamp ?? (hearth.bright ? { x: FIRE.x, y: heightAt(FIRE.x, FIRE.z) + 0.75, z: FIRE.z } : null));
       chapter().terrain.put('vacant', {
         circles: shore.vacant.show(Object.values(world.players).map(({ lot }) => lot)),

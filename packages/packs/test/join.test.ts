@@ -58,10 +58,9 @@ describe('the game with a pack', () => {
 
   it('may rely on a pack that ships with it', () => {
     // As if beams were to be had on the island of the pack only. Every house with a second storey needs them.
-    const { norway } = base.islands;
-    if (!norway) throw new Error('No Norway.');
-    const trades = norway.trades.filter(({ gives }) => !gives.beam);
-    const bare = { ...base, islands: { ...base.islands, norway: { ...norway, trades } } };
+    const bare = structuredClone(base);
+    for (const island of Object.values(bare.islands)) island.trades = island.trades.filter(({ gives }) => !gives.beam);
+    for (const { reward } of Object.values(bare.quests)) delete reward.goods.beam;
     expect(fits(bare).join()).toContain('nobody can get hold of "beam"');
     const shipped = packOf(
       changed('islands/isle.json', ({ trades }) => trades.push({ ...trades[0], id: 'beams', gives: { beam: 3 } })),

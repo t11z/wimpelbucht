@@ -1,0 +1,923 @@
+Everything that is said and written on the island, as a draft one can read from top to bottom. texts.mjs takes it apart.
+
+@island treehouse by zipp
+wants Zipp hat am Fuß des Baums ein Schild aufgestellt. Da fehlt noch einiges.
+stops shore list bell saw stairs crown
+sign empty Leer. Auch ein Briefkasten muss mal durchatmen.
+sign swap Sägeplatz
+sign way Zum Sägeplatz
+sign bare Ein Mast ohne Wimpel
+sign how Hier hisst, wer auf der Baumhausinsel etwas erlebt hat. Das Schild auf der Wiese genügt, oder die Post.
+sign plot Die Plattform gehört nur dir. Nachts knarrt sie ein bisschen. Das heißt Gute Nacht.
+haunt twigs auf den Zweigen am großen Stamm
+haunt bark hinter der Rinde an der Wendeltreppe
+haunt leaves zwischen den großen Blättern der Baumhausinsel
+haunt meadow auf der Wiese unter dem großen Baum
+haunt jetty am Steg der Baumhausinsel
+portraits hall Die Ahnengalerie
+portraits home Wer am Baum wohnt, hängt auch am Baum. Da bin ich altmodisch.
+crew bolle sight Ein Baum mitten im Meer. Da fällt das Brötchen aber weit vom Stamm.
+crew bolle ashore Geh du ruhig hoch. Einer muss ja unten stehen und den Baum festhalten.
+crew bolle leaving Der eine da oben isst nur im Laufen. Dem backe ich mal etwas mit Henkel.
+crew bolle at.bell Man klingelt, und schon kommt jemand angerannt. So eine Klingel hätte ich gern in der Backstube.
+crew bolle at.stairs Fünfundsechzig Stufen. Ich habe zwei davon probiert. Sehr ordentliche Stufen.
+crew bolle at.saw Späne, wohin man schaut. Sehen aus wie Streusel. Schmecken aber nicht so. Frag bitte nicht.
+crew bolle at.shore Von hier müsste man meinen Ofen sehen. Also den Rauch. Also, wenn er an wäre.
+crew pixel sight Objekt voraus: 1 Baum. Blätter: viele. Ich zähle sie, bis wir da sind.
+crew pixel ashore Zipp sagt: rauf 65 Stufen, runter 31. Einer von uns beiden braucht ein Update.
+crew pixel leaving Ergebnis: 48.212 Blätter. … Eins ist gerade gefallen. Ich fange noch mal an.
+crew pixel at.bell Klingel geprüft. Sie klingelt. Entschuldigung, Zipp. … Entschuldigung noch mal, Zipp.
+crew pixel at.list Diese Liste ist nach nichts sortiert. Ich bleibe hier stehen, bis es nicht mehr wehtut.
+crew pixel at.saw Aus 3 Ästen wird 1 Balken. Es bleibt immer etwas übrig. Es klebt an mir.
+crew pixel at.crown Oben. 65 Stufen. Die anderen müssen hier pusten. Ich mache aus Höflichkeit mit.
+crew flora sight Den Baum kenne ich! Ich glaube, den habe ich schon einmal entdeckt.
+crew flora ashore Aha! Diese Treppe! Oder eine andere, die ganz genauso aussieht.
+crew flora leaving Eine wirklich schöne Insel. Da würde ich gern mal wohnen.
+crew flora at.bell Hier habe ich schon einmal geklingelt. Oder davon geträumt. Geläutet hat es beide Male.
+crew flora at.stairs Eine Treppe, die im Kreis geht! Endlich eine, die so denkt wie ich.
+crew flora at.shore Dieser Strand kommt mir bekannt vor. Ich komme ihm, glaube ich, auch bekannt vor.
+crew flora at.crown Von hier oben sehe ich die Bucht! Und da vorn … nein. Das war ein Blatt.
+crew fluffi sight Ein Baum, der baden geht! Und keiner hat ihm eine Hose genäht.
+crew fluffi ashore So viele Blätter, und jedes ist anders zugeschnitten. Reine Handarbeit, Liebes.
+crew fluffi leaving Ich habe dem Baum die Taille gemessen. Vierunddreißig Meter. Das wird ein Gürtel für Festtage.
+cheer swing Ding! Ich dachte, da ist wer an der Haustür. Und da hängst du! Von unten! Das zählt doppelt!
+cheer swing Schon wieder die Glocke! Langsam glaube ich, du willst gar nicht zu mir.
+cheer swing Höher geht nicht. Höher kommt mein Fußboden. Den kenne ich auch von unten. Mit dem Kopf.
+cheer swing Suri sagt, die Schaukel ist verdächtig. Sie kommt immer wieder an denselben Ort zurück.
+cheer swing Neun Punkte! Für den zehnten musst du auch wieder runterkommen. Aber lass dir Zeit.
+cheer swing Noch mal! Ich zähle mit! Bei hundert höre ich auf und fange bei eins wieder an.
+cheer podium Platz eins! Daneben: Platz eins! Und der da? Auch Platz eins! Ein starkes Feld heute!
+cheer podium Drei Stufen, drei erste Plätze. Das habe ich selbst ausgerechnet!
+cheer podium Hörst du das? Der Baum klatscht! Der klatscht bei jedem. Aber bei dir lauter!
+cheer podium Zweite Plätze gibt es hier nicht. Die hat nie jemand abgeholt.
+cheer podium Rede! Rede! Oder winken. Winken geht schneller!
+cheer podium Da oben stand ich heute auch schon. Als alle drei!
+cheer podium Suri will wissen, wofür du gewonnen hast. Fürs Raufsteigen! Fall gelöst!
+cheer hurdle Drei Hürden, keine gefallen! Rekord! Den haben wir jetzt alle!
+cheer hurdle Hopp, hopp, hopp! Du fliegst ja! Also kurz! Aber dreimal!
+cheer hurdle Und jetzt zurück! Von hinten sind das drei ganz neue Hürden!
+cheer hurdle Die mittlere ist die schwierigste. Weil man da schon an die letzte denkt.
+cheer hurdle Ich habe die Hürden gefragt. Sie finden, du springst sehr höflich!
+cheer hurdle Suri geht immer außen herum. Sie sagt, das ist auch ein Weg. Stimmt sogar!
+cheer tape Ziel! Platz eins! Hier kommen alle als Erste an!
+cheer tape Zerrissen! Macht nichts! Das Band wächst nach. Ich kann einen sehr guten Knoten!
+cheer tape Von hinten steht Start drauf. Wer hier ankommt, ist also schon wieder losgelaufen!
+cheer tape Die Zeit? Vergessen zu messen! War aber eine schöne Zeit!
+cheer tape Das war knapp! Zwischen dir und niemandem! Aber knapp!
+
+#hello
+begin happy: Zack! Da bin ich! Du hast geläutet, ich bin gelaufen. Unentschieden!
+- Wohnst du hier? > live
+- Das ist ja bloß ein Baum! > tree
+live: Ganz unten, erste Plattform. Dann bleibt mir jeden Tag die ganze Treppe übrig! > rest
+tree amazed: Bloß? Der hat fünfundsechzig Stufen! Und unten hängt sogar noch ein Stück Insel dran! > rest
+rest: Suri wohnt in der Mitte, da entgeht ihr nichts. Und ganz oben steht Floras Haus. Meistens allein.
+- Flora wohnt hier? > flora
+- Und was ist auf der Spitze? > mast
+flora thinking: Ihr Haus schon. Sie selbst wollte nur kurz Milch holen. Das war vor drei Jahren. > game
+mast: Ein Mast. Für Wimpel! Dann sieht man schon von weitem, wo das Ziel ist. > game
+game: Hissen darf, wer mitspielt. Am Schild steht, was uns fehlt. Und in Floras Briefkasten steckt etwas.
+- Ich spiele mit! > join
+- Und wenn ich verliere? > lose
+join happy: Jaaa! Eins zu null für dich! Fürs Klingeln!
+lose happy: Dann machen wir es noch mal. Das ist ja das Schöne daran!
+
+#still
+begin happy: Zack, da bin ich wieder! Was machen wir?
+- Was fehlt euch denn? > list
+- Ich wollte nur klingeln. > ring
+list: Steht alles am Schild. Habe ich selbst geschrieben. Im Laufen, darum ist es ein bisschen schief.
+ring amazed: Gute Idee! Ich laufe hoch, du klingelst, ich komme runter. Auf die Plätze!
+
+#lived
+begin happy: Du hast mitgespielt! Zack, du bist in der Mannschaft! Oben steht ein Mast, und an dem hängt noch nichts.
+
+#hoisted
+begin amazed: Er weht! Er weht! … Moment. Ich muss dreimal um den Stamm laufen. … So. Jetzt geht es wieder. > plots
+plots: Zwei Plattformen sind noch frei. Eine davon gehört jetzt dir. Runterfallen geht nicht, ich habe es probiert. > rule
+rule happy: Und wenn du oben stehst, ruf einmal runter. Dann laufe ich los.
+
+#again
+begin happy: Klingeling! Neue Bestzeit! Dein Wimpel hat mich angefeuert!
+- Und, wie läuft es? > runs
+- Was machen die anderen? > others
+runs amazed: Schnell! Vorhin bin ich mir auf der Treppe selbst entgegengekommen! > end
+others: Suri beobachtet eine Möwe. Die Möwe beobachtet Suri. Seit Stunden unentschieden. > end
+end happy: Kommst du mit hoch? Wer als Letzter oben ist, darf als Erster wieder runter!
+
+@slide zipline on treehouse
+least 12
+bells 8
+stars down=1 bells=1
+time zipp 22.4
+time suri 26.5
+name Zippline
+go Abflug
+board Bestzeiten
+seat Nussschale | Abflug ist ganz oben in der Krone. Immer die Treppe hoch, bis keine mehr kommt.
+start Die Zippline! Mit zwei P, wie ich. Rein in die Nuss, gut festhalten, Beine mitnehmen!
+start Einmal um den ganzen Baum! Ich nehme die Treppe. Unten sehen wir uns. Ich sehe dich zuerst!
+start Die Nuss habe ich selbst ausgehöhlt. Mit den Zähnen. War lecker!
+start Wo es pustet, gibt es Tempo geschenkt. Reinschaukeln!
+start Acht Glocken! Triff sie alle, dann hörst du ein Lied. Es fängt mit Kuckuck an.
+start Bei Suri bitte winken. Sie sitzt am Fenster und schreibt alle auf, die vorbeifliegen.
+start Gestern ist eine Möwe mitgefahren. Rückwärts! Die Zeit gilt nicht. Der Stil schon.
+start Unten liegen Kissen! Die meisten bremsen vorher. Ich sage nicht, wer nicht.
+end-first Da bist du! Und ich bin auch schon da! Die Treppe und ich, wir sind ein Team!
+end-lead REKORD! Ich bin bloß noch Zweiter! Das ist das Schönste, was mir heute passiert ist! Revanche!
+end-bells Alle acht! Kuckuck, Kuckuck, ruft’s aus dem Wald! Und du hast dabei nicht mal gesungen!
+end-best Neue Bestzeit! Du hast dich selbst überholt! Links oder rechts herum?
+again Noch mal? Sag ja. Sag ja! … Ich laufe schon mal hoch.
+again Du hast ein Blatt am Ohr. Das ist die Medaille!
+again Runter brauche ich nur einunddreißig Stufen. Die anderen stehen da bloß so rum.
+again Suri hat dich gesehen! Das steht jetzt in ihrer Akte. Gleich unter der Möwe.
+again Die Nuss wackelt noch. Das ist Vorfreude!
+again Ich war drei Sekunden vor dir da. Zwei davon habe ich gewunken!
+
+@peep earwig on treehouse
+name O. Hrwurm
+line dark Dunkel. Jemand summt. Das Lied kennst du irgendwoher.
+line tub In der Wanne sitzt ein Ohrwurm und singt.
+line song Kuckuck, Kuckuck, ruft’s aus dem Wald!
+line jump Danach kommt Tanzen und Springen. In der Wanne lasse ich das weg.
+line again Also wieder von vorne. Kuckuck, Kuckuck …
+line catch Das Lied bleibt dir heute im Ohr. Dafür ist ein Ohrwurm schließlich da.
+
+@peep moth on treehouse
+name M. Otte
+line dark Dunkel. Etwas flattert und seufzt.
+line sees Eine Motte. Sie sieht nicht dich an. Sie sieht dein Licht an.
+line shine Oh. Besuch. Und so ein strahlender.
+line pullover Der Pullover da? Der war schon so.
+line dance Sie tanzt mit dem Licht. Einmal stößt sie dagegen. Das gehört so.
+line soon Kommst du bald wieder? Also, du, Licht?
+line waves Sie winkt. Nicht dir.
+
+@peep woodworm on treehouse
+name H. Olzwurm
+line dark Dunkel. Es knuspert.
+line new Ein Holzwurm. Er hat sich gerade neu eingerichtet.
+line chair Der Stuhl ist sehr gut. Also: war.
+line table Der Tisch ist Eiche. Da hat man länger was davon.
+line bed Vor dem Schlafengehen gibt es das Bett.
+line count Draußen zählst du vorsichtshalber die Stufen. Noch sind alle da.
+
+@peep bat on treehouse
+name F. Ledermaus
+line dark Dunkel. Es schnarcht, und zwar von oben.
+line hangs Bei der Fledermaus hängt alles.
+line huh Huch. Warum stehst du denn auf dem Kopf?
+line sit Der Stuhl hängt an der Decke. Du bleibst lieber stehen.
+line cocoa Kakao? Man muss nur schnell trinken.
+line night Dann gute Nacht. Oder guten Morgen. Je nachdem, wo bei dir oben ist.
+line dark-out Dunkel. Niemand schnarcht. Das ist fast noch lauter.
+line note Niemand da. An der Decke klebt ein Zettel.
+line out Bin nachts außer Haus. Wer Mücken mitbringt, darf warten.
+
+@peep ants on treehouse
+name A. Meisen
+line dark Dunkel. Viele kleine Füße. Jemand ruft: „Links!“ Jemand ruft: „Dein Links!“
+line carry Drei Ameisen tragen einen Keks nach Hause.
+line halt Halt! Er passt nicht durch die Tür.
+line left Drehen! Links! Nein, mein Links!
+line idea Nach einer kurzen Besprechung hat jemand eine Idee.
+line fits Jetzt passt er.
+line door Durch die Tür passt jetzt auch kaum noch eine Ameise.
+
+@peep glowworm on treehouse
+name G. Lühwurm
+line dark Dunkel. Klick. Klick. „Birne kaputt“, sagt jemand.
+line glasses Ein Glühwürmchen. Erst mal die Sonnenbrille auf.
+line nice Nettes Licht. Ein bisschen angeberisch, vielleicht.
+line one Pass auf. Das ist Stufe eins.
+line two Stufe zwei!
+line fuse Das war die Sicherung.
+line cosy Dein Licht ist vor Schreck mit ausgegangen. Es ist ganz gemütlich so.
+
+@peep snail on treehouse
+name S. Chnecke
+line dark Dunkel. Stille. Nach einer Weile: immer noch Stille, aber etwas näher.
+line moves Eine Schnecke zieht gerade ein.
+line since Seit wann, weiß niemand mehr genau.
+line soon Moment. Ich bin sofort da.
+line crumb Du wartest. Sie hat jetzt fast die ganze Länge eines Krümels geschafft.
+line later Komm in ein paar Tagen wieder. Dann ist sie weiter.
+line dark-home Dunkel. Jemand ist außer Atem, aber ganz langsam.
+line here Da bin ich! Habe ich etwas verpasst?
+line again Schön hier. Und jetzt hole ich die zweite Kiste.
+
+@peep empty on treehouse
+name frei
+news An Nummer 8 hängt jetzt ein Schild.
+line dark Dunkel. Du rufst Hallo. Es sagt auch Hallo, klingt aber nach dir.
+line bare Leer. Ein Haken, ein Nagel und sehr viel Platz für jemand Kleinen.
+line wanted An der Wand steht: Nachmieter gesucht. Bitte nur Leute, die gern durch Löcher gucken.
+line nobody Das trifft auf niemanden zu, den du kennst.
+line dark-own Dunkel. Jemand atmet. Ungefähr so wie du.
+line home Da wohnst ja du. In klein.
+line peeping Du guckst gerade durch ein Astloch.
+line turn Dreh dich mal um.
+line behind Hinter dir ist niemand. Wahrscheinlich.
+
+@cases suri on treehouse after clues:board
+board Suris Fahndungsbrett
+pass Dein Ausweis
+closed Gelöst! Seitdem ist nichts mehr verschwunden. Ich gucke trotzdem alle fünf Minuten nach.
+straight Gleich beim ersten Loch! Andere fragen sich da erst durch das ganze Haus. Ich zum Beispiel.
+asks Du hältst den Zettel mit dem Bild hoch. Du guckst dabei so streng du kannst.
+asks Du fragst, wie Suri fragen würde: „Wo warst du, als nichts passiert ist?“
+asks Du sagst erst mal nichts. Das macht Suri auch immer so.
+asks Du räusperst dich. Das klingt in so einem Loch ziemlich wichtig.
+asks Du zeigst auf das Bild. Dann auf das Loch. Dann wieder auf das Bild. Das wirkt.
+spot saw an der Säge
+spot soup am Suppentisch
+spot goal am Tor
+spot mats bei den Matten
+spot bench an der Bank
+spot swing an der Schaukel
+spot mail am Briefkasten
+spot zipp vor Zipps Haus
+spot suri vor Suris Haus
+spot top ganz oben
+trait flies kann fliegen
+traces flies Frisch geharkter Sand, und kein einziger Abdruck. Da ist jemand gekommen, ohne den Boden zu fragen.
+traces flies Keine Spur im Sand. Das ist auch eine Spur. Man muss nur nach oben gucken.
+heard flies Gestern ist etwas an meinem Loch vorbeigeflogen. Es hatte es eilig. Und etwas unter dem Arm.
+heard flies Auf der Treppe war niemand. Aber in der Luft, da war Betrieb.
+trait walks geht zu Fuß
+traces walks Eine Spur im Sand, einmal quer durch. Geflogen ist hier niemand.
+traces walks Ein Abdruck neben dem anderen. Wer fliegt, gibt sich nicht so viel Mühe.
+heard walks Da ist jemand die Treppe hochgekommen. Zu Fuß. Flügel hätten sich anders angehört.
+heard walks Es ging draußen vorbei, eine Stufe nach der anderen. Ich habe mitgezählt und bin eingeschlafen.
+trait night nachts wach
+traces night Die Nachtkerze ist geknickt, und zwar offen. Offen ist sie nur nachts. Da schlafe ich. Meistens.
+traces night Diese Blume macht erst auf, wenn es dunkel wird. Jemand hat sie offen erwischt. Um Mitternacht!
+heard night Mitten in der Nacht hat draußen jemand ganz leise „Ups“ gesagt.
+heard night Heute Nacht war noch jemand wach. Ich weiß es, denn ich habe auch nicht geschlafen. Aus Versehen.
+trait day am Tag wach
+traces day Das Gänseblümchen ist geknickt, und zwar offen. Nachts machen die zu. Das war also am helllichten Tag.
+traces day Gänseblümchen schlafen nachts. Das hier war wach, als es umfiel. Es will aber keine Aussage machen.
+heard day Das war am Vormittag. Da habe ich es nämlich klappern gehört. Nachts war alles still.
+heard day Nachts war hier niemand unterwegs. Wer das war, war ausgeschlafen.
+trait light mag es hell
+traces light Jemand hat meine Lampe angelassen. Und noch eine dazugestellt.
+traces light Ich mache die Lampe aus. Ich drehe mich um. Jetzt brennen zwei. Da mag es jemand hell.
+heard light Einer im Haus lässt immer das Licht an. Man kommt ja kaum noch zum Dunkelsein.
+heard light Ich habe nur gesehen, wie jemand zur hellsten Lampe wollte. Auf dem kürzesten Weg.
+trait dark mag es dunkel
+traces dark Jemand hat über meine Lampe einen Eimer gestülpt. Von allein macht ein Eimer so etwas nicht.
+traces dark Das war einmal ein sehr heller Platz. Dann kam jemand mit einem Eimer.
+heard dark Da hat jemand erst das Licht ausgemacht und dann zufrieden geseufzt.
+heard dark Jemand hat gerufen: „Mach das aus, das blendet!“ Dabei hatte ich nur gelächelt.
+trait song singt in einem fort
+traces song Zipp summt seit heute früh ein Lied. Ich habe es aufgeschrieben. Auf die Frage, woher er es hat, summt er.
+traces song Nicht mitsingen! Das ist ein Beweisstück. Kuckuck, Kuck… Jetzt habe ich es auch.
+heard song Da hat jemand im Treppenhaus gesungen. Seitdem singe ich das auch. Ich kann nicht mehr.
+heard song Ich weiß nichts. Kuckuck, Kuckuck. Entschuldigung. Das geht schon den ganzen Tag so.
+trait holes isst Wolle
+traces holes Mein Schal! Gestern hatte er Streifen. Heute hat er Streifen und Aussicht.
+traces holes Da hat jemand meinen Schal probiert. Mit den Zähnen.
+heard holes Jemand hat sich nach meiner Wolldecke erkundigt. Ob die noch frisch ist.
+heard holes Mein Vorhang ist über Nacht durchsichtig geworden. An elf Stellen.
+trait sawdust isst Holz
+traces sawdust Sägemehl. Zipp schwört, dass er heute noch gar nicht gesägt hat.
+traces sawdust Jemand hat vom Brett abgebissen. Ohne Butter. Das grenzt den Kreis ein.
+heard sawdust Es hat geknuspert. Und danach hat jemand gesagt: „Ein bisschen trocken, die Kiefer.“
+heard sawdust Gestern hatte meine Bank noch vier Beine. Ich sage ja nichts.
+trait upside hängt kopfüber
+traces upside Jemand hat mein Schild umgedreht. Jetzt ist oben unten. Mir ist ein bisschen schwindlig.
+traces upside Auf dem Schild steht, wo oben ist. Jetzt stimmt es nur noch im Handstand. Ich habe es geprüft.
+heard upside Jemand hat mich gegrüßt. Das Gesicht war unten und die Füße waren oben.
+heard upside Jemand wollte wissen, wer hier ständig die Zimmer falsch herum hinstellt.
+trait queue nie allein unterwegs
+traces queue Krümel. In einer Reihe, alle gleich weit auseinander. Einer allein krümelt nie so ordentlich.
+traces queue Elf Krümel, und alle halten Abstand. Das haben mehrere zusammen gekrümelt. Mit Absprache.
+heard queue Draußen hat jemand gezählt. Bis dreihundert. Dann rief es: „Einer fehlt!“
+heard queue Da kam jemand vorbei. Und noch jemand. Und noch jemand. Um vier habe ich aufgehört mitzuzählen.
+trait glow leuchtet von allein
+traces glow Der Stein leuchtet. Steine leuchten nicht. Da hat jemand gesessen.
+traces glow Ein Abdruck, und er leuchtet. Ich weiß jetzt genau, wie groß der Po ist. Nur nicht, von wem.
+heard glow Hier hat es geblinkt. Ich dachte schon, ich hätte Geburtstag.
+heard glow Es wurde hell, und dann ging es wieder weg. Lampen gehen nicht weg. Lampen sagen auch nicht „Autsch“.
+trait slime zieht eine Schleimspur
+traces slime Eine silberne Spur, schnurgerade. Nach einer Stunde habe ich das Ende gefunden. Es war noch unterwegs.
+traces slime Neun Uhr, zehn Uhr, elf Uhr. Das ist die langsamste Verfolgungsjagd, die ich je gewonnen habe. Fast.
+heard slime Da ist jemand vorbeigekommen. Das war am Dienstag. Und am Mittwoch. Und am Donnerstag.
+heard slime Ich wollte schnell raus und bin auf der Treppe ausgerutscht. Da hat es geglänzt.
+suspect earwig flies day dark song gives reed:2
+about earwig Kann fliegen. Macht es aber nie, wenn jemand zuguckt. Wer nachfragt, hat danach ein Lied im Kopf.
+no earwig Ich? Ich habe gebadet. Seit Montag. Kuckuck, Kuckuck …
+no earwig Ich war hier, von der ersten bis zur letzten Strophe. Und es gibt sehr viele.
+no earwig Ich bin ganz sauber. Guck mich an. Ich sitze in der Wanne.
+yes earwig Kuckuck, Kuck… oh. Ja. Das war ich. Ich wollte es dir gerade vorsingen.
+sorry earwig Nimm es wieder mit. Und zwei Bündel Schilf dazu. Da kann man ganz toll reinpusten.
+caught earwig Der Ohrwurm also! Ich hatte es die ganze Zeit im Ohr.
+suspect moth flies night light holes gives flax:1
+about moth Isst Pullover. Sagt, die waren schon so. Guckt einem nie in die Augen, immer nur in die Lampe.
+no moth Ich war bei einer Lampe. Die ganze Nacht. Frag sie ruhig. Sie ist sehr ehrlich.
+no moth Weggenommen? Ich? Ich nehme nie etwas weg. Ich esse es gleich da.
+no moth Wie bitte? Entschuldige, ich habe nur deinem Licht zugehört.
+yes moth Ja. Ich war das. Aber schau mich nicht so hell an.
+sorry moth Nimm alles wieder mit. Und ein Bündel Flachs. Das ist wie Pullover, nur noch nicht fertig.
+caught moth Die Motte. Ich hätte draufkommen können. Sie hat mir nie in die Augen gesehen, nur in die Taschenlampe.
+suspect woodworm walks day dark sawdust gives plank:2
+about woodworm Frühstückt am Tisch. Danach braucht man einen neuen Tisch.
+no woodworm Ich war beim Essen. Es gab Regal. Mit Nachschlag.
+no woodworm Meine Zähne sind voller Eiche. Da passt nichts anderes mehr dazwischen.
+no woodworm Ich gehe nie aus dem Haus. Ich esse mich höchstens mal raus.
+yes woodworm Ja, gut. Ich habe es. Ich habe auch schon mal reingebissen. Nur ganz außen.
+sorry woodworm Nimm zwei Bretter mit. Ich habe sie nur angeknabbert. Man sieht es kaum. Also, von hinten.
+caught woodworm Der Holzwurm! In dem Fall war von Anfang an der Wurm drin.
+suspect bat flies night dark upside gives berry:2
+about bat Hängt an der Decke und behauptet, das sei der Boden. Abends ist sie nie zu Hause. Verdächtig.
+no bat Ich hänge hier schon den ganzen Tag rum. Frag den Stuhl. Der hängt auch.
+no bat Ich war das nicht. Aber dreh dich bitte erst mal richtig rum, ich kann so nicht mit dir reden.
+no bat Ich kann es gar nicht sein. Bei mir fällt alles immer gleich nach oben.
+yes bat Ja. Ich war es. Ich hänge da leider mit drin.
+sorry bat Und zwei Handvoll Brombeeren als Entschuldigung. Ich habe sie extra für dich richtig rum gehalten.
+caught bat Die Fledermaus! Ich habe den Fall einfach mal auf den Kopf gestellt. Da war er gelöst.
+line bat home Ich bin nur kurz zu Hause. Kakao vergessen.
+suspect ants walks day light queue gives cookies:1
+about ants Dreihundert Leute in einer Wohnung. Alle heißen A. Meise, außer Hans. Das macht die Befragung schwierig.
+no ants Wir? Unmöglich. Wir haben dreihundert Zeugen.
+no ants Wir waren alle hier. Moment, ich zähle nach. … Zweihundertneunundneunzig. … Hans? … Ach, da bist du.
+no ants Nein! Also ich nicht. Du etwa? Nein. Du? Nein. Das dauert jetzt kurz, wir sind dreihundert.
+yes ants Wir geben es zu. Alle zusammen, auf drei! Eins, zwei … Nicht jetzt, Hans!
+sorry ants Dafür bekommst du einen Teller Klecksplätzchen. Wir haben ihn zu neunt getragen. Drei haben gelenkt.
+caught ants Die Ameisen! Ich hatte sie alle dreihundert im Verdacht. Hans am meisten.
+suspect glowworm walks night light glow gives glass:1
+about glowworm Macht überall das Licht an und nie wieder aus. Zahlt als Einziger keine Stromrechnung.
+no glowworm Ich? Wenn ich irgendwo bin, sieht das jeder. Das ist ja mein Problem.
+no glowworm Ich war hier und habe geleuchtet. Das können alle bezeugen, die nicht schlafen konnten.
+no glowworm Im Dunkeln schleichen? Wie denn? Um mich rum ist es nie dunkel.
+yes glowworm Ja, ich. Ich dachte, mich sieht keiner. Das denke ich jedes Mal.
+sorry glowworm Hier, noch eine Scheibe Glas. Aus meiner alten Sonnenbrille. Die war mir nicht dunkel genug.
+caught glowworm Das Glühwürmchen! Da ist mir gleich ein Licht aufgegangen. Also ihm.
+suspect snail walks night dark slime gives stone:2
+about snail Kommt überall hin. Nur nie heute.
+no snail Wann war das? Heute? Das schaffe ich nie.
+no snail Ich bin unschuldig. Ich bin noch auf dem Weg zum Tatort.
+no snail Nein. Frag mich gern am Donnerstag noch mal. Dann habe ich darüber nachgedacht.
+yes snail Ja. Das war ich. Ich war schon auf der Flucht. Weiter bin ich nicht gekommen.
+sorry snail Nimm noch zwei Steine mit, für dein Haus. Ich weiß, wie schwer das ist.
+caught snail Die Schnecke! Ich war ihr dicht auf den Fersen. Also dicht auf der einen.
+thing watch at zipp Zipps Stoppuhr | Seit heute früh weiß Zipp nicht mehr, wie schnell er ist. Er ist einfach schnell. Furchtbar.
+why watch earwig Dieses Ticken! Viervierteltakt! Da konnte ich nicht einfach danebensitzen.
+why watch moth Sie hat im Mondlicht so geglänzt. Und dann hat sie mich angetickt.
+why watch woodworm Ich dachte, da ist Holz drin. Es ist aber nur Zeit drin.
+why watch bat Ich wollte mal zusehen, wie die Zeit verfliegt. Sie ist dann doch nur gelaufen.
+why watch ants Dreihundert Leute, und alle wollen wissen, wann Pause ist.
+why watch glowworm Ich wollte wissen, wie lange ich leuchte. Nach neun Stunden ist einer von uns ausgegangen.
+why watch snail Ich wollte nur wissen, ob sie bei mir auch so schnell geht.
+thing sock at mats Zipps linke Glückssocke | Jetzt hat Zipp nur noch rechts Glück. Er läuft seit heute früh im Kreis.
+why sock earwig Die war für meine Ohren. Damit ich das Lied mal nicht höre. Es singt aber von innen.
+why sock moth Ich wollte nur kurz riechen. Dann nur kurz halten. Dann hatte ich Messer und Gabel in der Hand.
+why sock woodworm Mir war kalt. Und ich bin überall gleich dick. Sie passt wie angegossen.
+why sock bat Kalte Füße! Weißt du, wie es da oben zieht, wo ich die Füße habe?
+why sock ants Socke? Da schlafen zweihundert von uns drin. Die anderen hundert lüften.
+why sock glowworm Die habe ich mir übergezogen. Damit ich nachts auch mal schlafen kann.
+why sock snail Ich habe ja nur einen Fuß. Da reicht mir eine.
+thing lid at soup Der Deckel vom Suppentopf | Ohne Deckel kocht die Suppe über. Mit Deckel kochte sie auch über, aber da sah es keiner.
+why lid earwig Das ist ein Becken! Tsching! Kein Lied ohne Becken.
+why lid moth Der glänzt so schön. Da sieht man gleich zwei Lichter, wo vorher nur eins war.
+why lid woodworm Ich dachte, das ist ein Teller. Ich wollte einmal essen wie die feinen Leute.
+why lid bat Bei euch liegt der Deckel oben drauf? Dann fällt ja unten alles raus!
+why lid ants Ein Karussell! Dreihundert Leute passen drauf. Zweihundertneunzig sind noch schwindlig.
+why lid glowworm Mein Sonnenschirm. Ich blende mich nämlich selbst.
+why lid snail Endlich mal ein Dach, das man auch abnehmen kann.
+thing flag at goal Die Eckfahne vom Tor | Ohne Eckfahne gibt es keine Ecke. Zipp sagt, das Feld ist seitdem rund.
+why flag earwig Zum Dirigieren! Ohne Stock denken alle, ich winke nur.
+why flag moth Die Fahne hat mir zugewinkt. Da bin ich hin. Man winkt mir so selten.
+why flag woodworm Der Stiel ist Esche! Du hast ja keine Ahnung, wie selten man hier Esche bekommt.
+why flag bat Die Fahne hing bei euch verkehrt herum. Ich habe sie nur mal richtig aufgehängt.
+why flag ants Einer muss vorne die Fahne tragen. Sonst laufen die hinteren hundert woandershin.
+why flag glowworm Ich wollte auch mal etwas schwenken. Immer nur blinken ist so einseitig.
+why flag snail Ich wollte wissen, wie es ist, als Erste im Ziel zu sein. Da habe ich das Ziel mitgenommen.
+thing pot at suri Suris Teekanne | Meine Kanne ist weg, und der Tee war noch drin. Der Fall ist also heiß.
+why pot earwig Zum Gurgeln! Nach der hundertsten Strophe wird man ganz heiser.
+why pot moth Da kam Dampf raus, der hat im Licht getanzt. Und ich tanze so gern zu zweit.
+why pot woodworm Von den ganzen Möbeln kriegt man so einen Durst.
+why pot bat Ich wollte mir Tee eingießen. Er ist mir aus der Tasse nach oben gefallen. Alle zwölf Mal.
+why pot ants Das ist unser Freibad. Der Henkel ist die Rutsche. Bitte nicht vom Rand springen.
+why pot glowworm Ich hatte mich erkältet. Ich habe nur noch geflackert.
+why pot snail Ich wollte nur Tee kochen. Er ist jetzt kalt. Du kannst ihn gern als Eistee haben.
+thing hat at bench Suris Zweithut | Er lag auf der Bank, damit alle denken, da sitze ich. Jetzt denkt keiner mehr etwas.
+why hat earwig Da kommt beim Singen das Geld rein! Bisher: ein Knopf.
+why hat moth Suri hat ja noch einen auf dem Kopf. Und ich hatte noch kein Abendbrot.
+why hat woodworm Da wollte ich drin wohnen. Zu Hause habe ich ja schon alles aufgegessen.
+why hat bat Das ist mein Bett für Gäste. Falls mal einer nicht so gut hängen kann.
+why hat ants Wir wollten unerkannt bleiben. Dreihundert Leute, ein Hut. Es hat nicht ganz gereicht.
+why hat glowworm Jeder Detektiv braucht einen Hut. Und jede Lampe einen Schirm.
+why hat snail Ein Haus aus Stoff! So leicht! Ich bin heute zum ersten Mal gerannt. Glaube ich.
+thing lens at mail Suris Ersatzlupe | Ich habe mit der anderen überall nach ihr gesucht. Dabei kam mir alles sehr groß vor.
+why lens earwig Meine Noten sind so klein geschrieben. Ich singe seit Jahren auf Verdacht.
+why lens moth Damit wird jedes Licht viermal so groß. Viermal! Ich musste mich hinsetzen.
+why lens woodworm Zum Lesen! Auf jedem Brett steht etwas. Meistens: Eiche.
+why lens bat Ich sehe nicht so gut. Gestern habe ich eine halbe Stunde mit einer Tür geredet. Sehr nett.
+why lens ants Stell dich mal davor und sag: Ganz schön groß, ihr Ameisen! … Danke. Nur das wollten wir hören.
+why lens glowworm Da stelle ich mich dahinter und bin ein Leuchtturm.
+why lens snail Ich wollte sehen, ob es noch weit ist. Ist es.
+rank 1 1 Spürnase auf Probe
+rank 3 1 Geprüfte Spürnase
+rank 6 1 Spürnase mit Lupe
+rank 10 1 Oberspürnase
+rank 15 1 Spürnase vom Dienst
+rank 21 1 Suris rechte Hand
+rank 28 1 Verdächtig gut
+
+@home zipp
+voice 440 1.3 bright
+does laps day
+does sunset evening | Bin ganz oben und stoppe den Sonnenuntergang. Gestern war er schneller.
+does rain day,evening in rain | Es regnet! Wettlauf gegen die Tropfen. Bisher gewinnen sie. Aber ich komme näher!
+out Bin eine Runde drehen. Wenn der Zettel noch warm ist, holst du mich ein!
+away Auswärtsspiel. Morgen bin ich zurück, egal, wie es ausgeht.
+aboard why Will rudern, obwohl das Boot Segel hat.
+aboard off Leinen los! Ich stoppe mit. Das Meer hat noch keine Bestzeit von uns!
+aboard find Gefangen! Mit einer Hand! Hast du das gesehen?
+aboard find Nass, schwer, rutschig. Das wäre ein prima Staffelstab!
+aboard find Eins zu null für uns! Das Meer spielt aber auch stark.
+aboard see Musik! Da vorn! Das klingt nach Siegerehrung. Für wen denn?
+aboard after Klavierspielen mit zwei Füßen! Das ist ja Hüpfen mit Musik! Das will ich auch!
+aboard passed Kein Zwischenstopp? Verstehe! Wir liegen gut in der Zeit.
+aboard around Eine Runde um die ganze Welt! Eine! Wer fährt die zweite mit?
+aboard round Eine ganze Runde um die Bucht! Ohne hinzufallen! An Land schaffe ich das nie.
+aboard stop Stehen bleiben? Auf Wasser? Das ist Stillsitzen für Fortgeschrittene!
+aboard shore Berührt! In vielen Sportarten gibt das einen Punkt!
+aboard there Ziel erreicht! Und jetzt? Umdrehen und noch mal, nur schneller?
+aboard lost Wir haben kein Ziel! Also kann auch keiner Zweiter werden. Klasse!
+aboard whale Der Wal! Luft anhalten, auftauchen, pusten! Dafür gibt es glatte zehn Punkte!
+aboard haven Da ist die Bucht! Endspurt! Ich lehne mich schon mal nach vorn!
+aboard home Angekommen! Ich bin Erster! Du auch! Wir saßen ja im selben Boot.
+aboard yields Kein Platz? Kein Problem! Dann renne ich heim. Außen rum! Wetten, ich bin Erster?
+aboard gone Zipp ist im Morgengrauen heimgerudert. In einem Kochtopf. Er sagt, er war Erster.
+aboard sight Land! Und keiner war vor uns da! … Doch? Egal! Zweiter ist auch gut!
+aboard ashore Einmal den Steg rauf, einmal runter. Der hat Potenzial!
+aboard leaving Tschüss, Insel! Revanche beim nächsten Mal!
+abroad treehouse sight Da oben wohne ich! Ich winke mal! … Keiner zu Hause. Ach ja! Ich bin ja hier!
+abroad treehouse leaving Tschüss, Baum! Bleib schön stehen! Das kannst du besser als ich!
+abroad norway sight Ein Eisberg mit Rodelbahn! Warum sagt mir das keiner? Schneller!
+abroad norway ashore Auf Eis stillstehen! Das ist die Königsklasse! Ich schaffe das! Ich schaff… hui!
+abroad norway leaving Den ganzen Tag draußen und kein Tropfen Schweiß! Norwegen ist echt fit!
+abroad bay ashore Ich bleibe bis morgen früh! Das reicht für die ganze Bucht. Zweimal!
+abroad bay at.jetty Erst Bretter, dann Wasser! Wer bremst, bleibt trocken. Ich habe gebremst. Meistens!
+abroad bay at.sign So viele Pfeile! Ich renne einfach alle ab. Dann war bestimmt einer richtig!
+abroad bay at.fire Um ein Feuer kann man super rennen! Nur nicht mittendurch. Steht so im Regelheft.
+abroad bay at.oven Fünf Minuten backen! Da schaffe ich neun Runden um den Ofen. Zehn, wenn es gut riecht!
+abroad bay at.stall Säen und dann warten? Tagelang? Das ist der längste Sport der Welt!
+abroad bay at.board Eine Tafel! Stehen da Ergebnisse? Nein? Soll ich welche holen?
+abroad bay at.tower Treppen rauf, Treppen runter! Da oben wohnt das Licht. Hier unten wohnt der Muskelkater!
+abroad bay at.house Das ist dein Haus? Stark! Einmal drumherum ist genau eine Runde!
+abroad bay at.lime Der Baum hier ist kleiner als meiner. Macht nichts! Los, Baum! Du schaffst das!
+abroad bay at.beach Im Sand rennt man doppelt so schwer. Also zählt es doppelt!
+loves nut Eine Haselnuss! Zack, vergraben. Ich weiß sogar noch, wo. Fast.
+loves cookies Klecksplätzchen! Eins pro Runde. Das werden heute viele Runden.
+loves ice Eis! Wettlauf gegen das Schmelzen! … Zweiter. War trotzdem lecker.
+loves roastednuts Gebrannte Nüsse! Eine für mich, eine für dich, eine fürs Anfeuern.
+flower yellow Gelb! Wie das Trikot vom Ersten. Das bekommt heute die Vase.
+thanks Für mich? Punkt für dich! Es steht eins zu null.
+thanks Danke! Das kommt aufs Siegertreppchen. Ganz nach oben!
+later Halbzeit! Weitergeredet wird morgen. Ich muss noch ein paar Runden.
+thing shelf Drei Pokale: für den Ersten, für den Zweiten und für den, der noch mal wollte.
+thing clock Eine Uhr stoppt, eine rechnet. Die dritte ruft Hopp.
+thing chest Da ist nichts drin. Sie ist zum Drüberspringen da.
+thing rug Die Ziellinie. Dahinter darf man umfallen.
+thing bed Hier wird jede Nacht Stillliegen geübt. Der Rekord steht an der Wand: neun Sekunden.
+thing lamp Flutlicht. Für Spiele, die in die Verlängerung gehen.
+book Das Regelheft
+page Regel eins: Wer zuerst da ist, hat gewonnen. Regel zwei: Wer gewonnen hat, läuft zurück und feuert die anderen an.
+page Regel drei: Wer hinfällt, bekommt einen Punkt für die Landung. Für besonders schöne Landungen gibt es zwei.
+page Regel vier: Der Letzte darf aussuchen, was wir als Nächstes spielen. Seit es diese Regel gibt, dauern die Rennen sehr lange.
+page Regel fünf: Ist es unentschieden, wird noch einmal nachgezählt. Ist es dann immer noch unentschieden, gibt es für alle Nüsse.
+page Regel sechs: Noch eine Runde!
+
+#inside clocks
+begin happy: Stopp! Einundvierzig Sekunden von der Treppe bis zur Tür. Das ist stark!
+- Du hast mitgestoppt? > timed
+- Ich bin doch nur gegangen. > walked
+timed: Ich stoppe alles! Zähneputzen: zwei Minuten acht. Da hat eine Zahnlücke geholfen. > rain
+walked amazed: Gegangen? Und dann so eine Zeit? Was machst du erst, wenn du läufst! > rain
+rain: Gestern habe ich den Regen gestoppt. Elf Minuten! Inselrekord!
+- Und wer hat gewonnen? > won
+- Man kann Regen stoppen? > stop
+won: Die Pfütze. Sie war als Letzte noch da. > end
+stop thinking: Nur die Zeit. Angehalten hat er dann von allein. Ein sehr fairer Gegner. > end
+end happy: Und jetzt du. Drei, zwei, eins … Rumsitzen! Die Uhr läuft!
+
+#inside still
+begin thinking: Psst. Ich trainiere. Stillsitzen. Das ist die schwerste Sportart der Welt.
+- Du hüpfst doch. > hop
+- Wie lange schaffst du es? > long
+hop: Das ist das Aufwärmen. Kalt losgesessen hat sich schon mancher wehgetan. > master
+long: Elf Sekunden. Da hatte sich aber auch mein Schwanz in der Truhe verklemmt. > master
+master: Der Meister ist der Baum. Er steht seit neunhundert Jahren und schwitzt kein bisschen.
+- Im Wind wackelt er aber. > wind
+- Willst du gegen ihn antreten? > fight
+wind amazed: Stimmt! Er wackelt! Dann ist der Titel ja noch frei! > end
+fight: Habe ich schon. Nach drei Sekunden lag ich vorn. Also vornüber. > end
+end: Gut. Noch mal. Drei, zwei, eins, still. … So. Fertig! Wettrennen?
+
+#inside cups
+begin happy: Schau mal, meine Pokale! Einen davon habe ich sogar selbst gewonnen!
+- Und die anderen? > others
+- Wofür denn? > what
+others: Die verleihe ich. Einer ist für den letzten Platz. Um den wird am meisten gekämpft. > best
+what: Fürs Verlieren. Elfmal hintereinander! Das hat vor mir noch keiner geschafft. > best
+best: Weißt du, was am Verlieren das Beste ist?
+- Nichts. > nothing
+- Dass man noch mal darf. > again
+nothing amazed: Doch! Wer gewinnt, ist fertig. Wer verliert, hat noch etwas vor! > end
+again amazed: Genau! Zack, du hast es verstanden! Dafür hat Suri eine ganze Akte gebraucht! > end
+end: Fürs Zuhören gibt es auch einen. Du liegst gerade vorn.
+
+#outside last
+begin happy: Ich bin heute Letzter geworden!
+- Gegen wen denn? > who
+- Das tut mir leid. > sorry
+who: Gegen mich von gestern. Der war gut in Form. > plan
+sorry amazed: Wieso? Es gab nur zwei Plätze, und der andere war schon weg! > plan
+plan: Morgen trete ich gegen beide an. Gegen mich von gestern und gegen mich von heute.
+- Und wer wird dann Letzter? > last
+- Kann ich mitlaufen? > join
+last thinking: Ich. Erster aber auch! Das wird der beste Tag meines Lebens! > end
+join amazed: Au ja! Dann sind wir schon vier! > end
+end: Ich laufe mich schon mal warm. Zack!
+
+#outside stairs
+begin: Rauf sind es fünfundsechzig Stufen. Runter sind es einunddreißig.
+- Das kann doch nicht sein. > same
+- Fehlen da welche? > gone
+same happy: Doch! Runter springe ich. > other
+gone: Nein, die sind alle noch da. Nur sehen mich manche immer bloß von unten. > other
+other: Suri hat auch gezählt. Bei ihr waren es jedes Mal andere. Da hat sie die Stufen befragt.
+- Und was sagen die? > say
+- Zählst du noch mal? > count
+say: Knarz. Aber jede ein bisschen anders. Sehr verdächtig, sagt Suri. > end
+count happy: Immer! Jede Stufe ein Punkt! Oben steht es fünfundsechzig zu null! > end
+end: Und wer oben ist, will wieder runter. Wer unten ist, will rauf. So ein gutes Spiel gibt es kein zweites Mal!
+
+#outside snail
+begin: Pst! Mitten im Rennen! Ich gegen die Schnecke. Seit Dienstag.
+- Und wer führt? > lead
+- Du stehst doch nur rum. > stand
+lead: Sie! Mit einer ganzen Blattlänge! > why
+stand: Ich warte. Sonst ist das Rennen vorbei, bevor sie warm ist. > why
+why: Ich könnte sie ja überholen. Aber dann sieht sie nicht, wie ich sie anfeuere.
+- Das ist nett von dir. > kind
+- Was gewinnt man denn? > prize
+kind happy: Nett? Das ist Taktik! Wenn sie gewinnt, will sie bestimmt noch eine Runde! > end
+prize: Ein Salatblatt. Ich mag gar keinen Salat. Du siehst, es läuft alles nach Plan. > end
+end: Hopp, hopp, hopp! … Hast du das gesehen? Sie hat geblinzelt! Endspurt!
+
+@home suri
+voice 415 1.1 reedy
+does clues day
+does leaves day of autumn | Ein Blatt ist gefallen. Ich befrage die anderen. Das kann dauern.
+does watch evening | Stehe Wache. Bisher ist nichts passiert. Das haben die sich gut überlegt.
+out Bin ermitteln. Wer das hier liest, war an meiner Tür. Verdächtig.
+away Geheime Reise. Das Ziel steht auf der Rückseite. Auf der Rückseite steht: Netter Versuch.
+aboard why Folgt einer Spur. Die Spur ist nass, also braucht sie ein Boot.
+aboard off Leinen los. Wer hatte das Boot eigentlich festgemacht? … Du? Gut. Fall gelöst.
+aboard find Ein Fundstück ohne Besitzer. Ich befrage es. … Es schweigt. Das tun sie am Anfang alle.
+aboard find Nass, salzig, weit gereist. Und keine Fahrkarte.
+aboard find Beweisstück A. Wofür, das klären wir später.
+aboard see Ein Klavier, mitten auf dem Meer. Jemand muss es getragen haben. Wer trägt ein Klavier so weit?
+aboard after Sie hat alles zugegeben. Jede einzelne falsche Note. Eine sehr ehrliche Möwe.
+aboard passed Von hinten sieht man einem Klavier nichts an. Das ist ja das Verdächtige.
+aboard around Immer geradeaus, und wir sind wieder am Anfang. Da ist jemand im Kreis gefahren. Wir.
+aboard round Einmal ganz um die Bucht. Kein Hintereingang. Sie ist sauber.
+aboard stop Psst. Jetzt hört man, was das Meer die ganze Zeit sagt. Es sagt: Platsch.
+aboard shore Es hat geknirscht. Zeugen: wir beide. Ich halte dicht. Das Boot hoffentlich auch.
+aboard there Hier ist die Markierung. Und hier ist nichts. Einer von beiden irrt sich.
+aboard lost Kein Ziel, lauter Kurven. Falls uns jemand verfolgt: Der Arme.
+aboard whale Groß, nass, gut gelaunt. Taucht auf, taucht ab. Mehr war nicht herauszufinden.
+aboard haven Rauch, Dächer, ein Leuchtturm. Alles deutet auf eine Bucht hin.
+aboard home Ich sehe mich mal um. Ganz unauffällig. Falls jemand fragt: Ich bin ein Pfosten.
+aboard yields Verdächtig. Also gut. Ich verfolge euch. Unauffällig.
+aboard gone Suri ist mit der ersten Möwe heim. Die Möwe sagt aus, sie sei gar nicht geflogen.
+aboard sight Eine Insel, die ich nicht kenne. Sie tut so, als wäre nichts.
+aboard ashore Ich stehe hier Wache. Worauf ich aufpasse, finde ich noch heraus.
+aboard leaving Alle Spuren führen zum Boot. Meine auch. Das erklärt einiges.
+abroad treehouse sight Mein Baum. Auf den ersten Blick unverändert. Den zweiten Blick mache ich aus der Nähe.
+abroad treehouse leaving Ich lasse den Baum allein. Er hat versprochen, nichts anzustellen.
+abroad norway sight Ein Eisberg mit Klingel. Wer dort geklingelt hat, hat kalte Finger. So findet man jeden.
+abroad norway ashore Alles weiß. Für Spuren ideal, für Verstecke ungünstig. Ich stehe hier ganz offen.
+abroad norway leaving Nationaltier, Feuerwehr und Post: immer derselbe Hering. Ein Alibi nach dem anderen.
+abroad bay ashore Ich bleibe bis morgen früh. Bis dahin ist der Fall gelöst. Ich brauche nur noch einen.
+abroad bay at.jetty Hier legt ein Boot ab, und später kommt eins an. Ich habe den Verdacht, es ist dasselbe.
+abroad bay at.sign Der Pfeil zeigt zum Leuchtturm. Der Leuchtturm zeigt überallhin. Wem soll ich glauben?
+abroad bay at.fire Asche. Hier saßen mehrere. Eng beieinander. Sie hatten es schön.
+abroad bay at.oven Krümel. Eine ganze Spur. Sie führt zu … mir. Gut. Akte geschlossen.
+abroad bay at.stall Kleine Tüten, großer Inhalt. Man sieht es ihnen nur nicht an. Sehr gute Tarnung.
+abroad bay at.board Wer hat das geschrieben? Man müsste nach weißen Fingern suchen. … Meine zählen nicht.
+abroad bay at.tower Er leuchtet nachts aufs Meer, ich leuchte nachts auf den Boden. Wir ergänzen uns.
+abroad bay at.house Das ist also dein Haus. Völlig unverdächtig. Das schaffen nur wenige.
+abroad bay at.lime Das Gras ist platt getreten, im Kreis. Hier wurde getanzt. Ich tippe auf Musik.
+abroad bay at.gallery Lauter Zeugen, alle gemalt. Und jeder schaut weg, wenn ich etwas frage.
+abroad bay at.beach Fußspuren! Groß, klein, klein. Und dann hat das Meer sie eingesammelt. Es räumt gern auf.
+loves boot Ein linker Stiefel! Und wo ist der rechte? Das wird ein ganz großer Fall.
+loves box Eine Kiste in einer Kiste. Da wollte jemand, dass ich weitermache.
+loves umbrella Ein Regenschirm aus dem Meer. Innen trocken. Wie hat er das gemacht?
+loves surprise Ein Topf Überraschung! Wer war das? Was ist drin? Endlich ein Fall mit Nachschlag!
+flower green Grün! Eine grüne Blume mitten im Grün. Die wollte nicht gefunden werden.
+thanks Ein Geschenk. Ich habe heute gar nicht Geburtstag. Verdächtig. Danke!
+thanks Danke. Das nehme ich zu den Akten. Zu den schönen.
+later Für heute ist die Befragung beendet. Du darfst gehen. Aber nicht zu weit.
+thing table Ein Zettel: „Nicht vergessen!“ Was, steht nicht dabei. Der Fall ist noch offen.
+thing chair Hier sitzen die Zeugen. Auf der Lehne steht: „Sie haben das Recht auf einen Keks.“
+thing shelf Vorne stehen die gelösten Fälle. Die ungelösten stehen dahinter und kichern.
+thing lamp Zum Befragen. Bisher hat nur die Lampe etwas gesagt: Klick.
+thing plant Sie hat sich seit gestern bewegt. Einen Millimeter, Richtung Fenster. Suri bleibt dran.
+thing wardrobe Drei Verkleidungen. Eine als Busch, eine als zwei Büsche und eine für sonntags.
+thing chest Beweisstücke. Nummer neun war einmal ein ganzer Keks.
+thing bed Darunter ist niemand. Daran hängt eine Liste, wann zuletzt nachgesehen wurde: eben.
+thing globe Wo mal eine Socke verschwunden ist, steckt eine Nadel. Man sieht kaum noch Meer.
+thing sofa Zum Beschatten. Wer hier sitzt, sieht alle. Und alle sehen die Taschenlampe.
+book Ungelöste Fälle
+page Fall eins: Wer hat das Licht ausgemacht? Zeugen: keine. Spuren: keine. Am nächsten Morgen ging es von allein wieder an. Die Akte bleibt offen.
+page Fall zwei: Jemand ist auf meinen Notizblock getreten. Der Abdruck passt genau auf meinen Fuß. Da will mir jemand etwas anhängen.
+page Fall drei: Der verschwundene Keks. Um drei war er noch da. Um vier war ich satt. Dazwischen besteht ein Zusammenhang. Ich weiß nur noch nicht, welcher.
+page Fall vier: Ein Haus mit zwei Haustüren, und niemand geht hinein. Dafür kommt ständig Post. An der Tür hängt ein Zettel: „Bin in fünf Minuten wieder da!“ Ich warte seit drei Jahren.
+
+#inside witness
+begin: Setz dich. Auf den Stuhl für Zeugen. Wo warst du heute Morgen, als das Licht anging?
+- Im Bett. > bed
+- Welches Licht? > which
+bed thinking: Im Bett. Soso. Das sagen alle. Alle gleichzeitig. Verdächtig. > sun
+which amazed: Das große! Draußen! Es war plötzlich einfach an! > sun
+sun: Jeden Morgen geht da draußen das Licht an. Und keiner will es gewesen sein.
+- Das ist die Sonne. > name
+- Vielleicht eine Zeitschaltuhr. > timer
+name amazed: Du kennst sogar den Namen! Endlich redet mal jemand. > end
+timer thinking: Dann müsste irgendwo der Stecker sein. Ich habe schon die ganze Insel abgesucht. > end
+end happy: Danke, du kannst gehen. Nimm dir einen Keks. Der ist nicht geschenkt, das ist Zeugengeld.
+
+#inside sleeper
+begin amazed: Gut, dass du da bist. Heute Nacht hat jemand in meinem Bett geschlafen.
+- Warst du das nicht selbst? > self
+- Woran merkst du das? > how
+self thinking: Dafür gibt es keine Zeugen. Ich selbst habe ja geschlafen. > trap
+how: Das Kissen war warm. Und in der Decke war eine Kuhle, genau so lang wie ich. > trap
+trap: Heute Nacht bleibe ich wach und passe auf. Dann erwische ich ihn.
+- Und wenn keiner kommt? > none
+- Gute Idee. > good
+none thinking: Dann hat er gemerkt, dass ich wach bin. Dann ist er richtig gut. > end
+good happy: Finde ich auch. Letzte Nacht hätte es fast geklappt. Dann war es plötzlich Morgen. > end
+end: Sag bitte niemandem etwas. Er schläft hier irgendwo und könnte uns hören.
+
+#outside plates
+begin: Acht Löcher im Stamm, aber nur sieben Namen. Und überall ist es dunkel. Verdächtig.
+- Wer wohnt denn da? > who
+- Hast du mal hineingeguckt? > look
+who thinking: Ein gewisser O. Hrwurm. Sag das mal laut! Ich habe es dreimal gesagt. Seitdem summe ich. > lamp
+look amazed: Selbstverständlich. Es hat zurückgeguckt! > lamp
+lamp: Da müsste mal jemand hineinleuchten. Meine Taschenlampe kann nicht. Die hat Dienst am Boden.
+- Woher bekomme ich eine Lampe? > where
+- Wem gehört Nummer acht? > eight
+- Ich habe schon hineingeleuchtet. > been
+where: Zipp baut Laternen. Zwei Äste, keine Fragen. Genau das macht mir Sorgen. > end
+eight thinking: Da steht „frei“. Kein Name, kein Licht, kein Geräusch. Mein Hauptverdächtiger. > end
+been amazed: Und? … Halt, nichts verraten! Ich will selbst darauf kommen. Das kann ein paar Jahre dauern.
+end: Wenn du etwas siehst, kommst du zu mir. Unauffällig. Am besten rückwärts.
+
+#outside tracks
+begin: Halt! Nicht weitergehen. Du stehst fast auf einer Spur.
+- Wem gehört die? > whose
+- Das ist doch deine eigene. > own
+whose: Jemandem mit zwei Füßen. Er geht genau da entlang, wo ich auch langgehe. > chase
+own thinking: Das soll ich denken. Er hat sich extra meine Füße ausgesucht. > chase
+chase: Seit heute früh folge ich ihm. Zweimal um den Baum. Er hält immer genau Abstand.
+- Dreh dich mal um. > turn
+- Geh doch mal rückwärts. > back
+turn amazed: … Da ist ja noch eine Spur! Jetzt verfolgt er mich! > end
+back thinking: Rückwärts. Dann käme er mir entgegen. Du denkst mit. Das gefällt mir. > end
+end: Ich bleibe dran. Und falls jemand fragt: Ich stehe hier nur so herum.
+
+#outside gull
+begin: Nicht hinsehen! Da oben sitzt eine Möwe. … Jetzt hast du hingesehen.
+- Was macht sie denn? > does
+- Entschuldigung. > sorry
+does: Nichts. Schon den ganzen Vormittag. So viel Nichts macht keiner ohne Grund. > notes
+sorry: Schon gut. Sie hat auch hingesehen. Damit steht es eins zu eins. > notes
+notes: Ich schreibe alles auf. Zehn Uhr: sitzt. Elf Uhr: sitzt. Zwölf Uhr: sitzt, aber andersherum.
+- Und um eins? > one
+- Vielleicht ruht sie sich aus. > rest
+one: Um eins habe ich selbst kurz gesessen. Ich glaube, die Möwe hat es aufgeschrieben. > end
+rest thinking: Wovon denn? Vom Nichts? … Moment. Das ist gar nicht dumm. > end
+end: Jetzt geh langsam weiter. Ganz normal. Noch normaler. … Perfekt.
+
+#outside cookie
+begin: Vor meinem Haus bitte nichts zertreten. Da lag ein Keks. Der Umriss ist stark vergrößert.
+- Und wo ist der Keks jetzt? > gone
+- Hast du schon jemanden befragt? > asked
+gone thinking: Erst war nur er da. Dann waren wir beide da. Dann war nur noch ich da. Rätselhaft. > trail
+asked: Drei Zeugen. Alle drei waren ich. Und jede hat etwas anderes gesehen. > trail
+trail: Aber es gibt eine Krümelspur. Ich bin ihr gefolgt, ganz leise. Sie endet vor einer Haustür.
+- Vor welcher denn? > mine
+- Dann ist der Fall ja gelöst! > solved
+mine amazed: Vor meiner! Da will jemand, dass ich mich selbst verdächtige. Und was soll ich sagen: Es klappt.
+solved thinking: Gelöst? Dann müsste ich den Umriss wegwischen. Dabei ist er mir so gut gelungen.
+
+@chat zipp-blanket by zipp
+
+#one
+begin happy: Das Boot fährt, und ich sitze! Zählen Meter eigentlich, wenn man dabei sitzt?
+- Klar zählen die. > yes
+- Höchstens halb. > half
+yes: Super! Dann bin ich gerade richtig fit geworden. Ganz ohne Schuhe! > still
+half: Faire Regel! Dann sitze ich einfach doppelt so doll. > still
+still thinking: Weil wir gerade sitzen. Ich muss dir was sagen. Aber nicht damit weiterrennen!
+- Ich sitze ja auch. > tell
+- Ist es etwas Schlimmes? > bad
+bad: Nö. Es ist kariert und warm. > tell
+tell: Ich renne im Schlaf! Im Bett! Volles Tempo! Und jeden Morgen ist meine Decke weg.
+- Wo ist sie denn dann? > where
+- Wer ist schneller, du oder sie? > race
+race amazed: Die Decke! Leider! Sie hat jedes Mal einen Vorsprung. > where
+where thinking: Unten auf der Wiese, glaube ich. Und jetzt kommt das Allerbeste!
+
+#two
+begin happy: Also! Die Decke ist weg. Ich mache Frühsport, komme zurück, und da hängt sie. Gefaltet! Auf Kante!
+- Wer faltet sie denn? > who
+- Vielleicht faltet sie sich selbst. > self
+self amazed: Das wäre Weltrekord! Ich habe mal zugeguckt. Elf Sekunden lang! Da kam nichts. > who
+who thinking: Keine Ahnung! Ich habe sogar Suri gefragt. Sie sagt, der Fall ist schwierig.
+- Dann bedank dich doch einfach. > nut
+- Dann renn langsamer. > slow
+slow: Langsamer? Im Traum? Da ist doch die beste Strecke! > nut
+nut happy: Ich lege jetzt jeden Abend eine Nuss aufs Geländer. Morgens ist sie weg. Also schmeckt es! > end
+end caring: Weißt du, was verrückt ist? Ich verliere jede Nacht. Und jeden Morgen habe ich gewonnen.
+
+@chat suri-blanket by suri
+
+#one
+begin thinking: Darf ich dich etwas fragen? Es ist vertraulich. Das Meer hört zwar mit, aber es vergisst schnell.
+- Ich verrate nichts. > good
+- Das Meer verrät auch nichts. > sea
+good: Gut. Das schreibe ich auf und streiche es gleich wieder durch. Damit es geheim bleibt. > case
+sea amazed: Stimmt. Es rauscht nur immer drumherum. Eigentlich ein idealer Zeuge. > case
+case: Jeden Morgen liegt unten auf der Wiese dieselbe Decke. Kariert. Noch warm.
+- Gibt es Spuren? > traces
+- Die ist wohl aus dem Bett gefallen. > bed
+bed thinking: Das war mein erster Verdacht. Und mein zweiter. Einen dritten hatte ich gar nicht. > traces
+traces: Sie riecht nach Nuss und nach Anlauf. Und weiter oben schnarcht jemand im Laufschritt.
+- Dann weißt du doch, wer es ist! > knows
+- Sehr rätselhaft. > odd
+knows amazed: Psst! Eine Spur ist nur eine Spur. Der Fall ist offen. Und er bleibt es auch.
+odd happy: Nicht wahr? Daran kann man jahrelang ermitteln. Ich habe es mir schon eingetragen.
+
+#two
+begin: Die karierte Decke. Ich will ehrlich sein. Den Fall habe ich am ersten Tag gelöst. Vor dem Frühstück.
+- Warum ist er dann noch offen? > why
+- Und was machst du mit der Decke? > fold
+fold: Ausschütteln, falten, zurück übers Geländer. Das nennt man Spurensicherung. > why
+why caring: Wenn ich ihn schließe, muss ich da morgens nicht mehr hin. Und ich gehe da sehr gern hin.
+- Das verstehe ich. > nut
+- Du kannst auch ohne Fall hingehen. > just
+just amazed: Einfach so? Ohne Notizbuch? … Das ist so einfach, dass es schon wieder verdächtig ist. > nut
+nut happy: Seit Kurzem liegt dort morgens eine Nuss. Für wen, ist ungeklärt. Ich esse sie, damit nichts wegkommt. > end
+end caring: Manche Fälle löst man gar nicht. Man faltet sie und bringt sie zurück.
+
+@moved flora to treehouse after address
+empty Bin in fünf Minuten wieder da! Flora
+left Ich bin zu Hause! Wo das ist, steht auf einem Zettel. Der Zettel liegt im Haus. Flora
+out Bin draußen, die Insel entdecken. Sie ist bestimmt noch da.
+away Bin unterwegs. Falls ich mich verlaufe: Meine Adresse steht unten am Baum.
+aboard why Kennt den Weg. Also einen davon.
+aboard around Moment. Da waren wir doch gerade! Die Welt hat hinten eine Drehtür.
+aboard round Einmal um die Bucht! Hier habe ich gewohnt. Von hinten wusste ich das gar nicht.
+aboard haven Aha! Die Bucht! Die habe ich entdeckt. Ich glaube, sogar mehrmals.
+aboard home Angekommen! Mal sehen, ob mein altes Zelt mich noch kennt.
+aboard gone Flora ist vor dem Frühstück heim. Mit Abkürzung. Sie kam hier noch dreimal vorbei.
+abroad treehouse sight Da ist sie, meine Insel! Genau dort, wo ich sie hingeschrieben habe!
+abroad treehouse leaving Bis später, Baum! Ich habe mir aufgeschrieben, wo du stehst. Zweimal.
+abroad bay ashore Ich gucke nur, ob alles noch da ist. Bis morgen früh müsste ich durch sein.
+abroad bay at.sign Diesen Wegweiser habe ich jeden Morgen gelesen. Er hatte immer recht. Fast unheimlich.
+abroad bay at.fire An diesem Feuer habe ich alle meine Socken getrocknet. Es hat drei Abende gedauert.
+abroad bay at.tent Mein altes Zelt! Es steht noch genauso schief. Ich war hier sehr glücklich. Und oft nass.
+abroad bay at.tower Ohne den Leuchtturm hätte ich mein Zelt nie gefunden. Mit ihm auch nur meistens.
+abroad bay at.house Dein Haus steht auf meiner Karte, mit Kringel. Kringel heißt: Hier wohnt jemand Nettes.
+abroad bay at.beach Hier bin ich damals an Land gegangen. Ich dachte, es wäre Norwegen.
+does paths day | Bin auf der Wiese und entdecke sie. Zum ersten Mal seit gestern!
+does steps day | Zähle die Treppenstufen. Falls ich 66 rufe, habe ich eine neue entdeckt.
+does view evening | Stehe vor dem Haus und schaue, ob ich mein Zelt sehe.
+does rain day,evening in rain | Bin draußen und prüfe, ob beide Haustüren gleich nass werden. Für die Forschung!
+thanks Aha! Das stelle ich ins Regal. Und schreibe mir auf, wo das Regal steht.
+thanks Danke! Das bekommt einen Platz. Ich habe nämlich neuerdings welche!
+later Für heute ist die Seite voll. Ich gehe jetzt nach Hause. Ich weiß ja, wo das ist!
+thing table Auf dem Tisch liegt ein Zettel. Darauf steht, wo Flora wohnt. Hier hat sie ihn immer gut aufgehoben.
+thing globe Auf dem Globus kleben 41 Fähnchen. Auf jedem steht: „Hier war ich noch nie. Glaube ich.“
+thing chest Lauter Kompasse. Sie sind sich nicht einig.
+thing stove Im Topf ist seit drei Jahren Suppe. Flora nennt das einen Langzeitversuch.
+thing bed Ein sehr ordentliches Bett. Es hatte drei Jahre lang nichts zu tun.
+thing plant Drei Jahre ohne Gießen. Sie hat gelernt, das Fenster aufzumachen, wenn es regnet.
+thing lamp An der Lampe hängt ein Schild: „Bin zu Hause.“ Auf der Rückseite steht: „Wirklich!“
+book Wo ich schon überall war
+page Erster Tag. Ich habe eine Insel entdeckt! Ein riesiger Baum, und ganz oben ist Platz für ein Haus. Hier bleibe ich für immer.
+page Zweiter Tag. Das Haus steht! Es hat zwei Türen. Eine zum Losgehen und eine, falls ich etwas vergessen habe.
+page Dritter Tag. Ich gehe kurz Milch holen. Damit ich zurückfinde, habe ich mir die Adresse aufgeschrieben. Der Zettel liegt sicher auf dem Tisch.
+page Vierter Tag. Ich habe eine Insel entdeckt! Hier gibt es keinen Baum. Milch gibt es auch nicht. Dafür kann man hier prima zelten.
+page Vierhundertster Tag. Ich habe eine Insel entdeckt, auf der schon jemand war. Die Fußspuren passen genau in meine Schuhe.
+page Gestern. Ich habe mein Haus entdeckt! Es stand die ganze Zeit genau da, wo es ist. Wer hätte das gedacht. Die Milch habe ich vergessen.
+
+#inside doors
+begin happy: Willkommen bei mir zu Hause! Das sage ich heute schon zum neunten Mal. Es ist so ein schöner Satz.
+- Wozu hast du zwei Haustüren? > doors
+- Findest du jetzt immer zurück? > back
+doors: Eine zum Losgehen. Und eine, falls ich etwas vergessen habe. > twice
+twice amazed: Gestern bin ich dreimal losgegangen und viermal zurückgekommen! Daran forsche ich noch.
+back: Ganz einfach! Ich gehe so lange nach oben, bis kein Baum mehr da ist. Und dann ein Stück zurück.
+
+#inside post
+begin thinking: Ich lese gerade meine Post nach. 212 Briefe! Und alle von einer sehr netten Forscherin.
+- Was schreibt sie denn? > writes
+- Und antwortest du ihr? > answers
+writes: Meistens fragt sie, wo ich wohne. Einmal hat sie mir Socken geschickt. Zum Geburtstag! Woher wusste die das?
+answers happy: Aber ja! Den ersten Brief habe ich heute eingeworfen. Und was soll ich sagen: Er ist schon angekommen!
+
+#outside found
+begin amazed: Aha! Schau mal, was ich entdeckt habe! Diese Insel hier!
+- Aber die kennst du doch schon. > known
+- Toll! Wie heißt sie? > named
+known: Ja, aber heute scheint die Sonne von da drüben! Das ist eine völlig andere Insel! > book
+named thinking: Das weiß ich noch nicht. Ich wollte erst fragen, wie sie heißen möchte. > book
+book: Im Notizbuch habe ich jetzt eine Seite nur für Inseln, die ich zweimal entdeckt habe. Sie ist fast voll.
+
+#outside camp
+begin: Mein Zelt steht noch in der Bucht. Das bleibt auch da. Als Ferienhaus!
+- Du machst Ferien vom Zuhause? > holidays
+- Findest du das Zelt denn wieder? > again
+holidays happy: Natürlich! Sonst kann ich ja nicht heimkommen. Und Heimkommen ist das Beste daran.
+again: Klar. Ich habe einen Zettel hineingelegt, auf dem steht, wo es ist.
+
+#outside signpost
+begin happy: Hast du oben meinen Wegweiser gesehen? Den habe ich gebaut, damit ich immer nach Hause finde!
+- Und? Hat es geklappt? > worked
+- Aber der steht doch bei dir zu Hause. > stands
+worked thinking: Fast. Er zeigt ganz genau hin. Man muss nur schon da sein, um ihn zu lesen. > milk
+stands amazed: Richtig! Und weißt du, was das heißt? Wer ihn findet, ist schon angekommen! > milk
+milk: Auf einem Schild steht „Milch“. Das habe ich aufgehängt, kurz bevor ich losgegangen bin.
+- Und, gab es dort Milch? > none
+- Das oberste zeigt aufs offene Meer. > never
+none happy: Nein! Aber einen Platz fürs Zelt, warme Kekse und euch. Ich lasse das Schild hängen.
+never amazed: „Da war ich noch nie“! Darauf freue ich mich am meisten. Und danach muss ich es umschreiben.
+
+@quest address on treehouse
+title Floras Adresse
+leaves address
+reward stars=3 beam=3
+step letter talk=letter
+step home needs=crew:flora talk=home wait=waiting
+goal home Nimm Flora im Boot mit zur Baumhausinsel. Da wartet ihre Post.
+
+#letter
+begin by=suri noted=address:post: Halt! Finger weg vom Beweisstück! > hands
+hands by=suri thinking: Zeig mal deine Finger. … Hm. Zehn Stück. In Ordnung, du darfst weitermachen. > full
+full by=suri: Seit drei Jahren kommen hier Briefe an. Abgeholt hat noch nie jemand einen. Verdächtig. > same
+same by=suri: Auf jedem steht: An Flora, zu Hause. Und hinten drauf: Von Flora.
+- Sie schreibt sich selbst? > herself
+- Was steht denn drin? > open
+herself by=suri: Und sie antwortet sich nie. Entweder ist sie sehr unhöflich, oder sie ist nicht da. > open
+open by=suri thinking: Lies vor. Ich halte die Lampe und gucke streng. > read
+read by=flora cue=letter: „Liebe Flora! Wenn du das liest, bist du zu Hause. Herzlichen Glückwunsch! > where
+where by=flora cue=letter: Schreib mir bitte sofort, wo das ist! Ich suche es schon überall. Deine Flora.“ > case
+case by=suri amazed: Eine Vermisste, die sich selbst sucht! So einen Fall hatte ich noch nie.
+- Ich kenne eine Flora! > tent
+- Bei uns zeltet eine Forscherin … > tent
+tent by=suri: In einem Zelt? Und da oben steht ihr Haus leer. Mit zwei Haustüren! > bring
+bring by=suri: Bring sie her. Aber unauffällig. Und mit dem Boot, sonst wird sie nass.
+post by=suri thinking: Ach nein. Das ist ja gar keins mehr. Das ist nur noch Post. Lies ruhig vor! > all
+all by=flora cue=letter: „Liebe alle! Ich bin zu Hause! Und wer das hier liest, ist es auch gleich. > knock
+knock by=flora cue=letter: Ruft bitte laut nach oben. Ich vergesse sonst, dass ich da bin. Eure Flora.“ > call
+call by=suri: Fall vier, gelöst. Seitdem schreibt sie allen, dass sie da ist. Pass auf. … Flora! Besuch für dich!
+
+#waiting
+begin by=suri noted=address:later: Ich bewache den Briefkasten. Bisher ist er nicht weggelaufen. > thick
+thick by=suri: Er ist schon wieder dicker geworden. Wo bleibt die Vermisste?
+- Sie sitzt in der Bucht vor ihrem Zelt. > tent
+- Ich hole sie gleich. > soon
+tent by=suri: Dann frag sie am Steg, ob sie mitfährt. Verrate aber nichts. Sie entdeckt so gern.
+soon by=suri: Gut. Ich halte hier so lange die Stellung. Und den Kasten zu.
+later by=suri: Flora ist heute unterwegs. Aber keine Sorge. Ihre Adresse steht jetzt unten am Baum.
+
+#home
+begin by=flora amazed noted=address:visit: Moment. Diesen Briefkasten kenne ich! > thin
+thin by=flora thinking: Der war aber mal viel dünner. > name
+name by=suri: Name? > flora
+flora by=flora: Flora. Forscherin. Ich erforsche gerade, wo ich bin. > proof
+proof by=suri thinking: Auf 212 Briefen steht genau dieser Name. Verdächtig passend. > reads
+reads by=flora: „Schreib mir bitte sofort, wo das ist!“ … Aber das ist ja von mir! Da muss ich sofort antworten!
+- Flora, du bist da. > here
+- Guck mal nach oben. > here
+here by=flora amazed: Wo, da? … Ach, da? … HIER? > left
+left by=flora happy: „Links abbiegen, dann staunen!“ Mein Zettel! Er hatte die ganze Zeit recht! > right
+right by=suri: Von der Treppe geht es rechts ab. Links ist der Stamm. > trunk
+trunk by=flora amazed: Ach so! Und ich habe jedes Mal den Stamm bestaunt. Der ist aber auch schön! > solved
+solved by=suri happy: Fall vier ist gelöst. Die Vermisste wohnt zwei Treppen über mir. > note
+note by=flora: Und jetzt schreibe ich mir die Adresse auf. … Aha! Da liegt ja schon ein Zettel. Mit der Adresse.
+- Steck ihn ein! > keep
+- Lass ihn bloß nicht im Haus liegen! > keep
+keep by=flora happy: Gute Idee! Ich lege ihn dahin, wo ich ihn nie vergesse. Ins Haus! > tree
+tree by=suri: Ich schreibe es lieber unten an den Baum. > beams
+beams by=flora cue=gift: Und hinter der Tür lagen drei Balken. Nimm du sie! Ich wüsste morgen nicht mehr, wofür sie sind.
+visit by=flora happy: Das ist ja meiner! Und du hast meinen Brief gefunden! Er geht also in beide Richtungen! > beams

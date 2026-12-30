@@ -1,31 +1,16 @@
 import type { Solid } from './art.ts';
-import type { Ground, Spot, Stand } from './island.ts';
+import type { Spot, Stand } from './island.ts';
 
 /*
  * Whether one gets everywhere on foot. An island on which a mailbox stands behind a rock looks fine in every
  * picture, and nobody can ever open it. So this is counted out before anybody lands there.
  */
 
-/** So far a walker stays away from the rim, from a wall, and so much room they need around their middle, as in the game. */
-const RIM = 0.7;
+/** So far a walker stays away from a wall, and so much room they need around their middle, as in the game. */
 export const WALL = 0.45;
-const GIRTH = 0.36;
-/** The net on which a way is looked for, in metres. */
-const CELL = 0.25;
-
-/** Metres to the rim of the ground: above zero on it, below zero beside it. */
-export function shoreAt({ rim }: Pick<Ground, 'rim'>, [x, z]: Spot): number {
-  let on = false;
-  let near = Number.POSITIVE_INFINITY;
-  for (const [n, [ax, az]] of rim.entries()) {
-    const [bx, bz] = rim[(n + 1) % rim.length] as Spot;
-    if (az > z !== bz > z && x < ax + ((z - az) / (bz - az)) * (bx - ax)) on = !on;
-    const [dx, dz] = [bx - ax, bz - az];
-    const k = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
-    near = Math.min(near, Math.hypot(x - ax - dx * k, z - az - dz * k));
-  }
-  return on ? near : -near;
-}
+export const GIRTH = 0.36;
+/** The net on which a way is looked for, in metres, and more cells than there are from one end of an island to the other. */
+const [CELL, WIDE] = [0.25, 2 ** 16];
 
 /** A thing that stands somewhere, as something one bumps into. */
 export interface Obstacle {
@@ -37,58 +22,82 @@ export interface Obstacle {
 export type Floor = (spot: Spot) => number;
 const level: Floor = () => 0;
 
-/** Whether there is room for somebody here, next to everything that stands around. Whoever is above a thing is not in its way. */
-export function isFree(obstacles: readonly Obstacle[], [x, z]: Spot, room = GIRTH, floor = level): boolean {
-  const over = ({ high }: { high?: number | undefined }) => high !== undefined && floor([x, z]) >= high;
-  return obstacles.every(({ stand: { at, turn = 0 }, solid }) => {
-    const a = (turn * Math.PI) / 180;
-    const [dx, dz, c, s] = [x - at[0], z - at[1], Math.cos(a), Math.sin(a)];
-    const [u, v] = [dx * c - dz * s, dx * s + dz * c];
-    return (
-      solid.round.every((one) => Math.hypot(u - one.x, v - one.z) >= one.r + room || over(one)) &&
-      solid.boxes.every((one) => {
-        // Below a roof there is room.
-        if (one.low !== undefined) return true;
-        const b = ((one.turn ?? 0) * Math.PI) / 180;
-        const [ex, ez, k, l] = [u - one.x, v - one.z, Math.cos(b), Math.sin(b)];
-        return Math.abs(ex * k - ez * l) >= one.w + room || Math.abs(ex * l + ez * k) >= one.d + room || over(one);
-      })
-    );
-  });
+const waysOf = (turn: number) => ({ c: Math.cos((turn * Math.PI) / 180), s: Math.sin((turn * Math.PI) / 180) });
+/** Something one bumps into, with all that is the same for every place one asks about. far: nothing of it is farther away. */
+function firm({ stand: { at, turn = 0 }, solid }: Obstacle) {
+  const { round } = solid;
+  // Below a roof there is room.
+  const boxes = solid.boxes.filter(({ low }) => low === undefined).map((one) => ({ ...one, ...waysOf(one.turn ?? 0) }));
+  const far = [
+    ...round.map(({ x, z, r }) => Math.hypot(x, z) + r),
+    ...boxes.map(({ x, z, w, d }) => Math.hypot(x, z) + Math.hypot(w, d)),
+  ];
+  return { x: at[0], z: at[1], ...waysOf(turn), round, boxes, far: Math.max(...far) };
 }
+/** Tells of any place whether there is room for somebody, next to everything that stands around. */
+function freeOf(obstacles: readonly Obstacle[], floor: Floor): (spot: Spot, room: number) => boolean {
+  const all = obstacles.map(firm);
+  return (spot, room) => {
+    /** Whoever is above a thing is not in its way. */
+    const over = ({ high }: { high?: number | undefined }) => high !== undefined && floor(spot) >= high;
+    return all.every(({ x, z, c, s, round, boxes, far }) => {
+      const dx = spot[0] - x;
+      const dz = spot[1] - z;
+      // The room around a corner has a corner as well.
+      if (Math.hypot(dx, dz) > far + Math.abs(room) * Math.SQRT2) return true;
+      const u = dx * c - dz * s;
+      const v = dx * s + dz * c;
+      return (
+        round.every((one) => Math.hypot(u - one.x, v - one.z) >= one.r + room || over(one)) &&
+        boxes.every((one) => {
+          const ex = u - one.x;
+          const ez = v - one.z;
+          return (
+            Math.abs(ex * one.c - ez * one.s) >= one.w + room ||
+            Math.abs(ex * one.s + ez * one.c) >= one.d + room ||
+            over(one)
+          );
+        })
+      );
+    });
+  };
+}
+/** The same for a single place. */
+export const isFree = (obstacles: readonly Obstacle[], spot: Spot, room = GIRTH, floor = level): boolean =>
+  freeOf(obstacles, floor)(spot, room);
 
-/** Everything one gets to on foot from here. The answer is good to a step to the side. away: how far one stays from the rim. */
+/**
+ * Everything one gets to on foot from here. The answer is good to a step to the side. inside: metres to the rim. away: how
+ * far one stays from it.
+ */
 export function reach(
-  ground: Pick<Ground, 'rim'>,
+  { inside, away, floor = level }: { inside: (spot: Spot) => number; away: number; floor?: Floor },
   obstacles: readonly Obstacle[],
   from: Spot,
-  away = RIM,
-  floor = level,
 ): (to: Spot) => boolean {
-  const key = (i: number, k: number) => `${i},${k}`;
-  const cell = ([x, z]: Spot): [number, number] => [Math.round(x / CELL), Math.round(z / CELL)];
-  const open = (i: number, k: number) => {
+  const free = freeOf(obstacles, floor);
+  const key = (i: number, k: number) => i * WIDE + k;
+  /** Whether there is room in a cell that one comes to. Nobody asks for any other one, and nobody asks twice. */
+  const known = new Map<number, boolean>();
+  const next: [number, number][] = [];
+  const visit = (i: number, k: number) => {
+    if (known.has(key(i, k))) return;
     const spot: Spot = [i * CELL, k * CELL];
-    return shoreAt(ground, spot) >= away && isFree(obstacles, spot, GIRTH, floor);
+    const open = inside(spot) >= away && free(spot, GIRTH);
+    known.set(key(i, k), open);
+    if (open) next.push([i, k]);
   };
-  const been = new Set<string>();
-  const near = (spot: Spot): [number, number][] => {
-    const [i, k] = cell(spot);
+  const near = ([x, z]: Spot): [number, number][] => {
+    const [i, k] = [Math.round(x / CELL), Math.round(z / CELL)];
     return [-1, 0, 1].flatMap((a) => [-1, 0, 1].map((b): [number, number] => [i + a, k + b]));
   };
-  const next = near(from).filter(([i, k]) => open(i, k));
-  for (const [i, k] of next) been.add(key(i, k));
-  for (let one = next.pop(); one; one = next.pop())
-    for (const [a, b] of [
-      [1, 0],
-      [-1, 0],
-      [0, 1],
-      [0, -1],
-    ] as const) {
-      const [i, k] = [one[0] + a, one[1] + b];
-      if (been.has(key(i, k)) || !open(i, k)) continue;
-      been.add(key(i, k));
-      next.push([i, k]);
-    }
-  return (to) => near(to).some(([i, k]) => been.has(key(i, k)));
+  for (const [i, k] of near(from)) visit(i, k);
+  for (let one = next.pop(); one; one = next.pop()) {
+    const [i, k] = one;
+    visit(i + 1, k);
+    visit(i - 1, k);
+    visit(i, k + 1);
+    visit(i, k - 1);
+  }
+  return (to) => near(to).some(([i, k]) => known.get(key(i, k)));
 }

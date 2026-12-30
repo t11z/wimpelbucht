@@ -1,0 +1,203 @@
+{
+  "parts": [
+    {
+      "shape": "limb",
+      "a": [0, -0.15, 0],
+      "b": [0, 1.78, 0],
+      "r": [0.075, 0.06],
+      "fine": 10,
+      "tone": "post"
+    },
+    {
+      "shape": "ball",
+      "r": [0.09, 0.05, 0.09],
+      "fine": 10,
+      "tone": "beam",
+      "at": [0, 1.79, 0]
+    },
+    {
+      "shape": "group",
+      "at": [0, 1.52, 0.05],
+      "turn": [0, 0, -2],
+      "parts": [
+        {
+          "shape": "slab",
+          "size": [1.12, 0.32, 0.045],
+          "round": 0.02,
+          "edge": 0.012,
+          "fine": 1,
+          "bevel": 1,
+          "tone": "plank-pale",
+          "at": [0, 0, 0]
+        },
+        {
+          "shape": "ball",
+          "r": 0.016,
+          "fine": 6,
+          "tone": "beam",
+          "at": [-0.5, 0, 0.026]
+        },
+        {
+          "shape": "ball",
+          "r": 0.016,
+          "fine": 6,
+          "tone": "beam",
+          "at": [0.5, 0, 0.026]
+        },
+        {
+          "shape": "words",
+          "size": [0.96, 0.29],
+          "text": {
+            "de": "FLORA"
+          },
+          "high": 0.22,
+          "tone": "ink",
+          "at": [0, 0, 0.0245]
+        }
+      ]
+    },
+    {
+      "shape": "group",
+      "at": [0, 1.16, 0.05],
+      "turn": [0, 0, 1.5],
+      "parts": [
+        {
+          "shape": "slab",
+          "size": [1, 0.25, 0.045],
+          "round": 0.02,
+          "edge": 0.012,
+          "fine": 1,
+          "bevel": 1,
+          "tone": "plank",
+          "at": [0, 0, 0]
+        },
+        {
+          "shape": "ball",
+          "r": 0.016,
+          "fine": 6,
+          "tone": "beam",
+          "at": [-0.44, 0, 0.026]
+        },
+        {
+          "shape": "ball",
+          "r": 0.016,
+          "fine": 6,
+          "tone": "beam",
+          "at": [0.44, 0, 0.026]
+        },
+        {
+          "shape": "words",
+          "size": [0.84, 0.22],
+          "text": {
+            "de": "ganz oben"
+          },
+          "high": 0.15,
+          "tone": "ink",
+          "at": [0, 0, 0.0245]
+        }
+      ]
+    },
+    {
+      "shape": "group",
+      "at": [0, 0.86, 0.05],
+      "turn": [0, 0, -1],
+      "parts": [
+        {
+          "shape": "slab",
+          "size": [0.86, 0.22, 0.045],
+          "round": 0.02,
+          "edge": 0.012,
+          "fine": 1,
+          "bevel": 1,
+          "tone": "plank-warm",
+          "at": [0, 0, 0]
+        },
+        {
+          "shape": "ball",
+          "r": 0.016,
+          "fine": 6,
+          "tone": "beam",
+          "at": [-0.37, 0, 0.026]
+        },
+        {
+          "shape": "ball",
+          "r": 0.016,
+          "fine": 6,
+          "tone": "beam",
+          "at": [0.37, 0, 0.026]
+        },
+        {
+          "shape": "words",
+          "size": [0.7, 0.19],
+          "text": {
+            "de": "links"
+          },
+          "high": 0.14,
+          "tone": "ink",
+          "at": [0, 0, 0.0245]
+        },
+        {
+          "shape": "slab",
+          "size": [0.56, 0.026, 0.01],
+          "round": 0.004,
+          "edge": 0.003,
+          "fine": 1,
+          "bevel": 1,
+          "tone": "berry",
+          "at": [0, 0.005, 0.03],
+          "turn": [0, 0, 7]
+        }
+      ]
+    },
+    {
+      "shape": "group",
+      "at": [0, 0.57, 0.05],
+      "turn": [0, 0, 3],
+      "parts": [
+        {
+          "shape": "slab",
+          "size": [0.92, 0.24, 0.045],
+          "round": 0.02,
+          "edge": 0.012,
+          "fine": 1,
+          "bevel": 1,
+          "tone": "plank-pale",
+          "at": [0, 0, 0]
+        },
+        {
+          "shape": "ball",
+          "r": 0.016,
+          "fine": 6,
+          "tone": "beam",
+          "at": [-0.4, 0, 0.026]
+        },
+        {
+          "shape": "ball",
+          "r": 0.016,
+          "fine": 6,
+          "tone": "beam",
+          "at": [0.4, 0, 0.026]
+        },
+        {
+          "shape": "words",
+          "size": [0.76, 0.21],
+          "text": {
+            "de": "rechts"
+          },
+          "high": 0.15,
+          "tone": "ink",
+          "at": [0, 0, 0.0245]
+        }
+      ]
+    }
+  ],
+  "solid": {
+    "round": [
+      {
+        "x": 0,
+        "z": 0,
+        "r": 0.3
+      }
+    ]
+  }
+}

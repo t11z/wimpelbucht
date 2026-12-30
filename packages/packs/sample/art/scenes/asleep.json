@@ -1,0 +1,199 @@
+{
+  "set": {
+    "walls": [
+      {
+        "shape": "turned",
+        "profile": [
+          [0, -3.7],
+          [2.6, -3.7],
+          [2.6, -0.3],
+          [2.4, -0.3],
+          [2.5, -1.26],
+          [2.35, -2.34],
+          [1.8, -3.17],
+          [0.9, -3.53],
+          [0, -3.6]
+        ],
+        "fine": 36,
+        "tone": "dark",
+        "at": [0, 0.25, 0],
+        "turn": [90, 0, 0]
+      },
+      {
+        "shape": "slab",
+        "size": [4.8, 0.1, 3.2],
+        "round": 0.01,
+        "edge": 0.01,
+        "tone": "wood",
+        "at": [0, -0.95, -1.9]
+      }
+    ],
+    "parts": [
+      {
+        "shape": "slab",
+        "size": [1.1, 0.34, 0.03],
+        "round": 0.03,
+        "edge": 0.01,
+        "tone": "paper",
+        "at": [0.35, 0.95, -3.0],
+        "turn": [0, 0, -4]
+      },
+      {
+        "shape": "words",
+        "size": [1, 0.26],
+        "text": {
+          "de": "Bitte nicht gießen"
+        },
+        "high": 0.19,
+        "tone": "ink",
+        "at": [0.35, 0.95, -2.98],
+        "turn": [0, 0, -4]
+      },
+      {
+        "shape": "sweep",
+        "path": [[-0.05, 1.13, -3.0], [0.35, 1.5, -3.02], [0.8, 1.1, -3.0]],
+        "r": 0.012,
+        "fine": 6,
+        "rows": 12,
+        "tone": "rope"
+      }
+    ]
+  },
+  "cast": {
+    "moss": {
+      "parts": [
+        {
+          "shape": "ball",
+          "r": [0.62, 0.56, 0.55],
+          "fine": 30,
+          "tone": "moss"
+        },
+        {
+          "shape": "ball",
+          "r": [0.3, 0.26, 0.28],
+          "fine": 20,
+          "tone": "moss",
+          "at": [-0.42, -0.28, 0.12]
+        },
+        {
+          "shape": "ball",
+          "r": [0.26, 0.22, 0.26],
+          "fine": 20,
+          "tone": "moss",
+          "at": [0.45, -0.32, 0.1]
+        },
+        {
+          "shape": "ball",
+          "r": [0.14, 0.14, 0.07],
+          "fine": 20,
+          "tone": "paper",
+          "at": [-0.19, 0.2, 0.47]
+        },
+        {
+          "shape": "joint",
+          "id": "left",
+          "at": [-0.19, 0.2, 0.53],
+          "parts": [
+            {
+              "shape": "ball",
+              "r": [0.078, 0.086, 0.03],
+              "fine": 16,
+              "tone": "ink"
+            }
+          ]
+        },
+        {
+          "shape": "lid",
+          "r": 0.156,
+          "shut": 0.15,
+          "fine": 20,
+          "rows": 10,
+          "tone": "moss",
+          "at": [-0.19, 0.2, 0.56]
+        },
+        {
+          "shape": "ball",
+          "r": [0.14, 0.14, 0.07],
+          "fine": 20,
+          "tone": "paper",
+          "at": [0.19, 0.2, 0.47]
+        },
+        {
+          "shape": "joint",
+          "id": "right",
+          "at": [0.19, 0.2, 0.53],
+          "parts": [
+            {
+              "shape": "ball",
+              "r": [0.078, 0.086, 0.03],
+              "fine": 16,
+              "tone": "ink"
+            }
+          ]
+        },
+        {
+          "shape": "lid",
+          "r": 0.156,
+          "shut": 0.15,
+          "fine": 20,
+          "rows": 10,
+          "tone": "moss",
+          "at": [0.19, 0.2, 0.56]
+        },
+        {
+          "shape": "ball",
+          "r": [0.05, 0.04, 0.03],
+          "fine": 14,
+          "tone": "ink",
+          "at": [0, -0.12, 0.53]
+        }
+      ],
+      "moves": [
+        {
+          "joint": "left",
+          "does": "look",
+          "slide": [0.045, 0.035, 0]
+        },
+        {
+          "joint": "right",
+          "does": "look",
+          "slide": [0.045, 0.035, 0]
+        }
+      ],
+      "at": [0, -0.42, -1.7],
+      "asleep": true
+    }
+  },
+  "dark": {
+    "line": "snores",
+    "make": "snore",
+    "every": 4
+  },
+  "beats": [
+    {
+      "line": "asleep",
+      "does": [
+        {
+          "who": "moss",
+          "keys": [
+            {
+              "when": [0, 1.5],
+              "size": 1.03
+            },
+            {
+              "when": [1.5, 3],
+              "size": 1
+            }
+          ],
+          "every": 3
+        }
+      ],
+      "sounds": [
+        {
+          "t": 0,
+          "make": "snore"
+        }
+      ]
+    }
+  ]
+}

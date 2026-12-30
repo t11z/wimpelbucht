@@ -69,6 +69,232 @@
   opacity: 0;
 }
 
+/* ------------------------------------------------------------------ the first steps */
+.slip {
+  position: absolute;
+  z-index: 2;
+  top: max(14px, env(safe-area-inset-top));
+  left: 50%;
+  width: max-content;
+  max-width: min(416px, calc(100vw - 24px));
+  transform: translateX(-50%);
+  background: var(--paper);
+  border-radius: 8px 8px 20px 20px;
+  box-shadow: var(--edge);
+  transition:
+    opacity 0.35s,
+    transform 0.35s;
+}
+.slip[hidden],
+.is-away .slip,
+.is-telling .slip,
+.is-gazing .slip,
+.is-scope .slip {
+  display: none;
+}
+.slip.is-new {
+  animation: slip-in 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.slip.is-gone {
+  opacity: 0;
+  transform: translate(-50%, -26px);
+  pointer-events: none;
+}
+@keyframes slip-in {
+  from {
+    transform: translate(-50%, -34px);
+    opacity: 0;
+  }
+}
+/* The line is nailed to the upper edge, and the paper begins behind it. */
+.slip-line {
+  height: 27px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.slip-line svg {
+  height: 30px;
+  margin-top: -2px;
+  overflow: visible;
+}
+.slip-line path[d^="M-"] {
+  stroke: var(--navy);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.slip-line path[d^="M-"]:not([fill]) {
+  fill: #fff;
+  stroke: #b4bbe4;
+}
+.slip-line .is-now:not([fill]) {
+  stroke: var(--berry);
+  stroke-width: 2.2;
+}
+.slip-ask {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 3px 18px 13px 13px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  font: 400 17px / 1.35 var(--text);
+  text-wrap: pretty;
+}
+.slip-ask i {
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+}
+.slip-ask i svg {
+  width: 34px;
+  height: 34px;
+  overflow: visible;
+}
+.slip-off {
+  position: absolute;
+  top: -9px;
+  right: -11px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+}
+.slip-off svg {
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--edge);
+}
+.slip-off:hover svg {
+  color: var(--berry);
+}
+.slip.is-done .slip-ask i {
+  background: #2f9c6a;
+  color: #fff;
+  animation: slip-done 0.45s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.slip.is-done .slip-ask span {
+  opacity: 0.55;
+}
+@keyframes slip-done {
+  from {
+    transform: scale(0.6);
+  }
+}
+.slip-to-and-fro {
+  animation: slip-to-and-fro 1.8s ease-in-out infinite alternate;
+}
+@keyframes slip-to-and-fro {
+  from {
+    transform: translateX(-2.6px);
+  }
+  to {
+    transform: translateX(2.6px);
+  }
+}
+.slip-press {
+  animation: slip-press 1.8s ease-in-out infinite;
+}
+@keyframes slip-press {
+  0%,
+  45%,
+  100% {
+    translate: 0 -2px;
+  }
+  20% {
+    translate: 0 1.5px;
+  }
+}
+.slip-ring {
+  transform-origin: 12px 18.5px;
+  animation: slip-ring 1.8s ease-out infinite;
+}
+@keyframes slip-ring {
+  0%,
+  18% {
+    transform: scale(0.25);
+    opacity: 0;
+  }
+  26% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+@media (max-width: 480px), (max-height: 520px) {
+  .slip-ask {
+    gap: 9px;
+    padding: 2px 15px 10px 10px;
+    font-size: 16px;
+    line-height: 1.3;
+  }
+  .slip-ask i {
+    width: 42px;
+    height: 42px;
+  }
+  .slip-ask i svg {
+    width: 29px;
+    height: 29px;
+  }
+}
+/* A flat page has no room for both, and the slip comes first. */
+@media (max-height: 520px) {
+  [data-slip]:not([data-slip="note"]) .noted .note:not(.is-folded) {
+    padding: 10px 12px 11px;
+  }
+  [data-slip]:not([data-slip="note"]) :is(.note-text, .note .goods, .fold) {
+    display: none;
+  }
+  .slip-line {
+    height: 22px;
+  }
+  .slip-line svg {
+    height: 25px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slip,
+  .slip * {
+    animation: none !important;
+  }
+}
+/* What the slip speaks of beckons. */
+[data-slip="note"] #note [data-do^="seek"],
+[data-slip="take"] #crate,
+[data-slip="roof"] .option:not([aria-disabled="true"])[data-do^="roof:"] > i,
+[data-slip="build"] .option[data-do="build"] > i,
+[data-slip="sleep"] .option[data-do^="sleep"] > i {
+  animation: beckon 1.7s ease-out infinite;
+}
+@keyframes beckon {
+  from {
+    outline: 3px solid rgb(198 62 104 / 90%);
+    outline-offset: 0;
+  }
+  75%,
+  to {
+    outline: 3px solid rgb(198 62 104 / 0%);
+    outline-offset: 11px;
+  }
+}
+
 /* ------------------------------------------------------------------ the chip that shows the way */
 .way {
   position: absolute;
@@ -298,7 +524,6 @@
   width: 34px;
   aspect-ratio: 1;
   background-image: url(/img/waren.webp);
-  background-size: 800% 400%;
 }
 .goods {
   display: inline-flex;
@@ -608,7 +833,6 @@ button.ware:active {
 .is-bauten {
   aspect-ratio: 288 / 232;
   background-image: url(/img/bauten.webp);
-  background-size: 800% 100%;
 }
 .choice b,
 .notice b {
@@ -691,6 +915,127 @@ button.ware:active {
   width: 26px;
   height: 18px;
   color: var(--ink-soft);
+}
+/* The notebook of whoever looks into a case: what has gone, what the traces say, and those who may have it. */
+.is-clue {
+  aspect-ratio: 1;
+}
+.notice.is-lost {
+  margin-top: 14px;
+  background: #fffdf4;
+  box-shadow: inset 0 0 0 2.5px #e9e2cf;
+}
+.notice.is-lost > .pic {
+  background-color: #f3ecd8;
+}
+.traces {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  list-style: none;
+}
+.traces li {
+  padding: 8px 13px 9px 9px;
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  gap: 11px;
+  align-items: center;
+  border-radius: 17px;
+  background: #fff;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.traces .is-open {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+.traces i {
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #ffd65c;
+  font: 800 19px / 1 var(--display);
+  rotate: -5deg;
+}
+.traces .act-button {
+  padding: 0 15px 1px;
+  background: #eef0fd;
+}
+.suspects {
+  margin-top: 11px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.suspect {
+  padding: 9px 9px 12px;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  justify-items: center;
+  border: 3px solid #e9e2cf;
+  border-radius: 17px;
+  background: #fffdf4;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.suspect:hover:not([aria-disabled="true"]) {
+  border-color: #c9cff2;
+}
+.suspect > .pic {
+  position: relative;
+  width: min(100%, 128px);
+  border-radius: 11px;
+  background-color: #eceafa;
+}
+.suspect > b {
+  font: 800 18px / 1.15 var(--display);
+}
+.suspect > .facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+}
+.facts > span {
+  padding: 2px 9px 3px;
+  border-radius: 10px;
+  background: #ffe9a8;
+  font: 700 14px / 1.2 var(--display);
+}
+.suspect.is-out {
+  color: var(--ink-soft);
+}
+.suspect.is-out > .facts {
+  opacity: 0.6;
+}
+.suspect.is-out > .pic::after {
+  content: "";
+  position: absolute;
+  inset: 3%;
+  background:
+    linear-gradient(to top right, transparent 47.6%, #c03a38 47.6% 52.4%, transparent 52.4%),
+    linear-gradient(to top left, transparent 47.6%, #c03a38 47.6% 52.4%, transparent 52.4%);
+}
+.suspect.has-it {
+  border-color: #c03a38;
+}
+.pass {
+  margin-top: 18px;
+  padding: 11px 15px 13px;
+  display: grid;
+  gap: 3px;
+  border-radius: 17px;
+  background: #eef0fd;
+}
+.pass em {
+  color: var(--ink-soft);
+  font: 700 14px / 1.2 var(--display);
+}
+.pass b {
+  font: 800 20px / 1.15 var(--display);
 }
 /* What a feast takes: a place for each piece. */
 .notice.is-order {
@@ -948,6 +1293,10 @@ button.leaf.is-asked {
   background-image: url(/img/tiere.webp);
   background-size: 800% 400%;
 }
+.is-tier.is-own {
+  background-image: none;
+  background-size: contain;
+}
 .is-tier.is-sketch {
   filter: brightness(0) opacity(0.17);
 }
@@ -1041,6 +1390,107 @@ button.leaf.is-sheet.is-asked {
     0 0 0 4px #ffd24a,
     var(--edge);
 }
+/* the song of a bird, tone by tone, and the keys with which one whistles it back: the higher, the higher up */
+.offer.is-song {
+  min-width: min(300px, calc(100vw - 24px));
+  gap: 4px;
+}
+.offer.is-song p {
+  font-size: 16px;
+}
+.score {
+  --rise: 32px;
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+  justify-content: center;
+  height: calc(var(--rise) + 36px);
+}
+.sung {
+  min-width: 40px;
+  height: 34px;
+  padding: 0 9px 2px;
+  display: grid;
+  place-items: center;
+  transform: translateY(calc(var(--high) * var(--rise) * -1));
+  border-radius: 17px;
+  background: var(--tone);
+  box-shadow: 0 2px 0 rgb(30 36 82 / 22%);
+  font: 800 18px / 1 var(--display);
+}
+.sung.is-open {
+  background: rgb(30 36 82 / 9%);
+  box-shadow: none;
+}
+.sung.is-ahead {
+  opacity: 0.42;
+  box-shadow: none;
+}
+.sung.is-now {
+  animation: sung 0.26s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes sung {
+  from {
+    scale: 0.6;
+  }
+}
+.pipes {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  justify-content: center;
+}
+.pipe {
+  width: 66px;
+  height: 66px;
+  padding: 0 0 3px;
+  margin-bottom: calc(var(--high) * 22px);
+  border: 0;
+  border-radius: 50%;
+  background: var(--tone);
+  box-shadow:
+    0 0 0 4px var(--paper),
+    0 9px 0 0 var(--shade);
+  color: var(--ink);
+  font: 800 22px / 1 var(--display);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pipe:active {
+  translate: 0 4px;
+}
+.pipe.is-struck {
+  animation: struck var(--long) ease-out;
+}
+@keyframes struck {
+  0% {
+    transform: scale(1.02);
+  }
+  18%,
+  60% {
+    transform: scale(1.16);
+    box-shadow:
+      0 0 0 5px #fff,
+      0 0 0 11px var(--tone),
+      0 9px 0 0 var(--shade);
+  }
+}
+.pipe.is-next {
+  animation: next-tone 0.5s ease-in-out infinite alternate;
+}
+@keyframes next-tone {
+  to {
+    transform: scale(1.12);
+    box-shadow:
+      0 0 0 5px #fff,
+      0 0 0 10px var(--tone),
+      0 9px 0 0 var(--shade);
+  }
+}
+.pipes .deeds {
+  margin: 0 0 8px 6px;
+}
+
 .is-hot .deeds .main-button {
   animation: hot 0.32s ease-in-out infinite alternate;
   background: #f0a020;
@@ -1176,7 +1626,6 @@ button.leaf.is-sheet.is-asked {
 .is-draussen {
   aspect-ratio: 1;
   background-image: url(/img/draussen.webp);
-  background-size: 700% 300%;
 }
 .pins {
   position: absolute;
@@ -1187,7 +1636,7 @@ button.leaf.is-sheet.is-asked {
 }
 .tile .due {
   margin-top: 5px;
-  display: inline-flex;
+  display: flex;
   gap: 3px;
   align-items: center;
   justify-content: center;
@@ -1502,6 +1951,11 @@ button.leaf.is-sheet.is-asked {
     grid-template-columns: repeat(3, auto);
     justify-items: end;
   }
+  /* Whoever sews or builds a boat has four of them, and no note beside them. */
+  .is-sewing #tools,
+  .is-mooring #tools {
+    grid-template-columns: repeat(4, auto);
+  }
   #day {
     order: 9;
     grid-column: 3;
@@ -1563,6 +2017,27 @@ button.leaf.is-sheet.is-asked {
   .offer.is-guest > b {
     font-size: 19px;
   }
+  /* the verse on the left, and the keys on the right */
+  .deed:has(.is-song) {
+    flex-direction: row;
+    gap: 16px;
+    align-items: flex-end;
+  }
+  .offer.is-song {
+    min-width: 236px;
+  }
+  .offer.is-song p {
+    max-width: 300px;
+    font-size: 14.5px;
+    line-height: 1.25;
+  }
+  .score {
+    --rise: 24px;
+  }
+  .pipe {
+    width: 60px;
+    height: 60px;
+  }
   .deed:has(.is-guest) {
     left: auto !important;
     right: max(12px, env(safe-area-inset-right));
@@ -1587,7 +2062,8 @@ button.leaf.is-sheet.is-asked {
   .offer.is-guest {
     animation-duration: 0.01s;
   }
-  .is-hot .deeds .main-button {
+  .is-hot .deeds .main-button,
+  .sung.is-now {
     animation: none;
   }
   .pop {
@@ -2315,6 +2791,45 @@ button.leaf.is-asked:not(.is-sheet) {
   accent-color: var(--berry);
   cursor: pointer;
 }
+.menu-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.menu-switch p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 16px;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.switch {
+  flex: none;
+  width: 68px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: #a3aad6;
+  transition: background 0.2s;
+}
+.switch i {
+  display: block;
+  width: 32px;
+  height: 32px;
+  margin: 4px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 0 rgb(30 36 82 / 24%);
+  transition: transform 0.2s;
+}
+.switch[aria-checked="true"] {
+  background: #2f9c6a;
+}
+.switch[aria-checked="true"] i {
+  transform: translateX(28px);
+}
 .menu-moving p {
   margin: 0 0 12px;
   text-wrap: pretty;
@@ -2345,6 +2860,31 @@ button.leaf.is-asked:not(.is-sheet) {
 }
 .menu-page > .menu-moving {
   margin-top: 14px;
+}
+.menu footer {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 3px dotted #c9cff2;
+}
+.menu-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.menu footer p {
+  margin: 12px 0 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+.menu-about p {
+  margin: 12px 0 0;
+  text-wrap: pretty;
+}
+.menu-about b {
+  font: 800 21px / 1.2 var(--display);
+}
+.menu-about a {
+  color: var(--navy);
 }
 .menu-keys {
   margin: 0;
@@ -2757,6 +3297,19 @@ body:has(#bench:not([hidden])) .in-hand {
 
 .is-gazing :is(.tools, .hint, #note, #round, .in-hand) {
   visibility: hidden;
+}
+/* On a flat screen the words stand beside a knothole or a trace, because below it there is no room. */
+@media (max-height: 520px) and (orientation: landscape) {
+  :is(.is-peeping, .is-reading) .deed {
+    left: auto;
+    right: max(14px, env(safe-area-inset-right));
+    transform: none;
+    width: min(330px, 39vw);
+    animation: none;
+  }
+  :is(.is-peeping, .is-reading) .offer {
+    width: 100%;
+  }
 }
 
 /* ------------------------------------------------------------------ the line to the others is gone */

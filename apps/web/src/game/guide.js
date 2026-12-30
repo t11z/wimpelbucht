@@ -247,26 +247,30 @@ export class Guide {
 
   get can() {
     const {
-      game: { chapter },
+      game: { chapter, peeps },
       chapters,
     } = this;
+    // Whoever stands in front of a hole without a light may well want to know where to get one.
     if ([this.ground, chapters.indoors, chapters.hall].includes(chapter))
-      return !['talk', 'night', 'play'].includes(chapter.busy);
+      return !['talk', 'night', ...(peeps ? [] : ['play'])].includes(chapter.busy);
     return chapter === chapters.build || chapter === chapters.design;
   }
   open() {
     if (this.map.open || !this.can) return;
-    this.game.lessons.knows('map');
     this.game.noise.page();
     this.look({ now: true });
     this.map.show();
   }
-  /** Off one goes, on one's own feet. */
-  send() {
-    const { aim, ground, target } = this;
-    if (!target || this.game.chapter !== ground) return;
+  /** Off one goes, on one's own feet. Whoever looks into a hole turns away from it first. */
+  async send() {
+    const { aim, game, ground, target } = this;
+    if (!target || game.chapter !== ground) return;
+    if (game.peeps) {
+      ground.act('stop');
+      while (ground.busy) await game.wait(0);
+    }
     if (aim?.who) ground.folk.call(aim.who);
-    this.until = this.game.clock + 9;
+    this.until = game.clock + 9;
     ground.send(target);
   }
   /** The map has been closed. What is nowhere to be had today is forgotten again. */

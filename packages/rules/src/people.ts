@@ -5,7 +5,7 @@ import type { Catalogue } from './catalogue.ts';
 import { chance, seedOf } from './chance.ts';
 import { FEAST, feastOn } from './feasts.ts';
 import { colourOf, flowerOf } from './garden.ts';
-import type { Talk } from './schemas.ts';
+import type { HomeContent, Moved, Talk } from './schemas.ts';
 import { freshest, hear } from './talk.ts';
 import { ashore, demand, earnStars, pay, type Turn, told } from './turn.ts';
 import type { Island, Player, World } from './world.ts';
@@ -33,32 +33,71 @@ export function whereabouts(content: Catalogue, world: World, who: string): Wher
   const home = homeOf(content, world, who);
   if (!home) return null;
   const at = { ...home, habit: null, asleep: false };
+  const { home: start } = content.start;
   const host = Object.values(world.players).find((p) => p.present && (p.voyage ?? p).crew === who);
   if (host?.voyage) return { ...at, place: 'away' };
-  // Whoever came along stays with the boat until it goes back.
-  if (host && host.at !== home.island) return { ...at, island: host.at, plot: null, place: 'along' };
-  // To a feast everybody comes, wherever they wanted to go.
-  if (home.island === content.start.home && feastOn(content, world)) return { ...at, place: 'outside', habit: FEAST };
+  // Whoever came along stays until the boat goes back.
+  if (host && host.at !== home.island) {
+    const habit = host.at === start ? joins(content, world) : null;
+    return { ...at, island: host.at, plot: null, place: 'along', habit };
+  }
+  // To a feast everybody comes, wherever they wanted to go. Whoever has lived there before comes back for it.
+  if ((home.island === start || content.cast[who]?.lives === start) && feastOn(content, world))
+    return { ...at, island: start, plot: home.island === start ? home.plot : null, place: 'outside', habit: FEAST };
   const habit = habitOf(content, world, who, home.island);
-  const { house, nocturnal = false } = content.homes[who] ?? {};
+  const { house, nocturnal = false } = homeNow(content, world, who) ?? {};
   if (home.plot === null && house === undefined) return { ...at, place: 'outside', habit };
   const phase = phaseOf(content, world);
   if (phase === 'night') {
     if (nocturnal && habit) return { ...at, place: 'outside', habit };
     return { ...at, place: 'inside', asleep: !nocturnal };
   }
-  const place = plans(world, who)[phase];
+  // Whoever a whole island belongs to is never gone: somebody has to answer the bell.
+  const hosts = content.islands[home.island]?.host === who;
+  const plan = plans(world, who)[phase];
+  const place = plan === 'away' && hosts ? 'outside' : plan;
   if (place === 'away') return { ...at, place };
   // Whoever loves the rain drops everything for it. All others are under their roof.
   const wet = skyOver(content, world, home.island).weather === 'rain';
   return habit && (place === 'outside' || wet) ? { ...at, place: 'outside', habit } : { ...at, place: 'inside' };
 }
 
-function homeOf({ cast }: Catalogue, { islands }: World, who: string): Pick<Whereabouts, 'island' | 'plot'> | null {
+/** Whoever has come to see the island on which everybody begins is asked to whatever is going on there. */
+function joins(content: Catalogue, world: World): string | null {
+  if (feastOn(content, world)) return FEAST;
+  const dry = skyOver(content, world, content.start.home).weather !== 'rain';
+  return dry && phaseOf(content, world) === 'evening' ? content.kitchen.fire : null;
+}
+
+/**
+ * Whoever has come along to the island on which everybody begins, and lives on another one. They stay for one night, and
+ * nobody has to take them back.
+ */
+export const visitorsOf = (content: Catalogue, world: World): string[] =>
+  Object.keys(content.cast).filter((who) => {
+    const { island, place } = whereabouts(content, world, who) ?? {};
+    return island === content.start.home && place === 'along';
+  });
+
+/** The home that somebody has come back to, if they live there by now. */
+export function movedOf({ moved, quests }: Catalogue, { islands }: World, who: string): Moved | undefined {
+  const one = moved[who];
+  return one && islands[one.island]?.traces.includes(quests[one.after]?.leaves ?? '') ? one : undefined;
+}
+/** What it is like to come and see somebody, wherever they live by now. */
+export const homeNow = (content: Catalogue, world: World, who: string): HomeContent | undefined =>
+  movedOf(content, world, who) ?? content.homes[who];
+
+/** Where somebody lives, and on which plot if the house was built for them. Null for those who live nowhere yet. */
+export function homeOf(content: Catalogue, world: World, who: string): Pick<Whereabouts, 'island' | 'plot'> | null {
+  const { islands } = world;
   for (const [island, { plots }] of Object.entries(islands)) {
     const plot = plots.findIndex(({ use }) => use?.kind === 'home' && use.who === who);
     if (plot >= 0) return { island, plot };
   }
+  const moved = movedOf(content, world, who);
+  if (moved) return { island: moved.island, plot: null };
+  const { cast } = content;
   const { lives, stays } = cast[who] ?? {};
   if (lives !== undefined) return { island: lives, plot: null };
   return stays && islands[stays.island]?.traces.includes(who) ? { island: stays.island, plot: null } : null;
@@ -95,7 +134,7 @@ function plans({ seed, day }: World, who: string): Record<Exclude<Phase, 'night'
 function habitOf(content: Catalogue, world: World, who: string, island: string): string | null {
   const { season, weather } = skyOver(content, world, island);
   const phase = phaseOf(content, world);
-  const all = (content.homes[who]?.habits ?? []).filter(
+  const all = (homeNow(content, world, who)?.habits ?? []).filter(
     ({ when, seasons, weathers }) =>
       when.includes(phase) && inSeason(seasons, season) && (weathers?.includes(weather) ?? weather !== 'rain'),
   );
@@ -114,7 +153,7 @@ export function homeTalk(
 ): { id: string; talk: Talk } | undefined {
   const { place, asleep } = whereabouts(content, world, who) ?? {};
   if (asleep || (place !== 'inside' && place !== 'outside')) return undefined;
-  const talks = content.homes[who]?.talks[place] ?? {};
+  const talks = homeNow(content, world, who)?.talks[place] ?? {};
   const key = freshest(
     heard,
     Object.keys(talks).map((id) => `${who}.${id}`),
@@ -126,7 +165,7 @@ export function homeTalk(
 /** One goes to see somebody, in the house or wherever they are on the island. No door is ever locked. */
 export function visit(turn: Turn, who: string) {
   const { id } = ashore(turn);
-  const home = turn.content.homes[who];
+  const home = homeNow(turn.content, turn.world, who);
   const where = whereabouts(turn.content, turn.world, who);
   demand(home && where, 'unknown');
   demand(where.island === id, 'elsewhere');
@@ -153,7 +192,7 @@ export function read(turn: Turn, { who }: ActionOf<'read'>): void {
   const { content, world, player } = turn;
   const { id } = ashore(turn);
   demand(homeOf(content, world, who)?.island === id, 'away');
-  demand(content.homes[who]?.texts.de?.book, 'unknown');
+  demand(homeNow(content, world, who)?.texts.de.book, 'unknown');
   if (!player.read.includes(who)) player.read.push(who);
 }
 

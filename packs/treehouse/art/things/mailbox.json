@@ -1,0 +1,136 @@
+{
+  "parts": [
+    {
+      "shape": "limb",
+      "a": [0, -0.15, 0],
+      "b": [0, 1.08, 0],
+      "r": [0.075, 0.06],
+      "fine": 10,
+      "tone": "post"
+    },
+    {
+      "shape": "limb",
+      "a": [0, 0.7, 0],
+      "b": [0, 1.06, 0.22],
+      "r": [0.035, 0.035],
+      "fine": 7,
+      "tone": "beam"
+    },
+    {
+      "shape": "slab",
+      "size": [0.5, 0.05, 0.66],
+      "round": 0.02,
+      "edge": 0.012,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "beam",
+      "at": [0, 1.1, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.46, 0.24, 0.62],
+      "round": 0.02,
+      "edge": 0.012,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "fox",
+      "at": [0, 1.24, 0]
+    },
+    {
+      "shape": "limb",
+      "a": [0, 1.35, -0.31],
+      "b": [0, 1.35, 0.31],
+      "r": [0.23, 0.23],
+      "fine": 22,
+      "tone": "fox"
+    },
+    {
+      "shape": "slab",
+      "size": [0.4, 0.2, 0.02],
+      "round": 0.02,
+      "edge": 0.012,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "fox-deep",
+      "at": [0, 1.25, 0.315]
+    },
+    {
+      "shape": "ball",
+      "r": [0.2, 0.2, 0.014],
+      "fine": 18,
+      "tone": "fox-deep",
+      "at": [0, 1.35, 0.316]
+    },
+    {
+      "shape": "ball",
+      "r": 0.028,
+      "fine": 8,
+      "tone": "brass",
+      "at": [0, 1.45, 0.335]
+    },
+    {
+      "shape": "words",
+      "size": [0.4, 0.13],
+      "text": {
+        "de": "FLORA"
+      },
+      "high": 0.105,
+      "tone": "white",
+      "at": [0.234, 1.25, 0],
+      "turn": [0, 90, 0]
+    },
+    {
+      "shape": "words",
+      "size": [0.4, 0.13],
+      "text": {
+        "de": "FLORA"
+      },
+      "high": 0.105,
+      "tone": "white",
+      "at": [-0.234, 1.25, 0],
+      "turn": [0, -90, 0]
+    },
+    {
+      "shape": "joint",
+      "id": "flag",
+      "at": [0.255, 1.3, -0.12],
+      "parts": [
+        {
+          "shape": "sweep",
+          "path": [[0, 0, 0], [0, 0, -0.3]],
+          "r": [0.014, 0.014],
+          "fine": 6,
+          "rows": 2,
+          "open": true,
+          "tone": "beam"
+        },
+        {
+          "shape": "slab",
+          "size": [0.02, 0.13, 0.17],
+          "round": 0.02,
+          "edge": 0.012,
+          "fine": 1,
+          "bevel": 1,
+          "tone": "brass",
+          "at": [0, 0.05, -0.26]
+        }
+      ]
+    }
+  ],
+  "moves": [
+    {
+      "joint": "flag",
+      "does": "raise",
+      "turn": [90, 0, 0]
+    }
+  ],
+  "solid": {
+    "round": [
+      {
+        "x": 0,
+        "z": 0,
+        "r": 0.3
+      }
+    ]
+  }
+}

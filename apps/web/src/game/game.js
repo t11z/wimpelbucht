@@ -5,8 +5,9 @@
 
 import { Actor, clamp, wrap } from '../actors.js';
 import { Avatar } from '../avatar.js';
-import { opened } from '../door/opened.js';
+import { leave, opened } from '../door/opened.js';
 import { loadDrawing } from '../faces.js';
+import { suri, zipp } from '../figures/climbers.js';
 import * as figures from '../figures/figures.js';
 import { fluffi } from '../figures/fluffi.js';
 import { gigi } from '../figures/gigi.js';
@@ -15,15 +16,17 @@ import { bodo, funki, hugo } from '../figures/neighbours.js';
 import { okto } from '../figures/okto.js';
 import { world } from '../kit.js';
 import { PATHS } from '../land.js';
+import { art } from '../packs/art.js';
+import { figureOf } from '../packs/figure.js';
 import { pick, plainer, shadows } from '../plainer.js';
-import { calm, phone, Stage } from '../stage.js';
-import { Sound, VOICES } from '../voice.js';
+import { covered, eye, raise, sound, stage, step } from '../scenery.js';
+import { calm, phone } from '../stage.js';
+import { VOICES } from '../voice.js';
 import { Bench } from '../voyage/bench.js';
 import { ABROAD, SITES } from '../voyage/chart.js';
 import { dressed } from '../voyage/choices.js';
 import { splashes } from '../voyage/creatures.js';
 import { dressing } from '../voyage/dressing.js';
-import { Eye } from '../voyage/eye.js';
 import { harbour, MOORING } from '../voyage/harbour.js';
 import { DECK } from '../voyage/sewing.js';
 import { Talk } from '../voyage/talk.js';
@@ -49,15 +52,16 @@ import { Laws } from './laws.js';
 import { Lessons } from './lessons.js';
 import { living } from './living.js';
 import { Menu } from './menu.js';
+import { HOME } from './mine.js';
 import { noises } from './noises.js';
 import { outdoors } from './outdoors.js';
 import { Pointer } from './pointer.js';
 import { Roads } from './roads.js';
-import { shore } from './shore.js';
 import { BAY, bayTerrain } from './sites.js';
 import { slide } from './slide.js';
 import { bayPlaces, together } from './spots.js';
-import { ME, store, wareOf } from './store.js';
+import { content, ME, store, wareOf } from './store.js';
+import { visitors } from './visitors.js';
 import { retake } from './walk.js';
 import { Weather } from './weather.js';
 import { nameOf } from './words.js';
@@ -92,24 +96,7 @@ for (const key of ['recipe', 'name', 'flag', 'boat', 'crew', 'seen', 'sea'])
 /* ------------------------------------------------------------------ the stage */
 
 const canvas = $('view');
-let stage;
-try {
-  stage = new Stage(canvas, { reach: 17 });
-} catch {
-  $('loading-text').textContent =
-    'Dieser Browser kann hier keine 3D-Grafik zeigen. In einem anderen Browser oder auf einem anderen Gerät klappt es.';
-  throw new Error('no WebGL');
-}
 const { scene } = stage;
-const sound = new Sound();
-/** What the bench hides of the picture, at the right and at the bottom. */
-const covered = () => {
-  const box = $('bench');
-  if (box.hidden) return [0, 0];
-  const { top, left } = box.getBoundingClientRect();
-  return top > innerHeight * 0.4 ? [0, innerHeight - top] : [innerWidth - left, 0];
-};
-const eye = new Eye(stage, covered);
 const talk = new Talk({
   sound,
   project: (place) => eye.project(place),
@@ -272,13 +259,13 @@ export const game = {
     game.shore.dusk = Math.max(0, k);
     stage.daylight(k);
   },
-  /** Is there a sky above one, or a roof? */
+  /** Is there a sky above one, or a roof? What one sees through a hole has a place of its own, and no weather. */
   get outside() {
-    return Boolean(chapter?.outside) || chapter === chapters.boat;
+    return !game.peeps && (Boolean(chapter?.outside) || chapter === chapters.boat);
   },
   /** Between four walls. The weather is to be seen from there as well, but it does not come in. */
   get within() {
-    return chapter === chapters.indoors || chapter === chapters.hall;
+    return Boolean(game.peeps) || chapter === chapters.indoors || chapter === chapters.hall;
   },
   /** The picture goes dark, or comes back. */
   dim(on) {
@@ -319,28 +306,58 @@ function undo() {
   store.save();
 }
 
-/** On a narrow screen the hint steps down below the note with the next idea and below the buttons, whatever changes. */
-const makeRoom = () => {
-  const box = $('hint');
+/** So far down the note with the next idea reaches. */
+let noted = 0;
+/** So far down reaches a slip of paper that says how something is done. Nothing else may hang above that. */
+game.slipped = 0;
+/** A slip is never wider than this, and rather steps down than being narrower than that. */
+const [WIDEST, NARROWEST, APART] = [416, 320, 14];
+/** What stands in the middle at the top steps down below all of these that would be in its way. */
+const below = (box, others) => {
   box.style.top = '';
-  if (!box.closest('.is-ashore, .is-inside')) return;
+  if (!box.offsetHeight) return;
   const top = Number.parseFloat(getComputedStyle(box).top);
   const [left, right] = [-1, 1].map((side) => (innerWidth + side * box.offsetWidth) / 2);
-  // The note itself slides in. What it stands in stays where it is.
-  const below = [$('note').offsetHeight ? $('note').parentElement : null, $('tools')]
-    .map((one) => one?.getBoundingClientRect())
-    .filter((one) => one && one.left < right + 8 && one.right > left - 8 && one.bottom + 8 > top)
+  const low = others
+    .filter((one) => one.offsetHeight)
+    .map((one) => one.getBoundingClientRect())
+    .filter((one) => one.left < right + 8 && one.right > left - 8 && one.bottom + 8 > top)
     .map(({ bottom }) => bottom);
-  if (below.length) box.style.top = `${Math.round(Math.max(...below) + 10)}px`;
+  if (low.length) box.style.top = `${Math.round(Math.max(...low) + 10)}px`;
 };
-const sizes = new ResizeObserver(makeRoom);
-for (const id of ['hint', 'note']) sizes.observe($(id));
-addEventListener('resize', makeRoom);
+/** A slip lies between the note and the buttons. On a narrow screen it finds room below them, as a hint does. */
+game.makeRoom = () => {
+  // The note itself slides in. What it stands in stays where it is.
+  const note = $('note').offsetHeight ? $('note').parentElement : null;
+  const [slip, hint, tools] = ['slip', 'hint', 'tools'].map($);
+  const others = note ? [note, tools] : [tools];
+  const from = (note?.getBoundingClientRect().right ?? 0) + APART;
+  const to = tools.getBoundingClientRect().left - APART;
+  noted = note?.getBoundingClientRect().bottom ?? 0;
+  Object.assign(slip.style, { left: '', maxWidth: '' });
+  if (to - from < NARROWEST) below(slip, others);
+  else {
+    Object.assign(slip.style, { top: '', maxWidth: `${Math.min(WIDEST, to - from)}px` });
+    const half = slip.offsetWidth / 2;
+    slip.style.left = `${Math.round(clamp(innerWidth / 2, from + half, to - half))}px`;
+  }
+  game.slipped = slip.offsetHeight && !slip.matches('.is-gone') ? slip.offsetTop + slip.offsetHeight : 0;
+  if (hint.closest('.is-ashore, .is-inside')) below(hint, others);
+  else hint.style.top = '';
+  if (game.slipped && hint.offsetTop < game.slipped + 10) hint.style.top = `${game.slipped + 10}px`;
+};
+const sizes = new ResizeObserver(() => game.makeRoom());
+for (const id of ['hint', 'note', 'slip', 'tools']) sizes.observe($(id));
+addEventListener('resize', () => game.makeRoom());
 
-/** Where bubbles may be while one is on foot: below the buttons at the top, and beside the bench. */
+/**
+ * Where bubbles may be while one is on foot: below the buttons at the top and a slip of paper, if there are any, and
+ * beside the bench. A flat page has no room to give away, and while somebody speaks all of that is gone.
+ */
 const onLand = () => {
   const [right, bottom] = covered();
-  return [stage.size[1] < 520 ? 62 : 78, right, bottom, 0];
+  const top = stage.size[1] >= 520 ? 78 : direct ? 22 : Math.max(62, Math.round(noted) + 18);
+  return [game.peeps ? 8 : direct ? top : Math.max(top, game.slipped + 12), right, bottom, 0];
 };
 /** Turns to another chapter, from wherever one is. args: where one comes from, and what for. */
 export function go(id, args = {}) {
@@ -350,6 +367,7 @@ export function go(id, args = {}) {
   $('undo').disabled = true;
   game.deed();
   game.hint();
+  game.lessons?.leave();
   chapter?.leave?.(id);
   for (const name of new Set(Object.values(PLACES))) document.body.classList.toggle(name, PLACES[id] === name);
   document.body.classList.toggle('is-away', PLACES[id] !== 'is-ashore');
@@ -399,7 +417,11 @@ const { Hosting: Home } =
 const menu = new Menu($('menu'), {
   sound,
   changed: (name) => name === 'camera' && retake(),
+  // In the trial bay there is nothing to learn, one only looks around.
+  lessons: () => (store.probing ? null : game.lessons),
   home: (sheet) => new Home(sheet),
+  // Whoever plays alone finds nothing at the title but the way back.
+  title: opened.link && leave,
 });
 $('gear').addEventListener('click', () => menu.show());
 document.addEventListener('visibilitychange', () => sound.pause(document.hidden));
@@ -579,18 +601,9 @@ export function tick(dt, blind = false) {
 
 /* ------------------------------------------------------------------ setting up */
 
-const step = async (text) => {
-  $('loading-text').textContent = text;
-  await new Promise((done) => setTimeout(done, 0));
-};
 async function setUp() {
-  await Promise.all(
-    ['800 20px "Shantell Sans"', '700 20px "Stardos Stencil"', '400 20px Andika'].map((font) =>
-      document.fonts.load(font).catch(() => {}),
-    ),
-  );
-  stage.daylight(0);
-  game.shore = await shore(scene, step);
+  game.shore = await raise();
+  game.shore.lives(HOME);
   game.laws = new Laws();
   talk.manner = () => game.laws.manner;
   game.weather = new Weather(game, scene);
@@ -614,11 +627,28 @@ async function setUp() {
     okto,
     mimi,
     theo,
+    zipp,
+    suri,
   };
-  for (const [id, make] of Object.entries(drawn)) {
-    const drawing = await loadDrawing(id);
-    const figure = await make(drawing);
-    await plainer(figure, () => make(drawing));
+  /** Everybody has a name and a voice, also whoever only ever writes letters. */
+  for (const [id, { voice }] of Object.entries(content.cast))
+    if (!talk.people.has(id))
+      talk.people.set(id, { name: nameOf(id), voice, pen: art.cast[id]?.pen, actor: null, head: null });
+  /** Those of the game are built from the drawings of Plauderkiste, and whoever has come with a pack has brought their own. */
+  const everybody = [
+    ...Object.entries(drawn).map(([id, make]) => [
+      id,
+      async () => {
+        const drawing = await loadDrawing(id);
+        return () => make(drawing);
+      },
+    ]),
+    ...Object.entries(art.cast).flatMap(([id, one]) => (one.body ? [[id, async () => () => figureOf(id, one)]] : [])),
+  ];
+  for (const [id, ready] of everybody) {
+    const make = await ready();
+    const figure = await make();
+    await plainer(figure, make);
     const actor = new Actor(figure);
     game.actors[id] = actor;
     figure.root.visible = false;
@@ -626,7 +656,8 @@ async function setUp() {
     scene.add(figure.root);
     talk.people.set(id, {
       name: nameOf(id),
-      voice: VOICES[id],
+      voice: VOICES[id] ?? content.cast[id]?.voice,
+      pen: art.cast[id]?.pen,
       actor,
       head: () => ({ x: actor.at.x, y: actor.at.y + actor.figure.height, z: actor.at.z }),
     });
@@ -669,6 +700,7 @@ async function setUp() {
     curating(game, game.shore.gallery, here),
     guests(game, { island: BAY.id, parent: game.shore.land, places: spots.places, chapter: here }),
     living(game, here),
+    visitors(BAY.id, here),
     outdoors(game, here, { bay: true }),
     boarding(game, {
       island: BAY.id,
@@ -711,6 +743,7 @@ game.dress = async () => {
 store.on((action, news, _, by) => {
   const bought = action.do === 'buy' && by === ME;
   if (bought || news.some(({ what, who }) => what === 'stars' && who === ME)) game.hud?.stars(!bought);
+  if (by === ME) game.lessons?.did(action);
   game.hud?.recount();
   if (['sleep', 'land', 'rest'].includes(action.do)) game.weather?.look();
   chapter?.changed?.(action, news, by);
@@ -733,8 +766,12 @@ setUp()
     game.hud.stars();
     game.weather.look({ now: true });
     if (opened.link) game.household = new Household(game, { chapters, again: () => go(whereNow(), { fresh: true }) });
-    go(whereNow());
-    eye.jump();
+    const here = whereNow();
+    // From the title one walks right into the picture, as long as it goes on in the bay.
+    const near = opened.title && ['sew', content.start.home].includes(here);
+    if (!near) document.body.classList.remove('has-view');
+    go(here, { glide: near });
+    if (!near) eye.jump();
     // For the checks: the page can be driven step by step.
     window.spiel = {
       game,
@@ -767,6 +804,7 @@ setUp()
       if (!still && !document.hidden) tick(dt);
     });
     $('loading').classList.add('is-done');
+    document.body.classList.remove('is-before');
     setTimeout(() => $('loading').remove(), 700);
   })
   .catch((error) => {

@@ -1,9 +1,9 @@
 /* What the page says besides the talks: names of goods, reasons, news. Short sentences, never a scolding. */
 import * as rules from '@wimpelbucht/rules/play';
+import { text } from '../content.js';
 import { content, ME, store } from './store.js';
 
-const LANGUAGE = 'de';
-export const text = (thing) => thing.texts[LANGUAGE];
+export { text };
 /** What a resident is called, or somebody of the household. */
 export const nameOf = (id) =>
   content.cast[id] ? text(content.cast[id]).name : (store.link?.members[id]?.about?.name ?? 'jemand Neues');
@@ -178,8 +178,11 @@ export function clockWords(minutes) {
 /** "Bolles", and "Klaus'" should he ever move here. */
 export const whose = (id) => nameOf(id).replace(/$/, /[sxzß]$/.test(nameOf(id)) ? '’' : 's');
 
-/** Lines for the morning: what kind of day it is, who has done what in the night, and what is ripe. sky: { season, date, weather } of the bay, of this place. */
-export function morning(news, world, at, { bay, here }) {
+/**
+ * Lines for the morning: what kind of day it is, who has done what in the night, and what is ripe.
+ * bay, here: { season, date, weather } there and in this place. left: what is said about somebody who was here for a visit.
+ */
+export function morning(news, world, at, { bay, here, left }) {
   const lines = [];
   if (bay.date === 1 && world.day > 1) lines.push(TURNS[bay.season]);
   lines.push(weatherWords(at, here.weather));
@@ -200,6 +203,8 @@ export function morning(news, world, at, { bay, here }) {
   for (const { what, who, island } of news)
     if (what === 'stays')
       lines.push(`${island === at ? '' : `${text(content.islands[island]).name}: `}${text(content.cast[who]).came}`);
+  // Whoever was here for a visit is at home again, and nobody has seen them go.
+  for (const { what, who, island } of news) if (what === 'gone' && island === at && left(who)) lines.push(left(who));
   // The garden lies in the bay, and only whoever wakes up there sees it.
   if (bay.date === 1 && world.day > 1 && at === content.start.home) {
     const asleep = Object.values(world.players[ME].garden.beds).filter(

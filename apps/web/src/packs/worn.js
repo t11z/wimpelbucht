@@ -57,12 +57,15 @@ function pointsOf({ head, face }) {
 }
 /**
  * How wide a head is, where its middle is on top, and how high up hair and hats go there. Most faces go all around the front of
- * their head. Whoever's does not says how large the head is: crown: { wide, top }.
+ * their head. Whoever's does not says how large the head is: crown: { wide, top, deep }, where deep is how far in front of the
+ * neck its middle lies.
  */
 function crownOf({ crown }, { all, front }) {
   const { min, max } = new THREE.Box3().setFromPoints(front.points);
   const wide = crown?.wide ?? max.x - min.x;
-  const top = crown ? new THREE.Vector3(0, crown.top, 0) : new THREE.Vector3((max.x + min.x) / 2, max.y, min.z);
+  const top = crown
+    ? new THREE.Vector3(0, crown.top, crown.deep ?? 0)
+    : new THREE.Vector3((max.x + min.x) / 2, max.y, min.z);
   const near = all.filter((p) => Math.hypot(p.x - top.x, p.z - top.z) < wide * 0.2);
   return { wide, top, high: Math.max(top.y, ...near.map((p) => p.y)) };
 }
@@ -90,7 +93,7 @@ function roomFor(shape, { wide, top }, all) {
   });
   return clamp(wants.sort((a, b) => a - b)[Math.floor(wants.length * 0.98)] ?? 1, 1, 1.5);
 }
-/** The upper edge of a drawn mouth, as a share of its picture: from the left and from below. */
+/** The upper edge of a drawn mouth, as a share of its picture: from the left and from below. Nothing for whoever has none. */
 function brimOf(mouth) {
   const { width, height } = mouth;
   const { data } = mouth.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, width, height);
@@ -101,11 +104,13 @@ function brimOf(mouth) {
       columns.push(n % width);
       rows.push(Math.floor(n / width));
     }
-  return [columns.reduce((sum, x) => sum + x, 0) / columns.length / width, 1 - rows[0] / height];
+  return columns.length && [columns.reduce((sum, x) => sum + x, 0) / columns.length / width, 1 - rows[0] / height];
 }
 /** Where the mouth of somebody is, on the picture that lies on their head. */
 function lipOf({ front }, face) {
-  const [u, v] = brimOf(face.mouths['mo-smile']);
+  const brim = brimOf(face.mouths['mo-smile']);
+  if (!brim) return null;
+  const [u, v] = brim;
   const { uv } = front.geometry.attributes;
   const index = front.geometry.index?.array ?? front.points.map((_, i) => i);
   for (let i = 0; i < index.length; i += 3) {

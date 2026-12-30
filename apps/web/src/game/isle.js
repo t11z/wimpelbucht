@@ -7,8 +7,9 @@ import * as rules from '@wimpelbucht/rules/play';
 import * as THREE from 'three';
 import { smoke } from '../bay.js';
 import { unpack } from '../house/share.js';
-import { Kit, OPEN, VEIL } from '../kit.js';
+import { Kit, VEIL } from '../kit.js';
 import { lean } from '../land.js';
+import { outdoors } from '../packs/draw.js';
 import { Dwelling } from './dwelling.js';
 import { sourceOf } from './goods.js';
 import { lotOf } from './mine.js';
@@ -60,6 +61,8 @@ export class Isle {
 
   constructor(game, { site, terrain, parent }) {
     Object.assign(this, { game, site, terrain, id: site.id, about: content.islands[site.id] });
+    /** Whatever stays out in the open, for body(). */
+    this.open = { material: outdoors(this.about.climate).plain, climate: this.about.climate };
     this.root = new THREE.Group();
     parent.add(this.root);
     for (const { id, spots } of this.about.sources) for (let n = 0; n < spots; n += 1) this.sprout(id, n);
@@ -67,7 +70,9 @@ export class Isle {
     for (const [who, lot] of Object.entries(site.homes ?? {}))
       this.homes.set(
         who,
-        this.house(lot, TONES[who]).show(withShelf(unpack(content.homes[who].house)), { still: true }),
+        this.house(lot, site.flags?.[who] ?? TONES[who]).show(withShelf(unpack(this.livesIn(who).house)), {
+          still: true,
+        }),
       );
     if (site.home) this.home = this.house(site.home).show(store.me.house, { still: true });
     // Where the ground has been measured, something can be put up.
@@ -85,7 +90,7 @@ export class Isle {
   sprout(id, n) {
     const { looks, reach, sways, stay } = sourceOf(id);
     const put = (part) => {
-      const one = new THREE.Mesh(shapeOf(id, n % looks, part), stay ? OPEN : VEIL);
+      const one = new THREE.Mesh(shapeOf(id, n % looks, part), stay ? this.open.material : VEIL);
       one.castShadow = true;
       one.receiveShadow = true;
       this.root.add(one);
@@ -212,11 +217,16 @@ export class Isle {
     if (this.home) this.befriend(true);
     this.greet();
   }
+  /** What somebody is like at home here, also if they have not come home yet. */
+  livesIn(who) {
+    const later = content.moved[who];
+    return later?.island === this.id ? later : content.homes[who];
+  }
   /** Who is in, and who is out. */
   greet() {
     for (const [who, home] of this.doors) {
       const where = who ? rules.whereabouts(content, store.world, who) : null;
-      home.home = where?.place === 'inside';
+      home.home = where?.place === 'inside' && where.island === this.id;
       home.awake = home.home && !where.asleep;
     }
     for (const [who, home] of this.friends) {
@@ -290,9 +300,9 @@ export class Isle {
     const group = new THREE.Group();
     group.position.set(x, this.site.height(x, z), z);
     group.rotation.y = turn;
-    if (!use) group.add(mesh(pegs(new Kit(), Math.min(4.6, plot.lot.r - 1.2)), OPEN));
+    if (!use) group.add(mesh(pegs(new Kit(), Math.min(4.6, plot.lot.r - 1.2)), this.open.material));
     else if (use.kind === 'workshop') {
-      plot.shop = workshop(use.craft, OPEN);
+      plot.shop = workshop(use.craft, this.open);
       group.add(plot.shop.group);
     } else {
       group.add(mesh(bed(new Kit())));

@@ -1,0 +1,331 @@
+{
+  "id": "suri",
+  "house": "ANAq5GG.AAAFBAAECAABDAAEHAAAGAADIAACFAABFAXCKAEFLAEBKAFHLAFBKAOFLAOFKAXELAXA.BDHGCDGCCDJAFDAGKDEDLDYJGEBFHNAAANMSMWAGDWGN",
+  "loves": ["boot", "box", "umbrella", "surprise"],
+  "flower": "green",
+  "habits": [
+    {
+      "id": "clues",
+      "when": ["day"]
+    },
+    {
+      "id": "leaves",
+      "when": ["day"],
+      "seasons": ["autumn"]
+    },
+    {
+      "id": "watch",
+      "when": ["evening"]
+    }
+  ],
+  "talks": {
+    "inside": {
+      "witness": {
+        "begin": {
+          "who": "suri",
+          "ask": ["bed", "which"]
+        },
+        "bed": {
+          "who": "suri",
+          "mood": "thinking",
+          "go": "sun"
+        },
+        "which": {
+          "who": "suri",
+          "mood": "amazed",
+          "go": "sun"
+        },
+        "sun": {
+          "who": "suri",
+          "ask": ["name", "timer"]
+        },
+        "name": {
+          "who": "suri",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "timer": {
+          "who": "suri",
+          "mood": "thinking",
+          "go": "end"
+        },
+        "end": {
+          "who": "suri",
+          "mood": "happy"
+        }
+      },
+      "sleeper": {
+        "begin": {
+          "who": "suri",
+          "mood": "amazed",
+          "ask": ["self", "how"]
+        },
+        "self": {
+          "who": "suri",
+          "mood": "thinking",
+          "go": "trap"
+        },
+        "how": {
+          "who": "suri",
+          "go": "trap"
+        },
+        "trap": {
+          "who": "suri",
+          "ask": ["none", "good"]
+        },
+        "none": {
+          "who": "suri",
+          "mood": "thinking",
+          "go": "end"
+        },
+        "good": {
+          "who": "suri",
+          "mood": "happy",
+          "go": "end"
+        },
+        "end": {
+          "who": "suri"
+        }
+      }
+    },
+    "outside": {
+      "plates": {
+        "begin": {
+          "who": "suri",
+          "ask": ["who", "look"]
+        },
+        "who": {
+          "who": "suri",
+          "mood": "thinking",
+          "go": "lamp"
+        },
+        "look": {
+          "who": "suri",
+          "mood": "amazed",
+          "go": "lamp"
+        },
+        "lamp": {
+          "who": "suri",
+          "ask": ["where", "eight", "been"]
+        },
+        "where": {
+          "who": "suri",
+          "go": "end"
+        },
+        "eight": {
+          "who": "suri",
+          "mood": "thinking",
+          "go": "end"
+        },
+        "been": {
+          "who": "suri",
+          "mood": "amazed"
+        },
+        "end": {
+          "who": "suri"
+        }
+      },
+      "tracks": {
+        "begin": {
+          "who": "suri",
+          "ask": ["whose", "own"]
+        },
+        "whose": {
+          "who": "suri",
+          "go": "chase"
+        },
+        "own": {
+          "who": "suri",
+          "mood": "thinking",
+          "go": "chase"
+        },
+        "chase": {
+          "who": "suri",
+          "ask": ["turn", "back"]
+        },
+        "turn": {
+          "who": "suri",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "back": {
+          "who": "suri",
+          "mood": "thinking",
+          "go": "end"
+        },
+        "end": {
+          "who": "suri"
+        }
+      },
+      "gull": {
+        "begin": {
+          "who": "suri",
+          "ask": ["does", "sorry"]
+        },
+        "does": {
+          "who": "suri",
+          "go": "notes"
+        },
+        "sorry": {
+          "who": "suri",
+          "go": "notes"
+        },
+        "notes": {
+          "who": "suri",
+          "ask": ["one", "rest"]
+        },
+        "one": {
+          "who": "suri",
+          "go": "end"
+        },
+        "rest": {
+          "who": "suri",
+          "mood": "thinking",
+          "go": "end"
+        },
+        "end": {
+          "who": "suri"
+        }
+      },
+      "cookie": {
+        "begin": {
+          "who": "suri",
+          "ask": ["gone", "asked"]
+        },
+        "gone": {
+          "who": "suri",
+          "mood": "thinking",
+          "go": "trail"
+        },
+        "asked": {
+          "who": "suri",
+          "go": "trail"
+        },
+        "trail": {
+          "who": "suri",
+          "ask": ["mine", "solved"]
+        },
+        "mine": {
+          "who": "suri",
+          "mood": "amazed"
+        },
+        "solved": {
+          "who": "suri",
+          "mood": "thinking"
+        }
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "out": "Bin ermitteln. Wer das hier liest, war an meiner Tür. Verdächtig.",
+      "away": "Geheime Reise. Das Ziel steht auf der Rückseite. Auf der Rückseite steht: Netter Versuch.",
+      "habits": {
+        "leaves": "Ein Blatt ist gefallen. Ich befrage die anderen. Das kann dauern.",
+        "watch": "Stehe Wache. Bisher ist nichts passiert. Das haben die sich gut überlegt."
+      },
+      "loved": {
+        "boot": "Ein linker Stiefel! Und wo ist der rechte? Das wird ein ganz großer Fall.",
+        "box": "Eine Kiste in einer Kiste. Da wollte jemand, dass ich weitermache.",
+        "umbrella": "Ein Regenschirm aus dem Meer. Innen trocken. Wie hat er das gemacht?",
+        "surprise": "Ein Topf Überraschung! Wer war das? Was ist drin? Endlich ein Fall mit Nachschlag!",
+        "flower": "Grün! Eine grüne Blume mitten im Grün. Die wollte nicht gefunden werden."
+      },
+      "thanks": [
+        "Ein Geschenk. Ich habe heute gar nicht Geburtstag. Verdächtig. Danke!",
+        "Danke. Das nehme ich zu den Akten. Zu den schönen."
+      ],
+      "later": "Für heute ist die Befragung beendet. Du darfst gehen. Aber nicht zu weit.",
+      "things": {
+        "table": "Ein Zettel: „Nicht vergessen!“ Was, steht nicht dabei. Der Fall ist noch offen.",
+        "chair": "Hier sitzen die Zeugen. Auf der Lehne steht: „Sie haben das Recht auf einen Keks.“",
+        "shelf": "Vorne stehen die gelösten Fälle. Die ungelösten stehen dahinter und kichern.",
+        "lamp": "Zum Befragen. Bisher hat nur die Lampe etwas gesagt: Klick.",
+        "plant": "Sie hat sich seit gestern bewegt. Einen Millimeter, Richtung Fenster. Suri bleibt dran.",
+        "wardrobe": "Drei Verkleidungen. Eine als Busch, eine als zwei Büsche und eine für sonntags.",
+        "chest": "Beweisstücke. Nummer neun war einmal ein ganzer Keks.",
+        "bed": "Darunter ist niemand. Daran hängt eine Liste, wann zuletzt nachgesehen wurde: eben.",
+        "globe": "Wo mal eine Socke verschwunden ist, steckt eine Nadel. Man sieht kaum noch Meer.",
+        "sofa": "Zum Beschatten. Wer hier sitzt, sieht alle. Und alle sehen die Taschenlampe."
+      },
+      "book": {
+        "title": "Ungelöste Fälle",
+        "pages": [
+          "Fall eins: Wer hat das Licht ausgemacht? Zeugen: keine. Spuren: keine. Am nächsten Morgen ging es von allein wieder an. Die Akte bleibt offen.",
+          "Fall zwei: Jemand ist auf meinen Notizblock getreten. Der Abdruck passt genau auf meinen Fuß. Da will mir jemand etwas anhängen.",
+          "Fall drei: Der verschwundene Keks. Um drei war er noch da. Um vier war ich satt. Dazwischen besteht ein Zusammenhang. Ich weiß nur noch nicht, welcher.",
+          "Fall vier: Ein Haus mit zwei Haustüren, und niemand geht hinein. Dafür kommt ständig Post. An der Tür hängt ein Zettel: „Bin in fünf Minuten wieder da!“ Ich warte seit drei Jahren."
+        ]
+      },
+      "lines": {
+        "witness.begin": "Setz dich. Auf den Stuhl für Zeugen. Wo warst du heute Morgen, als das Licht anging?",
+        "witness.begin.1": "Im Bett.",
+        "witness.begin.2": "Welches Licht?",
+        "witness.bed": "Im Bett. Soso. Das sagen alle. Alle gleichzeitig. Verdächtig.",
+        "witness.which": "Das große! Draußen! Es war plötzlich einfach an!",
+        "witness.sun": "Jeden Morgen geht da draußen das Licht an. Und keiner will es gewesen sein.",
+        "witness.sun.1": "Das ist die Sonne.",
+        "witness.sun.2": "Vielleicht eine Zeitschaltuhr.",
+        "witness.name": "Du kennst sogar den Namen! Endlich redet mal jemand.",
+        "witness.timer": "Dann müsste irgendwo der Stecker sein. Ich habe schon die ganze Insel abgesucht.",
+        "witness.end": "Danke, du kannst gehen. Nimm dir einen Keks. Der ist nicht geschenkt, das ist Zeugengeld.",
+        "sleeper.begin": "Gut, dass du da bist. Heute Nacht hat jemand in meinem Bett geschlafen.",
+        "sleeper.begin.1": "Warst du das nicht selbst?",
+        "sleeper.begin.2": "Woran merkst du das?",
+        "sleeper.self": "Dafür gibt es keine Zeugen. Ich selbst habe ja geschlafen.",
+        "sleeper.how": "Das Kissen war warm. Und in der Decke war eine Kuhle, genau so lang wie ich.",
+        "sleeper.trap": "Heute Nacht bleibe ich wach und passe auf. Dann erwische ich ihn.",
+        "sleeper.trap.1": "Und wenn keiner kommt?",
+        "sleeper.trap.2": "Gute Idee.",
+        "sleeper.none": "Dann hat er gemerkt, dass ich wach bin. Dann ist er richtig gut.",
+        "sleeper.good": "Finde ich auch. Letzte Nacht hätte es fast geklappt. Dann war es plötzlich Morgen.",
+        "sleeper.end": "Sag bitte niemandem etwas. Er schläft hier irgendwo und könnte uns hören.",
+        "plates.begin": "Acht Löcher im Stamm, aber nur sieben Namen. Und überall ist es dunkel. Verdächtig.",
+        "plates.begin.1": "Wer wohnt denn da?",
+        "plates.begin.2": "Hast du mal hineingeguckt?",
+        "plates.who": "Ein gewisser O. Hrwurm. Sag das mal laut! Ich habe es dreimal gesagt. Seitdem summe ich.",
+        "plates.look": "Selbstverständlich. Es hat zurückgeguckt!",
+        "plates.lamp": "Da müsste mal jemand hineinleuchten. Meine Taschenlampe kann nicht. Die hat Dienst am Boden.",
+        "plates.lamp.1": "Woher bekomme ich eine Lampe?",
+        "plates.lamp.2": "Wem gehört Nummer acht?",
+        "plates.lamp.3": "Ich habe schon hineingeleuchtet.",
+        "plates.where": "Zipp baut Laternen. Zwei Äste, keine Fragen. Genau das macht mir Sorgen.",
+        "plates.eight": "Da steht „frei“. Kein Name, kein Licht, kein Geräusch. Mein Hauptverdächtiger.",
+        "plates.been": "Und? … Halt, nichts verraten! Ich will selbst darauf kommen. Das kann ein paar Jahre dauern.",
+        "plates.end": "Wenn du etwas siehst, kommst du zu mir. Unauffällig. Am besten rückwärts.",
+        "tracks.begin": "Halt! Nicht weitergehen. Du stehst fast auf einer Spur.",
+        "tracks.begin.1": "Wem gehört die?",
+        "tracks.begin.2": "Das ist doch deine eigene.",
+        "tracks.whose": "Jemandem mit zwei Füßen. Er geht genau da entlang, wo ich auch langgehe.",
+        "tracks.own": "Das soll ich denken. Er hat sich extra meine Füße ausgesucht.",
+        "tracks.chase": "Seit heute früh folge ich ihm. Zweimal um den Baum. Er hält immer genau Abstand.",
+        "tracks.chase.1": "Dreh dich mal um.",
+        "tracks.chase.2": "Geh doch mal rückwärts.",
+        "tracks.turn": "… Da ist ja noch eine Spur! Jetzt verfolgt er mich!",
+        "tracks.back": "Rückwärts. Dann käme er mir entgegen. Du denkst mit. Das gefällt mir.",
+        "tracks.end": "Ich bleibe dran. Und falls jemand fragt: Ich stehe hier nur so herum.",
+        "gull.begin": "Nicht hinsehen! Da oben sitzt eine Möwe. … Jetzt hast du hingesehen.",
+        "gull.begin.1": "Was macht sie denn?",
+        "gull.begin.2": "Entschuldigung.",
+        "gull.does": "Nichts. Schon den ganzen Vormittag. So viel Nichts macht keiner ohne Grund.",
+        "gull.sorry": "Schon gut. Sie hat auch hingesehen. Damit steht es eins zu eins.",
+        "gull.notes": "Ich schreibe alles auf. Zehn Uhr: sitzt. Elf Uhr: sitzt. Zwölf Uhr: sitzt, aber andersherum.",
+        "gull.notes.1": "Und um eins?",
+        "gull.notes.2": "Vielleicht ruht sie sich aus.",
+        "gull.one": "Um eins habe ich selbst kurz gesessen. Ich glaube, die Möwe hat es aufgeschrieben.",
+        "gull.rest": "Wovon denn? Vom Nichts? … Moment. Das ist gar nicht dumm.",
+        "gull.end": "Jetzt geh langsam weiter. Ganz normal. Noch normaler. … Perfekt.",
+        "cookie.begin": "Vor meinem Haus bitte nichts zertreten. Da lag ein Keks. Der Umriss ist stark vergrößert.",
+        "cookie.begin.1": "Und wo ist der Keks jetzt?",
+        "cookie.begin.2": "Hast du schon jemanden befragt?",
+        "cookie.gone": "Erst war nur er da. Dann waren wir beide da. Dann war nur noch ich da. Rätselhaft.",
+        "cookie.asked": "Drei Zeugen. Alle drei waren ich. Und jede hat etwas anderes gesehen.",
+        "cookie.trail": "Aber es gibt eine Krümelspur. Ich bin ihr gefolgt, ganz leise. Sie endet vor einer Haustür.",
+        "cookie.trail.1": "Vor welcher denn?",
+        "cookie.trail.2": "Dann ist der Fall ja gelöst!",
+        "cookie.mine": "Vor meiner! Da will jemand, dass ich mich selbst verdächtige. Und was soll ich sagen: Es klappt.",
+        "cookie.solved": "Gelöst? Dann müsste ich den Umriss wegwischen. Dabei ist er mir so gut gelungen."
+      }
+    }
+  }
+}

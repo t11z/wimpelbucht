@@ -58,7 +58,7 @@ function accept(db: Db, shelves: Shelves, folder: string): Omit<Delivery, 'folde
   const before = shelves.kept.find((one) => one.id === id);
   if (before && before.version > version) return { id, version, what: 'here', problems: [] };
   const wrong = [
-    ...check(shelves.game, pack),
+    ...check(shelves.game, pack, shelves.besides(id)),
     ...(before?.pack ? lost(before.pack, pack) : []),
     ...quarrels(shelves, pack),
   ];

@@ -1,0 +1,182 @@
+{
+  "parts": [
+    {
+      "shape": "turned",
+      "profile": [[0.26, 0], [0.24, 0.05], [0.06, 0.1]],
+      "fine": 10,
+      "tone": "beam",
+      "at": [0, 0, 0]
+    },
+    {
+      "shape": "turned",
+      "profile": [[0.05, 0], [0.047, 2.835], [0, 2.86]],
+      "fine": 8,
+      "tone": "post",
+      "at": [0, 0, 0]
+    },
+    {
+      "shape": "ball",
+      "r": 0.075,
+      "fine": 9,
+      "tone": "brass",
+      "at": [0, 2.88, 0]
+    },
+    {
+      "shape": "group",
+      "at": [0, 1.72, 0],
+      "turn": [0, -115, 0],
+      "parts": [
+        {
+          "shape": "plate",
+          "path": "M-0.16,0.105 L0.868,0.105 L0.998,0 L0.868,-0.105 L-0.16,-0.105 Z",
+          "thick": 0.034,
+          "fine": 1,
+          "tone": "fox",
+          "at": [0, 0, 0.055]
+        },
+        {
+          "shape": "words",
+          "size": [0.968, 0.18],
+          "text": {
+            "de": "Nach Hause"
+          },
+          "high": 0.13,
+          "tone": "ink",
+          "at": [0.374, 0, 0.073],
+          "turn": [0, 0, 0]
+        },
+        {
+          "shape": "words",
+          "size": [0.968, 0.18],
+          "text": {
+            "de": "Nach Hause"
+          },
+          "high": 0.13,
+          "tone": "ink",
+          "at": [0.374, 0, 0.037],
+          "turn": [0, 180, 0]
+        }
+      ]
+    },
+    {
+      "shape": "group",
+      "at": [0, 2, 0],
+      "turn": [0, 45, 0],
+      "parts": [
+        {
+          "shape": "plate",
+          "path": "M-0.16,0.105 L0.504,0.105 L0.634,0 L0.504,-0.105 L-0.16,-0.105 Z",
+          "thick": 0.034,
+          "fine": 1,
+          "tone": "white",
+          "at": [0, 0, 0.055]
+        },
+        {
+          "shape": "words",
+          "size": [0.604, 0.18],
+          "text": {
+            "de": "Milch"
+          },
+          "high": 0.13,
+          "tone": "ink",
+          "at": [0.192, 0, 0.073],
+          "turn": [0, 0, 0]
+        },
+        {
+          "shape": "words",
+          "size": [0.604, 0.18],
+          "text": {
+            "de": "Milch"
+          },
+          "high": 0.13,
+          "tone": "ink",
+          "at": [0.192, 0, 0.037],
+          "turn": [0, 180, 0]
+        }
+      ]
+    },
+    {
+      "shape": "group",
+      "at": [0, 2.28, 0],
+      "turn": [0, -245, 0],
+      "parts": [
+        {
+          "shape": "plate",
+          "path": "M-0.16,0.105 L1.232,0.105 L1.362,0 L1.232,-0.105 L-0.16,-0.105 Z",
+          "thick": 0.034,
+          "fine": 1,
+          "tone": "glass",
+          "at": [0, 0, 0.055]
+        },
+        {
+          "shape": "words",
+          "size": [1.332, 0.18],
+          "text": {
+            "de": "Norwegen. Kalt."
+          },
+          "high": 0.13,
+          "tone": "ink",
+          "at": [0.556, 0, 0.073],
+          "turn": [0, 0, 0]
+        },
+        {
+          "shape": "words",
+          "size": [1.332, 0.18],
+          "text": {
+            "de": "Norwegen. Kalt."
+          },
+          "high": 0.13,
+          "tone": "ink",
+          "at": [0.556, 0, 0.037],
+          "turn": [0, 180, 0]
+        }
+      ]
+    },
+    {
+      "shape": "group",
+      "at": [0, 2.56, 0],
+      "turn": [0, -174, 0],
+      "parts": [
+        {
+          "shape": "plate",
+          "path": "M-0.16,0.105 L1.523,0.105 L1.653,0 L1.523,-0.105 L-0.16,-0.105 Z",
+          "thick": 0.034,
+          "fine": 1,
+          "tone": "sign",
+          "at": [0, 0, 0.055]
+        },
+        {
+          "shape": "words",
+          "size": [1.623, 0.18],
+          "text": {
+            "de": "Da war ich noch nie"
+          },
+          "high": 0.13,
+          "tone": "ink",
+          "at": [0.702, 0, 0.073],
+          "turn": [0, 0, 0]
+        },
+        {
+          "shape": "words",
+          "size": [1.623, 0.18],
+          "text": {
+            "de": "Da war ich noch nie"
+          },
+          "high": 0.13,
+          "tone": "ink",
+          "at": [0.702, 0, 0.037],
+          "turn": [0, 180, 0]
+        }
+      ]
+    }
+  ],
+  "solid": {
+    "round": [
+      {
+        "x": 0,
+        "z": 0,
+        "r": 0.22
+      }
+    ]
+  }
+}

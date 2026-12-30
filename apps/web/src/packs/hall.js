@@ -4,15 +4,13 @@
  * from above. Where two of them meet the ice is lighter. All of it is seen from inside only, so whoever looks in from
  * outside looks through the wall between.
  */
-import { heightIn } from '@wimpelbucht/packs/hall';
+import { dice, inOrder } from '@wimpelbucht/packs/ground';
+import { coreOf, facetsOf, heightIn } from '@wimpelbucht/packs/hall';
 import * as THREE from 'three';
-import { dice } from '../bay.js';
 import { Kit } from '../kit.js';
-import { inOrder, toRim } from './rim.js';
+import { toRim } from './rim.js';
 
 const TAU = Math.PI * 2;
-/** So wide a facet is at the floor, more or less. Metres. */
-const FACET = 1.75;
 /** So many of the seams between two facets catch the light, and so wide they are. */
 const [CAUGHT, SEAM] = [0.62, 0.034];
 const mix = (a, b, k) => a + (b - a) * k;
@@ -48,33 +46,15 @@ function painted(kit, { geometry, tones }) {
 }
 
 export function hall(one, toned) {
-  const { middle, top, walls, seed, rough, tones } = one;
+  const { middle, walls, seed, tones } = one;
   const floor = inOrder(one.floor);
   const roll = dice(seed);
   const high = walls.at(-1)[0];
   const kit = new Kit();
   /** The line in the middle of the hall, from its floor to where the walls meet. */
-  const core = (y) => {
-    const k = Math.min(1, y / high);
-    return new THREE.Vector3(mix(middle[0], top[0], k), y, mix(middle[1], top[1], k));
-  };
-  /** Places along the floor's rim, as wide apart as a facet is. */
-  const columns = floor.flatMap(([ax, az], n) => {
-    const [bx, bz] = floor[(n + 1) % floor.length];
-    const many = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / FACET));
-    return Array.from({ length: many }, (_, i) => [mix(ax, bx, i / many), mix(az, bz, i / many)]);
-  });
-  const rows = walls.map(([y, share], n) =>
-    columns.map(([x, z]) => {
-      const at = core(y);
-      const far = Math.hypot(x - middle[0], z - middle[1]);
-      // At the floor the line of the wall is the one that one bumps into.
-      const out = n ? (roll() - 0.5) * 2 * rough : 0;
-      const up = n && n < walls.length - 1 ? (roll() - 0.5) * rough : 0;
-      const k = share * (1 + out / far);
-      return new THREE.Vector3(at.x + (x - middle[0]) * k, y + up, at.z + (z - middle[1]) * k);
-    }),
-  );
+  const line = coreOf(one);
+  const core = (y) => new THREE.Vector3(...line(y));
+  const rows = facetsOf(one, roll).map((row) => row.map((corner) => new THREE.Vector3(...corner)));
   const shades = tones.walls.map(toned);
   /** The higher up, the lighter. No facet is quite like the one beside it. */
   const shade = (...corners) => {
@@ -110,7 +90,7 @@ export function hall(one, toned) {
     kit,
     facets(list, (p) => core(p.y)),
   );
-  const line = toned(tones.edge);
+  const edge = toned(tones.edge);
   const strips = seams.flatMap(([a, b]) => {
     if (roll() > CAUGHT) return [];
     const along = new THREE.Vector3().subVectors(b, a);
@@ -127,8 +107,8 @@ export function hall(one, toned) {
     return [1, -1].flatMap((side) => {
       const wide = half.clone().addScaledVector(across, side);
       return [
-        { corners: [p, half, wide], tone: line },
-        { corners: [half, q, wide], tone: line },
+        { corners: [p, half, wide], tone: edge },
+        { corners: [half, q, wide], tone: edge },
       ];
     });
   });

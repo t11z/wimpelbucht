@@ -13,6 +13,7 @@ import type {
   IslandContent,
   KitchenContent,
   Model,
+  Moved,
   OutdoorsContent,
   Quest,
   Sea,
@@ -28,6 +29,8 @@ export interface Catalogue {
   islands: Readonly<Record<string, IslandContent>>;
   cast: Readonly<Record<string, Character>>;
   homes: Readonly<Record<string, HomeContent>>;
+  /** Whoever comes home to another island later on. */
+  moved: Readonly<Record<string, Moved>>;
   quests: Readonly<Record<string, Quest>>;
   chats: Readonly<Record<string, Chat>>;
   shop: Readonly<Record<string, Ware>>;

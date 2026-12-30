@@ -2,8 +2,17 @@ import cookie from '@fastify/cookie';
 import rateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
 import websocket from '@fastify/websocket';
-import { type AppState, BEAT, BOX_MAX, type DeviceCard, type Hear, type Invitation } from '@wimpelbucht/protocol';
-import { boxInput, numberSchema, pairInput, playQuery, saySchema } from '@wimpelbucht/protocol/schemas';
+import {
+  type AppState,
+  BEAT,
+  BOX_MAX,
+  type Ceremony,
+  type DeviceCard,
+  type Hear,
+  type Invitation,
+  type PasskeyCard,
+} from '@wimpelbucht/protocol';
+import { boxInput, numberSchema, pairInput, passkeyInput, playQuery, saySchema } from '@wimpelbucht/protocol/schemas';
 import { packsOf, unboxed } from '@wimpelbucht/rules';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest, LogController } from 'fastify';
 import { ZodError } from 'zod';
@@ -11,6 +20,7 @@ import { openBox } from './box.ts';
 import type { Config } from './config.ts';
 import type { Db } from './db.ts';
 import { type Library, Unreadable, type Volume } from './library.ts';
+import { askOptions, newOptions, Questions, readNew, readUsed } from './passkeys.ts';
 import * as store from './store.ts';
 import type { Seat } from './table.ts';
 import { Tables } from './tables.ts';
@@ -115,7 +125,10 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
     reply.header('X-Frame-Options', 'DENY');
     reply.header('Referrer-Policy', 'no-referrer');
     reply.header('Cross-Origin-Resource-Policy', 'same-origin');
-    reply.header('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    reply.header(
+      'Permissions-Policy',
+      'camera=(), microphone=(), geolocation=(), publickey-credentials-get=(self), publickey-credentials-create=(self)',
+    );
     if (config.secure) {
       reply.header('Strict-Transport-Security', 'max-age=31536000');
       // Without encryption the browser ignores this one, and complains about it.
@@ -156,6 +169,14 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
     if (!device.host) throw new HttpError(403, 'not_host', 'Only a device of the host may do this.');
     return device;
   }
+  /** The host in person, for whatever changes who belongs here. Without a passkey the device is all there is to go by. */
+  function requireConfirmed(request: FastifyRequest): store.Device {
+    const device = requireHost(request);
+    const isFresh = device.confirmed !== null && now() - device.confirmed < store.CONFIRMED_TTL;
+    if (!isFresh && store.passkeysOf(db, device.household).length)
+      throw new HttpError(403, 'unconfirmed', 'The host has to show a passkey for this.');
+    return device;
+  }
   /** What somebody plays with who has these packs. code: what a page hears if the server cannot read one of them. */
   function volumeFor(packs: readonly string[], code: string): Volume {
     try {
@@ -176,7 +197,8 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
   app.get('/api/state', async (request, reply): Promise<AppState> => {
     const device = currentDevice(request);
     const { origin } = config;
-    if (!device) return { origin, household: null };
+    const passkeys = config.passkeysFor === null ? null : store.isAnyPasskey(db);
+    if (!device) return { origin, passkeys, household: null };
     // Renewing the cookie keeps a device that is in use paired. One that nobody uses lapses on its own.
     reply.setCookie(cookieName, request.cookies[cookieName] ?? '', deviceCookie);
     const { household, host } = device;
@@ -184,12 +206,14 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
     const volume = volumeOf(household);
     return {
       origin,
+      passkeys,
       household: {
         host,
         content: volume.id,
         looks: volume.looks.map(({ id, sum }) => ({ id, sum })),
         room: roomOf(volume),
         players: store.cardsOf(store.listPlayers(db, household), (id) => table?.isOn(id) ?? false),
+        now: table?.hour ?? store.hourOf(db, household),
       },
     };
   });
@@ -244,7 +268,7 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
   });
 
   app.post('/api/invitations', limit(30), async (request): Promise<Invitation> => {
-    const { household } = requireHost(request);
+    const { household } = requireConfirmed(request);
     return { code: store.createCode(db, household, false, store.CODE_TTL, now()), until: now() + store.CODE_TTL };
   });
 
@@ -254,12 +278,87 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
   });
 
   app.delete<{ Params: { id: string } }>('/api/devices/:id', async (request) => {
-    const device = requireHost(request);
+    const device = requireConfirmed(request);
     if (request.params.id === device.id) throw new HttpError(409, 'own_device', 'This is the device you are using.');
     if (!store.removeDevice(db, device.household, request.params.id))
       throw new HttpError(404, 'not_found', 'There is no such device.');
     for (const open of sockets)
       if (open.device === request.params.id) tables.peek(open.household)?.dismiss(open.player, 'removed');
+    return { ok: true };
+  });
+
+  /* ------------------------------------------------------------------ passkeys */
+
+  const questions = new Questions<{ challenge: string; household: string | null }>();
+  function passkeyPlace(): { origin: string; name: string } {
+    const { origin, passkeysFor: name } = config;
+    if (name === null) throw new HttpError(409, 'no_passkeys', 'There cannot be any passkeys under this address.');
+    return { origin, name };
+  }
+  /** What the browser has been asked. household: whose passkey is to be made, or null if one is to be shown. */
+  function questionOf(id: string, household: string | null): string {
+    const question = questions.take(id, now());
+    if (question?.household !== household)
+      throw new HttpError(400, 'too_late', 'This question is not open any more. Ask for a new one.');
+    return question.challenge;
+  }
+
+  app.get(
+    '/api/passkeys',
+    async (request): Promise<PasskeyCard[]> => store.listPasskeys(db, requireHost(request).household),
+  );
+
+  app.post('/api/passkeys/new', throttled, async (request): Promise<Ceremony> => {
+    const place = passkeyPlace();
+    const { household } = requireConfirmed(request);
+    const options = await newOptions(place, household, store.passkeysOf(db, household));
+    return { id: questions.ask({ challenge: options.challenge, household }, now()), options };
+  });
+  app.post('/api/passkeys', throttled, async (request) => {
+    const place = passkeyPlace();
+    const device = requireConfirmed(request);
+    const { id, response, label } = passkeyInput.parse(request.body);
+    const { household } = device;
+    const made = await readNew(place, questionOf(id, household), response);
+    if (!made || store.findPasskey(db, made.id))
+      throw new HttpError(400, 'invalid_passkey', 'This is not the passkey that was asked for.');
+    store.addPasskey(db, { ...made, household }, label, now());
+    // Whoever has just made it has shown it as well.
+    store.confirmDevice(db, device, now());
+    return { ok: true };
+  });
+
+  app.post('/api/passkeys/ask', throttled, async (): Promise<Ceremony> => {
+    const options = await askOptions(passkeyPlace());
+    return { id: questions.ask({ challenge: options.challenge, household: null }, now()), options };
+  });
+  /** The host is there in person. On a device from somewhere else this is the way in. */
+  app.post('/api/passkeys/show', throttled, async (request, reply) => {
+    const place = passkeyPlace();
+    const { id, response, label } = passkeyInput.parse(request.body);
+    const challenge = questionOf(id, null);
+    const passkey = store.findPasskey(db, response.id);
+    const counter = passkey && (await readUsed(place, challenge, response, passkey));
+    if (!passkey || counter === null)
+      throw new HttpError(403, 'invalid_passkey', 'This passkey does not belong to this server.');
+    const { household } = passkey;
+    store.usePasskey(db, passkey.id, counter, now());
+    const device = currentDevice(request);
+    if (device?.household === household) {
+      store.confirmDevice(db, device, now());
+      return { ok: true };
+    }
+    forget(request);
+    reply.setCookie(cookieName, store.addDevice(db, { household, host: true, label, confirmed: now() }, now()), {
+      ...deviceCookie,
+    });
+    return { ok: true };
+  });
+
+  app.delete<{ Params: { id: string } }>('/api/passkeys/:id', async (request) => {
+    const { household } = requireConfirmed(request);
+    if (!store.removePasskeys(db, household, request.params.id))
+      throw new HttpError(404, 'not_found', 'There is no such passkey.');
     return { ok: true };
   });
 
@@ -273,7 +372,7 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
   });
 
   app.delete<{ Params: { id: string } }>('/api/players/:id', async (request) => {
-    const { household } = requireHost(request);
+    const { household } = requireConfirmed(request);
     const { id } = request.params;
     if (!store.listPlayers(db, household).some((player) => player.id === id))
       throw new HttpError(404, 'not_found', 'There is no such player.');

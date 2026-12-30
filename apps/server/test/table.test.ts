@@ -238,7 +238,7 @@ describe('the world', () => {
     Object.assign(bench, { game: more, rules: 'rules-2' });
     await bench.start();
     await mia.connect();
-    expect(Object.keys(mia.whole.world.islands)).toEqual(['bay', 'norway', 'denmark']);
+    expect(Object.keys(mia.whole.world.islands)).toEqual([...Object.keys(content.islands), 'denmark']);
     // A page that has loaded another content than this one knows by it that it has to load itself again.
     expect(mia.whole.content).toBe(bench.volume.id);
     expect(mia.whole.world).toEqual(renew(more, before));

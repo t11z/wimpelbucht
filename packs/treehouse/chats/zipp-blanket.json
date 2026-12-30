@@ -1,0 +1,103 @@
+{
+  "id": "zipp-blanket",
+  "who": "zipp",
+  "talks": {
+    "one": {
+      "begin": {
+        "who": "zipp",
+        "mood": "happy",
+        "ask": ["yes", "half"]
+      },
+      "yes": {
+        "who": "zipp",
+        "go": "still"
+      },
+      "half": {
+        "who": "zipp",
+        "go": "still"
+      },
+      "still": {
+        "who": "zipp",
+        "mood": "thinking",
+        "ask": ["tell", "bad"]
+      },
+      "bad": {
+        "who": "zipp",
+        "go": "tell"
+      },
+      "tell": {
+        "who": "zipp",
+        "ask": ["where", "race"]
+      },
+      "race": {
+        "who": "zipp",
+        "mood": "amazed",
+        "go": "where"
+      },
+      "where": {
+        "who": "zipp",
+        "mood": "thinking"
+      }
+    },
+    "two": {
+      "begin": {
+        "who": "zipp",
+        "mood": "happy",
+        "ask": ["who", "self"]
+      },
+      "self": {
+        "who": "zipp",
+        "mood": "amazed",
+        "go": "who"
+      },
+      "who": {
+        "who": "zipp",
+        "mood": "thinking",
+        "ask": ["nut", "slow"]
+      },
+      "slow": {
+        "who": "zipp",
+        "go": "nut"
+      },
+      "nut": {
+        "who": "zipp",
+        "mood": "happy",
+        "go": "end"
+      },
+      "end": {
+        "who": "zipp",
+        "mood": "caring"
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "lines": {
+        "one.begin": "Das Boot fährt, und ich sitze! Zählen Meter eigentlich, wenn man dabei sitzt?",
+        "one.begin.1": "Klar zählen die.",
+        "one.begin.2": "Höchstens halb.",
+        "one.yes": "Super! Dann bin ich gerade richtig fit geworden. Ganz ohne Schuhe!",
+        "one.half": "Faire Regel! Dann sitze ich einfach doppelt so doll.",
+        "one.still": "Weil wir gerade sitzen. Ich muss dir was sagen. Aber nicht damit weiterrennen!",
+        "one.still.1": "Ich sitze ja auch.",
+        "one.still.2": "Ist es etwas Schlimmes?",
+        "one.bad": "Nö. Es ist kariert und warm.",
+        "one.tell": "Ich renne im Schlaf! Im Bett! Volles Tempo! Und jeden Morgen ist meine Decke weg.",
+        "one.tell.1": "Wo ist sie denn dann?",
+        "one.tell.2": "Wer ist schneller, du oder sie?",
+        "one.race": "Die Decke! Leider! Sie hat jedes Mal einen Vorsprung.",
+        "one.where": "Unten auf der Wiese, glaube ich. Und jetzt kommt das Allerbeste!",
+        "two.begin": "Also! Die Decke ist weg. Ich mache Frühsport, komme zurück, und da hängt sie. Gefaltet! Auf Kante!",
+        "two.begin.1": "Wer faltet sie denn?",
+        "two.begin.2": "Vielleicht faltet sie sich selbst.",
+        "two.self": "Das wäre Weltrekord! Ich habe mal zugeguckt. Elf Sekunden lang! Da kam nichts.",
+        "two.who": "Keine Ahnung! Ich habe sogar Suri gefragt. Sie sagt, der Fall ist schwierig.",
+        "two.who.1": "Dann bedank dich doch einfach.",
+        "two.who.2": "Dann renn langsamer.",
+        "two.slow": "Langsamer? Im Traum? Da ist doch die beste Strecke!",
+        "two.nut": "Ich lege jetzt jeden Abend eine Nuss aufs Geländer. Morgens ist sie weg. Also schmeckt es!",
+        "two.end": "Weißt du, was verrückt ist? Ich verliere jede Nacht. Und jeden Morgen habe ich gewonnen."
+      }
+    }
+  }
+}

@@ -4,14 +4,19 @@
  */
 import * as rules from '@wimpelbucht/rules/play';
 import { unpack } from '../house/share.js';
+import { art } from '../packs/art.js';
+import { searching } from './cases.js';
 import { noticeOf } from './panels.js';
-import { content, store } from './store.js';
+import { content, homeNow, store } from './store.js';
+import { begun } from './tales.js';
 import { toBuild } from './where.js';
 import { callsOf, join, lacksIt, nameOf, text } from './words.js';
 
 /** Is the own house still the crate that everybody starts with? Whoever takes a roof off later wants a courtyard. */
 export const roofless = (house = store.me.house) =>
   rules.isSame(rules.unpack(house), rules.unpack(content.start.house));
+/** Is there enough at hand for one of the two roofs? */
+export const roofReady = () => (store.reach.reed ?? 0) >= 6 || (store.reach.tile ?? 0) >= 8;
 /** The crate with a roof on it, tiled with this. */
 export function roofed(tiles) {
   const plan = unpack(store.me.house);
@@ -63,17 +68,19 @@ const wants = (island) =>
       .filter((one) => Object.values(one)[0] > 0),
   );
 
+/** What a quest is about, or what has to be done for its next step. */
+const called = ({ quest, next }) => ({ text: text(quest).goals?.[next.id] ?? text(quest).title, goods: next.takes });
+
 /** On a foreign island only what goes on there counts. */
 function away(id) {
   const { me } = store;
   if (!me.pennants.includes(id) && me.lived[id]?.length)
     return { text: 'Du hast hier etwas erlebt. Dein Wimpel darf jetzt an den Mast.', at: 'mast' };
-  for (const [key, run] of Object.entries(me.quests)) {
-    const quest = content.quests[key];
-    const step = quest.island === id && rules.stepOf(quest, run);
-    if (step) return { text: text(quest).title, goods: step.takes, at: 'bell' };
-  }
+  const [story] = begun(id);
+  if (story) return { ...called(story), at: art.quests[story.quest.id]?.at ?? 'bell' };
   if (!store.knows(id)) return { text: 'Hier gibt es eine Klingel.', at: 'bell' };
+  const search = searching(id);
+  if (search) return search;
   // Whoever is on the way for the own house gets that done first, if there is something to pay with.
   const lacking = fromAbroad();
   const isPaid = ({ gives, takes, ...deal }) =>
@@ -82,6 +89,11 @@ function away(id) {
     rules.tradesLeft(store.world, store.isle, deal, store.by) > 0;
   if (store.trades.some(isPaid))
     return { text: 'Das fehlt deinem Bauplan, und hier gibt es das.', goods: fromAbroad(false), at: 'swap' };
+  const wish = wished(id);
+  if (wish) return wish;
+  // Something has gone, and nobody has looked for it yet.
+  const riddle = searching(id, { on: false });
+  if (riddle) return riddle;
   const goods = wants(id);
   return Object.keys(goods).length ? { text: `Was ${lacksIt(id)} noch fehlt:`, goods, at: 'list' } : null;
 }
@@ -95,11 +107,8 @@ function across(id) {
       text: `Im ${direction(island)} liegt ${callsOf(id).is}. Am Steg wartet dein Boot.`,
       at: 'jetty',
     };
-  for (const [key, run] of Object.entries(me.quests)) {
-    const quest = content.quests[key];
-    const step = quest.island === id && rules.stepOf(quest, run);
-    if (step) return { text: text(quest).title, goods: step.takes, at: 'jetty' };
-  }
+  const [story] = begun(id);
+  if (story) return { ...called(story), at: 'jetty' };
   if (me.pennants.includes(id)) return null;
   if (me.lived[id])
     return { text: `Du hast ${callsOf(id).in} etwas erlebt. Dein Wimpel darf dort jetzt wehen.`, at: 'jetty' };
@@ -109,11 +118,27 @@ function across(id) {
     : null;
 }
 
+/** Seeds that are at hand and grow in this season, as long as nothing has been sown in the own garden yet. */
+const toSow = () =>
+  Object.keys(store.me.garden.beds).length
+    ? []
+    : content.garden.plants.filter(
+        ({ seed, seasons }) =>
+          store.reach[seed] > 0 && seasons.includes(rules.skyOver(content, store.world, content.start.home).season),
+      );
+export const sowing = () => store.me.at === content.start.home && toSow().length > 0;
+
 export function goal() {
   const { me, home } = store;
   if (me.at !== content.start.home) return away(me.at);
   if (roofless())
-    return { text: 'Ein Dach für deine Kiste. Schilf wächst unten am Wasser.', goods: { reed: 6 }, at: 'home' };
+    return {
+      text: roofReady()
+        ? 'Das reicht für ein Dach. Deine Kiste wartet schon.'
+        : 'Ein Dach für deine Kiste. Schilf wächst unten am Wasser.',
+      goods: { reed: 6 },
+      at: 'home',
+    };
   const party = feastTonight();
   if (party) return party;
   if (me.drawing && !rules.isSame(rules.unpack(me.drawing), rules.unpack(me.house))) {
@@ -137,14 +162,11 @@ export function goal() {
     if (Object.keys(missing).length) return { text: 'Das fehlt deinem Bauplan noch.', goods: missing, at: 'home' };
     return { text: 'Für deinen Bauplan ist alles da.', at: 'home' };
   }
-  const seeds = content.garden.plants.filter(
-    ({ seed, seasons }) =>
-      store.reach[seed] > 0 && seasons.includes(rules.skyOver(content, store.world, content.start.home).season),
-  );
-  if (seeds.length && !Object.keys(me.garden.beds).length)
+  const [seed] = toSow();
+  if (seed)
     return {
       text: 'Vor deinem Haus sind Beete frei, und im Lager liegen Zwiebeln.',
-      goods: { [seeds[0].seed]: 1 },
+      goods: { [seed.seed]: 1 },
       at: 'bed',
     };
   if (!has('workshop', 'saw'))
@@ -198,14 +220,7 @@ export function goal() {
       goods: content.building.furniture.stove,
       at: 'home',
     };
-  const [wish] = wishesHeard();
-  if (wish)
-    return {
-      text: text(content.homes[wish.who]).yard.note,
-      goods: rules.sum(...Array(wish.count).fill(wish.cost)),
-      at: { gigi: 'stall', okto: 'person okto' }[wish.who] ?? `door ${wish.who}`,
-    };
-  return null;
+  return [content.start.home, ...me.pennants].map(wished).find(Boolean) ?? null;
 }
 
 /** How much there is to put in a pot, and how many dishes there are to put on the table. */
@@ -242,11 +257,16 @@ function feastToCome() {
       }
     : null;
 }
-/** What somebody would like to have near the door, and has said so: { who, what, count, cost }. */
-function wishesHeard() {
+/** What somebody on an island would like to have near the door, and has said so. */
+function wished(island) {
   const { heard = [] } = store.self.seen;
-  return rules
-    .wishesOn(content, store.world, content.start.home)
-    .filter(({ who }) => heard.includes(who))
-    .map((wish) => ({ ...wish, cost: rules.pieceOf(content, wish.what)?.cost ?? {} }));
+  const wish = rules.wishesOn(content, store.world, island).find(({ who }) => heard.includes(who));
+  if (!wish) return null;
+  const { who, what, count: many } = wish;
+  const door = { gigi: 'stall', okto: 'person okto' }[who] ?? `door ${who}`;
+  return {
+    text: text(homeNow(who)).yard.note,
+    goods: rules.sum(...Array(many).fill(rules.pieceOf(content, what)?.cost ?? {})),
+    at: island === store.me.at ? door : 'jetty',
+  };
 }

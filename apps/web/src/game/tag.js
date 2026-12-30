@@ -81,9 +81,10 @@ export class Tag {
       last?.offsetWidth ?? 0,
     ];
     const [wide, tall, bar, from, width] = this.size;
-    // A hint at the top goes first.
+    // A slip of paper and a hint at the top go first.
     const hint = $('hint');
-    const high = hint.classList.contains('is-gone') ? bar : Math.max(bar, hint.getBoundingClientRect().bottom + 6);
+    const said = hint.classList.contains('is-gone') ? 0 : hint.getBoundingClientRect().bottom;
+    const high = Math.max(bar, said + 6, game.slipped + 8);
     const { x, z } = one.body ?? one;
     const top = this.at ?? {
       x,

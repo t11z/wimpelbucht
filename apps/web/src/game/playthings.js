@@ -8,6 +8,8 @@ import * as rules from '@wimpelbucht/rules/play';
 import * as THREE from 'three';
 import { clamp, SNEEZE, towards, wrap } from '../actors.js';
 import { ball, Kit, VEIL } from '../kit.js';
+import { art } from '../packs/art.js';
+import { heightOf, isPlanted } from '../packs/planted.js';
 import { mix, NEAR, smooth } from './doings.js';
 import { creature } from './fauna/index.js';
 import { HOOK, petal } from './festive.js';
@@ -15,6 +17,7 @@ import { card } from './offers.js';
 import { LINKS } from './pieces.js';
 import { content, store } from './store.js';
 import { Band } from './tunes.js';
+import { text } from './words.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const TAU = Math.PI * 2;
@@ -34,6 +37,14 @@ const REACH = {
   kite: { r: 1.2, stop: 0.66, wide: 0.5, up: 1.8 },
   startree: { r: 1.45, stop: 0.95, wide: 0.6, up: 1 },
 };
+/** What has come with a pack is as wide as the place it takes. Whatever is in the middle of it, like a seat, goes first. */
+function reachOf({ what, size }) {
+  if (REACH[what]) return REACH[what];
+  const wide = Math.max(...size) / 2;
+  return { r: wide + 0.75, stop: wide + 0.35, wide, up: Math.min(1.5, heightOf(what) * 0.6), large: true };
+}
+/** What of a drawing only moves because somebody touches it. */
+const TOUCHED = new Set(['speak', 'swing', 'hop']);
 const SCENTS = {
   tulip: 'Riecht nach Frühling und ein bisschen nach Regen.',
   sunflower: 'Riecht nach fast nichts. Dafür guckt sie dich an.',
@@ -70,6 +81,8 @@ export function playthings(game, doings, chapterOf) {
   const swings = new Map();
   /** Pieces that are busy with something, so that nobody begins it again in the middle. */
   const busy = new Set();
+  /** What each kind of piece out of a pack has said last, of all that it has to say. */
+  const told = {};
   let dancing = false;
   let known = null;
   let all = [];
@@ -106,15 +119,15 @@ export function playthings(game, doings, chapterOf) {
     const { ones } = yard();
     if (ones === known) return;
     known = ones;
-    all = [...ones.values()].filter(({ kind, what }) => kind === 'piece' && REACH[what]);
+    all = [...ones.values()].filter(({ kind, what }) => kind === 'piece' && (REACH[what] || isPlanted(what)));
   }
   const isAt = (one, p) => {
     const { x, z } = middle(one);
-    if (Math.hypot(p.x - x, p.z - z) > REACH[one.what].wide) return false;
+    if (Math.hypot(p.x - x, p.z - z) > reachOf(one).wide) return false;
     const floor = yard().level(one);
     return p.y > floor - 0.05 && p.y < floor + yard().tall(one) + 0.1;
   };
-  const goTo = (one) => doings.goTo(middle(one), REACH[one.what].stop);
+  const goTo = (one) => doings.goTo(middle(one), reachOf(one).stop);
   const say = (one, title, words = '') => doings.tell(idOf(one), title, words);
   /** So often in a row, beginning with 1. Whoever does something else in between begins anew. */
   function count(one, key = idOf(one)) {
@@ -198,11 +211,9 @@ export function playthings(game, doings, chapterOf) {
   /* ---------------------------------------------------------------- what is on offer */
 
   const use = (deed, one, label, icon) => ({ act: `use:${deed}:${one.place}`, label, icon, main: true });
+  const flick = (one) => use('flick', one, one.off ? 'Licht anmachen' : 'Licht ausmachen', 'lamp');
   const WAYS = {
-    lantern: (one) =>
-      night() || one.off
-        ? use('flick', one, one.off ? 'Licht anmachen' : 'Licht ausmachen', 'lamp')
-        : use('wipe', one, 'Scheibe putzen', 'cloth'),
+    lantern: (one) => (night() || one.off ? flick(one) : use('wipe', one, 'Scheibe putzen', 'cloth')),
     tub: (one) => use('smell', one, 'Schnuppern', 'nose'),
     mast: (one) => use('haul', one, 'Am Seil ziehen', 'hand'),
     pinwheel: (one) => use('blow', one, 'Pusten', 'blow'),
@@ -222,6 +233,19 @@ export function playthings(game, doings, chapterOf) {
     kite: (one) => use('loop', one, 'An der Schnur ziehen', 'hand'),
     startree: (one) => use('jingle', one, 'Kugeln anstupsen', 'bell'),
   };
+  const curioOf = ({ what }) => text(rules.pieceOf(content, what)).curio;
+  /** Does something of it wait for a touch? The bell above a swing waits for whoever swings there. */
+  const waits = ({ moves = [], seats = [] }) =>
+    moves.some(({ joint, does }) => TOUCHED.has(does) && !seats.some(({ swings }) => swings?.bell === joint));
+  /** What has come with a pack can be put out if it shines, and gives a little unless one just sits on it. */
+  function waysOf(one) {
+    if (WAYS[one.what]) return [WAYS[one.what](one)];
+    const drawing = art.pieces[one.what];
+    return [
+      ...(drawing.lamps && (night() || one.off) ? [flick(one)] : []),
+      ...(curioOf(one) || !drawing.seats || waits(drawing) ? [use('poke', one, 'Anstupsen', 'hand')] : []),
+    ];
+  }
 
   /* ---------------------------------------------------------------- over fences and through hedges */
 
@@ -280,6 +304,26 @@ export function playthings(game, doings, chapterOf) {
             ? 'Hell. Die Motten sind zurück.'
             : 'Heute Abend leuchtet sie wieder.',
       );
+    },
+    /** Something out of a pack moves as it can, and says something if it has something to say. */
+    async poke(place) {
+      const one = find(place);
+      if (!one || busy.has(one.key) || !(await goTo(one))) return;
+      claim(one, 0.8);
+      doings.pose('give', 0.45);
+      doings.after(0.16, () => {
+        noise.put();
+        yard().nudge(one, 0.72);
+        const { actor } = yard().live.get(one.key) ?? {};
+        actor?.chime();
+        actor?.feel('happy', 2.4);
+        const lines = curioOf(one);
+        if (!lines) return;
+        told[one.what] = ((told[one.what] ?? -1) + 1) % lines.length;
+        const words = lines[told[one.what]];
+        actor?.talk(1 + words.length * 0.045);
+        say(one, words);
+      });
     },
     async wipe(place) {
       const one = find(place);
@@ -805,10 +849,10 @@ export function playthings(game, doings, chapterOf) {
     return doings.thing({
       id,
       ...middle(one),
-      ...REACH[one.what],
+      ...reachOf(one),
       top: yard().tall(one) + 0.15,
       at: (p) => isAt(one, p),
-      offer: () => doings.card(id, [WAYS[one.what](one)]),
+      offer: () => doings.card(id, waysOf(one)),
     });
   }
   return {
@@ -820,7 +864,7 @@ export function playthings(game, doings, chapterOf) {
       if (walk.chair || walk.away) return;
       for (const one of all) {
         const { x, z } = middle(one);
-        if (Math.hypot(x - walk.at.x, z - walk.at.z) < NEAR) yield thing(one);
+        if (Math.hypot(x - walk.at.x, z - walk.at.z) < NEAR && waysOf(one).length) yield thing(one);
       }
       const way = crossing();
       if (!way) return;
@@ -846,7 +890,7 @@ export function playthings(game, doings, chapterOf) {
     hit(p) {
       if (!yard()) return null;
       survey();
-      const one = all.find((each) => doings.sees(middle(each)) && isAt(each, p));
+      const one = all.find((each) => doings.sees(middle(each)) && isAt(each, p) && waysOf(each).length);
       return one ? thing(one) : null;
     },
     move() {

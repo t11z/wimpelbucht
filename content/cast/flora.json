@@ -9,7 +9,32 @@
   "sails": true,
   "texts": {
     "de": {
-      "name": "Flora"
+      "name": "Flora",
+      "aboard": {
+        "why": "Sucht eine Insel, die sie schon entdeckt hat.",
+        "off": "Los geht’s! Immer der Nase nach. Wir nehmen meine, die zeigt weiter nach vorn.",
+        "find": [
+          "Aha! Das ist hier nicht heimisch. Das Meer sammelt offenbar auch.",
+          "Moment, das zeichne ich ab. Bitte einmal drehen.",
+          "Wusstest du, dass Strandgut nur so heißt, wenn es ankommt? Das hier ist noch unterwegs."
+        ],
+        "see": "Aha! Da vorn schwimmt ein Klavier. Das hatte ich noch nie. Fahren wir hin?",
+        "after": "Ich notiere: Klaviere schwimmen. Und die Flügel gehören hier der Möwe.",
+        "passed": "Ich schreibe auf: „Klavier, von hinten.“ Den Rest entdecken wir beim nächsten Mal.",
+        "around": "Moment. Das ist ja unsere Insel! Wer hat die hinter uns hergetragen?",
+        "round": "Aha! Wir wohnen auf einer Insel! Das steht nirgends. Also, ab jetzt schon.",
+        "stop": "Psst. Wenn man anhält, hört man erst, wie groß das hier ist.",
+        "shore": "Entdeckt! Mit der Bordwand zwar, aber entdeckt ist entdeckt.",
+        "there": "Angekommen! Wo auch immer. Ich schreibe es auf, bevor es jemand anders tut.",
+        "lost": "Falls du dich verfahren hast: So fangen die besten Karten an.",
+        "whale": "Ein Wal! Er taucht auf, guckt und geht wieder. Genau wie Theo im Backhaus.",
+        "haven": "Aha, unbekanntes Land! … Ach nein. Das sind wir.",
+        "home": "Zu Hause! Das entdecke ich jedes Mal wieder, und es wird nie langweilig.",
+        "yields": "Geht nur! Ich finde allein heim. Oder ich finde etwas Neues. Beides ist gut.",
+        "sight": "Aha! Die Insel kenne ich nicht. Das ist die allerbeste Sorte.",
+        "ashore": "Ich zeichne erst mal den Strand. Von links nach rechts, damit nichts wegläuft.",
+        "leaving": "Hier war auf meiner Karte ein leerer Fleck. Der fehlt mir jetzt fast."
+      }
     }
   }
 }

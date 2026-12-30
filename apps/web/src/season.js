@@ -40,6 +40,27 @@ const GREEN = ['#B9D56C', '#8DB04C', 0.62];
 const YELLOW = ['#E9CF5A', '#C2A53C', 0.85];
 const RED = ['#E5483F', '#C22F36', 1.08];
 
+/** What a day of the year does to all that is out of doors. far: how far the season has come, 0 to 1. */
+const yearly = ({ season, date, far, snow }) => ({
+  uSnow: season === 'winter' ? snow : 0,
+  uFrost: season === 'winter' ? 0.62 : 0,
+  // In autumn the leaves turn within a few days, and some of the last green stays in between.
+  uFall: season === 'autumn' ? clamp(0.3 + date * 0.14) : 0,
+  uYoung: season === 'spring' ? 1 - 0.5 * far : 0,
+});
+/** The day that never ends on an island with a climate of its own. */
+const ALWAYS = { date: 4, far: 0.3, snow: 0.9 };
+const climates = new Map();
+/** What the year does there, as the "uniforms" of toon(). Without a climate the year comes and goes for all in the same way. */
+export function yearOf(climate) {
+  if (!climate) return {};
+  if (!climates.has(climate)) {
+    const all = Object.entries(yearly({ season: climate, ...ALWAYS })).map(([name, value]) => [name, { value }]);
+    climates.set(climate, Object.fromEntries(all));
+  }
+  return climates.get(climate);
+}
+
 /** Sets the picture to a day of the year. date counts from 1, snow says how much of it lies. */
 export function dress(plants, { season, date, length, snow }) {
   const { green, dark, hem, path } = GROUND[season];
@@ -56,11 +77,7 @@ export function dress(plants, { season, date, length, snow }) {
   for (const [key, hex] of Object.entries(colors)) soil[key].value.copy(ink(hex));
   /** How far the season has come, 0 to 1. */
   const far = (date - 1) / Math.max(1, length - 1);
-  world.uSnow.value = season === 'winter' ? snow : 0;
-  world.uFrost.value = season === 'winter' ? 0.62 : 0;
-  // In autumn the leaves turn within a few days, and some of the last green stays in between.
-  world.uFall.value = season === 'autumn' ? clamp(0.3 + date * 0.14) : 0;
-  world.uYoung.value = season === 'spring' ? 1 - 0.5 * far : 0;
+  for (const [name, value] of Object.entries(yearly({ season, date, far, snow }))) world[name].value = value;
   const fruit =
     season === 'spring' ? (far < 0.75 ? BLOSSOM : GREEN) : season === 'summer' ? (far < 0.6 ? GREEN : YELLOW) : RED;
   world.uFruit.value.copy(ink(fruit[0]));

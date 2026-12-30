@@ -11,6 +11,7 @@ import { flowerOf } from './garden.ts';
 import { N } from './house/plan.ts';
 import { R } from './house/shape.ts';
 import { unpack } from './house/share.ts';
+import { homeNow, homeOf } from './people.ts';
 import type { IslandMap, PieceContent } from './schemas.ts';
 import { type Stock, sum, times } from './stock.ts';
 import { ashore, bring, demand, earnStars, pay, type Reason, type Turn } from './turn.ts';
@@ -313,7 +314,7 @@ export function countNear(
 /** Residents of an island who still wish for something near their door. */
 export const wishesOn = (content: Catalogue, world: World, at: string) =>
   Object.entries(content.islands[at]?.map?.doors ?? {}).flatMap(([who, door]) => {
-    const wish = content.homes[who]?.yard;
+    const wish = homeOf(content, world, who)?.island === at ? homeNow(content, world, who)?.yard : undefined;
     return wish && !world.islands[at]?.outdoors.pleased.includes(who) ? [{ who, door, ...wish }] : [];
   });
 

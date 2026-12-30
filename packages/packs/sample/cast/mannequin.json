@@ -1,0 +1,55 @@
+{
+  "id": "sample.mannequin",
+  "voice": {
+    "pitch": 370,
+    "pace": 0.9,
+    "timbre": "round"
+  },
+  "lives": "sample.isle",
+  "sails": true,
+  "texts": {
+    "de": {
+      "name": "Frau Muster",
+      "aboard": {
+        "why": "Kommt mit, damit man sieht, wie Mitfahren aussieht.",
+        "off": "Leinen los. So sieht das also aus. Ich hatte es mir trockener vorgestellt.",
+        "find": [
+          "Ein Fund! Man bückt sich, man greift zu. Sehr gut vorgeführt.",
+          "Das ist kein Muster. Das ist wirklich nass."
+        ],
+        "see": "Ein Klavier im Wasser. Ich dachte, so etwas gibt es nur im Katalog.",
+        "after": "Jetzt weiß ich, wozu das vierzehnte Gelenk gut ist.",
+        "passed": "Vorbei. Manche Klaviere muss man von hinten gesehen haben.",
+        "around": "Einmal um die Welt. Sie ist rund, wie meine Knie. Das spricht für sie.",
+        "round": "Einmal rundherum. So gehen die Leute sonst um mich.",
+        "stop": "Stillstehen! Endlich etwas, das ich gelernt habe.",
+        "shore": "Holz trifft Stein. Das Boot tut mir leid. Wir sind verwandt.",
+        "there": "Hier ist es. Man sieht nichts. Das aber sehr deutlich.",
+        "lost": "Kein Ziel. Dann ist das hier wohl die Vorführung.",
+        "whale": "Ein Wal! Und kein einziges Gelenk! Wie macht der das?",
+        "haven": "Eine Bucht. Sie sieht bewohnt aus. Das bekommt man in keinem Musterhaus hin.",
+        "home": "Angelegt. Erst das linke Bein, dann das rechte. Nie beide.",
+        "yields": "Setzt euch nur. Ich kann auch im Stehen fahren. In einem anderen Boot.",
+        "gone": "Frau Muster ist wieder daheim. Ihr Abdruck im Sand darf noch besichtigt werden.",
+        "sight": "Eine Insel. Von Weitem sehen sie alle aus wie ein Muster.",
+        "ashore": "Ich stehe hier als Beispiel. Wofür, das ergibt sich noch.",
+        "leaving": "Ablegen ist wie Anlegen, nur andersherum. Das zeige ich selten.",
+        "islands": {
+          "sample.isle": {
+            "sight": "Da vorn steht mein Haus. Es wirkt sogar von hier aus begehbar.",
+            "leaving": "Das Haus bleibt offen. Ein Musterhaus hat keinen Feierabend."
+          },
+          "bay": {
+            "ashore": "Ich bleibe bis morgen. Zur Ansicht.",
+            "at": {
+              "jetty": "Dieser Steg hört einfach auf. Bei mir hätte das jemand fertig gezeichnet.",
+              "sign": "Er steht da und zeigt, den ganzen Tag, und keiner fragt, ob er müde ist. Ein Kollege.",
+              "house": "Hier wohnt also jemand. In echt. Darf ich mir das notieren?",
+              "beach": "Im Sand sieht man jeden Schritt. Hier könnte ich stundenlang üben."
+            }
+          }
+        }
+      }
+    }
+  }
+}

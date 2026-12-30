@@ -1,0 +1,222 @@
+{
+  "id": "flora",
+  "island": "treehouse",
+  "after": "address",
+  "house": "AJAluB.AAABBAAECAACDAADHAAAGAAAIAAEFAADKAEELAEAKAFDLAFAKAOCLAOF.BDIGFDAOLDYIEEBBMEAGKEiTANABHNYO",
+  "habits": [
+    {
+      "id": "paths",
+      "when": ["day"]
+    },
+    {
+      "id": "steps",
+      "when": ["day"]
+    },
+    {
+      "id": "view",
+      "when": ["evening"]
+    },
+    {
+      "id": "rain",
+      "when": ["day", "evening"],
+      "weathers": ["rain"]
+    }
+  ],
+  "talks": {
+    "inside": {
+      "doors": {
+        "begin": {
+          "who": "flora",
+          "mood": "happy",
+          "ask": ["doors", "back"]
+        },
+        "doors": {
+          "who": "flora",
+          "go": "twice"
+        },
+        "twice": {
+          "who": "flora",
+          "mood": "amazed"
+        },
+        "back": {
+          "who": "flora"
+        }
+      },
+      "post": {
+        "begin": {
+          "who": "flora",
+          "mood": "thinking",
+          "ask": ["writes", "answers"]
+        },
+        "writes": {
+          "who": "flora"
+        },
+        "answers": {
+          "who": "flora",
+          "mood": "happy"
+        }
+      }
+    },
+    "outside": {
+      "found": {
+        "begin": {
+          "who": "flora",
+          "mood": "amazed",
+          "ask": ["known", "named"]
+        },
+        "known": {
+          "who": "flora",
+          "go": "book"
+        },
+        "named": {
+          "who": "flora",
+          "mood": "thinking",
+          "go": "book"
+        },
+        "book": {
+          "who": "flora"
+        }
+      },
+      "camp": {
+        "begin": {
+          "who": "flora",
+          "ask": ["holidays", "again"]
+        },
+        "holidays": {
+          "who": "flora",
+          "mood": "happy"
+        },
+        "again": {
+          "who": "flora"
+        }
+      },
+      "signpost": {
+        "begin": {
+          "who": "flora",
+          "mood": "happy",
+          "ask": ["worked", "stands"]
+        },
+        "worked": {
+          "who": "flora",
+          "mood": "thinking",
+          "go": "milk"
+        },
+        "stands": {
+          "who": "flora",
+          "mood": "amazed",
+          "go": "milk"
+        },
+        "milk": {
+          "who": "flora",
+          "ask": ["none", "never"]
+        },
+        "none": {
+          "who": "flora",
+          "mood": "happy"
+        },
+        "never": {
+          "who": "flora",
+          "mood": "amazed"
+        }
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "empty": "Bin in fünf Minuten wieder da! Flora",
+      "left": "Ich bin zu Hause! Wo das ist, steht auf einem Zettel. Der Zettel liegt im Haus. Flora",
+      "out": "Bin draußen, die Insel entdecken. Sie ist bestimmt noch da.",
+      "away": "Bin unterwegs. Falls ich mich verlaufe: Meine Adresse steht unten am Baum.",
+      "habits": {
+        "paths": "Bin auf der Wiese und entdecke sie. Zum ersten Mal seit gestern!",
+        "steps": "Zähle die Treppenstufen. Falls ich 66 rufe, habe ich eine neue entdeckt.",
+        "view": "Stehe vor dem Haus und schaue, ob ich mein Zelt sehe.",
+        "rain": "Bin draußen und prüfe, ob beide Haustüren gleich nass werden. Für die Forschung!"
+      },
+      "thanks": [
+        "Aha! Das stelle ich ins Regal. Und schreibe mir auf, wo das Regal steht.",
+        "Danke! Das bekommt einen Platz. Ich habe nämlich neuerdings welche!"
+      ],
+      "later": "Für heute ist die Seite voll. Ich gehe jetzt nach Hause. Ich weiß ja, wo das ist!",
+      "things": {
+        "table": "Auf dem Tisch liegt ein Zettel. Darauf steht, wo Flora wohnt. Hier hat sie ihn immer gut aufgehoben.",
+        "globe": "Auf dem Globus kleben 41 Fähnchen. Auf jedem steht: „Hier war ich noch nie. Glaube ich.“",
+        "chest": "Lauter Kompasse. Sie sind sich nicht einig.",
+        "stove": "Im Topf ist seit drei Jahren Suppe. Flora nennt das einen Langzeitversuch.",
+        "bed": "Ein sehr ordentliches Bett. Es hatte drei Jahre lang nichts zu tun.",
+        "plant": "Drei Jahre ohne Gießen. Sie hat gelernt, das Fenster aufzumachen, wenn es regnet.",
+        "lamp": "An der Lampe hängt ein Schild: „Bin zu Hause.“ Auf der Rückseite steht: „Wirklich!“"
+      },
+      "book": {
+        "title": "Wo ich schon überall war",
+        "pages": [
+          "Erster Tag. Ich habe eine Insel entdeckt! Ein riesiger Baum, und ganz oben ist Platz für ein Haus. Hier bleibe ich für immer.",
+          "Zweiter Tag. Das Haus steht! Es hat zwei Türen. Eine zum Losgehen und eine, falls ich etwas vergessen habe.",
+          "Dritter Tag. Ich gehe kurz Milch holen. Damit ich zurückfinde, habe ich mir die Adresse aufgeschrieben. Der Zettel liegt sicher auf dem Tisch.",
+          "Vierter Tag. Ich habe eine Insel entdeckt! Hier gibt es keinen Baum. Milch gibt es auch nicht. Dafür kann man hier prima zelten.",
+          "Vierhundertster Tag. Ich habe eine Insel entdeckt, auf der schon jemand war. Die Fußspuren passen genau in meine Schuhe.",
+          "Gestern. Ich habe mein Haus entdeckt! Es stand die ganze Zeit genau da, wo es ist. Wer hätte das gedacht. Die Milch habe ich vergessen."
+        ]
+      },
+      "lines": {
+        "doors.begin": "Willkommen bei mir zu Hause! Das sage ich heute schon zum neunten Mal. Es ist so ein schöner Satz.",
+        "doors.begin.1": "Wozu hast du zwei Haustüren?",
+        "doors.begin.2": "Findest du jetzt immer zurück?",
+        "doors.doors": "Eine zum Losgehen. Und eine, falls ich etwas vergessen habe.",
+        "doors.twice": "Gestern bin ich dreimal losgegangen und viermal zurückgekommen! Daran forsche ich noch.",
+        "doors.back": "Ganz einfach! Ich gehe so lange nach oben, bis kein Baum mehr da ist. Und dann ein Stück zurück.",
+        "post.begin": "Ich lese gerade meine Post nach. 212 Briefe! Und alle von einer sehr netten Forscherin.",
+        "post.begin.1": "Was schreibt sie denn?",
+        "post.begin.2": "Und antwortest du ihr?",
+        "post.writes": "Meistens fragt sie, wo ich wohne. Einmal hat sie mir Socken geschickt. Zum Geburtstag! Woher wusste die das?",
+        "post.answers": "Aber ja! Den ersten Brief habe ich heute eingeworfen. Und was soll ich sagen: Er ist schon angekommen!",
+        "found.begin": "Aha! Schau mal, was ich entdeckt habe! Diese Insel hier!",
+        "found.begin.1": "Aber die kennst du doch schon.",
+        "found.begin.2": "Toll! Wie heißt sie?",
+        "found.known": "Ja, aber heute scheint die Sonne von da drüben! Das ist eine völlig andere Insel!",
+        "found.named": "Das weiß ich noch nicht. Ich wollte erst fragen, wie sie heißen möchte.",
+        "found.book": "Im Notizbuch habe ich jetzt eine Seite nur für Inseln, die ich zweimal entdeckt habe. Sie ist fast voll.",
+        "camp.begin": "Mein Zelt steht noch in der Bucht. Das bleibt auch da. Als Ferienhaus!",
+        "camp.begin.1": "Du machst Ferien vom Zuhause?",
+        "camp.begin.2": "Findest du das Zelt denn wieder?",
+        "camp.holidays": "Natürlich! Sonst kann ich ja nicht heimkommen. Und Heimkommen ist das Beste daran.",
+        "camp.again": "Klar. Ich habe einen Zettel hineingelegt, auf dem steht, wo es ist.",
+        "signpost.begin": "Hast du oben meinen Wegweiser gesehen? Den habe ich gebaut, damit ich immer nach Hause finde!",
+        "signpost.begin.1": "Und? Hat es geklappt?",
+        "signpost.begin.2": "Aber der steht doch bei dir zu Hause.",
+        "signpost.worked": "Fast. Er zeigt ganz genau hin. Man muss nur schon da sein, um ihn zu lesen.",
+        "signpost.stands": "Richtig! Und weißt du, was das heißt? Wer ihn findet, ist schon angekommen!",
+        "signpost.milk": "Auf einem Schild steht „Milch“. Das habe ich aufgehängt, kurz bevor ich losgegangen bin.",
+        "signpost.milk.1": "Und, gab es dort Milch?",
+        "signpost.milk.2": "Das oberste zeigt aufs offene Meer.",
+        "signpost.none": "Nein! Aber einen Platz fürs Zelt, warme Kekse und euch. Ich lasse das Schild hängen.",
+        "signpost.never": "„Da war ich noch nie“! Darauf freue ich mich am meisten. Und danach muss ich es umschreiben."
+      },
+      "aboard": {
+        "why": "Kennt den Weg. Also einen davon.",
+        "around": "Moment. Da waren wir doch gerade! Die Welt hat hinten eine Drehtür.",
+        "round": "Einmal um die Bucht! Hier habe ich gewohnt. Von hinten wusste ich das gar nicht.",
+        "haven": "Aha! Die Bucht! Die habe ich entdeckt. Ich glaube, sogar mehrmals.",
+        "home": "Angekommen! Mal sehen, ob mein altes Zelt mich noch kennt.",
+        "gone": "Flora ist vor dem Frühstück heim. Mit Abkürzung. Sie kam hier noch dreimal vorbei.",
+        "islands": {
+          "treehouse": {
+            "sight": "Da ist sie, meine Insel! Genau dort, wo ich sie hingeschrieben habe!",
+            "leaving": "Bis später, Baum! Ich habe mir aufgeschrieben, wo du stehst. Zweimal."
+          },
+          "bay": {
+            "ashore": "Ich gucke nur, ob alles noch da ist. Bis morgen früh müsste ich durch sein.",
+            "at": {
+              "sign": "Diesen Wegweiser habe ich jeden Morgen gelesen. Er hatte immer recht. Fast unheimlich.",
+              "fire": "An diesem Feuer habe ich alle meine Socken getrocknet. Es hat drei Abende gedauert.",
+              "tent": "Mein altes Zelt! Es steht noch genauso schief. Ich war hier sehr glücklich. Und oft nass.",
+              "tower": "Ohne den Leuchtturm hätte ich mein Zelt nie gefunden. Mit ihm auch nur meistens.",
+              "house": "Dein Haus steht auf meiner Karte, mit Kringel. Kringel heißt: Hier wohnt jemand Nettes.",
+              "beach": "Hier bin ich damals an Land gegangen. Ich dachte, es wäre Norwegen."
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -9,7 +9,9 @@ import {
   chatSchema,
   craftSchema,
   cropSchema,
+  type GalleryContent,
   type Good,
+  gallerySchema,
   goodSchema,
   type HomeContent,
   homeSchema,
@@ -17,8 +19,12 @@ import {
   islandSchema,
   type KitchenContent,
   kitchenSchema,
+  LANGUAGES,
   type Model,
+  type Moved,
+  type MovedContent,
   modelSchema,
+  movedSchema,
   type OutdoorsContent,
   outdoorsSchema,
   type Quest,
@@ -44,8 +50,10 @@ export interface Additions {
   islands: Record<string, IslandContent>;
   cast: Record<string, Character>;
   homes: Record<string, HomeContent>;
+  moved: Record<string, MovedContent>;
   quests: Record<string, Quest>;
   chats: Record<string, Chat>;
+  gallery: Pick<GalleryContent, 'haunts' | 'creatures'>;
   kitchen: Pick<KitchenContent, 'ingredients' | 'dishes'>;
   outdoors: Pick<OutdoorsContent, 'pieces'>;
   sea: Pick<Sea, 'finds'>;
@@ -151,6 +159,7 @@ export class Reader {
 
 /** Everything a pack adds, out of its files. The reader knows what was wrong with it. */
 export function additionsIn(reader: Reader): Additions {
+  const gallery = reader.maybe(gallerySchema.pick({ haunts: true, creatures: true }).partial(), 'gallery.json');
   const kitchen = reader.maybe(kitchenSchema.pick({ ingredients: true, dishes: true }).partial(), 'kitchen.json');
   const outdoors = reader.maybe(outdoorsSchema.pick({ pieces: true }).partial(), 'outdoors.json');
   const sea = reader.maybe(seaSchema.pick({ finds: true }).partial(), 'sea.json');
@@ -163,8 +172,10 @@ export function additionsIn(reader: Reader): Additions {
     islands: reader.folder(islandSchema, 'islands'),
     cast: reader.folder(characterSchema, 'cast'),
     homes: reader.folder(homeSchema, 'homes'),
+    moved: reader.folder(movedSchema, 'moved'),
     quests: reader.folder(questSchema, 'quests'),
     chats: reader.folder(chatSchema, 'chats'),
+    gallery: { haunts: gallery?.haunts ?? [], creatures: gallery?.creatures ?? [] },
     kitchen: { ingredients: kitchen?.ingredients ?? [], dishes: kitchen?.dishes ?? [] },
     outdoors: { pieces: outdoors?.pieces ?? [] },
     sea: { finds: sea?.finds ?? [] },
@@ -192,6 +203,17 @@ export function grown(edges: Edges, places: readonly { x: number; z: number }[])
     }),
     edges,
   );
+}
+
+/** What it is like at somebody's once they have come home. Whatever the pack says nothing about stays as it was. */
+function movedInto(home: HomeContent | undefined, one: MovedContent): Moved {
+  if (!home) throw new Error(`moved: "${one.id}" has lived nowhere before.`);
+  const texts = LANGUAGES.map((language) => {
+    const { loved, thanks, later } = home.texts[language];
+    return [language, { loved, thanks, later, ...one.texts[language] }];
+  });
+  const { loves, flower } = home;
+  return { loves, ...(flower !== undefined && { flower }), ...one, texts: Object.fromEntries(texts) };
 }
 
 type Table = Readonly<Record<string, unknown>>;
@@ -234,10 +256,17 @@ export function merge(base: Catalogue, adds: readonly Additions[]): Catalogue {
     TABLES.map((name) => [name, merged(name, [base[name], ...adds.map((one) => one[name])])]),
   ) as unknown as Pick<Catalogue, (typeof TABLES)[number]>;
   const islands = adds.flatMap((one) => Object.values(one.islands));
+  const moved = merged('moved', [base.moved, ...adds.map((one) => one.moved)]) as Record<string, MovedContent>;
 
   return {
     ...base,
     ...tables,
+    moved: Object.fromEntries(Object.entries(moved).map(([id, one]) => [id, movedInto(tables.homes[id], one)])),
+    gallery: {
+      ...base.gallery,
+      haunts: listed('gallery', [base.gallery.haunts, ...adds.map((one) => one.gallery.haunts)]),
+      creatures: listed('gallery', [base.gallery.creatures, ...adds.map((one) => one.gallery.creatures)]),
+    },
     kitchen: {
       ...base.kitchen,
       ingredients: listed('kitchen', [base.kitchen.ingredients, ...adds.map((one) => one.kitchen.ingredients)]),

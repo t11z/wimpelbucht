@@ -80,7 +80,7 @@ describe('those who live in the wild', () => {
       for (let day = 1; day <= 112; day += 1)
         for (const hour of [8, 19, 22]) {
           Object.assign(table.world, { day, time: hour * 60 });
-          for (const at of ['bay', 'norway'])
+          for (const at of Object.keys(content.islands))
             for (const { id } of guestsOn(content, table.world, table.who(), at)) seen.add(id);
         }
       expect(gallery.creatures.map(({ id }) => id).filter((id) => !seen.has(id))).toEqual([]);

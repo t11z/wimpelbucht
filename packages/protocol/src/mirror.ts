@@ -5,7 +5,10 @@ import { sumOf } from './sum.ts';
 
 /** What a page has to draw anew after a message. */
 export type Change =
-  /** Somebody else has done something, or the server has done it for the player. before: the world as it was shown. */
+  /**
+   * Somebody else has done something, or the server has done it for the player. news: with whatever comes of the
+   * player's own deeds only through it. before: the world as it was shown.
+   */
   | { what: 'deed'; by: string; action: Action; news: News[]; before: World }
   /** Something the player has done, and that was shown already, has not worked in the end. */
   | { what: 'refused'; action: Action; reason: Reason; goods: Stock | undefined }
@@ -17,6 +20,8 @@ export type Change =
 interface Waiting {
   n: number;
   action: Action;
+  /** The kinds of news that the page has had of it. */
+  told: Set<News['what']>;
 }
 
 /**
@@ -58,7 +63,7 @@ export class Mirror {
     if (!outcome.ok) return outcome;
     this.#shown = outcome.world;
     this.#n += 1;
-    this.#waiting.push({ n: this.#n, action });
+    this.#waiting.push({ n: this.#n, action, told: new Set(outcome.news.map(({ what }) => what)) });
     this.#send({ t: 'do', n: this.#n, action });
     return outcome;
   }
@@ -96,13 +101,22 @@ export class Mirror {
     this.#show();
   }
 
-  /** Puts what is still open on top of what everybody agrees on. What does not work any more the server will refuse. */
-  #show(): void {
+  /**
+   * Puts what is still open on top of what everybody agrees on. What does not work any more the server will refuse.
+   * Returns what comes of it only now. When two go to bed at the same moment, each of them thinks that the other one is
+   * still up, and the night falls in here.
+   */
+  #show(): News[] {
+    const late: News[] = [];
     this.#shown = this.#agreed;
-    for (const { action } of this.#waiting) {
+    for (const { action, told } of this.#waiting) {
       const outcome = apply(this.#content, this.#shown, this.by, action);
-      if (outcome.ok) this.#shown = outcome.world;
+      if (!outcome.ok) continue;
+      this.#shown = outcome.world;
+      late.push(...outcome.news.filter(({ what }) => !told.has(what)));
+      for (const { what } of outcome.news) told.add(what);
     }
+    return late;
   }
 
   #done({ seq, by, action, sum, n }: Done): Change | null {
@@ -118,8 +132,8 @@ export class Mirror {
       return null;
     }
     const before = this.#shown;
-    this.#show();
-    return { what: 'deed', by, action, news: outcome.news, before };
+    const late = this.#show();
+    return { what: 'deed', by, action, news: [...outcome.news, ...late], before };
   }
 
   #refused({ n, reason, goods }: Refusal): Change | null {

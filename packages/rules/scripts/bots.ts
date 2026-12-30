@@ -69,10 +69,10 @@ const SECONDS: Partial<Record<Action['do'], number>> = {
   gather: 3, water: 1.5, feed: 3, harvest: 1, sow: 4, dig: 8, install: 10, settle: 60, clear: 8, make: 5, load: 6, unload: 4,
   sail: 100, land: 20, catch: 4, meet: 30, trade: 6, deliver: 8, build: 45, invite: 20, hoist: 20, buy: 10, sleep: 6,
   greet: 12, give: 6, carry: 1, eat: 3,
-  plant: 4, sprinkle: 1.5, pluck: 2, shift: 4, tint: 4, uproot: 4, show: 6, portray: 15, slide: 35,
+  plant: 4, sprinkle: 1.5, pluck: 2, shift: 4, tint: 4, uproot: 4, show: 6, portray: 15, slide: 35, solve: 120,
 };
 /** Meeting somebody takes longer or shorter, by the way it is done. */
-const SECONDS_TO_MEET = { lure: 14, still: 10, knock: 8 };
+const SECONDS_TO_MEET = { lure: 14, still: 10, knock: 8, sing: 15 };
 const SECONDS_PER_BUBBLE = 4;
 
 export class Game {
@@ -263,7 +263,7 @@ export class Game {
   /** Is everything but the goods there for the next step of a quest? */
   isReady(quest: string): boolean {
     const run = this.me.quests[quest] ?? newRun(this.world.day);
-    return this.stepIn(quest)?.needs.every((need) => isMet(need, this.me, run, this.world.day)) ?? false;
+    return this.stepIn(quest)?.needs.every((need) => isMet(this.content, this.world, this.me, need, run)) ?? false;
   }
   advance(quest: string): boolean {
     const step = this.stepIn(quest);
@@ -342,8 +342,11 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     if (finds.length && roll() < 0.6) return { do: 'catch', find: pick(roll, finds) };
     if (roll() < 0.4) return game.meeting(pick(roll, content.sea.encounters).id);
     if (roll() < 0.3) return roll() < 0.1 ? { do: 'achieve', feat: pick(roll, FEATS) } : { do: 'listen' };
-    return { do: 'land', at: pick(roll, [content.start.home, ...content.start.charted]) };
+    // Most of what there is to do is at home, however many islands there are to go to.
+    return { do: 'land', at: roll() < 0.6 ? content.start.home : pick(roll, content.start.charted) };
   }
+  // Whoever sits in somebody's boat does not wait there for long, so with a guest on board one is off sooner.
+  if (me.guests.length && roll() < 0.2) return { do: 'sail', crew: null };
   const plot = Math.floor(roll() * (island.plots.length + 1));
   const bed = () => Math.floor(roll() * (bedsOf(content, me) + 1));
   // A flower of the one colour that can be changed is rare. Whoever has one in bloom finds it.
@@ -357,6 +360,8 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     return { [good]: 1 + Math.floor(roll() * count) };
   };
   const ingredient = () => pick(roll, content.kitchen.ingredients).id;
+  // Not every island has a place where wild guests turn up. Whoever does whatever comes into their head looks anyway.
+  const haunt = () => pick(roll, [...Object.keys(about.haunts), 'nowhere']);
   const source = about.sources.length ? pick(roll, about.sources) : undefined;
   const orders = listAt(island, about)?.orders ?? [];
   const movers = Object.values(content.cast).flatMap(({ id, moves }) => (moves ? [id] : []));
@@ -438,6 +443,8 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     };
   };
   const vote = (): Action => ({ do: 'vote', law: pick(roll, [...(island.law?.next ?? []), '-']) });
+  // Whoever has not read anything asks one after the other.
+  const solve = (): Action => ({ do: 'solve', who: pick(roll, [...Object.keys(about.cases?.suspects ?? {}), '-']) });
   const hand = (): Action => {
     if (me.hand !== null) return roll() < 0.7 ? { do: 'eat' } : { do: 'carry', good: null };
     return { do: 'carry', good: Object.keys(some(roll() < 0.8 ? island.store : me.hold))[0] ?? '-' };
@@ -445,6 +452,7 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
   const wishes: (() => Action)[] = [
     // Abroad there is less to do, and most of it at the jetty.
     ...(game.isHome ? [] : [deliver, deliver, deliver, deliver, step]),
+    ...(about.cases ? [solve, solve, solve] : []),
     gather,
     gather,
     gather,
@@ -482,8 +490,8 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     () => (roll() < 0.2 ? { do: 'uproot', bed: bed() } : { do: 'shift', bed: bed(), to: bed() }),
     () => ({ do: 'tint', bed: Number(ripe?.[0] ?? bed()) }),
     () => ({ do: 'show', good: pick(roll, flowersOf(content)).good }),
-    () => ({ do: 'coax', haunt: pick(roll, Object.keys(about.haunts)), spot: Math.floor(roll() * 2) }),
-    () => ({ do: 'coax', haunt: pick(roll, Object.keys(about.haunts)), spot: Math.floor(roll() * 2) }),
+    () => ({ do: 'coax', haunt: haunt(), spot: Math.floor(roll() * 2) }),
+    () => ({ do: 'coax', haunt: haunt(), spot: Math.floor(roll() * 2) }),
     () => ({ do: 'portray' }),
     () => ({ do: 'cook', of: [ingredient(), ingredient(), ingredient()] }),
     () => ({ do: 'cook', of: [ingredient(), ingredient(), ingredient()] }),
@@ -493,6 +501,7 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     () => ({ do: 'celebrate' }),
     slide,
     vote,
+    solve,
     furniture,
     furniture,
     hand,
@@ -502,7 +511,7 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     put,
     paths,
     rearrange,
-    () => ({ do: roll() < 0.3 ? (me.asleep && roll() < 0.2 ? 'wake' : 'sleep') : 'hoist' }),
+    () => ({ do: roll() < 0.3 ? (me.asleep && roll() < 0.5 ? 'wake' : 'sleep') : 'hoist' }),
     () => ({ do: 'rest', until: roll() < 0.5 ? 'evening' : 'night' }),
   ];
   return pick(roll, wishes)();

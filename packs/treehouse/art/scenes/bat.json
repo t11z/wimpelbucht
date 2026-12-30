@@ -1,0 +1,1745 @@
+{
+  "set": {
+    "walls": [
+      {
+        "shape": "turned",
+        "profile": [
+          [0, -3.7],
+          [2.6, -3.7],
+          [2.6, -0.3],
+          [2.4, -0.3],
+          [2.5, -1.26],
+          [2.35, -2.34],
+          [1.8, -3.168],
+          [0.9, -3.528],
+          [0, -3.6]
+        ],
+        "fine": 40,
+        "tone": "dusk",
+        "at": [0, 0.25, 0],
+        "turn": [90, 0, 0],
+        "scale": [1, 1, 0.92]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 1.73],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "dusk-deep",
+        "at": [-2.222, -1.08, -1.185]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 2.511],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "dusk-deep",
+        "at": [-1.667, -1.08, -1.575]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 2.945],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "dusk-deep",
+        "at": [-1.111, -1.08, -1.792]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 3.176],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "dusk-deep",
+        "at": [-0.556, -1.08, -1.908]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 3.25],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "dusk-deep",
+        "at": [0, -1.08, -1.945]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 3.176],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "dusk-deep",
+        "at": [0.556, -1.08, -1.908]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 2.945],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "dusk-deep",
+        "at": [1.111, -1.08, -1.792]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 2.511],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "dusk-deep",
+        "at": [1.667, -1.08, -1.575]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 1.73],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "dusk-deep",
+        "at": [2.222, -1.08, -1.185]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 1.73],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank-pale",
+        "at": [-2.222, 1.04, -1.185]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 2.511],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank-pale",
+        "at": [-1.667, 1.04, -1.575]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 2.945],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank-pale",
+        "at": [-1.111, 1.04, -1.792]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 3.176],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank-pale",
+        "at": [-0.556, 1.04, -1.908]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 3.25],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank-pale",
+        "at": [0, 1.04, -1.945]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 3.176],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank-pale",
+        "at": [0.556, 1.04, -1.908]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 2.945],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank-pale",
+        "at": [1.111, 1.04, -1.792]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 2.511],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank-pale",
+        "at": [1.667, 1.04, -1.575]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 1.73],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank-pale",
+        "at": [2.222, 1.04, -1.185]
+      },
+      {
+        "shape": "group",
+        "at": [-0.12, 0.1, -3.02],
+        "parts": [
+          {
+            "shape": "slab",
+            "size": [0.6, 0.46, 0.05],
+            "round": 0.02,
+            "edge": 0.012,
+            "fine": 2,
+            "bevel": 2,
+            "tone": "cut",
+            "at": [0, 0, 0]
+          },
+          {
+            "shape": "slab",
+            "size": [0.5, 0.36, 0.02],
+            "round": 0.02,
+            "edge": 0.012,
+            "fine": 2,
+            "bevel": 2,
+            "tone": "glass",
+            "at": [0, 0, 0.022]
+          },
+          {
+            "shape": "slab",
+            "size": [0.5, 0.14, 0.02],
+            "round": 0,
+            "edge": 0.012,
+            "fine": 2,
+            "bevel": 2,
+            "tone": "leaf",
+            "at": [0, 0.11, 0.034]
+          },
+          {
+            "shape": "ball",
+            "r": [0.07, 0.07, 0.012],
+            "fine": 16,
+            "tone": "brass",
+            "at": [0.12, -0.09, 0.034]
+          },
+          {
+            "shape": "slab",
+            "size": [0.12, 0.09, 0.02],
+            "round": 0,
+            "edge": 0.012,
+            "fine": 2,
+            "bevel": 2,
+            "tone": "tile",
+            "at": [-0.1, 0.02, 0.04]
+          }
+        ]
+      },
+      {
+        "shape": "patch",
+        "r": [0.26, 0.13],
+        "waves": [[0.02, 5, 20]],
+        "tone": "cocoa",
+        "at": [1, -1.008, -1.7]
+      },
+      {
+        "shape": "patch",
+        "r": [0.09, 0.05],
+        "tone": "cocoa",
+        "at": [0.62, -1.008, -1.5]
+      }
+    ],
+    "parts": [
+      {
+        "shape": "group",
+        "at": [1, 0.98, -1.75],
+        "turn": [180, 20, 0],
+        "parts": [
+          {
+            "shape": "turned",
+            "profile": [[0, 0.6], [0.44, 0.6], [0.46, 0.64], [0.44, 0.68], [0, 0.68]],
+            "fine": 28,
+            "tone": "plank-warm",
+            "at": [0, 0, 0]
+          },
+          {
+            "shape": "turned",
+            "profile": [[0.221, 0], [0.193, 0.05], [0.06, 0.1], [0.06, 0.6]],
+            "fine": 18,
+            "tone": "plank-warm",
+            "at": [0, 0, 0]
+          },
+          {
+            "shape": "turned",
+            "profile": [[0.06, 0], [0.1, 0.03], [0.11, 0.17], [0.095, 0.17], [0.09, 0.14], [0, 0.14]],
+            "fine": 20,
+            "tone": "berry",
+            "at": [0, 0.68, 0]
+          },
+          {
+            "shape": "ball",
+            "r": [0.09, 0.008, 0.09],
+            "fine": 16,
+            "tone": "cocoa",
+            "at": [0, 0.825, 0]
+          },
+          {
+            "shape": "ring",
+            "r": 0.05,
+            "thick": 0.014,
+            "fine": 16,
+            "sides": 8,
+            "tone": "berry",
+            "at": [0.13, 0.77, 0]
+          }
+        ]
+      },
+      {
+        "shape": "joint",
+        "id": "chair",
+        "at": [-1.02, 0.98, -1.5],
+        "parts": [
+          {
+            "shape": "group",
+            "at": [0, 0, 0],
+            "turn": [180, 150, 0],
+            "parts": [
+              {
+                "shape": "slab",
+                "size": [0.44, 0.05, 0.42],
+                "round": 0.02,
+                "edge": 0.012,
+                "fine": 2,
+                "bevel": 2,
+                "tone": "post",
+                "at": [0, 0.42, 0]
+              },
+              {
+                "shape": "limb",
+                "a": [-0.18, 0.02, 0.17],
+                "b": [-0.18, 0.4, 0.17],
+                "r": [0.03, 0.03],
+                "fine": 8,
+                "tone": "post"
+              },
+              {
+                "shape": "limb",
+                "a": [-0.18, 0.02, -0.17],
+                "b": [-0.18, 0.96, -0.2],
+                "r": [0.03, 0.03],
+                "fine": 8,
+                "tone": "post"
+              },
+              {
+                "shape": "limb",
+                "a": [0.18, 0.02, 0.17],
+                "b": [0.18, 0.4, 0.17],
+                "r": [0.03, 0.03],
+                "fine": 8,
+                "tone": "post"
+              },
+              {
+                "shape": "limb",
+                "a": [0.18, 0.02, -0.17],
+                "b": [0.18, 0.96, -0.2],
+                "r": [0.03, 0.03],
+                "fine": 8,
+                "tone": "post"
+              },
+              {
+                "shape": "slab",
+                "size": [0.42, 0.14, 0.04],
+                "round": 0.02,
+                "edge": 0.012,
+                "fine": 2,
+                "bevel": 2,
+                "tone": "post",
+                "at": [0, 0.87, -0.192]
+              },
+              {
+                "shape": "slab",
+                "size": [0.4, 0.09, 0.04],
+                "round": 0.02,
+                "edge": 0.012,
+                "fine": 2,
+                "bevel": 2,
+                "tone": "post",
+                "at": [0, 0.65, -0.185]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "shape": "joint",
+        "id": "lamp",
+        "at": [-0.98, -1.02, -2.35],
+        "parts": [
+          {
+            "shape": "sweep",
+            "path": [[0, 0, 0], [0, 0.5, 0]],
+            "r": [0.014, 0.014],
+            "fine": 6,
+            "rows": 2,
+            "open": true,
+            "tone": "ink"
+          },
+          {
+            "shape": "turned",
+            "profile": [[0.03, 0.42], [0.24, 0.66], [0.22, 0.66], [0, 0.46]],
+            "fine": 28,
+            "tone": "brass",
+            "at": [0, 0, 0]
+          },
+          {
+            "shape": "ball",
+            "r": 0.085,
+            "fine": 16,
+            "tone": "wax",
+            "at": [0, 0.62, 0]
+          }
+        ]
+      },
+      {
+        "shape": "sweep",
+        "path": [[-0.48, 0.8, -1.4], [0.48, 0.8, -1.4]],
+        "r": [0.024, 0.024],
+        "fine": 6,
+        "rows": 2,
+        "open": true,
+        "tone": "cut"
+      },
+      {
+        "shape": "sweep",
+        "path": [[-0.42, 0.8, -1.4], [-0.42, 1, -1.4]],
+        "r": [0.02, 0.02],
+        "fine": 6,
+        "rows": 2,
+        "open": true,
+        "tone": "cut"
+      },
+      {
+        "shape": "sweep",
+        "path": [[0.42, 0.8, -1.4], [0.42, 1, -1.4]],
+        "r": [0.02, 0.02],
+        "fine": 6,
+        "rows": 2,
+        "open": true,
+        "tone": "cut"
+      }
+    ],
+    "moves": [
+      {
+        "joint": "lamp",
+        "does": "sway",
+        "turn": [0, 0, 3]
+      }
+    ]
+  },
+  "cast": {
+    "bat": {
+      "at": [0, 0.8, -1.4],
+      "turn": [0, 0, 180],
+      "size": 1.12,
+      "asleep": true,
+      "voice": {
+        "pitch": 540,
+        "pace": 0.95,
+        "timbre": "reedy"
+      },
+      "parts": [
+        {
+          "shape": "limb",
+          "a": [-0.09, 0.02, 0],
+          "b": [-0.09, 0.24, 0],
+          "r": [0.026, 0.034],
+          "fine": 8,
+          "tone": "bat-wing"
+        },
+        {
+          "shape": "sweep",
+          "path": [[-0.12, 0.02, 0.028], [-0.12, -0.02, -0.012]],
+          "r": [0.013, 0.01],
+          "fine": 6,
+          "rows": 2,
+          "open": true,
+          "tone": "bat-wing"
+        },
+        {
+          "shape": "sweep",
+          "path": [[-0.09, 0.02, 0.028], [-0.09, -0.02, -0.012]],
+          "r": [0.013, 0.01],
+          "fine": 6,
+          "rows": 2,
+          "open": true,
+          "tone": "bat-wing"
+        },
+        {
+          "shape": "sweep",
+          "path": [[-0.06, 0.02, 0.028], [-0.06, -0.02, -0.012]],
+          "r": [0.013, 0.01],
+          "fine": 6,
+          "rows": 2,
+          "open": true,
+          "tone": "bat-wing"
+        },
+        {
+          "shape": "limb",
+          "a": [0.09, 0.02, 0],
+          "b": [0.09, 0.24, 0],
+          "r": [0.026, 0.034],
+          "fine": 8,
+          "tone": "bat-wing"
+        },
+        {
+          "shape": "sweep",
+          "path": [[0.06, 0.02, 0.028], [0.06, -0.02, -0.012]],
+          "r": [0.013, 0.01],
+          "fine": 6,
+          "rows": 2,
+          "open": true,
+          "tone": "bat-wing"
+        },
+        {
+          "shape": "sweep",
+          "path": [[0.09, 0.02, 0.028], [0.09, -0.02, -0.012]],
+          "r": [0.013, 0.01],
+          "fine": 6,
+          "rows": 2,
+          "open": true,
+          "tone": "bat-wing"
+        },
+        {
+          "shape": "sweep",
+          "path": [[0.12, 0.02, 0.028], [0.12, -0.02, -0.012]],
+          "r": [0.013, 0.01],
+          "fine": 6,
+          "rows": 2,
+          "open": true,
+          "tone": "bat-wing"
+        },
+        {
+          "shape": "ball",
+          "r": [0.22, 0.29, 0.18],
+          "fine": 24,
+          "tone": "bat",
+          "at": [0, 0.44, 0]
+        },
+        {
+          "shape": "ball",
+          "r": [0.15, 0.21, 0.1],
+          "fine": 20,
+          "tone": "bat-light",
+          "at": [0, 0.43, 0.095]
+        },
+        {
+          "shape": "joint",
+          "id": "wing-l",
+          "at": [-0.17, 0.62, 0],
+          "parts": [
+            {
+              "shape": "group",
+              "at": [0, 0, 0],
+              "scale": [-1, 1, 1],
+              "parts": [
+                {
+                  "shape": "plate",
+                  "path": "M0 -0.02C0.2 -0.16 0.44 -0.2 0.68 -0.1C0.6 0.04 0.6 0.16 0.64 0.3C0.52 0.26 0.44 0.3 0.4 0.46C0.32 0.38 0.22 0.4 0.16 0.52C0.1 0.4 0.02 0.36 0 0.34Z",
+                  "thick": 0.025,
+                  "tone": "bat-wing",
+                  "at": [0, 0, 0]
+                },
+                {
+                  "shape": "sweep",
+                  "path": [[0, 0.02, 0.015], [0.3, 0.13, 0.02], [0.68, 0.1, 0.015]],
+                  "r": [0.03, 0.024, 0.014],
+                  "fine": 8,
+                  "rows": 12,
+                  "tone": "bat"
+                },
+                {
+                  "shape": "sweep",
+                  "path": [[0.3, 0.13, 0.015], [0.38, -0.1, 0.02], [0.4, -0.44, 0.015]],
+                  "r": [0.016, 0.013, 0.008],
+                  "fine": 6,
+                  "rows": 10,
+                  "tone": "bat"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "joint",
+          "id": "wing-r",
+          "at": [0.17, 0.62, 0],
+          "parts": [
+            {
+              "shape": "group",
+              "at": [0, 0, 0],
+              "scale": [1, 1, 1],
+              "parts": [
+                {
+                  "shape": "plate",
+                  "path": "M0 -0.02C0.2 -0.16 0.44 -0.2 0.68 -0.1C0.6 0.04 0.6 0.16 0.64 0.3C0.52 0.26 0.44 0.3 0.4 0.46C0.32 0.38 0.22 0.4 0.16 0.52C0.1 0.4 0.02 0.36 0 0.34Z",
+                  "thick": 0.025,
+                  "tone": "bat-wing",
+                  "at": [0, 0, 0]
+                },
+                {
+                  "shape": "sweep",
+                  "path": [[0, 0.02, 0.015], [0.3, 0.13, 0.02], [0.68, 0.1, 0.015]],
+                  "r": [0.03, 0.024, 0.014],
+                  "fine": 8,
+                  "rows": 12,
+                  "tone": "bat"
+                },
+                {
+                  "shape": "sweep",
+                  "path": [[0.3, 0.13, 0.015], [0.38, -0.1, 0.02], [0.4, -0.44, 0.015]],
+                  "r": [0.016, 0.013, 0.008],
+                  "fine": 6,
+                  "rows": 10,
+                  "tone": "bat"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "joint",
+          "id": "head",
+          "at": [0, 0.7, 0.02],
+          "parts": [
+            {
+              "shape": "ball",
+              "r": [0.28, 0.255, 0.25],
+              "fine": 28,
+              "tone": "bat",
+              "at": [0, 0.17, 0.02]
+            },
+            {
+              "shape": "group",
+              "at": [-0.19, 0.32, 0],
+              "turn": [0, 0, 20],
+              "parts": [
+                {
+                  "shape": "ball",
+                  "r": [0.1, 0.2, 0.05],
+                  "fine": 18,
+                  "tone": "bat",
+                  "at": [0, 0.08, 0]
+                },
+                {
+                  "shape": "ball",
+                  "r": [0.062, 0.14, 0.03],
+                  "fine": 14,
+                  "tone": "blush",
+                  "at": [0, 0.07, 0.034]
+                }
+              ]
+            },
+            {
+              "shape": "group",
+              "at": [0.19, 0.32, 0],
+              "turn": [0, 0, -20],
+              "parts": [
+                {
+                  "shape": "ball",
+                  "r": [0.1, 0.2, 0.05],
+                  "fine": 18,
+                  "tone": "bat",
+                  "at": [0, 0.08, 0]
+                },
+                {
+                  "shape": "ball",
+                  "r": [0.062, 0.14, 0.03],
+                  "fine": 14,
+                  "tone": "blush",
+                  "at": [0, 0.07, 0.034]
+                }
+              ]
+            },
+            {
+              "shape": "ball",
+              "r": [0.1, 0.1, 0.05],
+              "fine": 20,
+              "tone": "eye",
+              "at": [-0.12, 0.2, 0.222]
+            },
+            {
+              "shape": "joint",
+              "id": "eye-a",
+              "at": [-0.12, 0.2, 0.264],
+              "parts": [
+                {
+                  "shape": "ball",
+                  "r": [0.056, 0.062, 0.02],
+                  "fine": 16,
+                  "tone": "ink",
+                  "at": [0, 0, 0]
+                },
+                {
+                  "shape": "ball",
+                  "r": 0.017,
+                  "fine": 8,
+                  "tone": "spark",
+                  "at": [-0.02, 0.024, 0.014]
+                }
+              ]
+            },
+            {
+              "shape": "lid",
+              "r": 0.112,
+              "shut": 0.16,
+              "fine": 20,
+              "rows": 10,
+              "tone": "bat",
+              "at": [-0.12, 0.2, 0.288]
+            },
+            {
+              "shape": "ball",
+              "r": [0.1, 0.1, 0.05],
+              "fine": 20,
+              "tone": "eye",
+              "at": [0.12, 0.2, 0.222]
+            },
+            {
+              "shape": "joint",
+              "id": "eye-b",
+              "at": [0.12, 0.2, 0.264],
+              "parts": [
+                {
+                  "shape": "ball",
+                  "r": [0.056, 0.062, 0.02],
+                  "fine": 16,
+                  "tone": "ink",
+                  "at": [0, 0, 0]
+                },
+                {
+                  "shape": "ball",
+                  "r": 0.017,
+                  "fine": 8,
+                  "tone": "spark",
+                  "at": [-0.02, 0.024, 0.014]
+                }
+              ]
+            },
+            {
+              "shape": "lid",
+              "r": 0.112,
+              "shut": 0.16,
+              "fine": 20,
+              "rows": 10,
+              "tone": "bat",
+              "at": [0.12, 0.2, 0.288]
+            },
+            {
+              "shape": "ball",
+              "r": [0.036, 0.026, 0.024],
+              "fine": 12,
+              "tone": "ink",
+              "at": [0, 0.12, 0.272]
+            },
+            {
+              "shape": "ball",
+              "r": [0.05, 0.033, 0.025],
+              "fine": 12,
+              "tone": "blush",
+              "at": [-0.18, 0.08, 0.225]
+            },
+            {
+              "shape": "ball",
+              "r": [0.05, 0.033, 0.025],
+              "fine": 12,
+              "tone": "blush",
+              "at": [0.18, 0.08, 0.225]
+            },
+            {
+              "shape": "group",
+              "at": [0, 0.045, 0.252],
+              "turn": [18, 0, 0],
+              "parts": [
+                {
+                  "shape": "ball",
+                  "r": [0.085, 0.06, 0.03],
+                  "fine": 22,
+                  "tone": "gape",
+                  "at": [0, 0, 0]
+                },
+                {
+                  "shape": "ball",
+                  "r": [0.043, 0.024, 0.02],
+                  "fine": 14,
+                  "tone": "blush",
+                  "at": [0, -0.033, 0.018]
+                },
+                {
+                  "shape": "slab",
+                  "size": [0.026, 0.042, 0.02],
+                  "round": 0.006,
+                  "edge": 0.004,
+                  "fine": 1,
+                  "bevel": 1,
+                  "tone": "white",
+                  "at": [-0.045, 0.014, 0.026]
+                },
+                {
+                  "shape": "slab",
+                  "size": [0.026, 0.042, 0.02],
+                  "round": 0.006,
+                  "edge": 0.004,
+                  "fine": 1,
+                  "bevel": 1,
+                  "tone": "white",
+                  "at": [0.045, 0.014, 0.026]
+                },
+                {
+                  "shape": "joint",
+                  "id": "lip",
+                  "at": [0, 0.047, 0.016],
+                  "parts": [
+                    {
+                      "shape": "ball",
+                      "r": [0.102, 0.061, 0.034],
+                      "fine": 22,
+                      "tone": "bat",
+                      "at": [0, 0, 0]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "shape": "turned",
+              "profile": [[0.2, 0.36], [0.185, 0.41], [0.12, 0.52], [0.045, 0.7], [0, 0.74]],
+              "fine": 22,
+              "tone": "teal",
+              "at": [0, 0, 0]
+            },
+            {
+              "shape": "ring",
+              "r": 0.195,
+              "thick": 0.034,
+              "fine": 24,
+              "sides": 8,
+              "tone": "white",
+              "at": [0, 0.37, 0],
+              "turn": [90, 0, 0]
+            },
+            {
+              "shape": "ball",
+              "r": 0.055,
+              "fine": 12,
+              "tone": "white",
+              "at": [0, 0.75, 0]
+            }
+          ]
+        }
+      ],
+      "moves": [
+        {
+          "joint": "eye-a",
+          "does": "look",
+          "slide": [0.034, 0.024, 0]
+        },
+        {
+          "joint": "eye-b",
+          "does": "look",
+          "slide": [0.034, 0.024, 0]
+        },
+        {
+          "joint": "lip",
+          "does": "speak",
+          "slide": [0, 0.045, 0]
+        },
+        {
+          "joint": "head",
+          "does": "sway",
+          "turn": [0, 5, 4]
+        }
+      ]
+    },
+    "drops": {
+      "at": [1, 0.13, -1.75],
+      "parts": [
+        {
+          "shape": "joint",
+          "id": "one",
+          "at": [0, 0, 0],
+          "parts": [
+            {
+              "shape": "ball",
+              "r": [0.026, 0.036, 0.026],
+              "fine": 10,
+              "tone": "cocoa",
+              "at": [0, 0, 0]
+            }
+          ]
+        },
+        {
+          "shape": "joint",
+          "id": "two",
+          "at": [0, 0, 0],
+          "parts": [
+            {
+              "shape": "ball",
+              "r": [0.026, 0.036, 0.026],
+              "fine": 10,
+              "tone": "cocoa",
+              "at": [0, 0, 0]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "dark": {
+    "line": "dark",
+    "make": "snore",
+    "every": 3.2,
+    "does": [
+      {
+        "who": "drops",
+        "joint": "one",
+        "keys": [
+          {
+            "when": [0, 0],
+            "size": 0.01,
+            "at": [0, 0.05, 0]
+          }
+        ]
+      },
+      {
+        "who": "drops",
+        "joint": "two",
+        "keys": [
+          {
+            "when": [0, 0],
+            "size": 0.01,
+            "at": [0, 0.05, 0]
+          }
+        ]
+      },
+      {
+        "who": "bat",
+        "joint": "wing-l",
+        "keys": [
+          {
+            "when": [0, 0],
+            "turn": [0, 62, 0],
+            "how": "soft"
+          }
+        ]
+      },
+      {
+        "who": "bat",
+        "joint": "wing-r",
+        "keys": [
+          {
+            "when": [0, 0],
+            "turn": [0, -62, 0],
+            "how": "soft"
+          }
+        ]
+      },
+      {
+        "who": "bat",
+        "every": 3.2,
+        "keys": [
+          {
+            "when": [0, 1.6],
+            "turn": [0, 0, 5]
+          },
+          {
+            "when": [1.6, 3.2],
+            "turn": [0, 0, -5]
+          }
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "line": "hangs",
+      "does": [
+        {
+          "who": "bat",
+          "every": 3.2,
+          "keys": [
+            {
+              "when": [0, 1.6],
+              "turn": [0, 0, 5]
+            },
+            {
+              "when": [1.6, 3.2],
+              "turn": [0, 0, -5]
+            }
+          ]
+        }
+      ],
+      "sounds": [
+        {
+          "t": 0.4,
+          "make": "snore"
+        }
+      ]
+    },
+    {
+      "line": "huh",
+      "by": "bat",
+      "does": [
+        {
+          "who": "bat",
+          "asleep": false,
+          "feels": "amazed",
+          "t": 0.25
+        },
+        {
+          "who": "bat",
+          "keys": [
+            {
+              "when": [0, 0.25],
+              "turn": [0, 0, 0]
+            },
+            {
+              "when": [0.25, 0.4],
+              "at": [0, 0.05, 0]
+            },
+            {
+              "when": [0.4, 0.8],
+              "at": [0, 0, 0],
+              "how": "pop"
+            }
+          ]
+        },
+        {
+          "who": "bat",
+          "joint": "wing-l",
+          "keys": [
+            {
+              "when": [0.25, 0.55],
+              "turn": [0, 0, 0],
+              "how": "pop"
+            }
+          ]
+        },
+        {
+          "who": "bat",
+          "joint": "wing-r",
+          "keys": [
+            {
+              "when": [0.25, 0.55],
+              "turn": [0, 0, 0],
+              "how": "pop"
+            }
+          ]
+        }
+      ],
+      "sounds": [
+        {
+          "t": 0.25,
+          "make": "flap"
+        },
+        {
+          "t": 0.4,
+          "make": "flap"
+        }
+      ]
+    },
+    {
+      "line": "sit",
+      "does": [
+        {
+          "joint": "chair",
+          "keys": [
+            {
+              "when": [0.3, 0.6],
+              "turn": [0, 0, 7]
+            },
+            {
+              "when": [0.6, 1],
+              "turn": [0, 0, -5]
+            },
+            {
+              "when": [1, 1.4],
+              "turn": [0, 0, 0]
+            }
+          ]
+        },
+        {
+          "who": "bat",
+          "looks": [-1, 0.4, -1.5],
+          "t": 0.1
+        },
+        {
+          "who": "bat",
+          "looks": "out",
+          "t": 1.6
+        },
+        {
+          "who": "bat",
+          "joint": "wing-l",
+          "keys": [
+            {
+              "when": [0.2, 0.9],
+              "turn": [0, 27.9, 0],
+              "how": "soft"
+            }
+          ]
+        },
+        {
+          "who": "bat",
+          "joint": "wing-r",
+          "keys": [
+            {
+              "when": [0.2, 0.9],
+              "turn": [0, -27.9, 0],
+              "how": "soft"
+            }
+          ]
+        }
+      ],
+      "sounds": [
+        {
+          "t": 0.35,
+          "make": "creak"
+        }
+      ]
+    },
+    {
+      "line": "cocoa",
+      "by": "bat",
+      "does": [
+        {
+          "who": "bat",
+          "looks": [1, 0.3, -1.75],
+          "feels": "happy",
+          "t": 0.1
+        },
+        {
+          "who": "bat",
+          "looks": "out",
+          "t": 2.4
+        },
+        {
+          "who": "bat",
+          "joint": "wing-l",
+          "keys": [
+            {
+              "when": [0.1, 0.7],
+              "turn": [0, 12.399999999999997, 0],
+              "how": "soft"
+            }
+          ]
+        },
+        {
+          "who": "bat",
+          "joint": "wing-r",
+          "keys": [
+            {
+              "when": [0.1, 0.7],
+              "turn": [0, -12.399999999999997, 0],
+              "how": "soft"
+            }
+          ]
+        },
+        {
+          "who": "drops",
+          "joint": "one",
+          "keys": [
+            {
+              "when": [0.5, 0.85],
+              "size": 1,
+              "at": [0, 0, 0]
+            },
+            {
+              "when": [0.85, 1.35],
+              "at": [0, -1.12, 0],
+              "how": "fall"
+            },
+            {
+              "when": [1.35, 1.4],
+              "size": 0.01
+            },
+            {
+              "when": [1.4, 1.4],
+              "at": [0, 0.05, 0]
+            }
+          ]
+        },
+        {
+          "who": "drops",
+          "joint": "two",
+          "keys": [
+            {
+              "when": [1.6, 1.95],
+              "size": 1,
+              "at": [0, 0, 0]
+            },
+            {
+              "when": [1.95, 2.45],
+              "at": [0, -1.12, 0],
+              "how": "fall"
+            },
+            {
+              "when": [2.45, 2.5],
+              "size": 0.01
+            },
+            {
+              "when": [2.5, 2.5],
+              "at": [0, 0.05, 0]
+            }
+          ]
+        }
+      ],
+      "sounds": [
+        {
+          "t": 1.35,
+          "make": "drip"
+        },
+        {
+          "t": 2.45,
+          "make": "drip"
+        }
+      ]
+    },
+    {
+      "line": "night",
+      "by": "bat",
+      "does": [
+        {
+          "who": "bat",
+          "joint": "wing-l",
+          "keys": [
+            {
+              "when": [1.1, 2.2],
+              "turn": [0, 62, 0],
+              "how": "soft"
+            }
+          ]
+        },
+        {
+          "who": "bat",
+          "joint": "wing-r",
+          "keys": [
+            {
+              "when": [1.1, 2.2],
+              "turn": [0, -62, 0],
+              "how": "soft"
+            }
+          ]
+        },
+        {
+          "who": "bat",
+          "asleep": true,
+          "t": 2.2
+        },
+        {
+          "who": "bat",
+          "keys": [
+            {
+              "when": [1.1, 2.2],
+              "turn": [0, 0, 4]
+            }
+          ]
+        }
+      ],
+      "sounds": [
+        {
+          "t": 2.7,
+          "make": "snore"
+        }
+      ]
+    }
+  ],
+  "asked": {
+    "does": [
+      {
+        "who": "drops",
+        "joint": "one",
+        "keys": [
+          {
+            "when": [0, 0],
+            "size": 0.01,
+            "at": [0, 0.05, 0]
+          }
+        ]
+      },
+      {
+        "who": "drops",
+        "joint": "two",
+        "keys": [
+          {
+            "when": [0, 0],
+            "size": 0.01,
+            "at": [0, 0.05, 0]
+          }
+        ]
+      },
+      {
+        "who": "bat",
+        "joint": "wing-l",
+        "keys": [
+          {
+            "when": [0, 0],
+            "turn": [0, 27.9, 0],
+            "how": "soft"
+          }
+        ]
+      },
+      {
+        "who": "bat",
+        "joint": "wing-r",
+        "keys": [
+          {
+            "when": [0, 0],
+            "turn": [0, -27.9, 0],
+            "how": "soft"
+          }
+        ]
+      },
+      {
+        "who": "bat",
+        "asleep": false,
+        "t": 0
+      }
+    ],
+    "gone": {
+      "at": [-0.86, 0.98, -1.86],
+      "turn": [0, 0, 180],
+      "size": 0.66
+    },
+    "no": [
+      {
+        "line": "asks",
+        "does": [
+          {
+            "who": "bat",
+            "feels": "amazed",
+            "t": 0.2
+          },
+          {
+            "who": "bat",
+            "joint": "head",
+            "keys": [
+              {
+                "when": [0.2, 0.6],
+                "turn": [0, 0, 16]
+              },
+              {
+                "when": [1.4, 1.8],
+                "turn": [0, 0, 0]
+              }
+            ]
+          },
+          {
+            "who": "bat",
+            "joint": "wing-l",
+            "keys": [
+              {
+                "when": [0.2, 0.6],
+                "turn": [0, 6.199999999999998, 0],
+                "how": "soft"
+              }
+            ]
+          },
+          {
+            "who": "bat",
+            "joint": "wing-r",
+            "keys": [
+              {
+                "when": [0.2, 0.6],
+                "turn": [0, -6.199999999999998, 0],
+                "how": "soft"
+              }
+            ]
+          }
+        ],
+        "sounds": [
+          {
+            "t": 0.25,
+            "make": "flap"
+          }
+        ]
+      },
+      {
+        "line": "no",
+        "by": "bat",
+        "does": [
+          {
+            "who": "bat",
+            "joint": "head",
+            "keys": [
+              {
+                "when": [0.1, 0.32],
+                "turn": [0, 16, 0]
+              },
+              {
+                "when": [0.32, 0.54],
+                "turn": [0, -16, 0]
+              },
+              {
+                "when": [0.54, 0.76],
+                "turn": [0, 11.2, 0]
+              },
+              {
+                "when": [0.76, 0.98],
+                "turn": [0, 0, 0]
+              }
+            ]
+          },
+          {
+            "who": "bat",
+            "joint": "wing-l",
+            "keys": [
+              {
+                "when": [0.1, 0.5],
+                "turn": [0, 40.300000000000004, 0],
+                "how": "soft"
+              }
+            ]
+          },
+          {
+            "who": "bat",
+            "joint": "wing-r",
+            "keys": [
+              {
+                "when": [0.1, 0.5],
+                "turn": [0, -40.300000000000004, 0],
+                "how": "soft"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "line": "heard",
+        "by": "bat",
+        "does": [
+          {
+            "who": "bat",
+            "keys": [
+              {
+                "when": [0, 0.7],
+                "at": [0, 0, 0.3],
+                "turn": [-6, 0, 0]
+              }
+            ]
+          },
+          {
+            "who": "bat",
+            "joint": "wing-l",
+            "keys": [
+              {
+                "when": [0, 0.6],
+                "turn": [0, 24.8, 0],
+                "how": "soft"
+              }
+            ]
+          },
+          {
+            "who": "bat",
+            "joint": "wing-r",
+            "keys": [
+              {
+                "when": [0, 0.6],
+                "turn": [0, -24.8, 0],
+                "how": "soft"
+              }
+            ]
+          },
+          {
+            "who": "drops",
+            "joint": "one",
+            "keys": [
+              {
+                "when": [0.9, 1.25],
+                "size": 1,
+                "at": [0, 0, 0]
+              },
+              {
+                "when": [1.25, 1.75],
+                "at": [0, -1.12, 0],
+                "how": "fall"
+              },
+              {
+                "when": [1.75, 1.8],
+                "size": 0.01
+              },
+              {
+                "when": [1.8, 1.8],
+                "at": [0, 0.05, 0]
+              }
+            ]
+          }
+        ],
+        "sounds": [
+          {
+            "t": 1.75,
+            "make": "drip"
+          }
+        ]
+      }
+    ],
+    "yes": [
+      {
+        "line": "asks",
+        "does": [
+          {
+            "who": "bat",
+            "feels": "amazed",
+            "t": 0.2
+          },
+          {
+            "who": "bat",
+            "joint": "head",
+            "keys": [
+              {
+                "when": [0.2, 0.6],
+                "turn": [0, 0, 16]
+              },
+              {
+                "when": [1.4, 1.8],
+                "turn": [0, 0, 0]
+              }
+            ]
+          },
+          {
+            "who": "bat",
+            "joint": "wing-l",
+            "keys": [
+              {
+                "when": [0.2, 0.6],
+                "turn": [0, 6.199999999999998, 0],
+                "how": "soft"
+              }
+            ]
+          },
+          {
+            "who": "bat",
+            "joint": "wing-r",
+            "keys": [
+              {
+                "when": [0.2, 0.6],
+                "turn": [0, -6.199999999999998, 0],
+                "how": "soft"
+              }
+            ]
+          }
+        ],
+        "sounds": [
+          {
+            "t": 0.25,
+            "make": "flap"
+          }
+        ]
+      },
+      {
+        "line": "yes",
+        "by": "bat",
+        "does": [
+          {
+            "who": "bat",
+            "joint": "wing-l",
+            "keys": [
+              {
+                "when": [0, 0.5],
+                "turn": [0, 43.4, 0],
+                "how": "soft"
+              }
+            ]
+          },
+          {
+            "who": "bat",
+            "joint": "wing-r",
+            "keys": [
+              {
+                "when": [0, 0.5],
+                "turn": [0, -43.4, 0],
+                "how": "soft"
+              }
+            ]
+          },
+          {
+            "joint": "chair",
+            "keys": [
+              {
+                "when": [0.3, 0.6],
+                "size": 0.01
+              }
+            ]
+          },
+          {
+            "who": "bat",
+            "looks": [-0.86, 0.5, -1.8],
+            "t": 0.3
+          },
+          {
+            "who": "gone",
+            "keys": [
+              {
+                "when": [0.7, 1.05],
+                "size": 1,
+                "how": "pop"
+              }
+            ]
+          },
+          {
+            "who": "bat",
+            "looks": "out",
+            "t": 2
+          }
+        ],
+        "sounds": [
+          {
+            "t": 0.3,
+            "make": "creak"
+          },
+          {
+            "t": 0.7,
+            "make": "pop"
+          }
+        ]
+      },
+      {
+        "line": "why",
+        "by": "bat",
+        "does": [
+          {
+            "who": "bat",
+            "joint": "wing-l",
+            "keys": [
+              {
+                "when": [0, 0.5],
+                "turn": [0, 31, 0],
+                "how": "soft"
+              }
+            ]
+          },
+          {
+            "who": "bat",
+            "joint": "wing-r",
+            "keys": [
+              {
+                "when": [0, 0.5],
+                "turn": [0, -31, 0],
+                "how": "soft"
+              }
+            ]
+          },
+          {
+            "who": "gone",
+            "every": 1.4,
+            "keys": [
+              {
+                "when": [0, 0.7],
+                "turn": [0, 0, 5]
+              },
+              {
+                "when": [0.7, 1.4],
+                "turn": [0, 0, -5]
+              }
+            ]
+          },
+          {
+            "who": "bat",
+            "feels": "happy",
+            "t": 0.2
+          }
+        ],
+        "sounds": [
+          {
+            "t": 0.1,
+            "make": "flap"
+          }
+        ]
+      },
+      {
+        "line": "sorry",
+        "by": "bat",
+        "does": [
+          {
+            "who": "gone",
+            "keys": [
+              {
+                "when": [0.1, 0.4],
+                "at": [0.3, -0.06, 0.84],
+                "turn": [0, 0, 0]
+              },
+              {
+                "when": [0.4, 0.95],
+                "at": [0.3, -2, 0.84],
+                "turn": [0, 0, 180],
+                "how": "fall"
+              },
+              {
+                "when": [0.95, 1.25],
+                "over": 0.08
+              }
+            ]
+          },
+          {
+            "who": "bat",
+            "joint": "wing-l",
+            "keys": [
+              {
+                "when": [0.2, 0.8],
+                "turn": [0, 24.8, 0],
+                "how": "soft"
+              }
+            ]
+          },
+          {
+            "who": "bat",
+            "joint": "wing-r",
+            "keys": [
+              {
+                "when": [0.2, 0.8],
+                "turn": [0, -24.8, 0],
+                "how": "soft"
+              }
+            ]
+          },
+          {
+            "who": "bat",
+            "keys": [
+              {
+                "when": [1, 1.3],
+                "over": -0.08
+              }
+            ]
+          }
+        ],
+        "sounds": [
+          {
+            "t": 0.3,
+            "make": "flap"
+          },
+          {
+            "t": 0.95,
+            "make": "thud"
+          }
+        ]
+      }
+    ]
+  }
+}

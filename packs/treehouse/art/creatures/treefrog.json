@@ -1,0 +1,418 @@
+{
+  "parts": [
+    {
+      "shape": "joint",
+      "id": "all",
+      "at": [0, 0, 0],
+      "parts": [
+        {
+          "shape": "ball",
+          "r": [0.1, 0.072, 0.115],
+          "fine": 18,
+          "tone": "leaf-light",
+          "at": [0, 0.092, -0.014],
+          "turn": [-20, 0, 0]
+        },
+        {
+          "shape": "ball",
+          "r": [0.086, 0.06, 0.09],
+          "fine": 16,
+          "tone": "fluff",
+          "at": [0, 0.082, 0.014]
+        },
+        {
+          "shape": "ball",
+          "r": [0.036, 0.036, 0.072],
+          "fine": 12,
+          "tone": "leaf-light",
+          "at": [0.1, 0.05, -0.034],
+          "turn": [-14, 24, 0]
+        },
+        {
+          "shape": "sweep",
+          "path": [[0.112, 0.03, 0.02], [0.108, 0.017, -0.07]],
+          "r": [0.017, 0.013],
+          "fine": 6,
+          "rows": 2,
+          "open": true,
+          "tone": "leaf"
+        },
+        {
+          "shape": "sweep",
+          "path": [[0.108, 0.014, -0.066], [0.132, 0.01, 0.03]],
+          "r": [0.013, 0.01],
+          "fine": 6,
+          "rows": 1,
+          "open": true,
+          "tone": "leaf"
+        },
+        {
+          "shape": "sweep",
+          "path": [[0.07, 0.09, 0.066], [0.082, 0.018, 0.098]],
+          "r": [0.02, 0.013],
+          "fine": 6,
+          "rows": 2,
+          "open": true,
+          "tone": "leaf-light"
+        },
+        {
+          "shape": "sweep",
+          "path": [[0.082, 0.013, 0.098], [0.058, 0.009, 0.128]],
+          "r": 0.0055,
+          "fine": 4,
+          "rows": 1,
+          "open": true,
+          "tone": "leaf-light"
+        },
+        {
+          "shape": "ball",
+          "r": [0.011, 0.008, 0.011],
+          "fine": 7,
+          "tone": "leaf-light",
+          "at": [0.056, 0.008, 0.131]
+        },
+        {
+          "shape": "sweep",
+          "path": [[0.082, 0.013, 0.098], [0.082, 0.009, 0.128]],
+          "r": 0.0055,
+          "fine": 4,
+          "rows": 1,
+          "open": true,
+          "tone": "leaf-light"
+        },
+        {
+          "shape": "ball",
+          "r": [0.011, 0.008, 0.011],
+          "fine": 7,
+          "tone": "leaf-light",
+          "at": [0.082, 0.008, 0.131]
+        },
+        {
+          "shape": "sweep",
+          "path": [[0.082, 0.013, 0.098], [0.106, 0.009, 0.128]],
+          "r": 0.0055,
+          "fine": 4,
+          "rows": 1,
+          "open": true,
+          "tone": "leaf-light"
+        },
+        {
+          "shape": "ball",
+          "r": [0.011, 0.008, 0.011],
+          "fine": 7,
+          "tone": "leaf-light",
+          "at": [0.108, 0.008, 0.131]
+        },
+        {
+          "shape": "ball",
+          "r": [0.036, 0.036, 0.072],
+          "fine": 12,
+          "tone": "leaf-light",
+          "at": [-0.1, 0.05, -0.034],
+          "turn": [-14, -24, 0]
+        },
+        {
+          "shape": "sweep",
+          "path": [[-0.112, 0.03, 0.02], [-0.108, 0.017, -0.07]],
+          "r": [0.017, 0.013],
+          "fine": 6,
+          "rows": 2,
+          "open": true,
+          "tone": "leaf"
+        },
+        {
+          "shape": "sweep",
+          "path": [[-0.108, 0.014, -0.066], [-0.132, 0.01, 0.03]],
+          "r": [0.013, 0.01],
+          "fine": 6,
+          "rows": 1,
+          "open": true,
+          "tone": "leaf"
+        },
+        {
+          "shape": "sweep",
+          "path": [[-0.07, 0.09, 0.066], [-0.082, 0.018, 0.098]],
+          "r": [0.02, 0.013],
+          "fine": 6,
+          "rows": 2,
+          "open": true,
+          "tone": "leaf-light"
+        },
+        {
+          "shape": "sweep",
+          "path": [[-0.082, 0.013, 0.098], [-0.058, 0.009, 0.128]],
+          "r": 0.0055,
+          "fine": 4,
+          "rows": 1,
+          "open": true,
+          "tone": "leaf-light"
+        },
+        {
+          "shape": "ball",
+          "r": [0.011, 0.008, 0.011],
+          "fine": 7,
+          "tone": "leaf-light",
+          "at": [-0.056, 0.008, 0.131]
+        },
+        {
+          "shape": "sweep",
+          "path": [[-0.082, 0.013, 0.098], [-0.082, 0.009, 0.128]],
+          "r": 0.0055,
+          "fine": 4,
+          "rows": 1,
+          "open": true,
+          "tone": "leaf-light"
+        },
+        {
+          "shape": "ball",
+          "r": [0.011, 0.008, 0.011],
+          "fine": 7,
+          "tone": "leaf-light",
+          "at": [-0.082, 0.008, 0.131]
+        },
+        {
+          "shape": "sweep",
+          "path": [[-0.082, 0.013, 0.098], [-0.106, 0.009, 0.128]],
+          "r": 0.0055,
+          "fine": 4,
+          "rows": 1,
+          "open": true,
+          "tone": "leaf-light"
+        },
+        {
+          "shape": "ball",
+          "r": [0.011, 0.008, 0.011],
+          "fine": 7,
+          "tone": "leaf-light",
+          "at": [-0.108, 0.008, 0.131]
+        },
+        {
+          "shape": "joint",
+          "id": "head",
+          "at": [0, 0.12, 0.05],
+          "parts": [
+            {
+              "shape": "ball",
+              "r": [0.094, 0.056, 0.076],
+              "fine": 18,
+              "tone": "leaf-light",
+              "at": [0, 0.026, 0.016]
+            },
+            {
+              "shape": "ball",
+              "r": [0.084, 0.03, 0.066],
+              "fine": 16,
+              "tone": "fluff",
+              "at": [0, 0.004, 0.022]
+            },
+            {
+              "shape": "joint",
+              "id": "lip",
+              "at": [0, 0, 0],
+              "parts": [
+                {
+                  "shape": "sweep",
+                  "path": [
+                    [-0.062, 0.026, 0.072],
+                    [-0.034, 0.013, 0.085],
+                    [0, 0.007, 0.089],
+                    [0.034, 0.013, 0.085],
+                    [0.062, 0.026, 0.072]
+                  ],
+                  "r": [0.002, 0.0045, 0.0055, 0.0045, 0.002],
+                  "fine": 6,
+                  "rows": 12,
+                  "open": true,
+                  "tone": "gape"
+                }
+              ]
+            },
+            {
+              "shape": "ball",
+              "r": 0.036,
+              "fine": 13,
+              "tone": "leaf-light",
+              "at": [0.054, 0.07, 0.018]
+            },
+            {
+              "shape": "ball",
+              "r": [0.008, 0.009, 0.05],
+              "fine": 8,
+              "tone": "cocoa",
+              "at": [0.083, 0.03, 0.002],
+              "turn": [0, -6, 0]
+            },
+            {
+              "shape": "ball",
+              "r": 0.036,
+              "fine": 13,
+              "tone": "leaf-light",
+              "at": [-0.054, 0.07, 0.018]
+            },
+            {
+              "shape": "ball",
+              "r": [0.008, 0.009, 0.05],
+              "fine": 8,
+              "tone": "cocoa",
+              "at": [-0.083, 0.03, 0.002],
+              "turn": [0, 6, 0]
+            },
+            {
+              "shape": "group",
+              "at": [0.054, 0.072, 0.018],
+              "turn": [-8, 22, 0],
+              "parts": [
+                {
+                  "shape": "group",
+                  "at": [0, 0, 0.03],
+                  "parts": [
+                    {
+                      "shape": "ball",
+                      "r": [0.028, 0.028, 0.011],
+                      "fine": 15,
+                      "tone": "eye",
+                      "at": [0, 0, 0]
+                    },
+                    {
+                      "shape": "joint",
+                      "id": "eye-left",
+                      "at": [-0.004, 0, 0.008],
+                      "parts": [
+                        {
+                          "shape": "ball",
+                          "r": [0.016, 0.018, 0.004],
+                          "fine": 12,
+                          "tone": "coal",
+                          "at": [0, 0, 0]
+                        },
+                        {
+                          "shape": "ball",
+                          "r": [0.005, 0.005, 0.001],
+                          "fine": 7,
+                          "tone": "spark",
+                          "at": [-0.006, 0.007, 0.004]
+                        }
+                      ]
+                    },
+                    {
+                      "shape": "lid",
+                      "r": 0.029,
+                      "shut": 0.14,
+                      "fine": 14,
+                      "rows": 6,
+                      "tone": "leaf-light",
+                      "at": [0, 0, 0.014]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "shape": "group",
+              "at": [-0.054, 0.072, 0.018],
+              "turn": [-8, -22, 0],
+              "parts": [
+                {
+                  "shape": "group",
+                  "at": [0, 0, 0.03],
+                  "parts": [
+                    {
+                      "shape": "ball",
+                      "r": [0.028, 0.028, 0.011],
+                      "fine": 15,
+                      "tone": "eye",
+                      "at": [0, 0, 0]
+                    },
+                    {
+                      "shape": "joint",
+                      "id": "eye-right",
+                      "at": [0.004, 0, 0.008],
+                      "parts": [
+                        {
+                          "shape": "ball",
+                          "r": [0.016, 0.018, 0.004],
+                          "fine": 12,
+                          "tone": "coal",
+                          "at": [0, 0, 0]
+                        },
+                        {
+                          "shape": "ball",
+                          "r": [0.005, 0.005, 0.001],
+                          "fine": 7,
+                          "tone": "spark",
+                          "at": [-0.006, 0.007, 0.004]
+                        }
+                      ]
+                    },
+                    {
+                      "shape": "lid",
+                      "r": 0.029,
+                      "shut": 0.14,
+                      "fine": 14,
+                      "rows": 6,
+                      "tone": "leaf-light",
+                      "at": [0, 0, 0.014]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "joint",
+          "id": "throat",
+          "at": [0, 0.1, 0.096],
+          "parts": [
+            {
+              "shape": "ball",
+              "r": [0.044, 0.03, 0.026],
+              "fine": 12,
+              "tone": "fluff",
+              "at": [0, 0, 0]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "moves": [
+    {
+      "joint": "all",
+      "does": "hop",
+      "slide": [0, 0.13, 0]
+    },
+    {
+      "joint": "throat",
+      "does": "wag",
+      "slide": [0, -0.002, 0.008]
+    },
+    {
+      "joint": "throat",
+      "does": "speak",
+      "slide": [0, 0.004, 0.022]
+    },
+    {
+      "joint": "lip",
+      "does": "speak",
+      "slide": [0, -0.006, 0.002]
+    },
+    {
+      "joint": "head",
+      "does": "sway",
+      "turn": [0, 9, 0]
+    },
+    {
+      "joint": "eye-left",
+      "does": "look",
+      "slide": [0.009, 0.006, 0]
+    },
+    {
+      "joint": "eye-right",
+      "does": "look",
+      "slide": [0.009, 0.006, 0]
+    }
+  ],
+  "goes": "hop",
+  "pose": [26, 14, 0]
+}

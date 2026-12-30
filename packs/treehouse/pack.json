@@ -1,0 +1,11 @@
+{
+  "format": 0,
+  "id": "treehouse",
+  "version": 1,
+  "texts": {
+    "de": {
+      "name": "Baumhausinsel",
+      "about": "Ein einziger Baum, an dem etwas Insel hängt. Oben gibt es drei Häuser, unten viele Bretter und dazwischen eine Wendeltreppe."
+    }
+  }
+}

@@ -9,7 +9,7 @@ All commands are typed in the folder with `compose.yaml`. Whoever runs the serve
 - A computer that is on whenever somebody wants to play, with Docker and Compose, on amd64 or arm64. A small one will do.
 - On the tablets and computers of the players nothing but a browser.
 
-There is no finished image yet. Docker builds it from this repository, which takes a minute or a few.
+Docker fetches the finished image of the latest release. Whoever has changed something in this repository builds their own with `docker compose build`, and that one is used until the next `docker compose pull`.
 
 ## 2. Installation
 
@@ -27,7 +27,7 @@ PUBLIC_URL=http://192.168.1.20:8080
 LISTEN=0.0.0.0
 ```
 
-This is not encrypted, so anybody in the same net could read along. For a game in the living room that is fine. Anywhere else the server refuses to start with such an address.
+This is not encrypted, so anybody in the same net could read along. For a game in the living room that is fine. Anywhere else the server refuses to start with such an address. Passkeys (section 10) need an encrypted address with a name.
 
 **With a name and a certificate, by a reverse proxy you already have.** Set `PUBLIC_URL=https://bucht.example`, leave `LISTEN` alone and point the proxy at `127.0.0.1:8080`. It has to
 
@@ -62,6 +62,8 @@ docker compose logs wimpelbucht
 
 The log shows an address and a code. Open the address on your own device and enter the code there: this device is the host. Whoever is the first to live there moves in, and the game begins.
 
+Small slips of paper at the top of the picture show everybody who is new how the first things are done. Whoever does not need them puts them away with the cross, and the settings bring them back.
+
 Everybody else is invited from within the game: the gear, "Haushalt", "Einladen". It shows a code, and a picture of it for the camera of the tablet. A code works once and for 15 minutes. After that the device is known, and nobody has to sign in anywhere.
 
 **On the home screen.** On an iPad choose "Add to Home Screen" under the share button of Safari, on an Android tablet "Add to home screen" in the menu of Chrome. The game then opens like an app, without the bars of the browser. Android only does so with an `https://` address. The browser may treat the icon as a device of its own, and then the entrance asks for a code once more.
@@ -77,6 +79,7 @@ They are in `.env` and count from the next `docker compose up -d`.
 | `PUBLIC_URL` | The address the browser shows. Has to be set. `https://` and a name without a path, or `http://` and an address in your home. |
 | `LISTEN` | On which address of the computer the container listens. By itself `127.0.0.1`, where only this computer gets in. `0.0.0.0` lets the whole home in. |
 | `PORT` | The port on this computer, by itself 8080. |
+| `WIMPELBUCHT_VERSION` | Which version of the image, by itself `latest` (section 6). |
 | `TRUST_PROXY` | Whether `X-Forwarded-For` is believed. By itself yes with `https://`, because then there is a proxy, and no with `http://`. |
 | `LOG_LEVEL` | How much is written into the log, by itself `info`. |
 
@@ -138,11 +141,13 @@ Everybody is there again, with all houses and all mornings. If the address stays
 ## 6. Updates
 
 ```sh
-git pull
+docker compose pull
 docker compose up -d
 ```
 
-The image is built anew if anything has changed. Pages that are open load themselves again. If the rules or the content are new, the server first writes a copy `before-update-….sqlite` and then brings every world up to date. The log says so. It keeps the last five of these copies.
+What is new stands in the [releases](https://github.com/t11z/wimpelbucht/releases). Nothing looks for updates by itself. Pages that are open load themselves again. If the rules or the content are new, the server first writes a copy `before-update-….sqlite` and then brings every world up to date. The log says so. It keeps the last five of these copies.
+
+**Deciding on every version yourself.** `WIMPELBUCHT_VERSION` in `.env` says which one it is: `0.1` follows the corrections of that series, `0.1.0` stays where it is.
 
 Every update leaves the old image behind. `docker image prune` makes room.
 
@@ -151,9 +156,9 @@ Every update leaves the old image behind. `docker image prune` makes room.
 ```sh
 docker compose stop wimpelbucht
 docker compose run --rm wimpelbucht restore before-update-20270105T183614Z.sqlite
-git checkout <the version from before>
-docker compose up -d
 ```
+
+Then put the version from before into `.env` as `WIMPELBUCHT_VERSION`, and start again with `docker compose up -d`.
 
 ## 7. Islands that come later
 
@@ -182,6 +187,8 @@ docker compose exec wimpelbucht wimpelbucht <command>
 | Command | What it does |
 | --- | --- |
 | `code [household]` | Prints a code for a device that may invite others. |
+| `passkeys [household]` | Lists the passkeys of the hosts. |
+| `forget-passkeys [household]` | Removes all of them, in case nobody has one any more. |
 | `households` | Lists all households with their players, devices and days. |
 | `household <name>` | Makes room for another household, and prints its first code. |
 | `nights [household]` | Lists the mornings one can go back to. |
@@ -205,15 +212,19 @@ Commands that are about one household want its name as soon as there is more tha
 
 ## 10. Devices, players and a new address
 
+**A passkey for the host.** By itself it is the device that makes somebody the host, so whoever sits down at it can invite others and send somebody away. With a passkey that takes a finger, a face or a key: in the settings under "Haushalt", "Verwalten", "Passkey anlegen". From then on the game asks for it before anybody is invited or sent away, and not again for a quarter of an hour. It opens the entrance as well, so a new device of the host needs no code. Two are better than one, and each host can have their own. Nobody needs one for playing. Passkeys only exist under an address with `https://` and a name.
+
+**A passkey is lost.** Whoever has another one removes it there. If it was the last, `forget-passkeys` removes all of them on the server.
+
 **A tablet is lost.** Any device of a host shows all devices in the settings, under "Haushalt", and can send one away. It is out at once.
 
 **The last device of a host is lost.** `code` prints a new code for a host.
 
 **Somebody does not play any more.** A host can let a player move away, in the same place. The house is cleared, and whatever was in it goes to the store of the others. `back` undoes it.
 
-**A new address.** Change `PUBLIC_URL` and run `docker compose up -d`. For the browsers this is another server, so every device needs a new code. Players, houses and the world stay.
+**A new address.** Change `PUBLIC_URL` and run `docker compose up -d`. For the browsers this is another server, so every device needs a new code. Passkeys belong to the old name for good: `forget-passkeys` removes them, and the hosts make new ones. Players, houses and the world stay.
 
-Whoever can type commands on this computer can do everything. The codes protect against the network and not against the household.
+Whoever can type commands on this computer can do everything. Codes and passkeys protect against the network and against curious fingers, and not against whoever runs the server.
 
 ## 11. Data
 
@@ -225,7 +236,7 @@ Everything is in the volume `wimpelbucht_data`, which the container sees as `/da
 | `backups/` | the copies |
 | `packs/` | where new packs are put. What has been taken in is in the database |
 
-The server knows no names but those the players give their figures, no mail addresses and no passwords. The logbook says on which day of the game something was done, and not at what time somebody played. Of a device the server keeps what kind it is, such as "iPad, Safari", and when it was last here.
+The server knows no names but those the players give their figures, no mail addresses and no passwords. Of a passkey it has only the public half, which opens nothing. The logbook says on which day of the game something was done, and not at what time somebody played. Of a device the server keeps what kind it is, such as "iPad, Safari", and when it was last here.
 
 Nothing leaves your home. The page loads everything from the server, and the server asks nobody on the internet for anything.
 
@@ -240,4 +251,6 @@ Nothing leaves your home. The page loads everything from the server, and the ser
 | "Das waren viele Versuche", and that for everybody at once | The proxy does not send `X-Forwarded-For`. |
 | "In dieser Bucht liegt ein Content Pack, das der Server nicht lesen kann" | The game is older than the pack, or a file of it is broken. `packs` says what is wrong. Everybody who does not have this pack can play on. |
 | "Dieser Code gilt nicht" | A code works once and for 15 minutes. The one from the log is another one after every start. |
+| "Dieser Passkey gehört nicht zu dieser Bucht" | It was made for another household, or it has been removed. A code opens the entrance as well. |
+| The settings do not speak of passkeys | The address has no `https://` or no name. Browsers make passkeys for nothing else. |
 | No sound on a tablet | The browser waits for the first tap. If nothing comes after it, look at the switch for silence. |

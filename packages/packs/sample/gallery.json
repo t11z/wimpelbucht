@@ -1,0 +1,32 @@
+{
+  "haunts": [
+    {
+      "id": "sample.perch",
+      "way": "sing",
+      "texts": {
+        "de": {
+          "name": "Auf der Stange"
+        }
+      }
+    }
+  ],
+  "creatures": [
+    {
+      "id": "sample.chiffchaff",
+      "at": ["sample.perch"],
+      "phases": ["day", "evening"],
+      "stars": 1,
+      "gives": {
+        "sample.rope": 1
+      },
+      "song": [[[76, 1], [72, 1]], [[76, 1], [72, 1], [76, 1], [72, 1]]],
+      "texts": {
+        "de": {
+          "name": "Zilpzalp",
+          "note": "Kann genau zwei Töne. Zum Ausprobieren reicht das.",
+          "song": [["Zilp", "zalp"], ["Zilp", "zalp", "zilp", "zalp"]]
+        }
+      }
+    }
+  ]
+}

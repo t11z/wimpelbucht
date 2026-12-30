@@ -75,6 +75,12 @@ export interface Slid {
   bells: number;
 }
 
+/** How many cases somebody has solved on an island, and on which day the last one was. */
+export interface Solved {
+  solved: number;
+  day: number;
+}
+
 export interface Player {
   /** Which lot of the bay their house stands on, by its number on the map. It stays theirs for good. */
   lot: number;
@@ -128,6 +134,8 @@ export interface Player {
   presents: Record<string, string[]>;
   /** Slides one has been down on. */
   slides: Record<string, Slid>;
+  /** Cases one has solved, by island. */
+  cases: Record<string, Solved>;
   /** Today: spots where one has met somebody. */
   visited: string[];
   /** Today: finds that were pulled out of the water, whether somebody turned up at sea, who was talked to and who got a present. */
@@ -337,6 +345,7 @@ export function newPlayer({ start }: Catalogue, lot: number): Player {
     quests: {},
     presents: {},
     slides: {},
+    cases: {},
     caught: 0,
     met: false,
     greeted: [],

@@ -100,6 +100,8 @@ export const actionSchema = z.discriminatedUnion('do', [
     time: z.int().min(1).max(99_999),
     bells: z.int().min(0).max(99),
   }),
+  // what has gone today is found with somebody
+  z.strictObject({ do: z.literal('solve'), who: id }),
   // for one of the two laws that may come next
   z.strictObject({ do: z.literal('vote'), law: id }),
   // at sea

@@ -40,6 +40,8 @@ describe('the content', () => {
         else place[last] = value;
       };
     const list = content.islands.norway?.lists[0];
+    const [bolle, norway] = [content.cast.bolle?.texts.de, content.islands.norway?.texts.de];
+    const cuckoo = `gallery/creatures/${content.gallery.creatures.findIndex(({ id }) => id === 'cuckoo')}`;
     const cases: [string, ...Change[]][] = [
       ['there is no good "gold"', at('crafts/saw/gives', { gold: 1 })],
       ['there is no island "atlantis"', at('start/charted', ['norway', 'atlantis'])],
@@ -62,6 +64,17 @@ describe('the content', () => {
       ['likes none of the houses', at('houses/long')],
       ['this house cannot stand', at('start/house', 'AAAA')],
       ['has nothing to tell at sea', at('chats', {})],
+      // whoever comes along in a boat
+      ['character bolle: has nothing to say in a boat', at('cast/bolle/texts/de/aboard')],
+      ['says something in a boat and never gets into one', at('cast/bodo/texts/de/aboard', bolle?.aboard)],
+      ['character zipp: goes home from a visit without', at('cast/zipp/texts/de/aboard/gone')],
+      ['character bolle: goes home from where they live', at('cast/bolle/texts/de/aboard/gone', 'Bolle ist weg.')],
+      ['moved flora: goes home from a visit without', at('moved/flora/texts/de/aboard/gone')],
+      ['says something about "sweden", which is no island', at('cast/zipp/texts/de/aboard/islands/sweden', {})],
+      ['has gone to see "stall" on "bay", which is not there', at('islands/bay/stops', ['jetty'])],
+      ['"bolle" has gone to see "saw", which is not there', at('islands/treehouse/stops', ['bell'])],
+      ['island bay, stops: "sign" is there twice', at('islands/bay/stops', ['sign', 'sign'])],
+      ['"zipp" has said something here already', at('islands/norway/texts/de/crew/zipp', norway?.crew.bolle)],
       ['nobody meets "kraken" at sea', at('quests/aunt/steps/2/needs/0/met', 'kraken')],
       ['the first step waits', at('quests/aunt/steps/0/needs', [{ nights: 1 }])],
       ['there is no talk "speech"', at('quests/aunt/steps/0/talk', 'speech')],
@@ -99,6 +112,24 @@ describe('the content', () => {
       ['nothing notes "uncle"', at('homes/norway/talks/outside/neighbours/begin/noted', { uncle: 'has' })],
       ['says "hello" more than once', at('homes/aunt/talks/outside/hello', content.homes.aunt?.hello)],
       ['is missing', at('homes/aunt/texts/de/lines/hello.begin')],
+      // whoever comes home
+      ['moved flora: there is no island "sweden"', at('moved/flora/island', 'sweden')],
+      ['has been at home there all the time', at('moved/flora/island', 'bay')],
+      ['"treehouse" has no quest "aunt"', at('moved/flora/after', 'aunt')],
+      ['waits for another home already', at('cast/flora/moves', content.cast.mimi?.moves)],
+      ['has been heard where they lived before', at('moved/flora/talks/outside/tent', { begin: { who: 'flora' } })],
+      ['moved flora: this house cannot stand', at('moved/flora/house', 'AAAA')],
+      ['moved flora: says nothing in the house', at('moved/flora/talks/inside', {})],
+      // whoever wishes for something near their door
+      ['home hugo: has no door to put anything near', at('islands/bay/map/doors/hugo')],
+      ['island bay, map: "aunt" does not live here', at('islands/bay/map/doors/aunt', { x: 40, z: 60 })],
+      ['there is hardly any room for what "hugo" wishes for', at('islands/bay/map/doors/hugo', { x: 900, z: 0 })],
+      [
+        'moved flora: has no door to put anything near',
+        at('moved/flora/yard', content.homes.hugo?.yard),
+        at('islands/bay/map/doors/flora', content.islands.bay?.map?.doors.hugo),
+      ],
+      ['a goal is told for "party", and there is no such step', at('quests/address/texts/de/goals', { party: 'Hin!' })],
       [
         'home bolle: nobody can get hold of "coconut"',
         at('sea/finds', content.sea.finds.slice(0, 1)),
@@ -110,6 +141,18 @@ describe('the content', () => {
       ['"snail" never turns up', at('gallery/creatures/20/weather', ['snow'])],
       ['paints everybody and does not live on the home island', at('gallery/by', 'norway')],
       ['never gets round to the player', at('gallery/you', 99)],
+      ['"cuckoo" turns up where one sings, and has no song', at(`${cuckoo}/song`), at(`${cuckoo}/texts/de/song`)],
+      [
+        '"sprat" has a song, and nobody ever hears it',
+        at('gallery/creatures/0/song', [
+          [
+            [60, 1],
+            [62, 1],
+          ],
+        ]),
+      ],
+      ['a song in de that does not have a syllable for every note', at(`${cuckoo}/texts/de/song`, [['Kuck']])],
+      ['does not say where to find the haunt "twigs"', at('islands/treehouse/texts/de/haunts/twigs')],
     ];
     for (const [problem, ...changes] of cases) expect(broken(...changes).join('\n'), problem).toContain(problem);
   });

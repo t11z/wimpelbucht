@@ -4,7 +4,7 @@
  * one rides along it is counted out elsewhere, by the same numbers with which the pack was checked. Everything in here is
  * counted from the middle of the island, like the island itself.
  */
-import { beside, bowl, courseOf, restOn, rimAt, sideOf, wallsOf } from '@wimpelbucht/packs/ride';
+import { beside, bowl, restOn, rimAt, sideOf, wallsOf, wayOf } from '@wimpelbucht/packs/ride';
 import * as THREE from 'three';
 import { SITS } from '../game/walk.js';
 import { ball, grid, Kit, sweep, toon, turned, VEIL } from '../kit.js';
@@ -26,14 +26,14 @@ const [HANGS, ARM] = [1.5, 0.12];
 const [ARROW, NEXT] = [0.34, 1.15];
 
 /** What never turns to glass, however near the camera is. */
-const SOLID = toon({});
+export const SOLID = toon({});
 /** How large a pennant is on what one sits on. At a mast it is 1. */
 const CLOTH = 0.32;
 
 /** What one sits on, as something that lies on the ice. It carries the pennant of whoever rides on it. */
 export function seatOf(one) {
   const { thing, flag } = one.seat;
-  const { group } = body({ ...one, ...one.things[thing] });
+  const { group } = body({ ...one, ...one.things[thing] }, { climate: one.climate });
   group.rotation.order = 'YXZ';
   let cloth = null;
   return {
@@ -72,12 +72,54 @@ export function seated(actor, { seat: { high } }, { turn, tilt, roll }, { x, y, 
   root.rotation.set(tilt, turn, roll);
 }
 
+/** Something to hit on the way. It hangs from where it is put, and rings once it has been hit. */
+export function bellOf(tone, size = 1, fine = 16) {
+  const kit = new Kit();
+  kit.add(
+    turned(
+      [
+        [0.17, -0.34],
+        [0.185, -0.31],
+        [0.14, -0.23],
+        [0.115, -0.1],
+        [0.07, -0.03],
+        [0, -0.01],
+      ],
+      fine,
+    ),
+    tone,
+  );
+  kit.add(ball(0.05, 0.05, 0.05, 9), tone, { p: [0, -0.36, 0] });
+  const mesh = kit.mesh([0, 0, 0], VEIL);
+  mesh.scale.setScalar(size);
+  const holder = new THREE.Group();
+  holder.rotation.order = 'YXZ';
+  holder.add(mesh);
+  return { holder, rung: 99 };
+}
+/** What all of them do, by turns: they swing in the wind, and much more after somebody has hit them. */
+export function swingBells(bells, dt, wind) {
+  for (const [n, one] of bells.entries()) {
+    one.rung += dt;
+    const { rung, holder } = one;
+    holder.children[0].rotation.x =
+      (rung < 4 ? -1.15 * Math.exp(-1.5 * rung) * Math.cos(rung * 8.5) : 0) +
+      0.05 * wind * Math.sin(rung * 1.7 + n * 1.3);
+  }
+}
+/** The board with the best times. What comes back writes on it: { name, time, own } line by line. */
+export function boardOf(group, { board }, level) {
+  const { title, at, ...sheet } = board.sheet;
+  const write = pinned(group, { at: [at[0], level(at[0], at[2]) + at[1], at[2]], ...sheet }, records);
+  return (lines) => write({ title: title.de, lines });
+}
+
 /**
- * one: what the pack says about it. tone(name): one of its tones. level(x, z): how high the ground is there, and that is
- * below the water out at sea.
+ * one: what the pack says about it, and the climate of its island. tone(name): one of its tones. level(x, z): how high the
+ * ground is there, and that is below the water out at sea.
  */
 export function slideOf(one, tone, level) {
-  const course = courseOf(one.path);
+  const course = wayOf(one);
   const { long } = course;
   const half = one.wide / 2;
   const reach = sideOf(one);
@@ -257,30 +299,11 @@ export function slideOf(one, tone, level) {
       ),
       tone(gold),
     );
-    const hung = new Kit();
-    hung.add(
-      turned(
-        [
-          [0.17, -0.34],
-          [0.185, -0.31],
-          [0.14, -0.23],
-          [0.115, -0.1],
-          [0.07, -0.03],
-          [0, -0.01],
-        ],
-        16,
-      ),
-      tone(gold),
-    );
-    hung.add(ball(0.05, 0.05, 0.05, 9), tone(gold), { p: [0, -0.36, 0] });
-    const mesh = hung.mesh([0, 0, 0], VEIL);
-    const holder = new THREE.Group();
-    holder.position.copy(on(at, right, up));
-    holder.rotation.order = 'YXZ';
-    holder.rotation.y = course.at(at).turn;
-    holder.add(mesh);
-    group.add(holder);
-    return { holder, rung: 99 };
+    const hung = bellOf(tone(gold));
+    hung.holder.position.copy(on(at, right, up));
+    hung.holder.rotation.y = course.at(at).turn;
+    group.add(hung.holder);
+    return hung;
   });
   const gutter = kit.mesh([0, 0, 0], VEIL);
   group.add(gutter);
@@ -291,13 +314,8 @@ export function slideOf(one, tone, level) {
   const seat = seatOf(one);
   group.add(seat.group);
   /** It waits at the end for whoever wants to go down next. */
-  const rest = () => seat.put(restOn(one, course, { far: long, right: 0, speed: 0, aside: 0 }));
+  const rest = () => seat.put(restOn(one, course, { far: long, right: 0, speed: 0, aside: 0, nod: 0 }));
   rest();
-
-  /* ---------------------------------------------------------------- the board */
-
-  const { title, at: spot, ...board } = one.board.sheet;
-  const write = pinned(group, { at: [spot[0], level(spot[0], spot[2]) + spot[1], spot[2]], ...board }, records);
 
   return {
     group,
@@ -323,16 +341,8 @@ export function slideOf(one, tone, level) {
     ring(n) {
       bells[n].rung = 0;
     },
-    /** lines: whose time is written there, { name, time, own } line by line. */
-    write: (lines) => write({ title: title.de, lines }),
-    move(dt, wind = 1) {
-      for (const [n, one] of bells.entries()) {
-        one.rung += dt;
-        const { rung, holder } = one;
-        holder.children[0].rotation.x =
-          (rung < 4 ? -1.15 * Math.exp(-1.5 * rung) * Math.cos(rung * 8.5) : 0) +
-          0.05 * wind * Math.sin(rung * 1.7 + n * 1.3);
-      }
-    },
+    /** lines: whose time is written there. */
+    write: boardOf(group, one, level),
+    move: (dt, wind = 1) => swingBells(bells, dt, wind),
   };
 }

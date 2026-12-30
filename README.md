@@ -4,7 +4,7 @@ A cosy 3D game about gathering, building and trading between islands, for one ho
 
 You live in a crate at the beach. The lid of the crate is your boat. You gather what the tide leaves behind, turn the crate into a house of up to 27 rooms, lay out paths and gardens around it, grow flowers in colours that nobody has seen yet, sail to other islands and trade there. Wherever you have lived through something you may hoist your own pennant, build and let others move in. The stories are quests that nobody has to take on, and there is no end one could reach.
 
-**It can be played, and it is far from finished.** There is a first bay, one other island and the open sea between them, fields and a garden, a stove, a workshop, a house to build and to furnish, neighbours to visit, feasts, a gallery of everybody who lives in the wild, delivery lists and a quest. Up to four players share one world, on a computer or a tablet, in the browser. There is no release yet, and the texts are in German.
+**It can be played, and it is far from finished.** There is a first bay, two other islands and the open sea between them, fields and a garden, a stove, a workshop, a house to build and to furnish, neighbours to visit, feasts, a gallery of everybody who lives in the wild, delivery lists and quests. Up to four players share one world, on a computer or a tablet, in the browser. Whoever is new is shown the first steps by small slips of paper, one at a time, and can put them away. The texts are in German.
 
 The look and most of the characters come from [Plauderkiste](https://github.com/t11z/plauderkiste). The two projects share no code and run without each other.
 
@@ -27,7 +27,7 @@ docker compose up -d
 docker compose logs wimpelbucht
 ```
 
-The log shows an address and a code. Open the address in a browser and enter the code. If the others in your home are to play as well, `.env` needs the address of the computer first. [The manual](docs/OPERATIONS.md) says how, and everything else.
+This fetches the image of the latest [release](https://github.com/t11z/wimpelbucht/releases), for amd64 and arm64. The log shows an address and a code. Open the address in a browser and enter the code. If the others in your home are to play as well, `.env` needs the address of the computer first. [The manual](docs/OPERATIONS.md) says how, and everything else.
 
 Without Docker, Node.js 22.18 or newer is all it takes:
 
@@ -51,7 +51,7 @@ The repository is an npm workspace.
 | `apps/server` | the server of a household: Fastify, SQLite and a WebSocket |
 | `apps/web` | the page: three.js, no framework |
 | `content` | goods, islands, characters and stories as data |
-| `packs` | content packs that ship with the game, islands with everything on them. So far that is Norwegen |
+| `packs` | content packs that ship with the game, islands with everything on them. So far these are Norwegen and the Baumhausinsel |
 | `deploy` | what goes with the container |
 
 ```sh
@@ -67,6 +67,10 @@ npm run check-pack packages/packs/sample   # says what is wrong with a content p
 ```
 
 While the page runs on its own port, `PUBLIC_URL` has to be `http://localhost:5173`.
+
+`docker compose build` makes an image of what lies in this folder, and `docker compose up -d` starts it from then on.
+
+Titles of pull requests follow [Conventional Commits](https://www.conventionalcommits.org). From them release-please keeps a pull request with the next version and its changes. Once that is merged, the release is there, and its images are built and published.
 
 ## License
 

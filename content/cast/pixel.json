@@ -9,7 +9,32 @@
   "sails": true,
   "texts": {
     "de": {
-      "name": "Pixel"
+      "name": "Pixel",
+      "aboard": {
+        "why": "Will unterwegs die Wellen zählen. Alle.",
+        "off": "Piep. Abfahrt pünktlich. Schade, ich hatte eine Durchsage für Verspätungen vorbereitet.",
+        "find": [
+          "Fund registriert. Besitzer unbekannt. Das Meer behauptet, es war immer schon da.",
+          "Piep! Es ist nass. Das überrascht mich weniger, als ich dachte.",
+          "Gewicht: 1. Einheit: Ding."
+        ],
+        "see": "Piep. Geräusch voraus. Es ist ein Klavier. Auf dem Meer. Das prüfe ich zweimal.",
+        "after": "Das Klavier kommt in den Ordner. Ganz nach vorn, vor die Pfützen.",
+        "passed": "Vorbeifahren ist auch eine Entscheidung. Ich habe sie notiert.",
+        "around": "Kurs: geradeaus. Ergebnis: Ausgangspunkt. Ich prüfe das lieber noch 99-mal.",
+        "round": "Umrundung vollständig. Ergebnis: Unser Zuhause hat eine Rückseite.",
+        "stop": "Geschwindigkeit: 0. Die Wellen kommen jetzt zu uns. Sehr praktisch.",
+        "shore": "Kontakt mit 1 Hindernis. Es hat nicht nachgegeben. Respekt.",
+        "there": "Wegpunkt erreicht. Hier gibt es: Wasser, 1 Stück.",
+        "lost": "Ziel: keins. Stimmung: gut. Das hätte ich andersherum erwartet.",
+        "whale": "Piep! 1 Wal. Er hat 1 Fontäne gemacht und 0 Erklärungen abgegeben.",
+        "haven": "Zuhause voraus. Es sieht noch genauso aus. Das ist die beste Meldung des Tages.",
+        "home": "Angelegt. Abstand zum Steg: genau richtig. Ich würde das gern noch einmal sehen.",
+        "yields": "Platz getauscht. Ich berechne den Rückweg selbst. Ergebnis: Ich bin vor euch da.",
+        "sight": "Piep! 1 Insel. Sie steht in keiner meiner Listen. Ich lege eine Liste an.",
+        "ashore": "Ich vermesse den Steg. Er ist genau 1 Steg lang.",
+        "leaving": "Abfahrt. Zurückgelassen: nichts. Mitgenommen: 1 gute Aussicht. Die wiegt fast nichts."
+      }
     }
   }
 }

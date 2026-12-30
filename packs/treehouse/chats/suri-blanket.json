@@ -1,0 +1,102 @@
+{
+  "id": "suri-blanket",
+  "who": "suri",
+  "talks": {
+    "one": {
+      "begin": {
+        "who": "suri",
+        "mood": "thinking",
+        "ask": ["good", "sea"]
+      },
+      "good": {
+        "who": "suri",
+        "go": "case"
+      },
+      "sea": {
+        "who": "suri",
+        "mood": "amazed",
+        "go": "case"
+      },
+      "case": {
+        "who": "suri",
+        "ask": ["traces", "bed"]
+      },
+      "bed": {
+        "who": "suri",
+        "mood": "thinking",
+        "go": "traces"
+      },
+      "traces": {
+        "who": "suri",
+        "ask": ["knows", "odd"]
+      },
+      "knows": {
+        "who": "suri",
+        "mood": "amazed"
+      },
+      "odd": {
+        "who": "suri",
+        "mood": "happy"
+      }
+    },
+    "two": {
+      "begin": {
+        "who": "suri",
+        "ask": ["why", "fold"]
+      },
+      "fold": {
+        "who": "suri",
+        "go": "why"
+      },
+      "why": {
+        "who": "suri",
+        "mood": "caring",
+        "ask": ["nut", "just"]
+      },
+      "just": {
+        "who": "suri",
+        "mood": "amazed",
+        "go": "nut"
+      },
+      "nut": {
+        "who": "suri",
+        "mood": "happy",
+        "go": "end"
+      },
+      "end": {
+        "who": "suri",
+        "mood": "caring"
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "lines": {
+        "one.begin": "Darf ich dich etwas fragen? Es ist vertraulich. Das Meer hört zwar mit, aber es vergisst schnell.",
+        "one.begin.1": "Ich verrate nichts.",
+        "one.begin.2": "Das Meer verrät auch nichts.",
+        "one.good": "Gut. Das schreibe ich auf und streiche es gleich wieder durch. Damit es geheim bleibt.",
+        "one.sea": "Stimmt. Es rauscht nur immer drumherum. Eigentlich ein idealer Zeuge.",
+        "one.case": "Jeden Morgen liegt unten auf der Wiese dieselbe Decke. Kariert. Noch warm.",
+        "one.case.1": "Gibt es Spuren?",
+        "one.case.2": "Die ist wohl aus dem Bett gefallen.",
+        "one.bed": "Das war mein erster Verdacht. Und mein zweiter. Einen dritten hatte ich gar nicht.",
+        "one.traces": "Sie riecht nach Nuss und nach Anlauf. Und weiter oben schnarcht jemand im Laufschritt.",
+        "one.traces.1": "Dann weißt du doch, wer es ist!",
+        "one.traces.2": "Sehr rätselhaft.",
+        "one.knows": "Psst! Eine Spur ist nur eine Spur. Der Fall ist offen. Und er bleibt es auch.",
+        "one.odd": "Nicht wahr? Daran kann man jahrelang ermitteln. Ich habe es mir schon eingetragen.",
+        "two.begin": "Die karierte Decke. Ich will ehrlich sein. Den Fall habe ich am ersten Tag gelöst. Vor dem Frühstück.",
+        "two.begin.1": "Warum ist er dann noch offen?",
+        "two.begin.2": "Und was machst du mit der Decke?",
+        "two.fold": "Ausschütteln, falten, zurück übers Geländer. Das nennt man Spurensicherung.",
+        "two.why": "Wenn ich ihn schließe, muss ich da morgens nicht mehr hin. Und ich gehe da sehr gern hin.",
+        "two.why.1": "Das verstehe ich.",
+        "two.why.2": "Du kannst auch ohne Fall hingehen.",
+        "two.just": "Einfach so? Ohne Notizbuch? … Das ist so einfach, dass es schon wieder verdächtig ist.",
+        "two.nut": "Seit Kurzem liegt dort morgens eine Nuss. Für wen, ist ungeklärt. Ich esse sie, damit nichts wegkommt.",
+        "two.end": "Manche Fälle löst man gar nicht. Man faltet sie und bringt sie zurück."
+      }
+    }
+  }
+}

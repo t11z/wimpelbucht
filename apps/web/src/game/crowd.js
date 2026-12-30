@@ -208,9 +208,43 @@ const PLANS = {
   kites: (who) => ROWS.kites[who] && { ...inRow('kites', who), act: 'gaze' },
   stars: (who) => (AROUND[who] ?? NEXT[0][who]) && { ...beside(who), act: 'gaze' },
 };
+/** Whoever is here for a visit stands behind the others, or a little further along the water. */
+const VISITORS = {
+  blossom: [
+    [2.12, 3.4],
+    [1.5, 3.4],
+    [0.93, 3.5],
+    [2.75, 3.1],
+  ].map((at) => () => round(at)),
+  // Those in front move up for the children, so nobody else has a place there.
+  lanterns: [
+    [3.6, 2.2],
+    [4.5, 2.2],
+    [3.1, 3.3],
+    [4.1, 3.3],
+  ].map(([z, off]) => () => ({ ...beachAt({ z }, off), face: WEST })),
+  kites: [
+    [-5.9, 1.3],
+    [5.4, 1.2],
+    [-6.3, 2.4],
+    [5.2, 2.4],
+  ].map(([z, off]) => () => ({ ...beachAt({ z }, off), face: WEST })),
+  stars: [
+    [2.09, 3.1],
+    [2.95, 2.9],
+    [1.75, 3.9],
+    [2.3, 3.9],
+  ].map((at) => () => round(at)),
+};
+function visitor(who, feast) {
+  const n = rules.visitorsOf(content, store.world).indexOf(who);
+  const make = VISITORS[feast]?.[n % 4];
+  return make && { ...make(), act: 'cheer' };
+}
 /** Where somebody spends the evening of the feast, as folk.js wants it. Whoever has no place of their own finds one behind the others. */
 export function atFeast(who) {
-  const now = rules.feastOn(content, store.world);
-  const place = (now && PLANS[now.about.id]?.(who)) || { ...round([2.1 + (who.length % 5) * 0.3, 3.5]), act: 'cheer' };
+  const feast = rules.feastOn(content, store.world)?.about.id;
+  const place = PLANS[feast]?.(who) ||
+    visitor(who, feast) || { ...round([2.1 + (who.length % 5) * 0.3, 3.5]), act: 'cheer' };
   return { places: [{ stay: STAY, ...place }] };
 }

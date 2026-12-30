@@ -13,11 +13,14 @@
  *   things()    all one can address: { id, x, z, r, offer(), stop?, tall?, top?, lead?, body?, flat? }. The nearest one
  *               shows its signs, and lead lets people go before doors.
  *               aimed: it is flat, but hit(p) finds it
- *               body { x, z, r, tall, above?, y? }: where one points at it, if that is not where one stands. above: it
- *               hangs so high. y: so high above the water it begins, for what is on something one cannot walk through
- *               top: how high above the ground its signs hang. large: they hang where one has pointed
+ *               body { x, z, r, tall, above?, y?, drawn? }: where one points at it, if that is not where one stands.
+ *               above: it hangs so high. y: so high above the water it begins, for what is on something one cannot walk
+ *               through. drawn: only what one sees in there counts, and not the air around it (drawn.js)
+ *               top: how high above the ground its signs hang. large: they hang where one has pointed. vast: it fills so
+ *               much of the picture that a click on it only shows what there is to do, in the one place where that hangs
  *               call(): asks somebody to wait who is about to walk on
  *               at(p): says if p lies in it, for what is not round. look: true, or the point one looks at
+ *               aim: { x, y, z }, the middle of what one aims at, for what stands side by side with others of its kind
  *               goes(deed): does this deed lead there by itself?
  *               near: so close is close enough where something stands in the way. Everywhere else it is r
  *               stand(): where one has to stand for it, if any place within reach will not do
@@ -29,7 +32,8 @@
  *   route(goal) what has to be done on the way there, as [{ x, z, near, deed: [verb, …], ends }]: stairs and doors.
  *               ends: this one leads into another chapter
  *   under(x,z)  what one stands on, if there is nothing else, as { id, x, z, offer() }
- *   hit(p)      the thing somebody means who points at p, if things() does not say so
+ *   hit(p)      the thing somebody means who points at p, if things() does not say so. shell: { id, body } of all that is
+ *               drawn of it, so that nobody nearby means it who points at the ground beside it
  *   refresh()   looks at the world again
  *   move(t,dt,{ busy, partner, here })  moves what lives there, returns whom one stands next to
  *   pass()      what happens in passing
@@ -41,11 +45,13 @@
  */
 import * as rules from '@wimpelbucht/rules/play';
 import { towards } from '../actors.js';
+import { aboardOf } from '../voyage/crew.js';
+import { Drawn } from './drawn.js';
 import { Flights } from './flights.js';
 import { goal } from './goals.js';
 import { hasTools, isChoice, wayOf } from './offers.js';
 import { dayPanel, giftPanel, storePanel } from './panels.js';
-import { content, store } from './store.js';
+import { content, homeNow, store } from './store.js';
 import { Strokes } from './strokes.js';
 import { Tag } from './tag.js';
 import { tell } from './tales.js';
@@ -54,6 +60,16 @@ import { because, morning, text } from './words.js';
 
 /** What a door is good for. Everything else at it has to be asked for. */
 const LEADS = new Set(['home', 'visit', 'out', 'enter', 'slide']);
+/** A finger hides what it points at. It feels so far around itself, in points of the picture. */
+const FINGER = 12;
+const AROUND = [0, 1, 2, 3, 4, 5].map((n) => [
+  Math.cos((n * Math.PI) / 3) * FINGER,
+  Math.sin((n * Math.PI) / 3) * FINGER,
+]);
+/** Two things so close together stand side by side. */
+const BESIDE = 3.2;
+/** From farther away than this a house is as large as its rooms and a bit more. Metres. */
+const NEARBY = 16;
 
 export function onFoot(game, place) {
   const { talk, actors, bench, hud, noise } = game;
@@ -76,6 +92,8 @@ export function onFoot(game, place) {
   const strokes = round ? new Strokes(game, { walk: place.walk, round, tag, done: () => answered() }) : null;
   /** What there was to show on each thing when it was last looked at. */
   const looked = new Map();
+  /** What one really sees of the larger ones. */
+  const drawn = new Drawn(game.scene, (x, z) => place.walk.terrain.floorAt(x, z));
   /** Where the mouse is, and what it points at. next: what it points at by now, for so many seconds. */
   const mouse = {
     x: 0,
@@ -135,21 +153,67 @@ export function onFoot(game, place) {
   /** The first of these things a finger meets there: { thing, at }, or the place on the ground. */
   function first(x, y, solid) {
     let at = null;
-    const hit = place.walk.point(x, y, (p) => {
-      const thing = solid.find((one) => isAt(one, p)) ?? place.hit?.(p) ?? null;
+    let nearest = { far: Infinity };
+    const posts = [];
+    const sight = place.walk.sight(x, y);
+    const glass = place.walk.glass(x, y);
+    for (const one of solid) {
+      const far = one.body?.drawn && !one.at ? drawn.along(one, sight, glass) : null;
+      if (far === null) posts.push(one);
+      else if (far < nearest.far) nearest = { one, far };
+    }
+    // Of a house nearby one means what is drawn of it, and what has turned to glass is not. The camera may even be in it.
+    let through = true;
+    const shells = new Set();
+    const beyond = (p, s) => {
+      const thing = place.hit?.(p) ?? null;
+      if (!thing) through = s < glass;
+      const shell = thing?.shell;
+      if (!shell || (s > NEARBY && !shells.has(shell.id))) return through ? null : thing;
+      if (!shells.has(shell.id)) {
+        shells.add(shell.id);
+        const far = drawn.along(shell, sight, glass) ?? Infinity;
+        if (far < nearest.far) nearest = { one: thing, far };
+      }
+      return null;
+    };
+    const hit = place.walk.point(x, y, (p, s) => {
+      const thing = posts.find((one) => isAt(one, p)) ?? (s >= nearest.far ? nearest.one : beyond(p, s)) ?? null;
       if (thing) at = { x: p.x, y: p.y, z: p.z };
       return thing;
     });
     return hit?.thing ? { thing: hit.thing, at } : hit;
   }
+  /** Of several side by side, such as the seats of a bench, one means whichever is closest to the finger in the picture. */
+  function closest(hit, x, y, all) {
+    const off = ({ aim }) => {
+      const p = game.eye.project(aim);
+      return Math.hypot(p.x - x, p.y - y);
+    };
+    return all
+      .filter((one) => one.aim && Math.hypot(one.x - hit.x, one.z - hit.z) < BESIDE)
+      .reduce((a, b) => (off(b) < off(a) ? b : a));
+  }
   /** What somebody means who points there. Whatever hangs on something large is met behind its edge, and goes before it. */
   function under(x, y, all = things()) {
     const solid = all.filter((one) => !one.flat);
     const hit = first(x, y, solid);
+    if (hit?.thing?.aim) return { ...hit, thing: closest(hit.thing, x, y, solid) };
     if (!hit?.thing?.large) return hit;
     const inside = solid.filter((one) => !one.large);
     const small = first(x, y, inside);
     return small?.thing && isAt(hit.thing, small.at) ? small : hit;
+  }
+  /** What a finger means. Where it only meets the ground, it means what one sees right beside it. */
+  function felt(x, y) {
+    const all = things();
+    const hit = under(x, y, all);
+    if (hit?.thing) return hit;
+    for (const [dx, dy] of AROUND) {
+      const beside = under(x + dx, y + dy, all);
+      if (beside?.thing?.body?.drawn && !beside.thing.large) return beside;
+    }
+    return hit;
   }
   /** What the mouse means. It takes a moment to mean it and a longer one to forget it, so that nothing flickers on the way to a sign. */
   function pointed(dt, all) {
@@ -167,7 +231,7 @@ export function onFoot(game, place) {
       const meant = mouse.moved || found?.id === mouse.one?.id;
       Object.assign(mouse, {
         next: meant ? found : null,
-        spot: found?.large ? hit.at : null,
+        spot: found?.large && !found.vast ? hit.at : null,
         moved: false,
         looked: game.clock,
       });
@@ -202,7 +266,7 @@ export function onFoot(game, place) {
     tag.hide();
     tag.hush = 0;
     strokes.open(patch, fingers);
-    if (clicked) game.lessons.shows();
+    if (clicked) game.lessons.tries();
   }
   /** The tools have been used, or nobody wants them any more. */
   function answered() {
@@ -331,7 +395,6 @@ export function onFoot(game, place) {
   }
   /** Does what a sign says, and for a moment nothing hangs in front of it. */
   function run(deed) {
-    game.lessons.knows('point');
     const [verb, ...rest] = deed.split(':');
     tag.rest(here);
     DO[verb]?.(...rest);
@@ -436,6 +499,13 @@ export function onFoot(game, place) {
     return outcome;
   }
 
+  /** Everybody else who is about, and whatever a feast has put up: { at, r, much }, see inFront() in walk.js. */
+  const crowd = () => [
+    ...[...(place.folk?.here.values() ?? []), ...(game.household?.others?.all.values() ?? [])]
+      .map((one) => one.actor)
+      .filter(Boolean),
+    ...(game.feast?.solid ?? []).filter(({ tall }) => tall).map((one) => ({ at: one, r: one.r + 0.2, much: 3 })),
+  ];
   /** Somebody to talk to gets the camera, and both look at each other. */
   function face(who, more = {}) {
     const actor = person(who);
@@ -443,18 +513,19 @@ export function onFoot(game, place) {
     walk.stop();
     walk.held = true;
     walk.turnTo = towards(you.at, actor.at);
-    const all = [...(place.folk?.here.values() ?? []), ...(game.household?.others?.all.values() ?? [])];
-    const crowd = [
-      ...all.map((one) => one.actor).filter(Boolean),
-      ...(game.feast?.solid ?? []).filter(({ tall }) => tall).map((one) => ({ at: one, r: one.r + 0.2, much: 3 })),
-    ];
+    const there = crowd();
     game.stageTalk(
-      place.view?.(who) ?? (() => walk.beside(actor, { ...game.room(), ...place.staging, crowd, ...more })),
+      place.view?.(who) ?? (() => walk.beside(actor, { ...game.room(), ...place.staging, crowd: there, ...more })),
     );
     return actor;
   }
+  /** Looks at the world again. Something may have come or gone, so what one sees of the larger things is new as well. */
+  function refresh() {
+    drawn.forget();
+    place.refresh();
+  }
   function finish() {
-    if (missed) place.refresh();
+    if (missed) refresh();
     missed = false;
     busy = null;
     partner = null;
@@ -530,9 +601,10 @@ export function onFoot(game, place) {
   }
   async function converse(who) {
     const { folk } = place;
+    game.lessons.knows('talk');
     const next = folk.fresh(who);
     if (!next) {
-      talk.say(who, place.guest?.(who) ?? text(content.homes[who]).later, { free: true });
+      talk.say(who, place.guest?.(who) ?? text(homeNow(who)).later, { free: true });
       return;
     }
     busy = 'talk';
@@ -541,7 +613,7 @@ export function onFoot(game, place) {
     face(who);
     const { answers } = await tell(game, {
       talk: next.talk,
-      lines: text(content.homes[who]).lines,
+      lines: text(homeNow(who)).lines,
       key: next.id,
       who,
       known: folk.known,
@@ -550,14 +622,19 @@ export function onFoot(game, place) {
     await wish(who);
     finish();
   }
-  /** Somebody would like to have something near the door. One wish a day is enough, and each is told once. */
+  /**
+   * Somebody would like to have something near the door. One wish a day is enough, each is told once, and only to
+   * somebody who can put something up there.
+   */
   async function wish(who) {
     const { seen } = store.self;
     const { day } = store.world;
+    const { at, pennants } = store.me;
     if (day < 2 || seen.wished === day || seen.heard?.includes(who)) return;
-    if (!rules.wishesOn(content, store.world, store.me.at).some((one) => one.who === who)) return;
+    if (at !== content.start.home && !pennants.includes(at)) return;
+    if (!rules.wishesOn(content, store.world, at).some((one) => one.who === who)) return;
     Object.assign(seen, { wished: day, heard: [...(seen.heard ?? []), who] });
-    await talk.say(who, text(content.homes[who]).yard.wish, { mood: 'thinking' });
+    await talk.say(who, text(homeNow(who)).yard.wish, { mood: 'thinking' });
     talk.hush();
     if (!seen.design) game.hint('Aufstellen kannst du so etwas mit dem Zaun oben neben den Sternen.', 7);
   }
@@ -588,10 +665,11 @@ export function onFoot(game, place) {
     }
     busy = 'talk';
     const actor = face(who);
-    const { loved, thanks } = text(content.homes[who]);
+    const home = homeNow(who);
+    const { loved, thanks } = text(home);
     // A flower in the favourite colour is as good as a favourite thing.
     const tint = rules.flowerOf(content, good)?.colour;
-    const loves = content.homes[who].loves.includes(good) || (Boolean(tint) && tint === content.homes[who].flower);
+    const loves = home.loves.includes(good) || (Boolean(tint) && tint === home.flower);
     const head = { x: actor.at.x, y: actor.at.y + 1.5, z: actor.at.z };
     // First they look at each other, and then it is handed over.
     await flights.pass({ [good]: 1 }, palm, hands(who), { wait: 0.3, big: 0.62 });
@@ -623,7 +701,7 @@ export function onFoot(game, place) {
     await game.dim(true);
     const news = await game.nightfall(store.act({ do: 'sleep' }).news);
     wake();
-    place.refresh();
+    refresh();
     missed = false;
     place.walk.look(0, { now: true });
     if (!news) {
@@ -638,6 +716,7 @@ export function onFoot(game, place) {
       morning(news, store.world, store.me.at, {
         bay: game.weather.over(content.start.home),
         here: game.weather.over(store.me.at),
+        left: (who) => aboardOf(who)?.gone,
       }),
     );
     noise.morning();
@@ -717,6 +796,7 @@ export function onFoot(game, place) {
     scene,
     play,
     face,
+    crowd,
     go,
     /** What one stands at has something else to say. */
     redraw() {
@@ -737,6 +817,8 @@ export function onFoot(game, place) {
     get aimed() {
       return aimed;
     },
+    /** What a click there means, as { thing, at } or as a place on the ground. */
+    meant: (x, y) => under(x, y),
     /** Begins anew, after somebody has come here. */
     begin() {
       chosen = null;
@@ -749,7 +831,7 @@ export function onFoot(game, place) {
       here = null;
       place.walk.held = false;
       you.figure.root.visible = true;
-      place.refresh();
+      refresh();
       clear();
       hud.note(goal());
       hud.stars();
@@ -784,7 +866,7 @@ export function onFoot(game, place) {
     changed() {
       // Whoever lies in bed or still reads what the night has brought sees it when they get up.
       if (busy === 'night') missed = true;
-      else place.refresh();
+      else refresh();
       stale = true;
       hud.note(goal());
       if (panel) bench.show(panel.make());
@@ -900,7 +982,7 @@ export function onFoot(game, place) {
         shut();
         return;
       }
-      const hit = under(x, y);
+      const hit = touch ? felt(x, y) : under(x, y);
       if (!hit) return;
       keyed = false;
       fingers = touch;
@@ -913,7 +995,7 @@ export function onFoot(game, place) {
       if (thing) {
         const { buttons = [] } = thing.offer?.() ?? {};
         // A finger cannot point before it touches, so it gets to see a choice first.
-        go(thing, null, { look: touch && buttons.length > 1 && chosen?.id !== thing.id });
+        go(thing, null, { look: buttons.length > 1 && (thing.vast || (touch && chosen?.id !== thing.id)) });
         return;
       }
       game.mark(hit);

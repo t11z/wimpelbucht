@@ -13,14 +13,16 @@ import { update } from '../src/update.ts';
 import { ABOUT, Bench, content, gather } from './bench.ts';
 
 const SAMPLE = resolve(import.meta.dirname, '../../../packages/packs/sample');
+/** No island of its own, but a story that happens on one of the game. */
+const STORY = resolve(import.meta.dirname, '../../../packages/packs/story');
 
 // biome-ignore lint/suspicious/noExplicitAny: whoever changes something in a pack does not stick to the types
 type Change = (data: any) => void;
-/** Puts the folder of the sample pack beside the database, with something changed in some of its files. */
-function deliver(bench: Bench, folder = 'sample', changes: Record<string, Change | null> = {}): void {
+/** Puts the folder of a pack beside the database, with something changed in some of its files. */
+function deliver(bench: Bench, folder = 'sample', changes: Record<string, Change | null> = {}, from = SAMPLE): void {
   const to = join(bench.dataDir, DELIVERIES, folder);
   mkdirSync(join(bench.dataDir, DELIVERIES), { recursive: true });
-  cpSync(SAMPLE, to, { recursive: true });
+  cpSync(from, to, { recursive: true });
   for (const [path, change] of Object.entries(changes)) {
     const file = join(to, path);
     if (!change) rmSync(file);
@@ -54,7 +56,8 @@ async function played() {
   return { bench, host, mia };
 }
 
-describe('a pack', () => {
+// Every pack that comes in is looked at from all sides, and that takes its time.
+describe('a pack', { timeout: 30_000 }, () => {
   it('comes to a world that gets it, while somebody plays there', async () => {
     const { bench, host, mia } = await played();
     const before = await host.household();
@@ -177,6 +180,38 @@ describe('a pack', () => {
       'void stays outside:',
       '- pack.json is missing',
       expect.stringContaining('No pack has come yet.'),
+    ]);
+  });
+
+  it('may tell a story on an island of the game, where there is room for what it leaves', async () => {
+    const { bench, mia } = await played();
+    const at =
+      (...spot: [number, number]): Change =>
+      (one) =>
+        Object.assign(one.leaves, { at: spot });
+    deliver(bench, 'sunk', { 'art/quests/wind.json': at(30, 0) }, STORY);
+    expect((await type(bench, 'packs')).slice(0, 2)).toEqual([
+      'sunk stays outside:',
+      '- island norway: "story.cairn" stands in the water',
+    ]);
+    rmSync(join(bench.dataDir, DELIVERIES, 'sunk'), { recursive: true });
+
+    deliver(bench, 'story', {}, STORY);
+    expect(await type(bench, 'packs')).toEqual([
+      'story 1 has come.',
+      'story 1: Post vom Windamt, for everybody, in 1 of 1 households',
+    ]);
+    await bench.advance(LOOK);
+    expect(mia.whole.world.packs).toEqual(['story']);
+
+    // Whoever comes later finds the place taken.
+    deliver(bench, 'other', {}, STORY);
+    const other = join(bench.dataDir, DELIVERIES, 'other');
+    for (const file of readdirSync(other, { recursive: true, encoding: 'utf8' }).filter((one) => one.endsWith('.json')))
+      writeFileSync(join(other, file), readFileSync(join(other, file), 'utf8').replaceAll('"story', '"other'));
+    expect((await type(bench, 'packs')).slice(0, 2)).toEqual([
+      'other stays outside:',
+      '- island norway: "other.cairn" has no room next to "story.cairn"',
     ]);
   });
 

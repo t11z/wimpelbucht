@@ -1,0 +1,325 @@
+{
+  "id": "zipp",
+  "house": "AlAMBGC.AAAABAAECAADDAABHAAEGAABIAABFAACKAECLAEGKAFCLAFGKAGCLAGGKAPALAPA.FDAGNDCGNEAGNEEGHEBGOEGBHFADAOABKOYL",
+  "loves": ["nut", "cookies", "ice", "roastednuts"],
+  "flower": "yellow",
+  "habits": [
+    {
+      "id": "laps",
+      "when": ["day"]
+    },
+    {
+      "id": "sunset",
+      "when": ["evening"]
+    },
+    {
+      "id": "rain",
+      "when": ["day", "evening"],
+      "weathers": ["rain"]
+    }
+  ],
+  "talks": {
+    "inside": {
+      "clocks": {
+        "begin": {
+          "who": "zipp",
+          "mood": "happy",
+          "ask": ["timed", "walked"]
+        },
+        "timed": {
+          "who": "zipp",
+          "go": "rain"
+        },
+        "walked": {
+          "who": "zipp",
+          "mood": "amazed",
+          "go": "rain"
+        },
+        "rain": {
+          "who": "zipp",
+          "ask": ["won", "stop"]
+        },
+        "won": {
+          "who": "zipp",
+          "go": "end"
+        },
+        "stop": {
+          "who": "zipp",
+          "mood": "thinking",
+          "go": "end"
+        },
+        "end": {
+          "who": "zipp",
+          "mood": "happy"
+        }
+      },
+      "still": {
+        "begin": {
+          "who": "zipp",
+          "mood": "thinking",
+          "ask": ["hop", "long"]
+        },
+        "hop": {
+          "who": "zipp",
+          "go": "master"
+        },
+        "long": {
+          "who": "zipp",
+          "go": "master"
+        },
+        "master": {
+          "who": "zipp",
+          "ask": ["wind", "fight"]
+        },
+        "wind": {
+          "who": "zipp",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "fight": {
+          "who": "zipp",
+          "go": "end"
+        },
+        "end": {
+          "who": "zipp"
+        }
+      },
+      "cups": {
+        "begin": {
+          "who": "zipp",
+          "mood": "happy",
+          "ask": ["others", "what"]
+        },
+        "others": {
+          "who": "zipp",
+          "go": "best"
+        },
+        "what": {
+          "who": "zipp",
+          "go": "best"
+        },
+        "best": {
+          "who": "zipp",
+          "ask": ["nothing", "again"]
+        },
+        "nothing": {
+          "who": "zipp",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "again": {
+          "who": "zipp",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "end": {
+          "who": "zipp"
+        }
+      }
+    },
+    "outside": {
+      "last": {
+        "begin": {
+          "who": "zipp",
+          "mood": "happy",
+          "ask": ["who", "sorry"]
+        },
+        "who": {
+          "who": "zipp",
+          "go": "plan"
+        },
+        "sorry": {
+          "who": "zipp",
+          "mood": "amazed",
+          "go": "plan"
+        },
+        "plan": {
+          "who": "zipp",
+          "ask": ["last", "join"]
+        },
+        "last": {
+          "who": "zipp",
+          "mood": "thinking",
+          "go": "end"
+        },
+        "join": {
+          "who": "zipp",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "end": {
+          "who": "zipp"
+        }
+      },
+      "stairs": {
+        "begin": {
+          "who": "zipp",
+          "ask": ["same", "gone"]
+        },
+        "same": {
+          "who": "zipp",
+          "mood": "happy",
+          "go": "other"
+        },
+        "gone": {
+          "who": "zipp",
+          "go": "other"
+        },
+        "other": {
+          "who": "zipp",
+          "ask": ["say", "count"]
+        },
+        "say": {
+          "who": "zipp",
+          "go": "end"
+        },
+        "count": {
+          "who": "zipp",
+          "mood": "happy",
+          "go": "end"
+        },
+        "end": {
+          "who": "zipp"
+        }
+      },
+      "snail": {
+        "begin": {
+          "who": "zipp",
+          "ask": ["lead", "stand"]
+        },
+        "lead": {
+          "who": "zipp",
+          "go": "why"
+        },
+        "stand": {
+          "who": "zipp",
+          "go": "why"
+        },
+        "why": {
+          "who": "zipp",
+          "ask": ["kind", "prize"]
+        },
+        "kind": {
+          "who": "zipp",
+          "mood": "happy",
+          "go": "end"
+        },
+        "prize": {
+          "who": "zipp",
+          "go": "end"
+        },
+        "end": {
+          "who": "zipp"
+        }
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "out": "Bin eine Runde drehen. Wenn der Zettel noch warm ist, holst du mich ein!",
+      "away": "Auswärtsspiel. Morgen bin ich zurück, egal, wie es ausgeht.",
+      "habits": {
+        "sunset": "Bin ganz oben und stoppe den Sonnenuntergang. Gestern war er schneller.",
+        "rain": "Es regnet! Wettlauf gegen die Tropfen. Bisher gewinnen sie. Aber ich komme näher!"
+      },
+      "loved": {
+        "nut": "Eine Haselnuss! Zack, vergraben. Ich weiß sogar noch, wo. Fast.",
+        "cookies": "Klecksplätzchen! Eins pro Runde. Das werden heute viele Runden.",
+        "ice": "Eis! Wettlauf gegen das Schmelzen! … Zweiter. War trotzdem lecker.",
+        "roastednuts": "Gebrannte Nüsse! Eine für mich, eine für dich, eine fürs Anfeuern.",
+        "flower": "Gelb! Wie das Trikot vom Ersten. Das bekommt heute die Vase."
+      },
+      "thanks": [
+        "Für mich? Punkt für dich! Es steht eins zu null.",
+        "Danke! Das kommt aufs Siegertreppchen. Ganz nach oben!"
+      ],
+      "later": "Halbzeit! Weitergeredet wird morgen. Ich muss noch ein paar Runden.",
+      "things": {
+        "shelf": "Drei Pokale: für den Ersten, für den Zweiten und für den, der noch mal wollte.",
+        "clock": "Eine Uhr stoppt, eine rechnet. Die dritte ruft Hopp.",
+        "chest": "Da ist nichts drin. Sie ist zum Drüberspringen da.",
+        "rug": "Die Ziellinie. Dahinter darf man umfallen.",
+        "bed": "Hier wird jede Nacht Stillliegen geübt. Der Rekord steht an der Wand: neun Sekunden.",
+        "lamp": "Flutlicht. Für Spiele, die in die Verlängerung gehen."
+      },
+      "book": {
+        "title": "Das Regelheft",
+        "pages": [
+          "Regel eins: Wer zuerst da ist, hat gewonnen. Regel zwei: Wer gewonnen hat, läuft zurück und feuert die anderen an.",
+          "Regel drei: Wer hinfällt, bekommt einen Punkt für die Landung. Für besonders schöne Landungen gibt es zwei.",
+          "Regel vier: Der Letzte darf aussuchen, was wir als Nächstes spielen. Seit es diese Regel gibt, dauern die Rennen sehr lange.",
+          "Regel fünf: Ist es unentschieden, wird noch einmal nachgezählt. Ist es dann immer noch unentschieden, gibt es für alle Nüsse.",
+          "Regel sechs: Noch eine Runde!"
+        ]
+      },
+      "lines": {
+        "clocks.begin": "Stopp! Einundvierzig Sekunden von der Treppe bis zur Tür. Das ist stark!",
+        "clocks.begin.1": "Du hast mitgestoppt?",
+        "clocks.begin.2": "Ich bin doch nur gegangen.",
+        "clocks.timed": "Ich stoppe alles! Zähneputzen: zwei Minuten acht. Da hat eine Zahnlücke geholfen.",
+        "clocks.walked": "Gegangen? Und dann so eine Zeit? Was machst du erst, wenn du läufst!",
+        "clocks.rain": "Gestern habe ich den Regen gestoppt. Elf Minuten! Inselrekord!",
+        "clocks.rain.1": "Und wer hat gewonnen?",
+        "clocks.rain.2": "Man kann Regen stoppen?",
+        "clocks.won": "Die Pfütze. Sie war als Letzte noch da.",
+        "clocks.stop": "Nur die Zeit. Angehalten hat er dann von allein. Ein sehr fairer Gegner.",
+        "clocks.end": "Und jetzt du. Drei, zwei, eins … Rumsitzen! Die Uhr läuft!",
+        "still.begin": "Psst. Ich trainiere. Stillsitzen. Das ist die schwerste Sportart der Welt.",
+        "still.begin.1": "Du hüpfst doch.",
+        "still.begin.2": "Wie lange schaffst du es?",
+        "still.hop": "Das ist das Aufwärmen. Kalt losgesessen hat sich schon mancher wehgetan.",
+        "still.long": "Elf Sekunden. Da hatte sich aber auch mein Schwanz in der Truhe verklemmt.",
+        "still.master": "Der Meister ist der Baum. Er steht seit neunhundert Jahren und schwitzt kein bisschen.",
+        "still.master.1": "Im Wind wackelt er aber.",
+        "still.master.2": "Willst du gegen ihn antreten?",
+        "still.wind": "Stimmt! Er wackelt! Dann ist der Titel ja noch frei!",
+        "still.fight": "Habe ich schon. Nach drei Sekunden lag ich vorn. Also vornüber.",
+        "still.end": "Gut. Noch mal. Drei, zwei, eins, still. … So. Fertig! Wettrennen?",
+        "cups.begin": "Schau mal, meine Pokale! Einen davon habe ich sogar selbst gewonnen!",
+        "cups.begin.1": "Und die anderen?",
+        "cups.begin.2": "Wofür denn?",
+        "cups.others": "Die verleihe ich. Einer ist für den letzten Platz. Um den wird am meisten gekämpft.",
+        "cups.what": "Fürs Verlieren. Elfmal hintereinander! Das hat vor mir noch keiner geschafft.",
+        "cups.best": "Weißt du, was am Verlieren das Beste ist?",
+        "cups.best.1": "Nichts.",
+        "cups.best.2": "Dass man noch mal darf.",
+        "cups.nothing": "Doch! Wer gewinnt, ist fertig. Wer verliert, hat noch etwas vor!",
+        "cups.again": "Genau! Zack, du hast es verstanden! Dafür hat Suri eine ganze Akte gebraucht!",
+        "cups.end": "Fürs Zuhören gibt es auch einen. Du liegst gerade vorn.",
+        "last.begin": "Ich bin heute Letzter geworden!",
+        "last.begin.1": "Gegen wen denn?",
+        "last.begin.2": "Das tut mir leid.",
+        "last.who": "Gegen mich von gestern. Der war gut in Form.",
+        "last.sorry": "Wieso? Es gab nur zwei Plätze, und der andere war schon weg!",
+        "last.plan": "Morgen trete ich gegen beide an. Gegen mich von gestern und gegen mich von heute.",
+        "last.plan.1": "Und wer wird dann Letzter?",
+        "last.plan.2": "Kann ich mitlaufen?",
+        "last.last": "Ich. Erster aber auch! Das wird der beste Tag meines Lebens!",
+        "last.join": "Au ja! Dann sind wir schon vier!",
+        "last.end": "Ich laufe mich schon mal warm. Zack!",
+        "stairs.begin": "Rauf sind es fünfundsechzig Stufen. Runter sind es einunddreißig.",
+        "stairs.begin.1": "Das kann doch nicht sein.",
+        "stairs.begin.2": "Fehlen da welche?",
+        "stairs.same": "Doch! Runter springe ich.",
+        "stairs.gone": "Nein, die sind alle noch da. Nur sehen mich manche immer bloß von unten.",
+        "stairs.other": "Suri hat auch gezählt. Bei ihr waren es jedes Mal andere. Da hat sie die Stufen befragt.",
+        "stairs.other.1": "Und was sagen die?",
+        "stairs.other.2": "Zählst du noch mal?",
+        "stairs.say": "Knarz. Aber jede ein bisschen anders. Sehr verdächtig, sagt Suri.",
+        "stairs.count": "Immer! Jede Stufe ein Punkt! Oben steht es fünfundsechzig zu null!",
+        "stairs.end": "Und wer oben ist, will wieder runter. Wer unten ist, will rauf. So ein gutes Spiel gibt es kein zweites Mal!",
+        "snail.begin": "Pst! Mitten im Rennen! Ich gegen die Schnecke. Seit Dienstag.",
+        "snail.begin.1": "Und wer führt?",
+        "snail.begin.2": "Du stehst doch nur rum.",
+        "snail.lead": "Sie! Mit einer ganzen Blattlänge!",
+        "snail.stand": "Ich warte. Sonst ist das Rennen vorbei, bevor sie warm ist.",
+        "snail.why": "Ich könnte sie ja überholen. Aber dann sieht sie nicht, wie ich sie anfeuere.",
+        "snail.why.1": "Das ist nett von dir.",
+        "snail.why.2": "Was gewinnt man denn?",
+        "snail.kind": "Nett? Das ist Taktik! Wenn sie gewinnt, will sie bestimmt noch eine Runde!",
+        "snail.prize": "Ein Salatblatt. Ich mag gar keinen Salat. Du siehst, es läuft alles nach Plan.",
+        "snail.end": "Hopp, hopp, hopp! … Hast du das gesehen? Sie hat geblinzelt! Endspurt!"
+      }
+    }
+  }
+}

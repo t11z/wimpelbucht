@@ -82,6 +82,8 @@ export function sail(turn: Turn, { crew }: ActionOf<'sail'>): void {
     demand(content.cast[crew]?.sails, 'unknown');
     const where = whereabouts(content, turn.world, crew);
     demand(where?.island === id && where.place !== 'away', 'away');
+    // Nobody sits in two boats. Whoever came with somebody else goes with the one who asks them now.
+    for (const other of Object.values(turn.world.players)) if (other.crew === crew) other.crew = null;
   }
   const { finds, encounter } = drawn(turn);
   for (const [other, guest] of partyOf(turn.world, turn.by).slice(1)) {

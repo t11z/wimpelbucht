@@ -1,8 +1,10 @@
 /* What is done at the jetty of an island: trading, delivering, quests and the pennant. */
 import type { ActionOf } from './actions.ts';
 import { inSeason, skyOver } from './calendar.ts';
+import type { Catalogue } from './catalogue.ts';
 import { fulfils, type HouseWish } from './house/facts.ts';
 import { offersAt } from './law.ts';
+import { whereabouts } from './people.ts';
 import type { DeliveryList, IslandContent, Need, Order, Quest, Step, Trade } from './schemas.ts';
 import { times as multiply } from './stock.ts';
 import { hear } from './talk.ts';
@@ -37,6 +39,13 @@ export const missingOf = (island: Island, { id, count }: Order): number =>
 export const isWorkedOff = (island: Island, list: DeliveryList): boolean =>
   list.orders.every((order) => missingOf(island, order) <= 0);
 
+/** Has an order been brought at some time? The next list hangs as soon as everything on the one before is there. */
+export function hasBrought(island: Island, { lists }: IslandContent, after: { list: string; order: string }): boolean {
+  const n = lists.findIndex(({ id }) => id === after.list);
+  const order = lists[n]?.orders.find(({ id }) => id === after.order);
+  return Boolean(order) && (island.list > n || (island.list === n && missingOf(island, order as Order) <= 0));
+}
+
 export function deliver(turn: Turn, { order: id, count }: ActionOf<'deliver'>): void {
   const { id: at, island, about } = ashore(turn);
   const list = listAt(island, about);
@@ -61,10 +70,15 @@ export const newRun = (day: number): Run => ({ step: 0, since: day, met: [], not
 /** The step somebody has reached in a quest, or undefined if there is none left. */
 export const stepOf = (quest: Quest, run: Run | undefined): Step | undefined => quest.steps[run?.step ?? 0];
 
-export function isMet(need: Need, player: Player, run: Run, day: number): boolean {
-  if ('nights' in need) return day - run.since >= need.nights;
+/** Is there what a step of a quest needs? For the player, on the island where they are. */
+export function isMet(content: Catalogue, world: World, player: Player, need: Need, run: Run): boolean {
+  if ('nights' in need) return world.day - run.since >= need.nights;
   if ('met' in need) return run.met.includes(need.met);
-  if ('crew' in need) return player.crew === need.crew;
+  if ('crew' in need) {
+    // Whoever lives there by now does not have to be brought any more.
+    const { island, place } = whereabouts(content, world, need.crew) ?? {};
+    return player.crew === need.crew || (island === player.at && place !== 'away');
+  }
   return fulfils(houseOf(player.house), need.house as HouseWish[]);
 }
 
@@ -78,7 +92,7 @@ export function step(turn: Turn, { quest: id, answers }: ActionOf<'step'>): void
   demand(next, 'over');
   demand(at === (next.at ?? quest.island), 'elsewhere');
   demand(
-    next.needs.every((need) => isMet(need, player, run, world.day)),
+    next.needs.every((need) => isMet(content, world, player, need, run)),
     'not-yet',
   );
   const heard = hear(quest.talks[next.talk] ?? {}, answers, [...run.notes, ...island.traces]);
@@ -96,6 +110,9 @@ export function step(turn: Turn, { quest: id, answers }: ActionOf<'step'>): void
   bring(turn, quest.reward.goods);
   const stage = quest.island === at ? island : world.islands[quest.island];
   if (stage && !stage.traces.includes(quest.leaves)) stage.traces.push(quest.leaves);
+  // Whoever has come home stays there, and nobody has to take them back.
+  for (const one of Object.values(world.players))
+    if (one.at === quest.island && content.moved[one.crew ?? '']?.after === id) one.crew = null;
   remember(turn, turn.by, quest.island, id);
 }
 

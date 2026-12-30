@@ -6,12 +6,29 @@
 import { packs } from 'virtual:packs';
 import { opened } from '../door/opened.js';
 
-const KINDS = ['goods', 'crops', 'crafts', 'sources', 'pieces', 'islands', 'rooms', 'slides', 'cast', 'quests'];
+const KINDS = [
+  'goods',
+  'crops',
+  'crafts',
+  'sources',
+  'pieces',
+  'islands',
+  'rooms',
+  'slides',
+  'scenes',
+  'cast',
+  'quests',
+  'haunts',
+  'creatures',
+];
 export const art = Object.fromEntries(KINDS.map((kind) => [kind, {}]));
 
-/** Takes in what a pack looks like. Its tones and its things are its own, so everything keeps those of its pack. */
+/**
+ * Takes in what a pack looks like. Its tones and its things are its own, so everything keeps those of its pack. One that
+ * has been made before there was a kind has nothing of it.
+ */
 export function learn({ art: { tones, things, ...own } }) {
   for (const kind of KINDS)
-    for (const [id, one] of Object.entries(own[kind])) art[kind][id] = { ...one, tones, things };
+    for (const [id, one] of Object.entries(own[kind] ?? {})) art[kind][id] = { ...one, tones, things };
 }
 for (const pack of [...packs, ...opened.looks]) learn(pack);

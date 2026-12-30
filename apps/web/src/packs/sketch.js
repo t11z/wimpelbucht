@@ -27,6 +27,18 @@ export function sketch(ctx, shapes, pens) {
   ctx.restore();
 }
 
+/** The same as parts of an SVG, in which a metre is "unit" long. Here y goes up, as it does on a head. */
+export const asSvg = (shapes, pens, unit) =>
+  shapes.map(({ area, stroke, oval, fill, line, wide }) => {
+    const [at, pen] = [(v) => Math.round(v * unit * 100) / 100, (name) => pens[name] ?? name];
+    const edge = `stroke="${pen(line)}" stroke-width="${at(wide)}" stroke-linejoin="round" stroke-linecap="round"`;
+    const look = `fill="${fill ? pen(fill) : 'none'}" ${line ? edge : ''}`;
+    if (oval)
+      return `<ellipse cx="${at(oval[0])}" cy="${at(-oval[1])}" rx="${at(oval[2])}" ry="${at(oval[3])}" ${look}/>`;
+    const points = (area ?? stroke).map(([x, y]) => `${at(x)},${at(-y)}`).join(' ');
+    return `<${area ? 'polygon' : 'polyline'} points="${points}" ${look}/>`;
+  });
+
 /** How far a sketch reaches from its place: { left, right, top, bottom }. */
 export function sizeOf(shapes) {
   const box = { left: 0, right: 0, top: 0, bottom: 0 };

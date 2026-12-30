@@ -43,7 +43,7 @@ export async function serve(): Promise<void> {
     app.log.info({ from: migration.from, to: migration.to, backup: migration.backup }, 'database schema updated');
   // Whoever has a pack keeps it, even if this version of the game would not let it in any more.
   for (const kept of library.kept) {
-    const problems = kept.pack ? check(library.game, kept.pack) : kept.problems;
+    const problems = kept.pack ? check(library.game, kept.pack, library.besides(kept.id)) : kept.problems;
     const { id, version } = kept;
     if (problems.length) app.log.warn({ pack: id, version, problems }, 'a pack does not fit this version of the game');
   }

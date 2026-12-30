@@ -1,0 +1,231 @@
+{
+  "parts": [
+    {
+      "shape": "sweep",
+      "path": [[0.034, 0.07, 0], [0.034, 0.006, 0.002], [0.034, 0.006, 0.036]],
+      "r": 0.007,
+      "fine": 5,
+      "rows": 6,
+      "open": true,
+      "tone": "dark"
+    },
+    {
+      "shape": "sweep",
+      "path": [[-0.034, 0.07, 0], [-0.034, 0.006, 0.002], [-0.034, 0.006, 0.036]],
+      "r": 0.007,
+      "fine": 5,
+      "rows": 6,
+      "open": true,
+      "tone": "dark"
+    },
+    {
+      "shape": "ball",
+      "r": [0.096, 0.1, 0.114],
+      "fine": 18,
+      "tone": "moss",
+      "at": [0, 0.148, 0],
+      "turn": [-22, 0, 0]
+    },
+    {
+      "shape": "ball",
+      "r": [0.082, 0.088, 0.09],
+      "fine": 18,
+      "tone": "curl",
+      "at": [0, 0.136, 0.04],
+      "turn": [-22, 0, 0]
+    },
+    {
+      "shape": "joint",
+      "id": "tail",
+      "at": [0, 0.13, -0.09],
+      "parts": [
+        {
+          "shape": "ball",
+          "r": [0.03, 0.012, 0.062],
+          "fine": 9,
+          "tone": "dark",
+          "at": [0, -0.004, -0.045],
+          "turn": [-8, 0, 0]
+        }
+      ]
+    },
+    {
+      "shape": "joint",
+      "id": "wing-left",
+      "at": [0.088, 0.19, 0],
+      "parts": [
+        {
+          "shape": "ball",
+          "r": [0.018, 0.056, 0.086],
+          "fine": 12,
+          "tone": "dark",
+          "at": [0.006, -0.04, -0.034],
+          "turn": [-22, 0, 6]
+        }
+      ]
+    },
+    {
+      "shape": "joint",
+      "id": "wing-right",
+      "at": [-0.088, 0.19, 0],
+      "parts": [
+        {
+          "shape": "ball",
+          "r": [0.018, 0.056, 0.086],
+          "fine": 12,
+          "tone": "dark",
+          "at": [-0.006, -0.04, -0.034],
+          "turn": [-22, 0, -6]
+        }
+      ]
+    },
+    {
+      "shape": "joint",
+      "id": "head",
+      "at": [0, 0.2, 0.028],
+      "parts": [
+        {
+          "shape": "ball",
+          "r": 0.08,
+          "fine": 16,
+          "tone": "moss",
+          "at": [0, 0.052, 0.02]
+        },
+        {
+          "shape": "group",
+          "at": [0.045, 0.062, 0.06],
+          "turn": [-6, 37, 0],
+          "parts": [
+            {
+              "shape": "ball",
+              "r": [0.024, 0.024, 0.01],
+              "fine": 12,
+              "tone": "snow"
+            },
+            {
+              "shape": "joint",
+              "id": "eye-left",
+              "at": [-0.003, 0, 0.007],
+              "parts": [
+                {
+                  "shape": "ball",
+                  "r": [0.013, 0.015, 0.005],
+                  "fine": 10,
+                  "tone": "ink"
+                }
+              ]
+            },
+            {
+              "shape": "lid",
+              "r": 0.025,
+              "shut": 0.14,
+              "fine": 12,
+              "rows": 5,
+              "tone": "moss",
+              "at": [0, 0, 0.012]
+            }
+          ]
+        },
+        {
+          "shape": "group",
+          "at": [-0.045, 0.062, 0.06],
+          "turn": [-6, -37, 0],
+          "parts": [
+            {
+              "shape": "ball",
+              "r": [0.024, 0.024, 0.01],
+              "fine": 12,
+              "tone": "snow"
+            },
+            {
+              "shape": "joint",
+              "id": "eye-right",
+              "at": [0.003, 0, 0.007],
+              "parts": [
+                {
+                  "shape": "ball",
+                  "r": [0.013, 0.015, 0.005],
+                  "fine": 10,
+                  "tone": "ink"
+                }
+              ]
+            },
+            {
+              "shape": "lid",
+              "r": 0.025,
+              "shut": 0.14,
+              "fine": 12,
+              "rows": 5,
+              "tone": "moss",
+              "at": [0, 0, 0.012]
+            }
+          ]
+        },
+        {
+          "shape": "sweep",
+          "path": [[0, 0.044, 0.09], [0, 0.04, 0.128]],
+          "r": [0.017, 0.003],
+          "fine": 7,
+          "rows": 2,
+          "open": true,
+          "tone": "ink"
+        },
+        {
+          "shape": "joint",
+          "id": "beak",
+          "at": [0, 0.037, 0.088],
+          "parts": [
+            {
+              "shape": "sweep",
+              "path": [[0, 0, 0], [0, 0.001, 0.028]],
+              "r": [0.013, 0.003],
+              "fine": 7,
+              "rows": 2,
+              "open": true,
+              "tone": "ink"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "moves": [
+    {
+      "joint": "beak",
+      "does": "speak",
+      "turn": [24, 0, 0]
+    },
+    {
+      "joint": "head",
+      "does": "sway",
+      "turn": [0, 12, 0]
+    },
+    {
+      "joint": "tail",
+      "does": "flick",
+      "turn": [-16, 0, 0]
+    },
+    {
+      "joint": "wing-left",
+      "does": "flap",
+      "turn": [0, 0, 118]
+    },
+    {
+      "joint": "wing-right",
+      "does": "flap",
+      "turn": [0, 0, -118]
+    },
+    {
+      "joint": "eye-left",
+      "does": "look",
+      "slide": [0.007, 0.005, 0]
+    },
+    {
+      "joint": "eye-right",
+      "does": "look",
+      "slide": [0.007, 0.005, 0]
+    }
+  ],
+  "goes": "fly",
+  "pose": [36, 8, 0]
+}

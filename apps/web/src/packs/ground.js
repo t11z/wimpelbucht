@@ -5,12 +5,16 @@
  *
  * A ground is { mesh, height(x, z), inside(x, z), level(x, z) }. height: where the feet are, below the water out at sea.
  * inside: metres to the rim, positive on land. level: from where one counts how high something stands there.
+ * Some have more to tell. rim: so far one stays away from it. solid: circles one bumps into. sole(x, z): the underside of
+ * what hangs in the air there, or null. pivot: a trunk { x, z, r, low } in the middle of it all, see terrain.js.
  */
+import { inOrder } from '@wimpelbucht/packs/ground';
 import * as THREE from 'three';
 import { grid, Kit } from '../kit.js';
 import { toneOf } from './draw.js';
 import { hall } from './hall.js';
-import { inOrder, toRim } from './rim.js';
+import { toRim } from './rim.js';
+import { tree } from './tree.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 /** The bottom of the sea begins here. */
@@ -74,10 +78,11 @@ function floe({ rim: given, middle: [mx, mz], high, tones }, toned) {
   return { kit, inside, height: (x, z) => (inside(x, z) > 0 ? high : BELOW), level: () => high };
 }
 
-const KINDS = { floe, hall };
+const KINDS = { floe, hall, tree };
 
-/** one: what a pack says about an island, or about a room on one. It never turns to glass, however close it is to the camera. */
-export function groundOf(one) {
-  const { kit, ...ground } = KINDS[one.ground.kind](one.ground, (name) => toneOf(one, name));
-  return { ...ground, mesh: kit.mesh() };
+/** one: what a pack says about an island, or about a room on one. place: where that lies in the world. */
+export function groundOf(one, place = { x: 0, z: 0 }) {
+  const { kit, ...ground } = KINDS[one.ground.kind](one.ground, (name) => toneOf(one, name), place);
+  // Ice and halls never turn to glass, however close they are to the camera.
+  return { rim: 0.7, solid: [], sole: null, pivot: null, ...ground, mesh: ground.mesh ?? kit.mesh() };
 }

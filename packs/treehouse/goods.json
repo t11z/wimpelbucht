@@ -1,0 +1,26 @@
+[
+  {
+    "id": "bough",
+    "crate": 6,
+    "texts": {
+      "de": {
+        "name": "Äste",
+        "one": "Ast",
+        "many": "Äste",
+        "from": "fallen auf der Baumhausinsel vom Baum"
+      }
+    }
+  },
+  {
+    "id": "lantern",
+    "crate": 4,
+    "texts": {
+      "de": {
+        "name": "Laternen",
+        "one": "Laterne",
+        "many": "Laternen",
+        "from": "baut Zipp auf der Baumhausinsel an der Säge"
+      }
+    }
+  }
+]

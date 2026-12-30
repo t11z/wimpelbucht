@@ -1,5 +1,5 @@
 import { gunzipSync, gzipSync } from 'node:zlib';
-import type { About, DeviceCard, PlayerCard } from '@wimpelbucht/protocol';
+import type { About, DeviceCard, Hour, PasskeyCard, PlayerCard } from '@wimpelbucht/protocol';
 import { type Action, type Catalogue, type Files, replay, type World } from '@wimpelbucht/rules';
 import { type Db, tx } from './db.ts';
 import { humanCode, normalizeCode, randomId, randomToken, sha256 } from './secrets.ts';
@@ -9,6 +9,8 @@ const DAY = 24 * 60 * MINUTE;
 
 export const CODE_TTL = 15 * MINUTE;
 export const DEVICE_TTL = 400 * DAY;
+/** So long the host may go on after having shown a passkey. */
+export const CONFIRMED_TTL = 15 * MINUTE;
 /** How many days of the game one can go back. The logbook reaches as far. */
 export const NIGHTS_KEPT = 60;
 
@@ -72,6 +74,8 @@ export interface Device {
   id: string;
   household: string;
   host: boolean;
+  /** When a passkey has been shown on it the last time. */
+  confirmed: number | null;
 }
 
 /** What a code is good for, without using it up. */
@@ -88,27 +92,41 @@ export function pairDevice(db: Db, code: string, label: string, now: number): st
     const row = db
       .prepare('DELETE FROM codes WHERE hash = ? AND (expires_at IS NULL OR expires_at > ?) RETURNING household, host')
       .get(codeHash(code), now) as { household: string; host: number } | undefined;
-    if (!row) return null;
-    const secret = randomToken();
-    db.prepare(
-      `INSERT INTO devices (hash, public_id, household, host, label, created_at, last_seen_at, expires_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    ).run(sha256(secret), randomId(), row.household, row.host, label, now, now, now + DEVICE_TTL);
-    return secret;
+    return row ? addDevice(db, { household: row.household, host: row.host === 1, label, confirmed: null }, now) : null;
   });
+}
+
+/** Lets a device in and returns its secret. */
+export function addDevice(
+  db: Db,
+  { household, host, label, confirmed }: Pick<Device, 'household' | 'host' | 'confirmed'> & { label: string },
+  now: number,
+): string {
+  const secret = randomToken();
+  db.prepare(
+    `INSERT INTO devices (hash, public_id, household, host, label, created_at, last_seen_at, expires_at, confirmed_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).run(sha256(secret), randomId(), household, host ? 1 : 0, label, now, now, now + DEVICE_TTL, confirmed);
+  return secret;
 }
 
 /** Devices stay for good as long as they are used. The last-seen time moves at most once an hour to spare writes. */
 export function useDevice(db: Db, secret: string, now: number): Device | null {
   const hash = sha256(secret);
   const row = db
-    .prepare('SELECT public_id, household, host, last_seen_at FROM devices WHERE hash = ? AND expires_at > ?')
-    .get(hash, now) as { public_id: string; household: string; host: number; last_seen_at: number } | undefined;
+    .prepare(
+      'SELECT public_id, household, host, last_seen_at, confirmed_at FROM devices WHERE hash = ? AND expires_at > ?',
+    )
+    .get(hash, now) as
+    | { public_id: string; household: string; host: number; last_seen_at: number; confirmed_at: number | null }
+    | undefined;
   if (!row) return null;
   if (now - row.last_seen_at > 60 * MINUTE)
     db.prepare('UPDATE devices SET last_seen_at = ?, expires_at = ? WHERE hash = ?').run(now, now + DEVICE_TTL, hash);
-  return { hash, id: row.public_id, household: row.household, host: row.host === 1 };
+  return { hash, id: row.public_id, household: row.household, host: row.host === 1, confirmed: row.confirmed_at };
 }
+
+const dayOf = (time: number): string => new Date(time).toISOString().slice(0, 10);
 
 export function listDevices(db: Db, household: string, own: string, now: number): DeviceCard[] {
   const rows = db
@@ -122,7 +140,7 @@ export function listDevices(db: Db, household: string, own: string, now: number)
     label: row.label,
     host: row.host === 1,
     own: row.public_id === own,
-    seen: new Date(row.last_seen_at).toISOString().slice(0, 10),
+    seen: dayOf(row.last_seen_at),
   }));
 }
 
@@ -130,9 +148,76 @@ export function removeDevice(db: Db, household: string, id: string): boolean {
   return db.prepare('DELETE FROM devices WHERE household = ? AND public_id = ?').run(household, id).changes > 0;
 }
 
+/** Somebody has shown a passkey on it. */
+export function confirmDevice(db: Db, { hash }: Device, now: number): void {
+  db.prepare('UPDATE devices SET confirmed_at = ? WHERE hash = ?').run(now, hash);
+}
+
 export function purgeExpired(db: Db, now: number): void {
   db.prepare('DELETE FROM codes WHERE expires_at IS NOT NULL AND expires_at <= ?').run(now);
   db.prepare('DELETE FROM devices WHERE expires_at <= ?').run(now);
+}
+
+/* ------------------------------------------------------------------ passkeys */
+
+export interface Passkey {
+  id: string;
+  household: string;
+  publicKey: Uint8Array;
+  counter: number;
+  transports: string[];
+}
+type PasskeyRow = { id: string; household: string; public_key: Uint8Array; counter: number; transports: string };
+const PASSKEY = 'SELECT id, household, public_key, counter, transports FROM passkeys';
+const passkeyOf = ({ public_key: publicKey, transports, ...row }: PasskeyRow): Passkey => ({
+  ...row,
+  publicKey,
+  transports: JSON.parse(transports) as string[],
+});
+
+export function addPasskey(
+  db: Db,
+  { id, household, publicKey, counter, transports }: Passkey,
+  label: string,
+  now: number,
+): void {
+  db.prepare(
+    `INSERT INTO passkeys (id, household, public_key, counter, transports, label, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+  ).run(id, household, publicKey, counter, JSON.stringify(transports), label, now);
+}
+
+export function findPasskey(db: Db, id: string): Passkey | null {
+  const row = db.prepare(`${PASSKEY} WHERE id = ?`).get(id) as PasskeyRow | undefined;
+  return row ? passkeyOf(row) : null;
+}
+export const passkeysOf = (db: Db, household: string): Passkey[] =>
+  (db.prepare(`${PASSKEY} WHERE household = ? ORDER BY created_at, rowid`).all(household) as PasskeyRow[]).map(
+    passkeyOf,
+  );
+export const isAnyPasskey = (db: Db): boolean => db.prepare('SELECT 1 FROM passkeys LIMIT 1').get() !== undefined;
+
+export function listPasskeys(db: Db, household: string): PasskeyCard[] {
+  const rows = db
+    .prepare('SELECT id, label, created_at, last_used_at FROM passkeys WHERE household = ? ORDER BY created_at, rowid')
+    .all(household) as { id: string; label: string; created_at: number; last_used_at: number | null }[];
+  return rows.map(({ id, label, created_at: made, last_used_at: used }) => ({
+    id,
+    label,
+    made: dayOf(made),
+    used: used === null ? null : dayOf(used),
+  }));
+}
+
+/** counter: how often it has been used, as the authenticator counts. Many of them always say 0. */
+export function usePasskey(db: Db, id: string, counter: number, now: number): void {
+  db.prepare('UPDATE passkeys SET counter = ?, last_used_at = ? WHERE id = ?').run(counter, now, id);
+}
+/** id null: all of them. Returns how many there were. */
+export function removePasskeys(db: Db, household: string, id: string | null): number {
+  return Number(
+    db.prepare('DELETE FROM passkeys WHERE household = ?1 AND (?2 IS NULL OR id = ?2)').run(household, id).changes,
+  );
 }
 
 /* ------------------------------------------------------------------ players */
@@ -245,6 +330,16 @@ export function packsOf(db: Db, household: string): string[] | null {
     | { packs: string | null }
     | undefined;
   return row ? (JSON.parse(row.packs ?? '[]') as string[]) : null;
+}
+
+/** How late it is in a world in which nobody plays right now, or null if there is none yet. */
+export function hourOf(db: Db, household: string): Hour | null {
+  const row = db
+    .prepare(
+      "SELECT world ->> '$.seed' AS seed, world ->> '$.day' AS day, world ->> '$.time' AS time FROM worlds WHERE household = ?",
+    )
+    .get(household) as { seed: number; day: number; time: number } | undefined;
+  return row ? { ...row } : null;
 }
 
 /**

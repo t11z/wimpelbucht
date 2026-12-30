@@ -7,7 +7,7 @@ import * as rules from '@wimpelbucht/rules/play';
 import { heightAt } from '../land.js';
 import { LANTERN } from './gallery.js';
 import { placeOf } from './garden.js';
-import { perch } from './guests.js';
+import { perch, RESTS } from './guests.js';
 import { content, store } from './store.js';
 
 export const JETTY = [
@@ -23,8 +23,6 @@ export const SAND = [
   { x: 42, z: 76.6 },
 ];
 const FLIES = ['brimstone', 'bumblebee', 'peacock', 'firefly', 'moth', 'ladybird'];
-/** What is above the ground, on a stone as high as this one. */
-const TOP = 0.145;
 
 export function bayPlaces({ land, gallery }, garden) {
   STONES.forEach(({ x, z }, n) => {
@@ -47,7 +45,7 @@ export function bayPlaces({ land, gallery }, garden) {
       if (haunt === 'lamp') return { x, y: y + 0.12, z, ...LANTERN };
       if (haunt === 'beach') return SAND[spot] && { ...SAND[spot], y: heightAt(SAND[spot].x, SAND[spot].z) };
       if (haunt === 'meadow')
-        return STONES[spot] && { ...STONES[spot], y: heightAt(STONES[spot].x, STONES[spot].z) + TOP };
+        return STONES[spot] && { ...STONES[spot], y: heightAt(STONES[spot].x, STONES[spot].z) + RESTS };
       if (haunt !== 'garden') return null;
       const beds = open();
       if (spot >= beds.length) return null;
@@ -110,7 +108,8 @@ export function together(...parts) {
     *free(seed) {
       for (const part of parts) if (part.free) yield* part.free(seed);
     },
-    guest: parts.find(({ guest }) => guest)?.guest,
+    guest: one('guest'),
+    asleep: one('asleep'),
     person: one('person'),
     view: one('view'),
     keeps: one('keeps'),

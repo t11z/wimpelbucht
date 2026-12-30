@@ -7,7 +7,7 @@ import { isWorkedOff, listAt } from './jetty.ts';
 import { growField, isThere, soak, yieldOf } from './land.ts';
 import { enact } from './law.ts';
 import { fade, makeWay } from './outdoors.ts';
-import { moveIn } from './people.ts';
+import { moveIn, visitorsOf } from './people.ts';
 import { plus, type Stock } from './stock.ts';
 import { demand, type Turn } from './turn.ts';
 import { type Field, handsOf, type Island } from './world.ts';
@@ -48,6 +48,8 @@ function endOfDay(turn: Turn): void {
   const here = Object.values(world.players).filter((player) => player.present);
   if (!here.length || !here.every((player) => player.asleep)) return;
   clearUp(turn);
+  const { home } = turn.content.start;
+  const visitors = visitorsOf(turn.content, world);
   world.day += 1;
   world.time = morning(turn.content);
   for (const player of Object.values(world.players))
@@ -59,8 +61,11 @@ function endOfDay(turn: Turn): void {
       met: false,
       greeted: [],
       gave: [],
+      // On all other islands whoever came along waits beside the boat. Here everybody has a home to go to.
+      ...(player.at === home && { crew: null }),
     });
   news.push({ what: 'night', day: world.day });
+  for (const who of visitors) news.push({ what: 'gone', who, island: home });
   for (const [id, island] of Object.entries(world.islands)) overnight(turn, id, island);
   // A law needs somebody it can hold for.
   for (const id of new Set(here.map(({ at }) => at))) enact(turn, id);

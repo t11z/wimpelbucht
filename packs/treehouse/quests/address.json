@@ -1,0 +1,260 @@
+{
+  "format": 0,
+  "id": "address",
+  "island": "treehouse",
+  "steps": [
+    {
+      "id": "letter",
+      "needs": [],
+      "takes": {},
+      "talk": "letter"
+    },
+    {
+      "id": "home",
+      "needs": [
+        {
+          "crew": "flora"
+        }
+      ],
+      "takes": {},
+      "talk": "home",
+      "wait": "waiting"
+    }
+  ],
+  "reward": {
+    "stars": 3,
+    "goods": {
+      "beam": 3
+    }
+  },
+  "leaves": "address",
+  "talks": {
+    "letter": {
+      "begin": {
+        "who": "suri",
+        "noted": {
+          "address": "post"
+        },
+        "go": "hands"
+      },
+      "hands": {
+        "who": "suri",
+        "mood": "thinking",
+        "go": "full"
+      },
+      "full": {
+        "who": "suri",
+        "go": "same"
+      },
+      "same": {
+        "who": "suri",
+        "ask": ["herself", "open"]
+      },
+      "herself": {
+        "who": "suri",
+        "go": "open"
+      },
+      "open": {
+        "who": "suri",
+        "mood": "thinking",
+        "go": "read"
+      },
+      "read": {
+        "who": "flora",
+        "cue": "letter",
+        "go": "where"
+      },
+      "where": {
+        "who": "flora",
+        "cue": "letter",
+        "go": "case"
+      },
+      "case": {
+        "who": "suri",
+        "mood": "amazed",
+        "ask": ["tent", "tent"]
+      },
+      "tent": {
+        "who": "suri",
+        "go": "bring"
+      },
+      "bring": {
+        "who": "suri"
+      },
+      "post": {
+        "who": "suri",
+        "mood": "thinking",
+        "go": "all"
+      },
+      "all": {
+        "who": "flora",
+        "cue": "letter",
+        "go": "knock"
+      },
+      "knock": {
+        "who": "flora",
+        "cue": "letter",
+        "go": "call"
+      },
+      "call": {
+        "who": "suri"
+      }
+    },
+    "waiting": {
+      "begin": {
+        "who": "suri",
+        "noted": {
+          "address": "later"
+        },
+        "go": "thick"
+      },
+      "thick": {
+        "who": "suri",
+        "ask": ["tent", "soon"]
+      },
+      "tent": {
+        "who": "suri"
+      },
+      "soon": {
+        "who": "suri"
+      },
+      "later": {
+        "who": "suri"
+      }
+    },
+    "home": {
+      "begin": {
+        "who": "flora",
+        "mood": "amazed",
+        "noted": {
+          "address": "visit"
+        },
+        "go": "thin"
+      },
+      "thin": {
+        "who": "flora",
+        "mood": "thinking",
+        "go": "name"
+      },
+      "name": {
+        "who": "suri",
+        "go": "flora"
+      },
+      "flora": {
+        "who": "flora",
+        "go": "proof"
+      },
+      "proof": {
+        "who": "suri",
+        "mood": "thinking",
+        "go": "reads"
+      },
+      "reads": {
+        "who": "flora",
+        "ask": ["here", "here"]
+      },
+      "here": {
+        "who": "flora",
+        "mood": "amazed",
+        "go": "left"
+      },
+      "left": {
+        "who": "flora",
+        "mood": "happy",
+        "go": "right"
+      },
+      "right": {
+        "who": "suri",
+        "go": "trunk"
+      },
+      "trunk": {
+        "who": "flora",
+        "mood": "amazed",
+        "go": "solved"
+      },
+      "solved": {
+        "who": "suri",
+        "mood": "happy",
+        "go": "note"
+      },
+      "note": {
+        "who": "flora",
+        "ask": ["keep", "keep"]
+      },
+      "keep": {
+        "who": "flora",
+        "mood": "happy",
+        "go": "tree"
+      },
+      "tree": {
+        "who": "suri",
+        "go": "beams"
+      },
+      "beams": {
+        "who": "flora",
+        "cue": "gift"
+      },
+      "visit": {
+        "who": "flora",
+        "mood": "happy",
+        "go": "beams"
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "title": "Floras Adresse",
+      "goals": {
+        "home": "Nimm Flora im Boot mit zur Baumhausinsel. Da wartet ihre Post."
+      },
+      "lines": {
+        "letter.begin": "Halt! Finger weg vom Beweisstück!",
+        "letter.hands": "Zeig mal deine Finger. … Hm. Zehn Stück. In Ordnung, du darfst weitermachen.",
+        "letter.full": "Seit drei Jahren kommen hier Briefe an. Abgeholt hat noch nie jemand einen. Verdächtig.",
+        "letter.same": "Auf jedem steht: An Flora, zu Hause. Und hinten drauf: Von Flora.",
+        "letter.same.1": "Sie schreibt sich selbst?",
+        "letter.same.2": "Was steht denn drin?",
+        "letter.herself": "Und sie antwortet sich nie. Entweder ist sie sehr unhöflich, oder sie ist nicht da.",
+        "letter.open": "Lies vor. Ich halte die Lampe und gucke streng.",
+        "letter.read": "„Liebe Flora! Wenn du das liest, bist du zu Hause. Herzlichen Glückwunsch!",
+        "letter.where": "Schreib mir bitte sofort, wo das ist! Ich suche es schon überall. Deine Flora.“",
+        "letter.case": "Eine Vermisste, die sich selbst sucht! So einen Fall hatte ich noch nie.",
+        "letter.case.1": "Ich kenne eine Flora!",
+        "letter.case.2": "Bei uns zeltet eine Forscherin …",
+        "letter.tent": "In einem Zelt? Und da oben steht ihr Haus leer. Mit zwei Haustüren!",
+        "letter.bring": "Bring sie her. Aber unauffällig. Und mit dem Boot, sonst wird sie nass.",
+        "letter.post": "Ach nein. Das ist ja gar keins mehr. Das ist nur noch Post. Lies ruhig vor!",
+        "letter.all": "„Liebe alle! Ich bin zu Hause! Und wer das hier liest, ist es auch gleich.",
+        "letter.knock": "Ruft bitte laut nach oben. Ich vergesse sonst, dass ich da bin. Eure Flora.“",
+        "letter.call": "Fall vier, gelöst. Seitdem schreibt sie allen, dass sie da ist. Pass auf. … Flora! Besuch für dich!",
+        "waiting.begin": "Ich bewache den Briefkasten. Bisher ist er nicht weggelaufen.",
+        "waiting.thick": "Er ist schon wieder dicker geworden. Wo bleibt die Vermisste?",
+        "waiting.thick.1": "Sie sitzt in der Bucht vor ihrem Zelt.",
+        "waiting.thick.2": "Ich hole sie gleich.",
+        "waiting.tent": "Dann frag sie am Steg, ob sie mitfährt. Verrate aber nichts. Sie entdeckt so gern.",
+        "waiting.soon": "Gut. Ich halte hier so lange die Stellung. Und den Kasten zu.",
+        "waiting.later": "Flora ist heute unterwegs. Aber keine Sorge. Ihre Adresse steht jetzt unten am Baum.",
+        "home.begin": "Moment. Diesen Briefkasten kenne ich!",
+        "home.thin": "Der war aber mal viel dünner.",
+        "home.name": "Name?",
+        "home.flora": "Flora. Forscherin. Ich erforsche gerade, wo ich bin.",
+        "home.proof": "Auf 212 Briefen steht genau dieser Name. Verdächtig passend.",
+        "home.reads": "„Schreib mir bitte sofort, wo das ist!“ … Aber das ist ja von mir! Da muss ich sofort antworten!",
+        "home.reads.1": "Flora, du bist da.",
+        "home.reads.2": "Guck mal nach oben.",
+        "home.here": "Wo, da? … Ach, da? … HIER?",
+        "home.left": "„Links abbiegen, dann staunen!“ Mein Zettel! Er hatte die ganze Zeit recht!",
+        "home.right": "Von der Treppe geht es rechts ab. Links ist der Stamm.",
+        "home.trunk": "Ach so! Und ich habe jedes Mal den Stamm bestaunt. Der ist aber auch schön!",
+        "home.solved": "Fall vier ist gelöst. Die Vermisste wohnt zwei Treppen über mir.",
+        "home.note": "Und jetzt schreibe ich mir die Adresse auf. … Aha! Da liegt ja schon ein Zettel. Mit der Adresse.",
+        "home.note.1": "Steck ihn ein!",
+        "home.note.2": "Lass ihn bloß nicht im Haus liegen!",
+        "home.keep": "Gute Idee! Ich lege ihn dahin, wo ich ihn nie vergesse. Ins Haus!",
+        "home.tree": "Ich schreibe es lieber unten an den Baum.",
+        "home.beams": "Und hinter der Tür lagen drei Balken. Nimm du sie! Ich wüsste morgen nicht mehr, wofür sie sind.",
+        "home.visit": "Das ist ja meiner! Und du hast meinen Brief gefunden! Er geht also in beide Richtungen!"
+      }
+    }
+  }
+}
