@@ -12,7 +12,7 @@ npm run check-pack packs/norway
 
 ## Who does what
 
-The game knows the verbs, a pack brings the nouns. Ringing, swapping, delivering, planting, hoisting a pennant and every other thing one can do are part of the game. A pack says where that happens, with whom, what it takes, what it gives and what it looks like. If a pack needs a new verb, the game learns it first, in an update of its own.
+The game knows the verbs, a pack brings the nouns. Ringing, swapping, delivering, planting, hoisting a pennant and every other thing one can do are part of the game. A pack says where that happens, with whom, what it takes, what it gives and what it looks like. If a pack needs a new verb, the game has to learn it, in an update that arrives together with the pack. [Rooms](#a-room), [slides](#a-slide), [laws](#a-law-for-every-day) and [people who come to stay](#somebody-who-lives-there) began that way, for Norwegen. The game got to know each of them as such, and whatever makes it Norwegen stands in the pack. So the next island has all of them without a line of code.
 
 ## The folder
 
@@ -82,8 +82,9 @@ A good also says how it is held, what one can do with it in the hand, and what c
 - **`plots`**, **`spots`** and **`haunts`** are the places that the content counts.
 - **`people`** are those who [live there](#somebody-who-lives-there) out of doors.
 - **`brought`** is what stands there once an order has been delivered, by the list and the order on it. Some of it belongs on something else that was ordered, like a bowl on a table. Then `on` names that order and says where the thing lies `until` the other one has arrived.
+- **`front`**, on anything that stands there or was brought, is for what looks to the north. The camera looks from the south, so one would only ever see its back. Whoever steps into this circle gets to see it from the other side (`turn`), and once they have left, the camera goes back.
 - **`sea`** is where a boat gets through and where it is made fast.
-- **`paper`** is what the island looks like on the sea chart and on its own map: areas, ovals and lines, and what somebody has written beside them.
+- **`paper`** is what the island looks like on the sea chart and on its own map: areas, ovals and lines, and what somebody has written beside them. The sheet of that map is as large as whatever is drawn on it.
 
 What is said on the way there, on arrival, at the workshop and when the pennant goes up belongs to the content and stands in `islands/<name>.json`, next to the names of the places.
 

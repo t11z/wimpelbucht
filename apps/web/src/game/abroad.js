@@ -117,7 +117,7 @@ export function abroad(game, id) {
     const { points, look, ...view } = land.view(bell.view, w < h);
     eye.show(points, look, {
       ...view,
-      margins: [h < 520 ? 96 : w < 700 ? 176 : 190, w < 700 ? 14 : 50, low],
+      margins: [h < 520 ? 150 : w < 700 ? 176 : 190, w < 700 ? 14 : 50, low],
       beside,
       pace: 2,
     });
@@ -683,6 +683,7 @@ export function abroad(game, id) {
           chapter.live(t, dt, gaze);
           game.shore.lamp(0, game.boat.lantern, 5.5);
           chapter.light();
+          if (!busy) chapter.walk.face(land.fronts);
           quiet = busy ? Math.min(quiet, 0) : quiet + dt;
           if (quiet > SOON) herald();
         },
@@ -716,6 +717,10 @@ export function abroad(game, id) {
       enter(args);
     },
     leave(to) {
+      const { walk } = chapter;
+      // All islands share one camera, and the next one has its front somewhere else.
+      if (walk.facing) walk.angle.yaw = walk.facing.yaw;
+      walk.facing = null;
       leave(to);
       hears(false);
     },

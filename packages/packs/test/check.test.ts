@@ -123,6 +123,10 @@ describe('the check of a pack', () => {
       ],
       ['there is no picture of "heap"', ['art/islands/isle.json', puts('pole', 'floor', 'heap')]],
       ['"swap" lies in the water', ['art/islands/isle.json', (one) => Object.assign(one.places.swap, { at: [30, 0] })]],
+      [
+        '"bench" shows its front to somebody in the water',
+        ['art/islands/isle.json', (one) => Object.assign(one.brought.first.floor.front, { at: [2, 14] })],
+      ],
       ['nobody gets to "bell" on foot', ['art/things/bell.json', (one) => Object.assign(one.solid.round[0], { r: 3 })]],
       ['plot 1 hangs over the rim', ['art/islands/isle.json', (one) => Object.assign(one.plots, [[-5, 5, 5.6]])]],
       [

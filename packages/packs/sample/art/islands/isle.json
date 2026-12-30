@@ -126,7 +126,12 @@
   "brought": {
     "first": {
       "pole": { "thing": "coils", "at": [-2.6, -4.2] },
-      "floor": { "thing": "bench", "at": [2, 6.8], "turn": 160 }
+      "floor": {
+        "thing": "bench",
+        "at": [2, 6.8],
+        "turn": 160,
+        "front": { "at": [2.4, 5.2], "reach": 2.2, "turn": 120 }
+      }
     }
   },
   "laws": {

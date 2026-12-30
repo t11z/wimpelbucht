@@ -399,6 +399,8 @@ export function checkIsland(island: IslandContent, art: IslandArt, around: Aroun
       [`${id}, board`, board.at],
     ]),
   ];
+  for (const { thing, front } of [...stands, ...Object.values(brought).flatMap((list) => Object.values(list))])
+    if (front && shoreAt(ground, front.at) < 0) tell(`"${thing}" shows its front to somebody in the water`);
   const gets = reach(ground, obstacles, places.quay.at);
   for (const [name, at] of goals) {
     if (shoreAt(ground, at) < 0) tell(`"${name}" lies in the water`);

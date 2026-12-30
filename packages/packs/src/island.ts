@@ -46,10 +46,18 @@ export const standSchema = z.strictObject({
 });
 export type Stand = z.infer<typeof standSchema>;
 /**
+ * The camera of an island looks from the south, and one turns it oneself. Whatever looks to the north would only ever show
+ * its back that way. So it says from which side one sees its front, in degrees around the island, and to whom: the camera
+ * comes around for whoever is in this circle, and goes back once they have left it.
+ */
+const frontSchema = z.strictObject({ at: spotSchema, reach: z.number().min(1).max(12), turn: degrees });
+const landmarkSchema = standSchema.extend({ front: frontSchema.optional() });
+export type Landmark = z.infer<typeof landmarkSchema>;
+/**
  * What came of an order. It may need something else that the same list asks for, such as a table for what is put on it.
  * People bring things in the order they like, so "until" is what lies around there as long as that is missing.
  */
-const broughtSchema = standSchema.extend({
+const broughtSchema = landmarkSchema.extend({
   on: z.strictObject({ order: wordSchema, until: standSchema }).optional(),
 });
 export type Brought = z.infer<typeof broughtSchema>;
@@ -223,7 +231,7 @@ const paperSchema = z.strictObject({
 
 export const islandArtSchema = z.strictObject({
   ground: groundSchema,
-  stands: z.array(standSchema).min(1).max(300),
+  stands: z.array(landmarkSchema).min(1).max(300),
   places: placesSchema,
   /** Where the plots are: first those that belong to everybody, then those that come with a pennant. */
   plots: z.array(circleSchema).max(18).default([]),

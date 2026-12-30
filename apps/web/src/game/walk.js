@@ -74,6 +74,10 @@ export class Walk {
   led = null;
   /** In the boat of somebody else: { at(): { x, y, z, turn }, from: where one gets out, up(): gets out }. */
   ride = null;
+  /** In front of something that is seen from one side only: { front, yaw: how one has looked before }. */
+  facing = null;
+  /** What was ahead when the camera began to turn by itself. Whoever holds a key meanwhile walks straight on. */
+  ahead = null;
 
   /** child: the actor that walks. terrain: the ground. angle: how the camera looks, shared by all islands. */
   constructor(game, { terrain, child, angle = view }) {
@@ -306,11 +310,13 @@ export class Walk {
         if (settings.camera === 'behind') [mx, mz, want] = this.steer(mx, mz, dt);
         else {
           const l = Math.hypot(mx, mz);
-          const [c, s] = [Math.cos(eye.now.yaw), Math.sin(eye.now.yaw)];
+          if (this.glance) this.ahead ??= eye.now.yaw;
+          const yaw = this.ahead ?? eye.now.yaw;
+          const [c, s] = [Math.cos(yaw), Math.sin(yaw)];
           [mx, mz, want] = [(mx * c + mz * s) / l, (-mx * s + mz * c) / l, 1];
           this.back = false;
         }
-      } else this.spin = 0;
+      } else Object.assign(this, { spin: 0, ahead: null });
     }
     if (!want && this.goal) {
       this.back = false;
@@ -377,7 +383,7 @@ export class Walk {
 
   drag(dx, dy) {
     const { angle } = this;
-    this.glance = null;
+    Object.assign(this, { glance: null, ahead: null });
     this.free = 1.4;
     angle.yaw = wrap(angle.yaw - dx * 0.0062);
     angle.pitch = clamp(angle.pitch + dy * 0.004, ...STEEP);
@@ -397,8 +403,34 @@ export class Walk {
   /** Looks from one of these sides, the nearest of them, unless one does already. */
   from(yaws) {
     const [yaw] = [...yaws].sort((a, b) => Math.abs(wrap(a - this.angle.yaw)) - Math.abs(wrap(b - this.angle.yaw)));
-    if (Math.abs(wrap(yaw - this.angle.yaw)) > 0.25)
-      this.glance = { yaw: this.angle.yaw + wrap(yaw - this.angle.yaw), left: 1.8 };
+    if (Math.abs(wrap(yaw - this.angle.yaw)) > 0.25) this.swing(yaw);
+  }
+  swing(yaw) {
+    this.glance = { yaw: this.angle.yaw + wrap(yaw - this.angle.yaw), left: 1.8 };
+  }
+  /**
+   * In front of something that shows its back to the camera, it comes around. Once one has left, it goes back, unless
+   * somebody has turned it away by hand. fronts: { x, z, reach, yaw } of everything like that.
+   */
+  face(fronts) {
+    const { angle, at, facing } = this;
+    // A step to and fro at the edge does not turn it each time.
+    const near = ({ x, z, reach }, more) => Math.hypot(at.x - x, at.z - z) < reach + more;
+    const behind = (yaw) => Math.abs(wrap(yaw - angle.yaw)) > 1.75;
+    if (settings.camera === 'behind') {
+      this.facing = null;
+      return;
+    }
+    if (facing) {
+      if (near(facing.front, 1.5)) return;
+      this.facing = null;
+      if (!behind(facing.front.yaw)) this.swing(facing.yaw);
+      return;
+    }
+    const front = fronts.find((one) => near(one, 0));
+    if (!front || !behind(front.yaw)) return;
+    this.facing = { front, yaw: angle.yaw };
+    this.swing(front.yaw);
   }
   zoom(k) {
     this.angle.dist = clamp(this.angle.dist * k, ...FAR);

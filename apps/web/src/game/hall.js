@@ -265,14 +265,11 @@ export function hall(game, island) {
       async slide(id) {
         const { room, slides } = here;
         const { way } = slides.find((one) => one.id === id).start;
-        const { seconds, at } = strides([{ ...walk.at }, ...way.map(room.point)]);
         await chapter.scene(
           () => walk.look(0),
-          async () => {
+          () => {
             noise.latch();
-            walk.guide(seconds, at);
-            await game.wait(Math.max(0.1, seconds - 0.8));
-            await game.dim(true);
+            return vanish(way.map(room.point));
           },
         );
         game.go('slide', { isle: room.island, slide: id });
@@ -280,20 +277,28 @@ export function hall(game, island) {
       async out() {
         const { room } = here;
         const { at, from } = room.places.door;
-        const way = [{ ...walk.at }, room.point([at[0], 0, at[1]]), room.point([from[0], 0, from[1]])];
         await chapter.scene(viewOf(room.entry.mouth) ?? (() => walk.look(0)), async () => {
           mouth()?.gape(WIDE);
           await game.wait(0.3);
-          const { seconds, at: spot } = strides(way);
-          walk.guide(seconds, spot);
-          await game.wait(Math.max(0.1, seconds - 0.8));
-          await game.dim(true);
+          await vanish([at, from].map(([u, v]) => room.point([u, 0, v])));
           mouth()?.gape(0);
         });
         island(room.island).outOf(room.id);
       },
     },
   };
+
+  /**
+   * Along these places, until it is dark. At the last one, one is still led: a way out may go below something that one
+   * can walk on as well, and whoever is left alone there stands on top of it.
+   */
+  async function vanish(way) {
+    const { seconds, at } = strides([{ ...walk.at }, ...way]);
+    const long = seconds + 1;
+    walk.guide(long, (k) => at(Math.min(1, (k * long) / seconds)));
+    await game.wait(Math.max(0.1, seconds - 0.8));
+    await game.dim(true);
+  }
 
   /** What a line of a talk sets in motion. */
   const cues = {
@@ -395,7 +400,8 @@ export function hall(game, island) {
         mouth()?.gape(WIDE);
         game.dim(false);
         const { seconds, at } = strides(inner ? [from, to, near] : [from, to]);
-        await game.wait(0.25);
+        // Whoever only waited would stand on what is above the way in.
+        await walk.guide(0.25, () => ({ ...at(0), speed: 0 }));
         await walk.guide(seconds, at);
         mouth()?.gape(0);
         // Whoever still holds the key that has brought them in would walk right out again.

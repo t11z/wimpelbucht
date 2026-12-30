@@ -7,7 +7,7 @@ import type { SlideArt } from './slide.ts';
  * that it is too heavy.
  */
 
-/** How heavy something may be at most. Norwegen as a whole has about 150,000 triangles. */
+/** How heavy something may be at most. Norwegen has about 213,000 triangles once everything stands there. */
 export const MOST = {
   /** One good, which may lie around a dozen times. */
   good: 12_000,

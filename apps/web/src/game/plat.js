@@ -1406,6 +1406,8 @@ const GROUNDS = {
 };
 /** So much paper there is around the rim, in metres. There is more at the back, where things stand upright on it. */
 const ROOM = { left: 15, right: 17.6, top: 23, bottom: 16.6 };
+/** At least so much there is around whatever is drawn on the water, such as a slide that goes all the way around. */
+const EDGE = 4;
 
 /** What a pack says about an island, as a sheet. It counts from the middle of the island. */
 function charted(id) {
@@ -1417,7 +1419,8 @@ function charted(id) {
   const { x: X, z: Z, berth } = SITES[id];
   const about = content.islands[id];
   const inside = toRim(rim);
-  const [xs, zs] = [rim.map(([x]) => X + x), rim.map(([, z]) => Z + z)];
+  const [xs, zs] = [rim.map(([x]) => x), rim.map(([, z]) => z)];
+  const far = sizeOf(land.ground ?? []);
   const drawn = GROUNDS[kind];
   /** The pennant has the colour of whoever put it up there. */
   const pens = () => ({ ink: INK, pennant: store.me.pennants.includes(id) ? store.self.flag.a : '#E2574C' });
@@ -1431,10 +1434,10 @@ function charted(id) {
   };
   return {
     sheet: {
-      left: Math.min(...xs) - ROOM.left,
-      right: Math.max(...xs) + ROOM.right,
-      top: Math.min(...zs) - ROOM.top,
-      bottom: Math.max(...zs) + ROOM.bottom,
+      left: X + Math.min(Math.min(...xs) - ROOM.left, far.left - EDGE),
+      right: X + Math.max(Math.max(...xs) + ROOM.right, far.right + EDGE),
+      top: Z + Math.min(Math.min(...zs) - ROOM.top, far.top - EDGE),
+      bottom: Z + Math.max(Math.max(...zs) + ROOM.bottom, far.bottom + EDGE),
     },
     notes: notesAt({ x: X, z: Z }, land.notes ?? []),
     lines() {

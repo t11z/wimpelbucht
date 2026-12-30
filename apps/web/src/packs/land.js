@@ -165,6 +165,8 @@ export function landOf(scene, id) {
    */
   const brought = new Map();
   let shown = null;
+  /** Whatever stands there by now and shows its front only from one side: { x, z, reach, yaw }. */
+  let fronts = [];
   /** Takes off what everybody wears because of a law. */
   let bare = () => {};
   const now = { t: 0, hoist: null };
@@ -205,6 +207,9 @@ export function landOf(scene, id) {
     /** All lamps that burn there by now. */
     get lamps() {
       return [...lamps, ...[...brought.values()].flatMap((thing) => thing.lamps)];
+    },
+    get fronts() {
+      return fronts;
     },
     spot,
     point,
@@ -262,6 +267,9 @@ export function landOf(scene, id) {
         brought.delete(name);
       }
       shown = sign;
+      fronts = [...one.stands, ...[...brought.values()].map(({ stand }) => stand)].flatMap(({ front }) =>
+        front ? [{ ...spot(front.at), reach: front.reach, yaw: front.turn * DEG }] : [],
+      );
       terrain.put('brought', solids([...brought.values()].map(({ stand }) => stand)));
       bare();
       const { wears } = one.laws[state.law?.id] ?? {};

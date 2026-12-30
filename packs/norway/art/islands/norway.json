@@ -160,7 +160,12 @@
       }
     },
     "annex": {
-      "annex": { "thing": "brought-annex", "at": [3.2, 30.2], "turn": 180 },
+      "annex": {
+        "thing": "brought-annex",
+        "at": [3.2, 30.2],
+        "turn": 180,
+        "front": { "at": [3.2, 26.6], "reach": 3.6, "turn": 190 }
+      },
       "roof": {
         "thing": "brought-tiles",
         "at": [3.2, 30.2],
@@ -303,7 +308,6 @@
         { "oval": [-14, 20, 1.5, 0.7], "fill": "#DCEFFA" },
         {
           "stroke": [
-            [-7, 3.6],
             [-6.924, 0.607],
             [-6.083, -2.25],
             [-4.224, -4.565],
@@ -369,7 +373,6 @@
         },
         {
           "stroke": [
-            [-7, 3.6],
             [-6.924, 0.607],
             [-6.083, -2.25],
             [-4.224, -4.565],
@@ -584,10 +587,17 @@
       "notes": [
         {
           "by": "norway",
-          "at": [-21, -13],
+          "at": [20, -16],
           "size": 1.7,
-          "turn": -2.86,
+          "turn": 2.86,
           "lines": { "de": ["Das bin ich.", "Von vorn."] }
+        },
+        {
+          "by": "norway",
+          "at": [-17, -7],
+          "size": 1.4,
+          "turn": -4,
+          "lines": { "de": ["Der Dienstweg:", "einmal um mich rum."] }
         },
         {
           "by": "fluffi",
