@@ -13,8 +13,8 @@
  *   things()    all one can address: { id, x, z, r, offer(), stop?, tall?, top?, lead?, body?, flat? }. The nearest one
  *               shows its signs, and lead lets people go before doors.
  *               aimed: it is flat, but hit(p) finds it
- *               body { x, z, r, tall, above? }: where one points at it, if that is not where one stands. above: it
- *               hangs so high
+ *               body { x, z, r, tall, above?, y? }: where one points at it, if that is not where one stands. above: it
+ *               hangs so high. y: so high above the water it begins, for what is on something one cannot walk through
  *               top: how high above the ground its signs hang. large: they hang where one has pointed
  *               call(): asks somebody to wait who is about to walk on
  *               at(p): says if p lies in it, for what is not round. look: true, or the point one looks at
@@ -53,7 +53,7 @@ import { whereIs } from './where.js';
 import { because, morning, text } from './words.js';
 
 /** What a door is good for. Everything else at it has to be asked for. */
-const LEADS = new Set(['home', 'visit', 'out', 'enter']);
+const LEADS = new Set(['home', 'visit', 'out', 'enter', 'slide']);
 
 export function onFoot(game, place) {
   const { talk, actors, bench, hud, noise } = game;
@@ -129,7 +129,7 @@ export function onFoot(game, place) {
     if (one.at) return one.at(p);
     const body = one.body ?? { x: one.x, z: one.z, r: 0.8, tall: one.tall ?? 2 };
     if (Math.hypot(body.x - p.x, body.z - p.z) > body.r) return false;
-    const floor = Math.max(-0.2, place.walk.terrain.floorAt(body.x, body.z)) + (body.above ?? 0);
+    const floor = body.y ?? Math.max(-0.2, place.walk.terrain.floorAt(body.x, body.z)) + (body.above ?? 0);
     return p.y > floor - 0.1 && p.y < floor + body.tall;
   }
   /** The first of these things a finger meets there: { thing, at }, or the place on the ground. */

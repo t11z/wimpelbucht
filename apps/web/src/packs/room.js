@@ -166,11 +166,14 @@ export function roomOf(scene, id, { island, n = 0 }) {
     turn,
     spot,
     point,
-    /** Where one stands for something, how far that reaches, and what one touches for it. */
-    place: ({ at, reach, body: { at: middle, ...size } }) => ({
+    /**
+     * Where one stands for something, how far that reaches, and what one touches for it. That is counted from the floor of
+     * the room, as for all that stands there: whatever is below a gallery is not on top of it.
+     */
+    place: ({ at, reach, body: { at: middle, above = 0, ...size } }) => ({
       ...spot(at),
       r: reach,
-      body: { ...spot(middle), ...size },
+      body: { ...spot(middle), ...size, y: above },
     }),
     /** What the camera shows there, as Eye.show() wants it. upright: the picture is higher than it is wide. */
     view({ shows, look, turn: to, tilt, nearest, upright: other = {} }, upright) {

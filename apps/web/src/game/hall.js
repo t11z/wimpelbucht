@@ -148,11 +148,14 @@ export function hall(game, island) {
     /** What becomes of a present. */
     keeps: (who) => (who === here.about.museum ? 'Danach steht es im Museum.' : ''),
     *doors() {
-      const { room } = here;
-      const [at, from] = [room.spot(room.places.door.at), room.spot(room.places.door.from)];
-      const leads = towards(at, from);
-      const sill = { x: at.x + Math.sin(leads) * 0.6, z: at.z + Math.cos(leads) * 0.6 };
-      yield { id: 'door', sill, leads, wide: 0.8 };
+      const { room, slides } = here;
+      const door = (id, at, to, far) => {
+        const leads = towards(at, to);
+        return { id, sill: { x: at.x + Math.sin(leads) * far, z: at.z + Math.cos(leads) * far }, leads, wide: 0.8 };
+      };
+      yield door('door', room.spot(room.places.door.at), room.spot(room.places.door.from), 0.6);
+      // A hatch is a door as well.
+      for (const { id, start } of slides) yield door(`slide ${id}`, ...start.way.slice(0, 2).map(room.point), 0.8);
     },
     *things() {
       const { room, texts, people, marvels } = here;
