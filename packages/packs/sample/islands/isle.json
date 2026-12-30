@@ -19,6 +19,40 @@
       "every": 1
     }
   ],
+  "haunts": { "sample.perch": 1 },
+  "map": {
+    "x": -16,
+    "z": -10,
+    "rows": [
+      "################.#########",
+      "##############...+.#######",
+      "############...##+.#######",
+      "#############+..#+..######",
+      "#############+#++.....####",
+      "###...#######+++.......###",
+      "#......#####..+...###.+##.",
+      "######..+.....+++++.+++##.",
+      ".#####..########...#.#..##",
+      ".######..########.##.+#.#+",
+      ".######.##########+++++++.",
+      ".#####++##########......+.",
+      "...++++################++.",
+      "#.....+#############.##+.#",
+      "##....+.##########++.+++.#",
+      "###.....##########+...++.#",
+      "#######.###########.#+++.#",
+      "#################.#.#..###",
+      "###############......#####",
+      "#############......#######",
+      "###############..#########"
+    ],
+    "doors": {
+      "sample.mannequin": {
+        "x": -13,
+        "z": 2
+      }
+    }
+  },
   "trades": [
     {
       "id": "stone",
@@ -67,6 +101,7 @@
     }
   ],
   "host": "gull",
+  "stops": ["bell", "stump"],
   "rooms": [
     {
       "id": "sample.den",
@@ -231,6 +266,11 @@
         "from": "von der Probierinsel"
       },
       "wants": "Der Probierinsel fehlen noch Seile und Bretter.",
+      "haunts": { "sample.perch": "auf der Stange der Probierinsel" },
+      "portraits": {
+        "hall": "Die Bildertafel",
+        "home": "Das kommt auf die Probierinsel. Da hängt noch keins, also hängt es richtig."
+      },
       "laws": {
         "today": "Heute gilt",
         "next": "Am Kasten steht zur Wahl, was als Nächstes gilt: {one} oder {other}.",
@@ -246,12 +286,14 @@
         "bolle": {
           "sight": "Klein. Aber das sagt man bei Brötchen auch, und dann nimmt man zwei.",
           "ashore": "Hier passt alles auf eine Hand. Das mag ich an Inseln.",
-          "leaving": "Ein paar Seile mehr, und sie hält."
+          "leaving": "Ein paar Seile mehr, und sie hält.",
+          "at": { "bell": "Eine Klingel ohne Tür. Dann ist wohl immer offen." }
         },
         "pixel": {
           "sight": "Voraus: 1 Insel. Größe: probeweise.",
           "ashore": "Alle Teile vorhanden. Es sind nicht viele.",
-          "leaving": "Probe bestanden. Von uns oder von der Insel, das ist nicht vermerkt."
+          "leaving": "Probe bestanden. Von uns oder von der Insel, das ist nicht vermerkt.",
+          "at": { "stump": "1 Baumstumpf. Der Baum dazu fehlt auf dem Lieferschein." }
         },
         "flora": {
           "sight": "Die steht auf keiner Karte! Also, ab gleich schon.",
@@ -270,6 +312,18 @@
         "lived.begin": "Dein Wimpel darf an den Pfosten.",
         "hoisted.begin": "Jetzt ist es schon mehr.",
         "again.begin": "Du kennst ja alles."
+      },
+      "peeps": {
+        "moss": {
+          "name": "Moos",
+          "lines": {
+            "dark": "Dunkel. Es riecht grün.",
+            "moss": "Moos. Es wohnt hier zur Probe.",
+            "grows": "Ich wachse gerade. Guck ruhig zu, es dauert nur bis übermorgen.",
+            "snores": "Dunkel. Jemand schnarcht, aber weich.",
+            "asleep": "Es wächst jetzt im Schlaf. Das spart Zeit."
+          }
+        }
       }
     }
   }

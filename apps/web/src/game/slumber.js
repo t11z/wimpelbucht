@@ -4,6 +4,7 @@
  * What they sleep on comes from the plan of their house, so a house from a content pack needs nothing else.
  */
 import * as THREE from 'three';
+import { SINKS } from '../actors.js';
 import { snore } from '../bay.js';
 import { UNIT } from '../figures/figures.js';
 import { H } from '../house/shape.js';
@@ -15,8 +16,6 @@ import { TONES } from './sites.js';
 /** What everybody looks for in their house. Whoever is not named here takes a bed or a sofa. */
 const ON = { bolle: ['sofa'], fluffi: ['wanne'], theo: [], pixel: [] };
 const QUARTER = Math.PI / 2;
-/** How far the hips of a figure sink when it sits. */
-const SINKS = 42 * UNIT;
 const met = new THREE.Vector3();
 
 /** How high the neck of a figure is as long as it stands. */
@@ -25,15 +24,15 @@ function neckOf({ root, head }) {
   return head.getWorldPosition(met).y - root.position.y;
 }
 
-/** How far the body of a figure reaches to the front and to the back. */
-function bodyOf({ trunk, head, armL, armR, back }) {
+/** How far the body of a figure reaches to the front and to the back. What hangs loose on it gives way. */
+function bodyOf({ trunk, head, armL, armR, back, loose = [] }) {
   const box = new THREE.Box3();
   const part = new THREE.Box3();
   // The child wears its body one layer deeper than the residents do. A satchel does not count.
   const look = (node, from) => {
     if (node.geometry) box.union(part.setFromBufferAttribute(node.geometry.attributes.position).translate(from));
     for (const next of node.children)
-      if (![head, armL, armR, back].includes(next)) look(next, from.clone().add(next.position));
+      if (![head, armL, armR, back, ...loose].includes(next)) look(next, from.clone().add(next.position));
   };
   look({ children: trunk.children }, new THREE.Vector3());
   return { front: Math.min(0.36, box.max.z * UNIT), back: Math.min(0.32, -box.min.z * UNIT) };
@@ -56,7 +55,7 @@ const LIES = {
   sofa: () => ({ x: 0.06, y: 0.56, z: 0.17, turn: 0, seat: 1, doze: 1, letters: [0, 1.5, 0.1] }),
   wanne: (actor) => ({
     x: -0.2,
-    y: 0.79 - neckOf(actor.figure) + SINKS,
+    y: 0.79 - neckOf(actor.figure) + (actor.figure.sinks ?? SINKS) * UNIT,
     z: 0,
     turn: QUARTER,
     seat: 1,

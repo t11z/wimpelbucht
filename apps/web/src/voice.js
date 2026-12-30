@@ -125,6 +125,9 @@ export function babble(words, voice) {
   return notes;
 }
 
+/** How high a wheel on a rope sings when it hardly turns, and at its fastest. */
+const WHEEL = [95, 390];
+
 export class Sound {
   on = true;
   /** How loud everything is, from 0 to 1. */
@@ -213,6 +216,15 @@ export class Sound {
     this.rain = voice('highpass', 2600, 0.3);
     this.gale = voice('bandpass', 420, 1.1);
     this.glide = voice('bandpass', 420, 0.8);
+    // A wheel on a rope sings, and the faster it turns the higher.
+    const wheel = ctx.createOscillator();
+    Object.assign(wheel, { type: 'triangle' });
+    wheel.frequency.value = WHEEL[0];
+    const hum = ctx.createGain();
+    hum.gain.value = 0;
+    wheel.connect(hum).connect(this.out);
+    wheel.start();
+    this.wheel = { tone: wheel.frequency, level: hum };
     const howl = ctx.createOscillator();
     howl.frequency.value = 0.21;
     const by = ctx.createGain();
@@ -242,6 +254,19 @@ export class Sound {
     // Whoever slides says so in every picture. While the menu is open nobody does, and it gets quiet by itself.
     clearTimeout(this.fading);
     if (speed) this.fading = setTimeout(() => this.slides(0), 300);
+  }
+  /** Something rolls along a rope: 0 is standing still and 1 as fast as it gets. blows: the wind helps. */
+  whirrs(speed, blows = false) {
+    if (!this.glide) return;
+    const { glide, wheel, ctx } = this;
+    const now = ctx.currentTime;
+    const [low, high] = WHEEL;
+    wheel.level.gain.setTargetAtTime(speed * 0.03, now, 0.06);
+    wheel.tone.setTargetAtTime(low + (high - low) * speed, now, 0.12);
+    glide.level.gain.setTargetAtTime(speed * (blows ? 0.075 : 0.035), now, 0.1);
+    glide.filter.frequency.setTargetAtTime(700 + 1500 * speed, now, 0.12);
+    clearTimeout(this.fading);
+    if (speed) this.fading = setTimeout(() => this.whirrs(0), 300);
   }
 
   /** loud: 1 is as ever. */
@@ -316,7 +341,8 @@ export class Sound {
     this.sources = [];
   }
 
-  tone(from, { to = from, at = 0, seconds = 0.12, level = 0.06, type = 'sine' } = {}) {
+  /** hold: the share of its time in which it is as loud as at the beginning. Without it a tone dies away at once, as if struck. */
+  tone(from, { to = from, at = 0, seconds = 0.12, level = 0.06, type = 'sine', hold = 0 } = {}) {
     if (!this.ready) return;
     const { ctx } = this;
     const start = ctx.currentTime + at;
@@ -327,6 +353,7 @@ export class Sound {
     const amp = ctx.createGain();
     amp.gain.setValueAtTime(0, start);
     amp.gain.linearRampToValueAtTime(level, start + 0.006);
+    if (hold) amp.gain.setValueAtTime(level, start + Math.max(0.006, seconds * hold));
     amp.gain.exponentialRampToValueAtTime(0.0001, start + seconds);
     source.connect(amp).connect(this.out);
     source.start(start);

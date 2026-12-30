@@ -31,6 +31,12 @@ export const CREAM = ['#FFF8EC', '#E9DEC9'];
 export const TEAL = ['#27BFB0', '#1FA79B', 0.3];
 export const STEEL = ['#DCE2EF', '#A9B4CF', 0.6];
 export const REED = ['#D9C06A', '#B79A45'];
+/** What fire is made of, from the outside to the inside. It glows by itself. */
+export const FLAMES = [
+  ['#F5792B', '#E25F1C', 0, 1],
+  ['#FFB02E', '#F7932A', 0, 1],
+  ['#FFE58A', '#FFD25A', 0, 1],
+];
 const STRAW = ['#E8D27E', '#C4A650'];
 const CATTAIL = ['#9A6238', '#784828'];
 export const board = (w, h, d, edge = 0.02) => slab(w, h, d, edge * 1.5, edge, 1, 1);

@@ -5,6 +5,7 @@
 export { apply, why } from './apply.ts';
 export { addressOf, contentsOf, movedAlong, roomIn } from './belongings.ts';
 export { inSeason, morning, phaseOf, skyOver } from './calendar.ts';
+export { caseAt, hasSolved, rankOf } from './cases.ts';
 export { chance, pick, seedOf } from './chance.ts';
 export { far, near } from './chart.ts';
 export { coloursOf, countsFor, DISH, FEAST, feastNow, feastOn, nightsToFeast, stillNeeded } from './feasts.ts';
@@ -48,7 +49,7 @@ export {
   whyNotThere,
   wishesOn,
 } from './outdoors.ts';
-export { homeTalk, SHELF, whereabouts } from './people.ts';
+export { homeNow, homeOf, homeTalk, movedOf, SHELF, visitorsOf, whereabouts } from './people.ts';
 export { renew } from './renew.ts';
 export { hostOf, partyOf, seaTalk } from './sea.ts';
 export { timesOn } from './slide.ts';

@@ -6,22 +6,18 @@
 import * as rules from '@wimpelbucht/rules/play';
 import * as THREE from 'three';
 import { world } from '../kit.js';
+import { album, before, HALLS, hallOf, hung, nameOf, worth } from './album.js';
 import { painted } from './brush.js';
 import { STUDIO, WINGS, wingOf } from './gallery.js';
 import { model } from './guests.js';
 import { atPerson } from './offers.js';
-import { head } from './panels.js';
-import { animal } from './pictures.js';
+import { photo } from './shots.js';
 import { content, store } from './store.js';
-import { join, SEASONS, stars, text } from './words.js';
+import { join, text } from './words.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const { gallery: about } = content;
-const nameOf = (id) => text(rules.creatureOf(content, id)).name;
-const worth = (id) => rules.creatureOf(content, id).stars;
 const swims = (id) => ['jetty', 'icehole'].includes(rules.creatureOf(content, id).at[0]);
-/** Whose portrait hangs here. The gallery belongs to everybody in the household. */
-const hung = () => [...new Set(Object.values(store.world.players).flatMap(({ portraits }) => portraits ?? []))];
 const NAMES = { water: 'Wasser', meadow: 'Wiese', beach: 'Strand' };
 
 /** Okto and the easel are one: somebody is waiting to be painted, or one looks at those who have been. */
@@ -48,42 +44,6 @@ export function atOkto() {
     words: empty ? 'Die Blätter sind noch leer. Gäste gibt es am Steg, auf der Wiese und unter dem Sand.' : '',
     buttons: [...(news ? [talk, look] : [look, { ...talk, plain: true }]), ...(gift ? [gift] : [])],
   };
-}
-
-/** Where one looks for whoever turns up there. Every island says that about its own places. */
-const whereIs = (haunt) => Object.values(content.islands).flatMap((island) => text(island).haunts[haunt] ?? []);
-const PHASES = { day: 'am Tag', evening: 'am Abend', night: 'in der Nacht' };
-const SKIES = {
-  sun: 'bei Sonne',
-  cloud: 'bei Wolken',
-  rain: 'bei Regen',
-  wind: 'bei Wind',
-  fog: 'bei Nebel',
-  snow: 'bei Schnee',
-};
-/** Where and when one may meet somebody. */
-function trail({ at, seasons, phases, weather }) {
-  const times = [
-    seasons ? `im ${join(seasons.map((season) => SEASONS[season]))}` : 'das ganze Jahr',
-    phases && phases.length < 3 ? join(phases.map((phase) => PHASES[phase])) : '',
-    weather ? join(weather.map((sky) => SKIES[sky])) : '',
-  ]
-    .filter(Boolean)
-    .join(', ');
-  return `${join(at.flatMap(whereIs)).replace(/^./, (c) => c.toUpperCase())}. ${times.replace(/^./, (c) => c.toUpperCase())}.`;
-}
-/** Could one meet them right now? */
-function isAbout({ at, seasons, phases, weather }) {
-  const phase = rules.phaseOf(content, store.world);
-  return Object.entries(content.islands).some(([island, { haunts = {} }]) => {
-    if (!at.some((haunt) => haunts[haunt])) return false;
-    const sky = rules.skyOver(content, store.world, island);
-    return (
-      (!seasons || seasons.includes(sky.season)) &&
-      (!phases || phases.includes(phase)) &&
-      (!weather || weather.includes(sky.weather))
-    );
-  });
 }
 
 const REMARKS = [
@@ -114,57 +74,49 @@ export function curating(game, gallery, chapter) {
 
   /* ---------------------------------------------------------------- the walk along the lines */
 
-  /** Holds the camera in front of some sheets. */
-  function before(places, { nearest = 3, low = 30, pace = 3.2 } = {}) {
-    const all = places.map(({ at }) => at);
-    const middle = all.reduce((sum, at) => sum.add(at), V(0, 0, 0)).divideScalar(all.length);
-    const [{ south }] = places;
-    const [, h] = game.stage.size;
-    eye.show(
-      all.flatMap(({ x, y, z }) => [
-        [x - 0.36, y - 0.42, z],
-        [x + 0.36, y - 0.42, z],
-        [x - 0.36, y + 0.42, z],
-        [x + 0.36, y + 0.42, z],
-      ]),
-      middle,
-      { yaw: Math.atan2(south.x, south.z), pitch: 0.07, margins: [h < 520 ? 14 : 46, 22, low], nearest, pace },
-    );
-  }
   const slots = (ids) => ids.map((id) => gallery.slots.get(id));
-  const look = () =>
-    before(chosen ? slots([chosen]) : slots(WINGS.find(({ id }) => id === wing).ids), { nearest: chosen ? 2.2 : 3 });
-
+  /** All of Okto's place, with the easel and whoever sits for it. */
+  function studio() {
+    const [w, h] = game.stage.size;
+    const points = [
+      [-1.55, 0, 0.6],
+      [1.6, 0, 0.6],
+      [-1.4, 2, 0.6],
+      [1.55, 1.5, 0.7],
+      [1.4, 0, 1.6],
+      [-1.5, 0, 1.7],
+      [0, 2.1, 0.6],
+    ].map((p) => inside(...p));
+    eye.show(points, V(...inside(0, 1.05, 0.7)), {
+      yaw: STUDIO.turn + 0.16,
+      pitch: 0.17,
+      margins: [h < 520 ? 20 : 74, 20, h < 520 ? 20 : w < 700 ? 90 : 60],
+      nearest: 3.6,
+      pace: 2.6,
+    });
+  }
+  /** Okto's lines, and every island somebody has been to where portraits hang as well. */
+  const walls = () => [
+    ...WINGS.map(({ id, ids }) => ({ id, name: NAMES[id], ids })),
+    ...[...HALLS]
+      .filter(([id]) => store.me.routes.includes(id))
+      .map(([id, ids]) => {
+        const { name, calls, portraits } = text(content.islands[id]);
+        return { id, name, ids, about: `Diese hier hängen ${calls.in}. Dort heißt das: ${portraits.hall}. ` };
+      }),
+  ];
+  function look() {
+    const ids = chosen ? [chosen] : WINGS.find(({ id }) => id === wing)?.ids;
+    if (ids?.every((id) => gallery.slots.has(id))) before(game, slots(ids), { nearest: chosen ? 2.2 : 3 });
+    else studio();
+  }
   function panel() {
+    const all = walls();
     const has = hung();
-    const { sitters, portraits } = store.me;
-    const { ids } = WINGS.find(({ id }) => id === wing);
-    const sheet = (id) => {
-      const creature = rules.creatureOf(content, id);
-      const done = has.includes(id);
-      const waits = sitters.includes(id);
-      const near = !done && !waits && isAbout(creature);
-      const label = done || waits ? nameOf(id) : 'Noch niemand';
-      return `<button type="button" class="leaf is-sheet${done ? ' is-in' : waits ? ' is-new' : ''}${near ? ' is-near' : ''}${chosen === id ? ' is-asked' : ''}" data-do="sheet:${id}" aria-label="${label}" title="${label}">${animal(id, { sketch: !done && !waits })}</button>`;
-    };
-    let said =
-      '<p class="gigi">Tippe auf ein leeres Blatt, dann erfährst du, wo jemand wohnt. Mit einem Punkt: Dort ist vielleicht gerade jemand.</p>';
-    if (chosen) {
-      const creature = rules.creatureOf(content, chosen);
-      const { name, note } = text(creature);
-      if (has.includes(chosen)) said = `<p class="gigi"><b>${name}</b> ${note}</p>`;
-      else if (sitters.includes(chosen)) said = `<p class="gigi"><b>${name}</b> ${note} Wartet auf ein Porträt.</p>`;
-      else
-        said = `<p class="gigi"><b>Noch ohne Namen</b> ${trail(creature)} Das Porträt ist ${stars(creature.stars)} wert.</p>`;
-    }
-    const all = about.creatures.length;
-    const left = about.you - portraits.length;
-    const lead = `${has.length} von ${all} Porträts hängen. ${left > 1 ? `Nach ${left === about.you ? about.you : `${left} weiteren`} malt Okto auch dich.` : left ? 'Nach dem nächsten malt Okto auch dich.' : 'Deins hängt am östlichen Ende der Leine.'}`;
-    return {
-      view: `gallery ${wing}`,
-      body: `${head('Oktos Galerie', lead)}<div class="scope is-wings" role="group" aria-label="Teil der Galerie">${WINGS.map(({ id, ids: some }) => `<button type="button" data-do="wing:${id}" aria-pressed="${id === wing}">${NAMES[id]} <small>${some.filter((one) => has.includes(one)).length}/${some.length}</small></button>`).join('')}</div><div class="leaves is-wide">${ids.map(sheet).join('')}</div>`,
-      foot: said,
-    };
+    const left = about.you - store.me.portraits.length;
+    const ids = all.flatMap((one) => one.ids);
+    const lead = `${ids.filter((id) => has.includes(id)).length} von ${ids.length} Porträts hängen. ${left > 1 ? `Nach ${left === about.you ? about.you : `${left} weiteren`} malt Okto auch dich.` : left ? 'Nach dem nächsten malt Okto auch dich.' : 'Deins hängt am östlichen Ende der Leine.'}`;
+    return album({ title: 'Oktos Galerie', lead, walls: all, wall: wing, chosen });
   }
   function open() {
     chapter().open(panel);
@@ -181,9 +133,8 @@ export function curating(game, gallery, chapter) {
       avatar,
       actors: { you },
     } = game;
-    const { renderer, sun } = stage;
+    const { sun } = stage;
     const px = 384;
-    const target = new THREE.WebGLRenderTarget(px, px, { samples: 4 });
     const high = you.figure.height;
     const camera = new THREE.PerspectiveCamera(20, 1, 0.1, 30);
     const at = you.at.clone().add(V(0, high * 0.69, 0));
@@ -200,56 +151,25 @@ export function curating(game, gallery, chapter) {
     const parts = [];
     avatar.root.traverse((o) => parts.push(o));
     for (const one of parts) one.layers.enable(5);
-    const { background } = scene;
     const was = {
       near: world.uNear.value,
       focus: world.uFocus.value.clone(),
-      target: renderer.getRenderTarget(),
-      alpha: renderer.getClearAlpha(),
-      clear: renderer.getClearColor(new THREE.Color()),
       turn: avatar.head.rotation.clone(),
       shown: avatar.root.visible,
     };
     world.uNear.value = 0;
     world.uFocus.value.set(you.at.x, 0, you.at.z);
-    scene.background = null;
     avatar.root.visible = true;
     avatar.head.rotation.set(0, 0.1, 0.03);
     avatar.face.set({ mood: 'happy', mouth: null, blink: 0, gx: 0, gy: 2 });
-    renderer.setClearColor('#000000', 0);
-    renderer.setRenderTarget(target);
-    renderer.clear();
-    renderer.render(scene, camera);
-    const raw = new Uint8Array(px * px * 4);
-    renderer.readRenderTargetPixels(target, 0, 0, px, px, raw);
-    renderer.setRenderTarget(was.target);
-    renderer.setClearColor(was.clear, was.alpha);
-    scene.background = background;
+    const plain = photo(scene, camera, px, px);
     avatar.root.visible = was.shown;
     avatar.head.rotation.copy(was.turn);
     world.uNear.value = was.near;
     world.uFocus.value.copy(was.focus);
     for (const one of parts) one.layers.disable(5);
     for (const one of lights) one.layers.disable(5);
-    target.dispose();
     sun.updateMatrixWorld();
-    // The target holds linear light, upside down.
-    const srgb = Uint8ClampedArray.from({ length: 256 }, (_, n) => {
-      const c = n / 255;
-      return 255 * (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
-    });
-    const plain = Object.assign(document.createElement('canvas'), { width: px, height: px });
-    const ctx = plain.getContext('2d');
-    const image = ctx.createImageData(px, px);
-    for (let y = 0; y < px; y += 1)
-      for (let x = 0; x < px; x += 1) {
-        const [from, to] = [((px - 1 - y) * px + x) * 4, (y * px + x) * 4];
-        const a = raw[from + 3];
-        for (let n = 0; n < 3; n += 1)
-          image.data[to + n] = srgb[a ? Math.min(255, Math.round((raw[from + n] * 255) / a)) : 0];
-        image.data[to + 3] = a;
-      }
-    ctx.putImageData(image, 0, 0);
     return painted(plain, 77);
   }
   /** The largest sheet of all, at the eastern end of the line. */
@@ -297,26 +217,7 @@ export function curating(game, gallery, chapter) {
     }
     const child = game.actors.you;
     const { walk } = chapter();
-    const view = () => {
-      const [w, h] = game.stage.size;
-      const points = [
-        [-1.55, 0, 0.6],
-        [1.6, 0, 0.6],
-        [-1.4, 2, 0.6],
-        [1.55, 1.5, 0.7],
-        [1.4, 0, 1.6],
-        [-1.5, 0, 1.7],
-        [0, 2.1, 0.6],
-      ].map((p) => inside(...p));
-      eye.show(points, V(...inside(0, 1.05, 0.7)), {
-        yaw: STUDIO.turn + 0.16,
-        pitch: 0.17,
-        margins: [h < 520 ? 20 : 74, 20, h < 520 ? 20 : w < 700 ? 90 : 60],
-        nearest: 3.6,
-        pace: 2.6,
-      });
-    };
-    await chapter().play(view, async (play) => {
+    await chapter().play(studio, async (play) => {
       let hurry = false;
       const wait = async (seconds) => {
         if (await play.next(hurry ? seconds * 0.4 : seconds, ['tap', 'keys'])) hurry = true;
@@ -358,9 +259,9 @@ export function curating(game, gallery, chapter) {
       gallery.sit(null);
       gallery.painted(null);
       for (const { id: part } of WINGS) {
-        const fresh = ids.filter((id) => wingOf(id) === part);
+        const fresh = ids.filter((id) => gallery.slots.has(id) && wingOf(id) === part);
         if (!fresh.length) continue;
-        game.stageTalk(() => before(slots(fresh), { nearest: 3.4, pace: 3.6 }));
+        game.stageTalk(() => before(game, slots(fresh), { nearest: 3.4, pace: 3.6 }));
         await wait(0.75);
         for (const id of fresh) {
           gallery.hold.delete(id);
@@ -373,9 +274,32 @@ export function curating(game, gallery, chapter) {
         }
         await wait(0.5);
       }
+      for (const [island, all] of HALLS) {
+        const fresh = ids.filter((id) => all.includes(id));
+        if (fresh.length) await sendHome(island, fresh, seen, wait);
+      }
       if (before12 && store.me.portraits.length >= about.you) await paintChild(play);
       child.wave(1.2);
     });
+  }
+  /** Whoever lives on an island of their own does not hang here. seen: whose portrait had been done before. */
+  async function sendHome(island, fresh, seen, wait) {
+    game.stageTalk(studio);
+    for (const id of fresh) {
+      gallery.hold.delete(id);
+      gallery.painted(id);
+      await wait(0.6);
+      const [x, y, z] = inside(-1, 1.5, 0.8);
+      noise.page();
+      hud.pop(null, { x, y, z }, { stars: worth(id) });
+      if (!seen.includes(id)) noise.star();
+      await wait(0.7);
+    }
+    gallery.painted(null);
+    // Nobody has to be told twice.
+    if (seen.some((id) => hallOf(id) === island)) return;
+    await talk.say(about.by, text(content.islands[island]).portraits.home, { mood: 'caring' });
+    talk.hush();
   }
   /** Twelve are on the line, and somebody has been standing beside the easel all the time. */
   async function paintChild(play) {
@@ -408,7 +332,7 @@ export function curating(game, gallery, chapter) {
       await play.next(0.5, ['tap', 'keys']);
     }
     drawChild();
-    game.stageTalk(() => before([gallery.you], { nearest: 2.7 }));
+    game.stageTalk(() => before(game, [gallery.you], { nearest: 2.7 }));
     await play.next(0.7, ['tap']);
     noise.fanfare();
     await talk.say(about.by, 'Das größte Blatt habe ich aufgehoben. Ich wusste nur nicht, für wen.', {

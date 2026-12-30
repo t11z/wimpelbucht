@@ -9,12 +9,13 @@ import * as THREE from 'three';
 import { smoke } from '../bay.js';
 import { content } from '../content.js';
 import { Terrain } from '../game/terrain.js';
-import { ink, Kit, VEIL } from '../kit.js';
+import { ink } from '../kit.js';
 import { alive } from './alive.js';
 import { art } from './art.js';
-import { body, into, isStill, solidOf } from './draw.js';
+import { body, Crowd, isStill, solidOf } from './draw.js';
 import { groundOf } from './ground.js';
 import { pinned, proposed } from './papers.js';
+import { seatsOf } from './seats.js';
 import { windowsOf } from './windows.js';
 import { dressed } from './worn.js';
 
@@ -61,38 +62,42 @@ export function roomOf(scene, id, { island, n = 0 }) {
   /* ---------------------------------------------------------------- what stands there */
 
   const people = new Map();
-  /** What moves by itself, by the name of the thing. */
+  /** All that moves, and what of it is there by the name of the thing. */
+  const moving = [];
   const actors = new Map();
   /** What may have to wear something: { made, wears }. */
   const bearers = [];
   let bare = () => {};
   const [lamps, steam] = [[], []];
+  /** Everything one can sit on there. */
+  const seats = [];
   const who = new Map(Object.entries(one.people).map(([name, { thing }]) => [thing, name]));
-  const kit = new Kit();
-  for (const {
-    thing: name,
-    at: [u, v],
-    turn: to = 0,
-    above = 0,
-  } of one.stands) {
+  const crowd = new Crowd();
+  for (const [n, stand] of one.stands.entries()) {
+    const {
+      thing: name,
+      at: [u, v],
+      turn: to = 0,
+      above = 0,
+    } = stand;
     const thing = one.things[name];
-    if (!who.has(name) && isStill(thing)) {
-      const shape = into(new Kit(), { ...one, ...thing }).geometry();
-      shape.rotateY(to * DEG);
-      shape.translate(u, above, v);
-      kit.parts.push(shape);
-    } else {
+    let moved = {};
+    if (!who.has(name) && isStill(thing)) crowd.add({ ...one, ...thing }, { x: u, y: above, z: v, turn: to * DEG });
+    else {
       const made = body({ ...one, ...thing });
       made.group.position.set(u, above, v);
       made.group.rotation.y = to * DEG;
       group.add(made.group);
       const actor = alive(made, thing.moves);
+      moving.push(actor);
       actors.set(name, actor);
       bearers.push({ made, wears: thing.wears });
       if (who.has(name)) people.set(who.get(name), { actor, made });
+      moved = { made, actor };
     }
     const [os, oc] = [Math.sin(to * DEG), Math.cos(to * DEG)];
     const on = ([x, y, far]) => point([u + x * oc + far * os, above + y, v - x * os + far * oc]);
+    seats.push(...seatsOf(thing, { name: `stand ${n}`, on, turn: turn + to * DEG, ...moved }));
     for (const { at, r } of thing.lamps ?? []) lamps.push({ ...on(at), r });
     for (const { at, size } of thing.smoke ?? []) {
       const p = on(at);
@@ -101,7 +106,7 @@ export function roomOf(scene, id, { island, n = 0 }) {
       steam.push(cloud);
     }
   }
-  if (kit.parts.length) group.add(kit.mesh([0, 0, 0], VEIL));
+  for (const mesh of crowd.meshes()) group.add(mesh);
   const { windows, votes } = one.places;
   /** What one votes on hangs here. */
   const sheets = votes?.sheets.map((sheet) => pinned(group, sheet, proposed)) ?? [];
@@ -162,6 +167,7 @@ export function roomOf(scene, id, { island, n = 0 }) {
     terrain,
     people,
     actors,
+    seats,
     curios: one.curios,
     turn,
     spot,
@@ -218,7 +224,8 @@ export function roomOf(scene, id, { island, n = 0 }) {
     poll: (all) => all.forEach((one, n) => sheets[n](one)),
     /** look: whom everybody looks at who has eyes. out: what white looks like outside. dusk: how late it is. */
     move(t, dt, { look, out, dusk }) {
-      for (const actor of actors.values()) actor.move(dt, look);
+      for (const actor of moving) actor.move(dt, look);
+      for (const { swing } of seats) swing?.rests(dt);
       for (const cloud of steam) cloud.move(t, 0.3);
       sight?.shine(1 - shut(), dusk, out);
     },

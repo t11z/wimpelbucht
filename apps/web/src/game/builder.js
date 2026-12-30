@@ -426,7 +426,8 @@ export function builder(game) {
     while (next < STEPS.length - 1 && STEPS[next].done(site)) next += 1;
     if (next === now && !asked) return;
     seen().builder = next;
-    say('bodo', STEPS[next].words);
+    // Whoever has put the first steps away does not need his plan either, unless they ask him.
+    if (asked || !seen().unasked) say('bodo', STEPS[next].words);
   }
   /** After every change: who likes it now, and does Bodo have something to say? */
   function judge(before, quiet) {
@@ -899,7 +900,8 @@ export function builder(game) {
       adopt(numbered(unpack(store.me.drawing ?? store.me.house)), { quiet: true });
       site.fresh.clear();
       hush();
-      if ((seen().builder ?? 0) < STEPS.length - 1) game.wait(1.2).then(() => onward(true));
+      game.lessons.knows('build');
+      if (!seen().unasked && (seen().builder ?? 0) < STEPS.length - 1) game.wait(1.2).then(() => onward(true));
     },
     leave(id) {
       nails = null;

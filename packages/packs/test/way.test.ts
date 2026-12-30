@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Ground, isFree, type Obstacle, reach, type Spot, shoreAt } from '../src/index.ts';
+import { isFree, type Obstacle, reach, type Spot, shoreAt } from '../src/index.ts';
 
 const rim: Spot[] = [
   [-10, -10],
@@ -7,7 +7,8 @@ const rim: Spot[] = [
   [10, 10],
   [-10, 10],
 ];
-const ground = { rim } as Ground;
+const inside = (spot: Spot) => shoreAt({ rim }, spot);
+const ground = { inside, away: 0.7 };
 const wall = (x: number, w: number, d: number): Obstacle => ({
   stand: { at: [x, 0], turn: 0 },
   solid: { round: [], boxes: [{ x: 0, z: 0, w, d }] },
@@ -15,9 +16,9 @@ const wall = (x: number, w: number, d: number): Obstacle => ({
 
 describe('the way across an island', () => {
   it('knows how far it is to the rim', () => {
-    expect(shoreAt(ground, [0, 0])).toBe(10);
-    expect(shoreAt(ground, [9, 0])).toBe(1);
-    expect(shoreAt(ground, [12, 0])).toBe(-2);
+    expect(inside([0, 0])).toBe(10);
+    expect(inside([9, 0])).toBe(1);
+    expect(inside([12, 0])).toBe(-2);
   });
 
   it('leads around what stands there, and ends where nobody gets through', () => {
@@ -49,6 +50,6 @@ describe('the way across an island', () => {
     expect(isFree([low], [0, 4], 0.36, stairs(2.3))).toBe(true);
     // A wall is as high as the hall.
     expect(isFree([wall(0, 0.5, 6)], [0, 0], 0.36, stairs(2.3))).toBe(false);
-    expect(reach(ground, [wall(0, 0.5, 9)], [-8, 0], 0.7, stairs(2.3))([8, 0])).toBe(false);
+    expect(reach({ ...ground, floor: stairs(2.3) }, [wall(0, 0.5, 9)], [-8, 0])([8, 0])).toBe(false);
   });
 });

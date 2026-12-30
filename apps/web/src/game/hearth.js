@@ -7,7 +7,10 @@ import * as rules from '@wimpelbucht/rules/play';
 import * as THREE from 'three';
 import { ball, Kit, limb, OPEN, slab, turned, VEIL, world } from '../kit.js';
 import { heightAt } from '../land.js';
+import { art } from '../packs/art.js';
+import { FLAMES } from './goods.js';
 import { Steam } from './steam.js';
+import { content, store } from './store.js';
 
 export const FIRE = { x: -1.25, z: -4.4 };
 const RING = 2.15;
@@ -23,11 +26,34 @@ const SEATS = {
   hugo: 3.17,
   mimi: 3.58,
 };
+/** Whoever is here for a visit takes the place of one of them who is not coming tonight. Beside Fluffi one gets wet. */
+const SPARE = ['theo', 'bolle', 'mimi', 'funki', 'hugo', 'bodo', 'flora', 'pixel'];
+/** If all have come there is room behind them, as [direction, distance]. */
+const BEHIND = [
+  [2.08, 3.05],
+  [1.64, 3.05],
+  [2.52, 3.05],
+  [1.2, 3.3],
+];
 /** How high one sits on a cushion. */
 export const CUSHION = 0.1;
 const round = (a, r = RING) => ({ x: FIRE.x + r * Math.sin(a), z: FIRE.z + r * Math.cos(a) });
-export const seatOf = (who) =>
-  SEATS[who] === undefined ? null : { ...round(SEATS[who]), face: SEATS[who] + Math.PI, seat: CUSHION };
+/** Where the visitors sit tonight. It is looked up again as soon as anything has changed. */
+const guests = { world: null, time: -1, seats: new Map() };
+function guestSeat(who) {
+  const { world } = store;
+  if (guests.world !== world || guests.time !== world.time) {
+    const comes = (one) => rules.whereabouts(content, world, one)?.habit === content.kitchen.fire;
+    const free = [...SPARE.filter((one) => !comes(one)).map((one) => [SEATS[one], RING]), ...BEHIND];
+    const all = rules.visitorsOf(content, world).filter((one) => SEATS[one] === undefined);
+    Object.assign(guests, { world, time: world.time, seats: new Map(all.map((one, n) => [one, free[n]])) });
+  }
+  return guests.seats.get(who);
+}
+export function seatOf(who) {
+  const [a, r] = (SEATS[who] === undefined ? guestSeat(who) : [SEATS[who], RING]) ?? [];
+  return a === undefined ? null : { ...round(a, r), face: a + Math.PI, seat: CUSHION };
+}
 
 const [STONE, SOOT, WOOD, CUT, PAIL, HOOP, WATER, DOUGH, CRUST] = [
   ['#A9ADD0', '#868AB8'],
@@ -39,11 +65,6 @@ const [STONE, SOOT, WOOD, CUT, PAIL, HOOP, WATER, DOUGH, CRUST] = [
   ['#A9DDF2', '#86C6E2', 0.6],
   ['#FFF0CC', '#EBD3A0'],
   ['#E8AE62', '#C98A3F'],
-];
-export const FLAMES = [
-  ['#F5792B', '#E25F1C', 0, 1],
-  ['#FFB02E', '#F7932A', 0, 1],
-  ['#FFE58A', '#FFD25A', 0, 1],
 ];
 /** At these feasts something else stands where the fire burns. */
 const TAKEN = ['blossom', 'stars'];
@@ -148,8 +169,9 @@ export class Hearth {
   power = 0;
   cushions = new Map();
 
-  /** tones: the colour of everybody's cushion. */
+  /** tones: the colour of everybody's cushion. Whoever is only here for a visit has one in the colour they write with. */
   constructor(tones) {
+    this.tones = tones;
     const floor = heightAt(FIRE.x, FIRE.z);
     this.group.position.set(FIRE.x, floor, FIRE.z);
     const ground = (x, z) => heightAt(FIRE.x + x, FIRE.z + z) - floor;
@@ -174,9 +196,9 @@ export class Hearth {
     kit.add(
       turned(
         [
-          [0.001, 0.02],
-          [0.36, 0.012],
           [0.4, 0],
+          [0.36, 0.012],
+          [0.001, 0.02],
         ],
         20,
       ),
@@ -238,12 +260,10 @@ export class Hearth {
     this.fume.group.position.y = 0.62;
     this.fume.group.scale.setScalar(2.1);
     this.group.add(this.fume.group);
+    this.ground = ground;
     for (const who of Object.keys(SEATS)) {
-      const one = new Kit();
-      const { x, z } = round(SEATS[who]);
-      const [u, v] = [x - FIRE.x, z - FIRE.z];
-      const mesh = cushion(one, tones[who]).mesh([0, 0, 0], OPEN);
-      mesh.position.set(u, ground(u, v) - 0.012, v);
+      const mesh = this.cushion(who);
+      const { x: u, z: v } = mesh.position;
       // Beside Fluffi stands a pail of water, and near Bodo a draft.
       if (who === 'fluffi' || who === 'bodo') {
         const more = new Kit();
@@ -252,11 +272,23 @@ export class Hearth {
         (who === 'fluffi' ? pail : draft)(more, [p, ground(p + u, q + v) - ground(u, v), q]);
         mesh.add(more.mesh([0, 0, 0], OPEN));
       }
+    }
+    this.look({});
+  }
+  /** Somebody's cushion, at the place where they sit tonight. */
+  cushion(who) {
+    if (!this.cushions.has(who)) {
+      const pen = art.cast[who]?.pen ?? '#8C9BF2';
+      const tone = this.tones[who] ?? [pen, `#${new THREE.Color(pen).multiplyScalar(0.62).getHexString()}`, 0.3];
+      const mesh = cushion(new Kit(), tone).mesh([0, 0, 0], OPEN);
       mesh.userData.cushion = who;
       this.cushions.set(who, mesh);
       this.group.add(mesh);
     }
-    this.look({});
+    const mesh = this.cushions.get(who);
+    const { x, z } = seatOf(who) ?? FIRE;
+    mesh.position.set(x - FIRE.x, this.ground(x - FIRE.x, z - FIRE.z) - 0.012, z - FIRE.z);
+    return mesh;
   }
 
   /** What one bumps into. */
@@ -266,7 +298,8 @@ export class Hearth {
   look({ lit = false, glows = false, bare = false, hosts = true, who = [] }) {
     Object.assign(this, { lit, glows, hosts: lit && hosts });
     this.logs.visible = !bare;
-    for (const [one, mesh] of this.cushions) mesh.visible = who.includes(one);
+    for (const mesh of this.cushions.values()) mesh.visible = false;
+    for (const one of who) if (seatOf(one)) this.cushion(one).visible = true;
   }
   move(t, dt, wind) {
     const want = this.lit ? 1 : 0;

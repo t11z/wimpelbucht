@@ -25,31 +25,31 @@
     "z": 2,
     "rows": [
       "#######.###########++########",
-      "#####..#.#########.+++#######",
-      "###....#..######.#..++#######",
-      "##.....##.##.#####++++#######",
-      "#.....####...#.++++++++++++##",
-      ".......##........+++++++.++##",
-      "............##+++++++.....++#",
-      "##############++++...........",
-      "###########.++++.....##.....#",
-      "###########..........##.....#",
-      "###########...###....##....##",
+      "#####..#.##########+++#######",
+      "###++++#.###########++#######",
+      "###+##.###########++++#######",
+      "#+#.######+++##++++++++++++##",
+      ".+.....##++..###++++++++.++##",
+      ".+.....++##.##+++++++.+..+++#",
+      "##############++++..#.+....#+",
+      "###########+++++###..##....##",
+      "###########..........##....##",
+      "###########...###....##...###",
       "###########.#####..........##",
       "###########.##############.##",
-      "##############.###########.##",
+      "##############+###########.##",
       "##########################.##",
       "##########################.##",
       "##############.###########.##",
-      "##############.###########..#",
-      "##############.###########..#",
-      "##........####.###########..#",
+      "###########################.#",
+      "###########################.#",
+      "###....#######.###########..#",
       "#####...######.###########.##",
       "#############..###########.##",
       "##############.###########.##",
       "##############.##############",
-      "################.........####",
-      "##################.....######"
+      "#################...+....####",
+      "##################..+..######"
     ]
   },
   "haunts": { "icehole": 2, "snow": 1 },
@@ -460,7 +460,7 @@
         { "id": "aunt", "after": { "who": "aunt" } }
       ],
       "museum": "norway",
-      "curios": ["uvula", "marks", "letter", "numbers", "files", "cupboard", "pool"],
+      "curios": ["uvula", "marks", "letter", "numbers", "files", "cupboard", "pool", "journals", "cactus"],
       "texts": {
         "de": {
           "name": "Innenministerium",
@@ -533,6 +533,16 @@
               "Ein Fenster im Boden. Unten schwimmt jemand vorbei und grüßt.",
               "Das ist die Nachbarschaft. Der Hering grüßt zurück, aber dienstlich.",
               "Von unten hat jemand etwas drangeschrieben. Es heißt: „Bitte nicht so laut wohnen.“"
+            ],
+            "journals": [
+              "Zeitschriften für die Wartezeit. Alle wie neu. Hier hat noch nie jemand warten müssen.",
+              "„Der Eisberg heute“. Auf der Titelseite steht: „Und wo ist er morgen?“",
+              "Im Rätselheft ist schon alles ausgefüllt. Waagerecht steht „Blubb“. Senkrecht auch."
+            ],
+            "cactus": [
+              "Der Amtskaktus. Er braucht kein Wasser. Er ist welches.",
+              "An Geburtstagen trägt er eine Schleife. Wann er Geburtstag hat, weiß keiner. Also trägt er sie immer.",
+              "Man darf ihn ruhig anfassen. Er sticht nicht, er tropft nur zurück."
             ]
           },
           "museum": {

@@ -1,7 +1,7 @@
 import { idSchema, wordSchema } from '@wimpelbucht/rules';
 import { z } from 'zod';
 import { degrees, hexSchema, long, pointSchema } from './art.ts';
-import { ROLES, spotSchema, standSchema, viewSchema, votesSchema, whereSchema } from './island.ts';
+import { spotSchema, standSchema, viewSchema, votesSchema, whereSchema } from './island.ts';
 
 /*
  * A room that one enters on an island and that is there only once: what its floor and its walls are like, what stands
@@ -110,12 +110,11 @@ export const roomArtSchema = z.strictObject({
   /** Which way its front looks on the island, in degrees. So the sun stands where it stood outside. */
   turn: degrees.default(0),
   /**
-   * The way in, from the place on the island where one is asked whether one wants to: x, z and a height above the ground,
-   * step by step. The second of them is the threshold: whoever walks against it for a moment goes in as well. "mouth":
-   * whose mouth the door is. It stays open for as long as it takes.
+   * The way in: x, z and a height above the ground, step by step. One is asked where one rings whether one wants to. The
+   * second of them is the threshold: whoever walks against it for a moment goes in as well. "mouth": whose mouth the door
+   * is, for a thing on the island that is alive. It stays open for as long as it takes.
    */
   entry: z.strictObject({
-    by: z.enum(ROLES),
     way: z.array(pointSchema).min(2).max(6),
     mouth: idSchema.optional(),
   }),

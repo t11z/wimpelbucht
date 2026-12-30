@@ -1,16 +1,20 @@
 /*
  * Whoever lives in the wild and is about right now: a shadow beside the jetty, somebody on a stone in the
- * meadow, a knocking under the sand. Nobody is caught. One hangs a biscuit into the water, holds still, or
- * knocks back, and whoever likes that comes along. Nothing is lost if it does not work, one tries again.
+ * meadow, a knocking under the sand or behind the bark, a bird in the twigs. Nobody is caught. One hangs a biscuit
+ * into the water, holds still, knocks back, or whistles the song back, and whoever likes that comes along. Nothing is
+ * lost if it does not work, one tries again.
  */
 
 import * as rules from '@wimpelbucht/rules/play';
 import * as THREE from 'three';
 import { clamp, ease, towards, wrap } from '../actors.js';
 import { ball, Kit, limb, OPEN, plate, ring, toon, turned, VEIL } from '../kit.js';
+import { creature as drawn, goesOf, isDrawn } from '../packs/wild.js';
 import { creature } from './fauna/index.js';
+import { Flurry } from './flurry.js';
 import { card } from './offers.js';
 import { animal, row } from './pictures.js';
+import { lasts, scoreOf, singing } from './singing.js';
 import { content, store } from './store.js';
 import { stars, text } from './words.js';
 
@@ -30,12 +34,13 @@ const WAYS = {
   cricket: 'hop',
   snowflea: 'hop',
 };
+const goesBy = (id) => WAYS[id] ?? goesOf(id);
 const models = new Map();
 /** Somebody as a model. The same one is only built once for each use. */
 export function model(id, use = 'wild') {
   const key = `${id} ${use}`;
   if (!models.has(key)) {
-    const one = creature(id);
+    const one = isDrawn(id) ? drawn(id) : creature(id);
     one.group.traverse((o) => {
       if (!o.isMesh) return;
       o.castShadow = true;
@@ -85,6 +90,38 @@ function shadow(size) {
     },
   };
 }
+/**
+ * What one sees of whoever knocks: a heap of sand, or the lid before their hole. jolt(k): it jumps. open(k): how far they
+ * have got on their way out. shut(): they are gone again.
+ */
+function heap() {
+  const group = mound();
+  return {
+    group,
+    live: () => {},
+    jolt: (k) => group.scale.set(1 + 0.11 * k, 1 + k, 1 + 0.11 * k),
+    open: (k) => group.scale.set(1 + 0.3 * k, 1 - 0.85 * k, 1 + 0.3 * k),
+    shut: () => group.removeFromParent(),
+  };
+}
+function door(lid) {
+  let opened = false;
+  return {
+    group: new THREE.Group(),
+    live: () => {},
+    jolt: (k) => lid.ajar(0.13 * k),
+    open() {
+      if (opened) return;
+      opened = true;
+      lid.ajar(0);
+      lid.tear(true);
+    },
+    shut() {
+      opened = false;
+      lid.tear(false);
+    },
+  };
+}
 const SAND = ['#F1D9A2', '#D9BB82'];
 /** A small heap of sand with a hole in it, and somebody below. */
 function mound() {
@@ -113,6 +150,8 @@ function mound() {
   group.add(kit.mesh([0, 0, 0], VEIL));
   return group;
 }
+/** So high up one sits on a stone like the next one. */
+export const RESTS = 0.145;
 /** A flat stone between daisies. In the right season somebody sits on it. */
 export function perch() {
   const kit = new Kit();
@@ -165,10 +204,10 @@ export function hole() {
   kit.add(
     turned(
       [
-        [0.001, 0.016],
-        [0.6, 0.016],
-        [0.6, 0],
         [0.001, 0],
+        [0.6, 0],
+        [0.6, 0.016],
+        [0.001, 0.016],
       ],
       36,
     ),
@@ -241,16 +280,25 @@ const LEARN = {
   lure: 'Vielleicht mag der Schatten Kekse. Zieh, sobald der Keks untergeht.',
   still: 'Streck die Hand aus und halt still. Wer sich nicht rührt, bekommt Besuch.',
   knock: 'Zähl mit und klopf genauso oft zurück.',
+  sing: 'Merk dir die Töne und pfeif sie nach. Links sind die tiefen.',
 };
 const DOES = {
   lure: ['Keks ins Wasser hängen', 'lure'],
   still: ['Stillhalten', 'hand'],
   knock: ['Zurückklopfen', 'knock'],
+  sing: ['Nachpfeifen', 'tune'],
 };
+/** So far away one still hears somebody sing, and so close one can tell what. Metres. */
+const [HEARD, CLEAR] = [17, 7];
+/** From so far away one sees a shadow, a heap of sand and whoever flies over a flower, and from so far a bird on its twig. */
+const [SEEN, SMALL] = [45, 27];
+/** So far behind the door somebody waits who knocks at it. */
+const DEEP_IN = 0.4;
 
 /**
  * island: its id. places(haunt, spot, id): where somebody is, as { x, y, z }, or null. With stand { x, z } where only one
- * place will do, and from for the side the camera has to be on. chapter(): the chapter there.
+ * place will do, from for the side the camera has to be on, turn for the way whatever they are on looks, and lid if it has
+ * one. chapter(): the chapter there.
  */
 export function guests(game, { island, parent, places, chapter }) {
   const { noise, hud, eye, stage } = game;
@@ -258,6 +306,7 @@ export function guests(game, { island, parent, places, chapter }) {
   parent.add(root);
   const line = bait();
   root.add(line.group);
+  const flurry = new Flurry(root);
   /** Everybody who is there now, by haunt and spot. */
   const here = new Map();
   /** Whoever one is busy with right now belongs to the game alone. */
@@ -266,6 +315,11 @@ export function guests(game, { island, parent, places, chapter }) {
   let lesson = '';
   const you = () => game.actors.you;
   const floor = (x, z) => chapter().terrain.floorAt(x, z);
+  /** What everybody looks at who has eyes for it. */
+  const face = () => {
+    const { at, figure } = you();
+    return { x: at.x, y: at.y + figure.height * 0.72, z: at.z };
+  };
 
   function refresh() {
     const now = new Map(
@@ -298,12 +352,64 @@ export function guests(game, { island, parent, places, chapter }) {
   function embody(one) {
     if (one.way === 'lure')
       one.body = shadow((one.haunt === 'icehole' ? 0.5 : 1) * (0.86 + 0.14 * rules.creatureOf(content, one.id).stars));
-    else if (one.way === 'knock') one.body = { group: mound(), live: () => {} };
+    else if (one.way === 'knock') one.body = one.at.lid ? door(one.at.lid) : heap();
     else one.body = model(one.id);
     one.body.group.scale.setScalar(one.way === 'lure' ? one.body.group.scale.x : 1);
+    // Whoever is on something looks the way it does, until somebody comes along.
+    if (one.at.turn !== undefined) one.body.group.rotation.set(0, one.at.turn, 0);
     root.add(one.body.group);
   }
   const word = (say, at) => hud.word(say, at);
+  /** Somebody knocks from the inside. far: 0 for whoever stands beside it, and 1 where one hardly hears it. */
+  const raps = (one, far = 0) => noise[one.at.lid ? 'wood' : 'under'](far);
+  /** A note comes out of a mouth. */
+  const hum = (at, tone) => flurry.burst('note', at, { tone, many: 1, wide: 0.03, up: 1.1, out: 0.5, size: 1.15 });
+  /** Where the beak of somebody is, or whatever else they have for it. */
+  function beak({ body: { group } }) {
+    const { x, y, z } = group.position;
+    return { x: x + Math.sin(group.rotation.y) * 0.16, y: y + 0.36, z: z + Math.cos(group.rotation.y) * 0.16 };
+  }
+  /** Somebody sings one tone. near: 1 for whoever stands beside them, and less from afar. */
+  function sings(one, key, seconds, near = 1) {
+    const { toneOf, hollow } = scoreOf(rules.creatureOf(content, one.id).song);
+    noise.bird(key, { seconds, near, hollow });
+    one.body.sing(seconds * 0.8);
+    hum(beak(one), toneOf(key));
+  }
+  /** On a twig one sits, looks around, hops, and sings the first verse again, whether anybody listens or not. */
+  function perches(one, t, dt, far) {
+    const { group } = one.body;
+    const { x, y, z, turn } = one.at;
+    const child = you();
+    const away = Math.hypot(far, child.at.y - y);
+    const free = !chapter().busy;
+    one.wants ??= turn;
+    one.t -= dt;
+    if (one.t < 0) {
+      one.t = 2.6 + 3.4 * Math.random();
+      const near = far < CLEAR && Math.abs(child.at.y - y) < 3;
+      one.wants = near ? towards(group.position, child.at) : turn + (Math.random() - 0.5) * 1.5;
+      if (Math.abs(wrap(one.wants - group.rotation.y)) > 0.35) one.body.hop();
+    }
+    group.position.set(x, y, z);
+    group.rotation.y += wrap(one.wants - group.rotation.y) * ease(7, dt);
+    one.body.live({ t, look: far < CLEAR ? face() : null });
+    one.rests = (one.rests ?? 1 + 4 * Math.random()) - dt;
+    if (one.rests > 0) return;
+    const creature = rules.creatureOf(content, one.id);
+    const n = one.sung ?? 0;
+    const tone = creature.song[0][n];
+    if (away > HEARD || !tone || (!free && !n)) {
+      one.sung = 0;
+      one.rests = tone ? 1 : 7 + 7 * Math.random();
+      return;
+    }
+    const long = lasts(tone[1]);
+    sings(one, tone[0], long, (1 - away / HEARD) ** 1.5);
+    if (away < CLEAR && free) word(text(creature).song[0][n], beak(one));
+    one.sung = n + 1;
+    one.rests = long;
+  }
   /** What somebody does as long as nobody asks. */
   function idle(one, t, dt, far) {
     const { group } = one.body;
@@ -330,14 +436,15 @@ export function guests(game, { island, parent, places, chapter }) {
       const beat = since > 0 && since < 3 * 0.34 ? Math.max(0, Math.sin(((since % 0.34) / 0.34) * Math.PI)) : 0;
       if (since > 0 && Math.floor(since / 0.34) !== one.beat && since < 3 * 0.34) {
         one.beat = Math.floor(since / 0.34);
-        if (far < 5) noise.under(far / 5);
+        if (far < 5 && Math.abs(you().at.y - y) < 3) raps(one, far / 5);
       } else if (since <= 0) one.beat = null;
-      group.scale.set(1 + 0.08 * beat, 1 + 0.7 * beat, 1 + 0.08 * beat);
+      one.body.jolt(0.7 * beat);
       return;
     }
+    if (one.way === 'sing') return perches(one, t, dt, far);
     const near = clamp((2.6 - far) / 1.4, 0, 1);
-    one.body.live({ t, wild: 0.12 + 0.2 * near });
-    const way = WAYS[one.id];
+    one.body.live({ t, wild: 0.12 + 0.2 * near, look: near ? face() : null });
+    const way = goesBy(one.id);
     if (way === 'fly') {
       // A round over the flowers, and now and then a rest.
       const rest = one.haunt === 'lamp' ? 0 : soft(clamp(Math.sin(k * 0.37) * 3 - 1.4, 0, 1));
@@ -370,6 +477,22 @@ export function guests(game, { island, parent, places, chapter }) {
     const k = far > stop + 0.3 ? stop / far : 1;
     return { x: at.x + (child.at.x - at.x) * k, z: at.z + (child.at.z - at.z) * k };
   }
+  /**
+   * Whoever sits on the trunk of a tree is seen along the bark, from inside the railing of the stairs, and not from behind
+   * the flap they live behind. How bad the view from this side is.
+   */
+  function awry(at, middle, yaw, pitch, off) {
+    if (!at.stand) return 0;
+    const { walk } = chapter();
+    const { pivot } = walk.terrain;
+    const far = 5 * Math.cos(pitch);
+    const out = pivot && Math.hypot(middle.x + Math.sin(yaw) * far - pivot.x, middle.z + Math.cos(yaw) * far - pivot.z);
+    return (
+      (walk.hidden(V(at.x, at.y + 0.2, at.z), yaw, pitch, 5, { trunk: true }) ? 4 : 0) +
+      (pivot && middle.y < pivot.high && out > pivot.far ? 1 : 0) +
+      (at.lid?.hinge && Math.sign(off) !== at.lid.hinge ? 1.5 : 0)
+    );
+  }
   /** Shows the child from the front and a little from the side, together with what it is busy with. */
   function look(at, { stop, wide = 0.8, high = 0.4, pitch = 0.24, side = 0.85, nearest = 3.4 }) {
     const { walk } = chapter();
@@ -382,16 +505,24 @@ export function guests(game, { island, parent, places, chapter }) {
       const round = (p, r, y) =>
         [0, 1, 2, 3].map((i) => [p.x + r * Math.sin(i * 1.571), p.y + y, p.z + r * Math.cos(i * 1.571)]);
       const middle = V(mix(child.at.x, at.x, 0.4), child.at.y + 0.85, mix(child.at.z, at.z, 0.4));
-      const [best] = (
-        at.from === undefined ? [side, -side, side * 1.7, -side * 1.7, side * 2.5, -side * 2.5] : [at.from - facing]
-      )
-        .map((off) => {
+      const sides = [side, side * 1.7, side * 2.5];
+      // Whoever comes out of the bark sits so close to it that it would hide half of them from any nearer to the front.
+      if (at.lid) sides[0] = 1.8;
+      else if (at.stand) sides.push(1.2, 1.35);
+      // From farther down one looks through below a bough, and from farther up over stairs.
+      const tilts = at.stand ? [pitch, 0.06, 0.36] : [pitch];
+      const [best] = (at.from === undefined ? sides.flatMap((off) => [off, -off]) : [at.from - facing])
+        .flatMap((off) => tilts.map((tilt) => [off, tilt]))
+        .map(([off, tilt]) => {
           const yaw = facing + off;
           return {
             yaw,
+            tilt,
             cost:
-              (walk.hidden(middle, yaw, pitch, 5) ? 4 : 0) +
+              (walk.hidden(middle, yaw, tilt, 5, { trunk: true }) ? 4 : 0) +
+              awry(at, middle, yaw, tilt, off) +
               Math.abs(off) * 0.8 +
+              Math.abs(tilt - pitch) * 2 +
               Math.abs(wrap(yaw - eye.now.yaw)) * 0.5,
           };
         })
@@ -406,7 +537,7 @@ export function guests(game, { island, parent, places, chapter }) {
         middle,
         {
           yaw: best.yaw,
-          pitch,
+          pitch: best.tilt,
           margins: [flat ? 66 : 96, w < 700 ? 16 : 60, flat ? 120 : w < 700 ? 250 : 220],
           nearest,
           pace: 2.4,
@@ -438,7 +569,52 @@ export function guests(game, { island, parent, places, chapter }) {
     }
   };
 
-  /* ---------------------------------------------------------------- the three small games */
+  /* ---------------------------------------------------------------- how they come, and go again */
+
+  /** The way of somebody with wings from there to the hand of the child, so often around it. Tells for k from 0 to 1 where they are. */
+  function circling(start, goal, turns) {
+    const child = you();
+    const begin = Math.atan2(start.x - child.at.x, start.z - child.at.z);
+    const wide = Math.hypot(start.x - child.at.x, start.z - child.at.z);
+    return (k) => {
+      const a = begin + k * TAU * turns;
+      const r = mix(wide, 0.62, soft(Math.min(1, k * 1.2)));
+      const round = V(
+        child.at.x + Math.sin(a) * r,
+        mix(start.y + 0.25, child.at.y + 1.25, soft(k)) + Math.sin(k * 19) * 0.09,
+        child.at.z + Math.cos(a) * r,
+      );
+      return round.lerp(goal(), soft(clamp((k - 0.8) / 0.2, 0, 1)));
+    };
+  }
+  /** Where somebody sits who has come to the hand of the child. */
+  function onHand() {
+    const { x, y, z } = hand();
+    return V(x, y + 0.035, z);
+  }
+  /** They fly off, or go their way over the ground. home: where they crawl back to, for whoever has come out of something. */
+  async function leaves({ group, live }, flies, { away = eye.want.yaw + Math.PI + 0.5, home = null } = {}) {
+    const from = group.position.clone();
+    const back = home && !flies ? Math.atan2(home.x - from.x, home.z - from.z) : away;
+    await tween(flies ? 1.7 : 1.1, (k) => {
+      const far = flies ? 7 * k * k : 2.2 * k;
+      const [x, z] =
+        home && !flies
+          ? [mix(from.x, home.x, k), mix(from.z, home.z, k)]
+          : [from.x + Math.sin(away) * far, from.z + Math.cos(away) * far];
+      const low = home && !flies ? home.y : flies ? 0 : floor(x, z);
+      const y = flies
+        ? from.y + 3.2 * k * k + Math.sin(k * 14) * 0.12
+        : mix(from.y, low, Math.min(1, k * 1.5)) + Math.abs(Math.sin(k * 9.4)) * 0.3;
+      group.position.set(x, y, z);
+      group.rotation.y = back;
+      group.scale.setScalar(k > 0.75 ? Math.max(0.01, 1 - (k - 0.75) * 4) : 1);
+      live({ t: game.clock, wild: 0.8 });
+    });
+    group.scale.setScalar(1);
+  }
+
+  /* ---------------------------------------------------------------- the four small games */
 
   /** A biscuit on a string: it is nibbled at, and then it is gone. That is the moment. */
   async function lure(one, play) {
@@ -593,7 +769,7 @@ export function guests(game, { island, parent, places, chapter }) {
     const child = you();
     const { group, live } = one.body;
     const { stars: hard } = rules.creatureOf(content, one.id);
-    const way = WAYS[one.id];
+    const way = goesBy(one.id);
     await stand(one.at, VIEWS.still);
     child.give = 1;
     play.show(card({ title: 'Nicht bewegen.', words: lesson }));
@@ -611,24 +787,10 @@ export function guests(game, { island, parent, places, chapter }) {
             ? 0.74 - 0.3 * soft((s - seconds * 0.55) / (seconds * 0.25))
             : 0.44 + 0.56 * ((s - seconds * 0.8) / (seconds * 0.55));
     const all = shy ? seconds * 1.35 : seconds;
-    const begin = Math.atan2(start.x - child.at.x, start.z - child.at.z);
-    const wide = Math.hypot(start.x - child.at.x, start.z - child.at.z);
-    const landed = () => {
-      const h = hand();
-      return V(h.x, h.y + 0.035, h.z);
-    };
+    const round = circling(start, onHand, 1.5);
     const path = (k) => {
-      const goal = landed();
-      if (way === 'fly') {
-        const a = begin + k * TAU * 1.5;
-        const r = mix(wide, 0.62, soft(Math.min(1, k * 1.2)));
-        const round = V(
-          child.at.x + Math.sin(a) * r,
-          mix(start.y + 0.25, child.at.y + 1.25, soft(k)) + Math.sin(k * 19) * 0.09,
-          child.at.z + Math.cos(a) * r,
-        );
-        return round.lerp(goal, soft(clamp((k - 0.8) / 0.2, 0, 1)));
-      }
+      const goal = onHand();
+      if (way === 'fly') return round(k);
       // Everybody else comes over the ground, and hops the last bit.
       const foot = V(mix(start.x, goal.x, Math.min(1, k / 0.8)), 0, mix(start.z, goal.z, Math.min(1, k / 0.8)));
       foot.y = Math.max(floor(foot.x, foot.z), mix(start.y, 0, Math.min(1, k / 0.25)));
@@ -651,7 +813,7 @@ export function guests(game, { island, parent, places, chapter }) {
       if (Math.hypot(dx, dz) > 0.002) group.rotation.y += wrap(Math.atan2(dx, dz) - group.rotation.y) * 0.3;
       last = p;
       group.position.copy(p);
-      live({ t: game.clock, wild: 0.45 });
+      live({ t: game.clock, wild: 0.45, look: face() });
       if (told === 0 && s > all * 0.42) {
         told = 1;
         play.show(card({ title: shy ? 'Auch nicht mit den Zehen.' : 'Gleich.' }));
@@ -674,40 +836,102 @@ export function guests(game, { island, parent, places, chapter }) {
     noise.land();
     return {
       body: one.body,
-      hold: landed,
+      hold: onHand,
       turn: eye.want.yaw + 0.5,
-      async leave() {
-        const from = group.position.clone();
-        const away = eye.want.yaw + Math.PI + 0.5;
-        await tween(way === 'fly' ? 1.7 : 1.1, (k) => {
-          const far = way === 'fly' ? 7 * k * k : 2.2 * k;
-          const [x, z] = [from.x + Math.sin(away) * far, from.z + Math.cos(away) * far];
-          const y =
-            way === 'fly'
-              ? from.y + 3.2 * k * k + Math.sin(k * 14) * 0.12
-              : mix(from.y, floor(x, z), Math.min(1, k * 1.5)) + Math.abs(Math.sin(k * 9.4)) * 0.3;
-          group.position.set(x, y, z);
-          group.rotation.y = away;
-          group.scale.setScalar(k > 0.75 ? Math.max(0.01, 1 - (k - 0.75) * 4) : 1);
-          live({ t: game.clock, wild: 0.8 });
-        });
-        group.scale.setScalar(1);
-      },
+      leave: () => leaves(one.body, way === 'fly', { home: one.at.turn === undefined ? null : start }),
     };
   }
 
-  /** Somebody knocks from below, and wants to know whether one can count. */
+  /** Somebody sings, and one whistles it back. Whoever can do that has to be looked at from close up. */
+  async function sing(one, play) {
+    const child = you();
+    const { body } = one;
+    const { group } = body;
+    const { song } = rules.creatureOf(content, one.id);
+    const { toneOf, hollow } = scoreOf(song);
+    await stand(one.at, VIEWS.sing);
+    const start = V(one.at.x, one.at.y, one.at.z);
+    /** How crooked its head is, together with everything below it. */
+    const tilt = { is: 0, until: 0 };
+    let sits = true;
+    const keep = play.each((t, dt) => {
+      const crooked = game.clock < tilt.until ? 0.34 : 0;
+      tilt.is += (crooked - tilt.is) * ease(9, dt);
+      if (!sits) return;
+      group.position.copy(start);
+      group.rotation.set(
+        0,
+        group.rotation.y + wrap(towards(start, child.at) - group.rotation.y) * ease(6, dt),
+        tilt.is,
+      );
+      body.live({ t, look: face() });
+    });
+    const knows = await singing(play, {
+      song,
+      words: text(rules.creatureOf(content, one.id)).song,
+      lesson,
+      sings: (key, seconds) => sings(one, key, seconds),
+      whistles(key, seconds) {
+        noise.whistle(key, { seconds, hollow });
+        child.talk(0.2);
+        const { x, y, z } = child.at;
+        const [s, c] = [Math.sin(child.turn), Math.cos(child.turn)];
+        hum({ x: x + s * 0.3, y: y + child.figure.height * 0.62, z: z + c * 0.3 }, toneOf(key));
+      },
+      wonders() {
+        noise.no();
+        tilt.until = game.clock + 1.6;
+      },
+      likes() {
+        noise.yes();
+        body.feel('happy', 1.4);
+      },
+    });
+    if (!knows) {
+      keep();
+      group.rotation.z = 0;
+      return null;
+    }
+    child.give = 1;
+    play.show('');
+    await game.wait(0.35);
+    sits = false;
+    group.rotation.z = 0;
+    const flies = goesBy(one.id) === 'fly';
+    const way = circling(start, onHand, 1);
+    let last = start;
+    noise.jump();
+    await tween(flies ? 2.2 : 0.9, (k) => {
+      const p = flies ? way(k) : start.clone().lerp(onHand(), soft(k));
+      if (!flies) p.y += Math.sin(k * Math.PI) * 0.35;
+      const [dx, dz] = [p.x - last.x, p.z - last.z];
+      if (Math.hypot(dx, dz) > 0.002) group.rotation.y += wrap(Math.atan2(dx, dz) - group.rotation.y) * 0.3;
+      last = p;
+      group.position.copy(p);
+      body.live({ t: game.clock, look: face() });
+    });
+    keep();
+    noise.land();
+    const { turn } = one.at;
+    return {
+      body,
+      hold: onHand,
+      turn: eye.want.yaw + 0.5,
+      leave: () => leaves(body, flies, { ...(turn !== undefined && { away: turn + 0.3 }), home: start }),
+    };
+  }
+
+  /** Somebody knocks from the inside, and wants to know whether one can count. */
   async function knock(one, play) {
     const child = you();
-    const { group } = one.body;
     const { stars: hard } = rules.creatureOf(content, one.id);
+    const { lid } = one.at;
     await stand(one.at, VIEWS.knock);
     const stop = { act: 'stop', label: 'Aufhören', icon: 'shut', plain: true };
     let jolt = 0;
     const keep = play.each((t, dt) => {
       jolt = Math.max(0, jolt - dt * 4);
-      const k = Math.sin(jolt * Math.PI);
-      group.scale.set(1 + 0.12 * k, 1 + 1.1 * k, 1 + 0.12 * k);
+      one.body.jolt(1.1 * Math.sin(jolt * Math.PI));
     });
     const above = () => ({ x: one.at.x, y: one.at.y + 0.55, z: one.at.z });
     let slow = 1;
@@ -718,7 +942,7 @@ export function guests(game, { island, parent, places, chapter }) {
         if (await play.next(lesson ? 2 : 0.6, ['stop'])) return (keep(), null);
         for (let n = 1; n <= wanted; n += 1) {
           if (window.spiel) window.knocks = n;
-          noise.under(0);
+          raps(one);
           jolt = 1;
           word('klopf', above());
           if (await play.next(0.5 * slow, ['stop'])) return (keep(), null);
@@ -750,7 +974,7 @@ export function guests(game, { island, parent, places, chapter }) {
           play.show(
             card({
               title: 'Kurz ist es still.',
-              words: 'Dann klopft es noch einmal, langsamer. Unten nimmt man es genau.',
+              words: `Dann klopft es noch einmal, langsamer. ${lid ? 'Hinter der Rinde' : 'Unten'} nimmt man es genau.`,
               buttons: [stop],
             }),
           );
@@ -767,39 +991,46 @@ export function guests(game, { island, parent, places, chapter }) {
     keep();
     play.show('');
     const guest = model(one.id);
-    guest.group.scale.setScalar(1);
-    guest.group.rotation.set(0, eye.want.yaw, 0);
-    root.add(guest.group);
-    noise.dig();
-    const { x, y, z } = one.at;
+    const { group } = guest;
+    group.scale.setScalar(1);
+    group.rotation.set(0, lid ? one.at.turn : eye.want.yaw, 0);
+    root.add(group);
+    noise[lid ? 'creak' : 'dig'](true);
+    const { x, y, z, turn = 0 } = one.at;
+    /** Out of the sand they come from below, and out of a hole from behind. k: how much of them is still in there. */
+    const inside = (k) =>
+      lid
+        ? group.position.set(x - Math.sin(turn) * DEEP_IN * k, y + 0.02 * k, z - Math.cos(turn) * DEEP_IN * k)
+        : group.position.set(x, y - 0.42 * k, z);
     await tween(0.8, (k) => {
-      guest.group.position.set(x, y - 0.42 * (1 - soft(Math.min(1, k * 1.3))) + Math.sin(k * Math.PI) * 0.28, z);
-      group.scale.set(1 + 0.3 * k, 1 - 0.85 * k, 1 + 0.3 * k);
-      guest.live({ t: game.clock, wild: 0.8 });
+      inside(1 - soft(Math.min(1, k * 1.3)));
+      if (!lid) group.position.y += Math.sin(k * Math.PI) * 0.28;
+      one.body.open(k);
+      guest.live({ t: game.clock, wild: 0.8, look: face() });
     });
     return {
       body: guest,
       hold: () => V(x, y + 0.02, z),
       turn: eye.want.yaw,
       async leave() {
-        noise.dig();
+        noise[lid ? 'creak' : 'dig'](false);
         await tween(0.9, (k) => {
-          guest.group.position.set(
-            x,
-            y + Math.sin(Math.min(1, k * 2) * Math.PI) * 0.2 - 0.5 * soft(clamp(k * 1.6 - 0.6, 0, 1)),
-            z,
-          );
+          const gone = soft(clamp(k * 1.6 - 0.6, 0, 1));
+          inside(lid ? gone : gone * 1.19);
+          if (lid) group.rotation.y += wrap(turn + Math.PI - group.rotation.y) * 0.14;
+          else group.position.y += Math.sin(Math.min(1, k * 2) * Math.PI) * 0.2;
           guest.live({ t: game.clock, wild: 0.6 });
         });
-        group.removeFromParent();
+        one.body.shut();
       },
     };
   }
-  const PLAYS = { lure, still, knock };
+  const PLAYS = { lure, still, knock, sing };
   const VIEWS = {
     lure: { stop: 1.3, wide: 0.75, high: 0.5, side: 0.95, pitch: 0.3 },
     still: { stop: 1.15, wide: 0.35, high: 0.6, side: 1.05, pitch: 0.18 },
     knock: { stop: 0.95, wide: 0.4, high: 0.4, side: 0.9, pitch: 0.34 },
+    sing: { stop: 1.3, wide: 0.35, high: 0.55, side: 0.95, pitch: 0.12 },
   };
 
   /** Who it was: the picture, the name and what there is to know, and what comes of it. */
@@ -815,7 +1046,7 @@ export function guests(game, { island, parent, places, chapter }) {
       const p = hold();
       body.group.position.copy(p);
       body.group.rotation.y += wrap(turn - body.group.rotation.y) * ease(6, dt);
-      body.live({ t, wild: 0.35 });
+      body.live({ t, wild: 0.35, look: face() });
     });
     const { name, note } = text(rules.creatureOf(content, id));
     game.stageTalk(() => {
@@ -890,7 +1121,7 @@ export function guests(game, { island, parent, places, chapter }) {
   return {
     root,
     here,
-    DO: { lure: learn('lure'), still: learn('still'), knock: learn('knock') },
+    DO: { lure: learn('lure'), still: learn('still'), knock: learn('knock'), sing: learn('sing') },
     refresh,
     *things() {
       for (const one of here.values()) {
@@ -898,6 +1129,8 @@ export function guests(game, { island, parent, places, chapter }) {
         const { x, y, z } = one.at;
         // At one's own door and between the beds there is something else to do as well.
         const shy = one.haunt === 'lamp' || one.haunt === 'garden';
+        // What is on something has another floor below it than the one from where one reaches it.
+        const hangs = one.at.turn !== undefined && one.way !== 'lure';
         yield {
           id: `guest ${one.key}`,
           x: at.x,
@@ -907,7 +1140,14 @@ export function guests(game, { island, parent, places, chapter }) {
           lead: shy ? 0 : 0.3,
           top: y + (one.way === 'lure' ? 1.1 : 0.55) - floor(x, z),
           look: { x, y: y + 0.3, z },
-          body: { x, z, r: one.way === 'lure' ? 1 : 0.6, tall: shy ? 0.1 : 1.2 },
+          body: {
+            x,
+            z,
+            r: one.way === 'lure' ? 1 : 0.6,
+            // Whoever sits low among the leaves does not get in the way of what lies behind them.
+            tall: shy ? 0.1 : !hangs ? 1.2 : one.way === 'still' ? 0.65 : 0.95,
+            ...(hangs && { y: y - 0.3 }),
+          },
           offer: offer(one),
         };
       }
@@ -927,9 +1167,11 @@ export function guests(game, { island, parent, places, chapter }) {
           built = true;
         }
         if (!one.body) continue;
-        one.body.group.visible = far < 45;
-        if (one !== star && far < 45) idle(one, t, dt, far);
+        const seen = far < (one.way === 'sing' ? SMALL : SEEN);
+        one.body.group.visible = seen;
+        if (one !== star && seen) idle(one, t, dt, far);
       }
+      flurry.move(dt, game.wind);
     },
   };
 }

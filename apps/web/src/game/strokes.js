@@ -257,7 +257,7 @@ export class Strokes {
     if (!now.on && type === 'pointerup') {
       // Whoever only touches the tool wants it for the one plant that is meant.
       game.act(...now.deed.split(':'));
-      game.lessons.shows(now.tool);
+      game.lessons.touched(now.tool, now.what);
       return;
     }
     // Nothing was marked, so the signs come back.

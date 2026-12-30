@@ -1,7 +1,8 @@
 /*
  * The ground under the feet: how high it is, what one bumps into, and how far one may go. A solid is a
  * circle { x, z, r } or a box { place: { x, z, turn }, x, z, w, d } in the frame of its place, with half
- * its width and depth. With "high" it is only as high as that, and whoever is above it is not stopped by it.
+ * its width and depth. With "high" it is only as high as that, and whoever is above it is not stopped by it. A bar is
+ * something low that one leaps over, see @wimpelbucht/packs/leap. For whoever looks for a way there is none.
  */
 const local = ({ x: px, z: pz, turn = 0 }, x, z) => {
   const [dx, dz, c, s] = [x - px, z - pz, Math.cos(turn), Math.sin(turn)];
@@ -29,20 +30,35 @@ export class Terrain {
   parts = new Map();
   circles = [];
   boxes = [];
+  bars = [];
 
   /**
    * height(x, z): the bare ground. inside(x, z): metres to the rim one must not cross, positive inside.
    * decks: [{ on(x, z), high(x, z), keep?(p) }], what one can walk on above the ground or the water.
    * girth: how much room a walker needs around the middle. cell: how fine the net for finding a way is.
-   * net: the frame { x, z, turn } it lies in, along the walls inside a house.
+   * net: the frame { x, z, turn } it lies in, along the walls inside a house. sole(x, z): the underside of the ground
+   * where it hangs in the air, or null. pivot: a trunk { x, z, r, low, far, up, high, wood } around which one goes as soon as one
+   * is farther up than that and farther out. far: how far its stairs reach. up: 1 if they lead up against the clock, else -1.
    */
-  constructor({ height, inside, decks = [], rim = 0.35, girth = 0.36, cell = 0.8, net = { x: 0, z: 0 } }) {
-    Object.assign(this, { height, inside, decks, rim, girth, cell, net });
+  constructor({
+    height,
+    inside,
+    decks = [],
+    rim = 0.35,
+    girth = 0.36,
+    cell = 0.8,
+    net = { x: 0, z: 0 },
+    sole = null,
+    pivot = null,
+  }) {
+    Object.assign(this, { height, inside, decks, rim, girth, cell, net, sole, pivot });
   }
-  put(name, { circles = [], boxes = [] } = {}) {
-    this.parts.set(name, { circles, boxes });
-    this.circles = [...this.parts.values()].flatMap((part) => part.circles);
-    this.boxes = [...this.parts.values()].flatMap((part) => part.boxes);
+  put(name, { circles = [], boxes = [], bars = [] } = {}) {
+    this.parts.set(name, { circles, boxes, bars });
+    const all = [...this.parts.values()];
+    this.circles = all.flatMap((part) => part.circles);
+    this.boxes = all.flatMap((part) => part.boxes);
+    this.bars = all.flatMap((part) => part.bars);
   }
 
   floorAt(x, z) {
@@ -54,9 +70,19 @@ export class Terrain {
   over({ high }, x, z) {
     return high !== undefined && this.floorAt(x, z) >= high;
   }
-  /** Where a ray that has come so far meets the ground, or null. p: where it is by now. */
+  /** Is this place in the ground, or closer to it than this? Below what hangs in the air there is room. */
+  fills({ x, y, z }, more = 0) {
+    if (y >= this.floorAt(x, z) + more) return false;
+    const sole = this.sole?.(x, z) ?? null;
+    return sole === null || y > sole - more;
+  }
+  /**
+   * Where a ray that has come so far meets the ground, or null as long as it goes on. p: where it is by now. Nobody can walk
+   * to a place in the water below a deck, so a ray that ends there meets nothing: false.
+   */
   meets(p) {
-    return p.y < this.floorAt(p.x, p.z) ? { x: p.x, y: p.y, z: p.z } : null;
+    if (this.fills(p)) return { x: p.x, y: p.y, z: p.z };
+    return p.y < 0 && (this.sole?.(p.x, p.z) ?? null) !== null ? false : null;
   }
   /** The nearest place to stand from which one gets to a goal, for whoever appears somewhere. */
   landing(p, goal = null) {

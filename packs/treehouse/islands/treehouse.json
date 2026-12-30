@@ -1,0 +1,1097 @@
+{
+  "id": "treehouse",
+  "place": {
+    "x": -240,
+    "z": 240
+  },
+  "plots": 0,
+  "earned": 2,
+  "full": {
+    "bough": 6
+  },
+  "sources": [
+    {
+      "id": "boughs",
+      "gives": {
+        "bough": 2
+      },
+      "spots": 6,
+      "every": 1,
+      "texts": {
+        "de": {
+          "alike": "Aus Ästen sägt Zipp Balken: heute"
+        }
+      }
+    }
+  ],
+  "trades": [
+    {
+      "id": "beam",
+      "by": "zipp",
+      "takes": {
+        "bough": 3
+      },
+      "gives": {
+        "beam": 1
+      },
+      "perDay": 4,
+      "texts": {
+        "de": {
+          "text": "Drei Äste rein, ein Balken raus. Zack! Und das Sägemehl kommt in die Sprunggrube."
+        }
+      }
+    },
+    {
+      "id": "plank",
+      "by": "zipp",
+      "takes": {
+        "bough": 1
+      },
+      "gives": {
+        "plank": 2
+      },
+      "perDay": 6,
+      "texts": {
+        "de": {
+          "text": "Ein Ast, zwei Bretter. Festhalten, ich säge im Sprint!"
+        }
+      }
+    },
+    {
+      "id": "lantern",
+      "by": "zipp",
+      "takes": {
+        "bough": 2
+      },
+      "gives": {
+        "lantern": 1
+      },
+      "perDay": 2,
+      "texts": {
+        "de": {
+          "text": "Zwei Äste, zack: Laterne! Glas hab ich noch. Für die Löcher im Stamm. Da drin ist es duster."
+        }
+      }
+    }
+  ],
+  "haunts": {
+    "twigs": 3,
+    "bark": 2,
+    "leaves": 2,
+    "meadow": 2,
+    "jetty": 1
+  },
+  "lists": [
+    {
+      "id": "light",
+      "orders": [
+        {
+          "id": "lanterns",
+          "good": "glass",
+          "count": 3,
+          "stars": 2,
+          "texts": {
+            "de": {
+              "text": "Drei Scheiben Glas für Laternen. Nachts laufe ich immer gegen denselben Ast."
+            }
+          }
+        },
+        {
+          "id": "wicks",
+          "good": "flax",
+          "count": 4,
+          "stars": 1,
+          "texts": {
+            "de": {
+              "text": "Vier Bündel Flachs. Das werden Dochte. Und ein Schnürsenkel, meiner ist schon wieder offen."
+            }
+          }
+        },
+        {
+          "id": "mats",
+          "good": "blanket",
+          "count": 2,
+          "stars": 2,
+          "texts": {
+            "de": {
+              "text": "Zwei Decken für die Wiese. Zum Landen."
+            }
+          }
+        },
+        {
+          "id": "goal",
+          "good": "plank",
+          "count": 6,
+          "stars": 1,
+          "texts": {
+            "de": {
+              "text": "Sechs Bretter für ein Tor. Bisher schießen wir aufs Meer. Wir treffen immer."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "games",
+      "orders": [
+        {
+          "id": "line",
+          "good": "stone",
+          "count": 8,
+          "stars": 1,
+          "texts": {
+            "de": {
+              "text": "Acht helle Steine für eine Startlinie. Sonst starte ich immer da, wo ich gerade bin."
+            }
+          }
+        },
+        {
+          "id": "bench",
+          "good": "plank",
+          "count": 6,
+          "stars": 1,
+          "texts": {
+            "de": {
+              "text": "Sechs Bretter für eine Zuschauerbank. Suri sagt, sie sitzt da schon. Im Busch."
+            }
+          }
+        },
+        {
+          "id": "swing",
+          "good": "reed",
+          "count": 8,
+          "stars": 1,
+          "texts": {
+            "de": {
+              "text": "Acht Bündel Schilf. Daraus drehen wir ein Seil, und das wird eine Schaukel."
+            }
+          }
+        },
+        {
+          "id": "soup",
+          "good": "peasoup",
+          "count": 2,
+          "stars": 2,
+          "texts": {
+            "de": {
+              "text": "Zwei Töpfe Erbsensuppe. Der einzige Sport, bei dem man sitzen darf."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "clues",
+      "orders": [
+        {
+          "id": "board",
+          "good": "plank",
+          "count": 6,
+          "stars": 1,
+          "texts": {
+            "de": {
+              "text": "Sechs Bretter für ein Fahndungsbrett. Gesucht wird noch niemand. Aber wenn, dann da. Suri"
+            }
+          }
+        },
+        {
+          "id": "hideout",
+          "good": "reed",
+          "count": 8,
+          "stars": 1,
+          "texts": {
+            "de": {
+              "text": "Acht Bündel Schilf für ein Geheimversteck. Es kommt mitten auf die Wiese. Da sucht keiner. Suri"
+            }
+          }
+        },
+        {
+          "id": "proof",
+          "good": "cookies",
+          "count": 1,
+          "stars": 2,
+          "texts": {
+            "de": {
+              "text": "Ein Teller Klecksplätzchen als Beweisstück. Das letzte ist verschwunden, und ich war satt. Suri"
+            }
+          }
+        },
+        {
+          "id": "roof",
+          "good": "tile",
+          "count": 6,
+          "stars": 1,
+          "texts": {
+            "de": {
+              "text": "Sechs Ziegel für Floras Briefkasten. Es regnet hinein, die Post ist schon ganz wellig. Suri"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "talks": {
+    "hello": {
+      "begin": {
+        "who": "zipp",
+        "mood": "happy",
+        "ask": ["live", "tree"]
+      },
+      "live": {
+        "who": "zipp",
+        "go": "rest"
+      },
+      "tree": {
+        "who": "zipp",
+        "mood": "amazed",
+        "go": "rest"
+      },
+      "rest": {
+        "who": "zipp",
+        "ask": ["flora", "mast"]
+      },
+      "flora": {
+        "who": "zipp",
+        "mood": "thinking",
+        "go": "game"
+      },
+      "mast": {
+        "who": "zipp",
+        "go": "game"
+      },
+      "game": {
+        "who": "zipp",
+        "ask": ["join", "lose"]
+      },
+      "join": {
+        "who": "zipp",
+        "mood": "happy"
+      },
+      "lose": {
+        "who": "zipp",
+        "mood": "happy"
+      }
+    },
+    "still": {
+      "begin": {
+        "who": "zipp",
+        "mood": "happy",
+        "ask": ["list", "ring"]
+      },
+      "list": {
+        "who": "zipp"
+      },
+      "ring": {
+        "who": "zipp",
+        "mood": "amazed"
+      }
+    },
+    "lived": {
+      "begin": {
+        "who": "zipp",
+        "mood": "happy"
+      }
+    },
+    "hoisted": {
+      "begin": {
+        "who": "zipp",
+        "mood": "amazed",
+        "go": "plots"
+      },
+      "plots": {
+        "who": "zipp",
+        "go": "rule"
+      },
+      "rule": {
+        "who": "zipp",
+        "mood": "happy"
+      }
+    },
+    "again": {
+      "begin": {
+        "who": "zipp",
+        "mood": "happy",
+        "ask": ["runs", "others"]
+      },
+      "runs": {
+        "who": "zipp",
+        "mood": "amazed",
+        "go": "end"
+      },
+      "others": {
+        "who": "zipp",
+        "go": "end"
+      },
+      "end": {
+        "who": "zipp",
+        "mood": "happy"
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "name": "Baumhausinsel",
+      "calls": {
+        "is": "die Baumhausinsel",
+        "in": "auf der Baumhausinsel",
+        "to": "zur Baumhausinsel",
+        "from": "von der Baumhausinsel"
+      },
+      "crew": {
+        "bolle": {
+          "sight": "Ein Baum mitten im Meer. Da fällt das Brötchen aber weit vom Stamm.",
+          "ashore": "Geh du ruhig hoch. Einer muss ja unten stehen und den Baum festhalten.",
+          "leaving": "Der eine da oben isst nur im Laufen. Dem backe ich mal etwas mit Henkel.",
+          "at": {
+            "bell": "Man klingelt, und schon kommt jemand angerannt. So eine Klingel hätte ich gern in der Backstube.",
+            "stairs": "Fünfundsechzig Stufen. Ich habe zwei davon probiert. Sehr ordentliche Stufen.",
+            "saw": "Späne, wohin man schaut. Sehen aus wie Streusel. Schmecken aber nicht so. Frag bitte nicht.",
+            "shore": "Von hier müsste man meinen Ofen sehen. Also den Rauch. Also, wenn er an wäre."
+          }
+        },
+        "pixel": {
+          "sight": "Objekt voraus: 1 Baum. Blätter: viele. Ich zähle sie, bis wir da sind.",
+          "ashore": "Zipp sagt: rauf 65 Stufen, runter 31. Einer von uns beiden braucht ein Update.",
+          "leaving": "Ergebnis: 48.212 Blätter. … Eins ist gerade gefallen. Ich fange noch mal an.",
+          "at": {
+            "bell": "Klingel geprüft. Sie klingelt. Entschuldigung, Zipp. … Entschuldigung noch mal, Zipp.",
+            "list": "Diese Liste ist nach nichts sortiert. Ich bleibe hier stehen, bis es nicht mehr wehtut.",
+            "saw": "Aus 3 Ästen wird 1 Balken. Es bleibt immer etwas übrig. Es klebt an mir.",
+            "crown": "Oben. 65 Stufen. Die anderen müssen hier pusten. Ich mache aus Höflichkeit mit."
+          }
+        },
+        "flora": {
+          "sight": "Den Baum kenne ich! Ich glaube, den habe ich schon einmal entdeckt.",
+          "ashore": "Aha! Diese Treppe! Oder eine andere, die ganz genauso aussieht.",
+          "leaving": "Eine wirklich schöne Insel. Da würde ich gern mal wohnen.",
+          "at": {
+            "bell": "Hier habe ich schon einmal geklingelt. Oder davon geträumt. Geläutet hat es beide Male.",
+            "stairs": "Eine Treppe, die im Kreis geht! Endlich eine, die so denkt wie ich.",
+            "shore": "Dieser Strand kommt mir bekannt vor. Ich komme ihm, glaube ich, auch bekannt vor.",
+            "crown": "Von hier oben sehe ich die Bucht! Und da vorn … nein. Das war ein Blatt."
+          }
+        },
+        "fluffi": {
+          "sight": "Ein Baum, der baden geht! Und keiner hat ihm eine Hose genäht.",
+          "ashore": "So viele Blätter, und jedes ist anders zugeschnitten. Reine Handarbeit, Liebes.",
+          "leaving": "Ich habe dem Baum die Taille gemessen. Vierunddreißig Meter. Das wird ein Gürtel für Festtage."
+        }
+      },
+      "signs": {
+        "empty": "Leer. Auch ein Briefkasten muss mal durchatmen.",
+        "swap": "Sägeplatz",
+        "way": "Zum Sägeplatz",
+        "bare": "Ein Mast ohne Wimpel",
+        "how": "Hier hisst, wer auf der Baumhausinsel etwas erlebt hat. Das Schild auf der Wiese genügt, oder die Post.",
+        "plot": "Die Plattform gehört nur dir. Nachts knarrt sie ein bisschen. Das heißt Gute Nacht."
+      },
+      "lines": {
+        "hello.begin": "Zack! Da bin ich! Du hast geläutet, ich bin gelaufen. Unentschieden!",
+        "hello.begin.1": "Wohnst du hier?",
+        "hello.begin.2": "Das ist ja bloß ein Baum!",
+        "hello.live": "Ganz unten, erste Plattform. Dann bleibt mir jeden Tag die ganze Treppe übrig!",
+        "hello.tree": "Bloß? Der hat fünfundsechzig Stufen! Und unten hängt sogar noch ein Stück Insel dran!",
+        "hello.rest": "Suri wohnt in der Mitte, da entgeht ihr nichts. Und ganz oben steht Floras Haus. Meistens allein.",
+        "hello.rest.1": "Flora wohnt hier?",
+        "hello.rest.2": "Und was ist auf der Spitze?",
+        "hello.flora": "Ihr Haus schon. Sie selbst wollte nur kurz Milch holen. Das war vor drei Jahren.",
+        "hello.mast": "Ein Mast. Für Wimpel! Dann sieht man schon von weitem, wo das Ziel ist.",
+        "hello.game": "Hissen darf, wer mitspielt. Am Schild steht, was uns fehlt. Und in Floras Briefkasten steckt etwas.",
+        "hello.game.1": "Ich spiele mit!",
+        "hello.game.2": "Und wenn ich verliere?",
+        "hello.join": "Jaaa! Eins zu null für dich! Fürs Klingeln!",
+        "hello.lose": "Dann machen wir es noch mal. Das ist ja das Schöne daran!",
+        "still.begin": "Zack, da bin ich wieder! Was machen wir?",
+        "still.begin.1": "Was fehlt euch denn?",
+        "still.begin.2": "Ich wollte nur klingeln.",
+        "still.list": "Steht alles am Schild. Habe ich selbst geschrieben. Im Laufen, darum ist es ein bisschen schief.",
+        "still.ring": "Gute Idee! Ich laufe hoch, du klingelst, ich komme runter. Auf die Plätze!",
+        "lived.begin": "Du hast mitgespielt! Zack, du bist in der Mannschaft! Oben steht ein Mast, und an dem hängt noch nichts.",
+        "hoisted.begin": "Er weht! Er weht! … Moment. Ich muss dreimal um den Stamm laufen. … So. Jetzt geht es wieder.",
+        "hoisted.plots": "Zwei Plattformen sind noch frei. Eine davon gehört jetzt dir. Runterfallen geht nicht, ich habe es probiert.",
+        "hoisted.rule": "Und wenn du oben stehst, ruf einmal runter. Dann laufe ich los.",
+        "again.begin": "Klingeling! Neue Bestzeit! Dein Wimpel hat mich angefeuert!",
+        "again.begin.1": "Und, wie läuft es?",
+        "again.begin.2": "Was machen die anderen?",
+        "again.runs": "Schnell! Vorhin bin ich mir auf der Treppe selbst entgegengekommen!",
+        "again.others": "Suri beobachtet eine Möwe. Die Möwe beobachtet Suri. Seit Stunden unentschieden.",
+        "again.end": "Kommst du mit hoch? Wer als Letzter oben ist, darf als Erster wieder runter!"
+      },
+      "wants": "Zipp hat am Fuß des Baums ein Schild aufgestellt. Da fehlt noch einiges.",
+      "cheers": {
+        "swing": [
+          "Ding! Ich dachte, da ist wer an der Haustür. Und da hängst du! Von unten! Das zählt doppelt!",
+          "Schon wieder die Glocke! Langsam glaube ich, du willst gar nicht zu mir.",
+          "Höher geht nicht. Höher kommt mein Fußboden. Den kenne ich auch von unten. Mit dem Kopf.",
+          "Suri sagt, die Schaukel ist verdächtig. Sie kommt immer wieder an denselben Ort zurück.",
+          "Neun Punkte! Für den zehnten musst du auch wieder runterkommen. Aber lass dir Zeit.",
+          "Noch mal! Ich zähle mit! Bei hundert höre ich auf und fange bei eins wieder an."
+        ],
+        "podium": [
+          "Platz eins! Daneben: Platz eins! Und der da? Auch Platz eins! Ein starkes Feld heute!",
+          "Drei Stufen, drei erste Plätze. Das habe ich selbst ausgerechnet!",
+          "Hörst du das? Der Baum klatscht! Der klatscht bei jedem. Aber bei dir lauter!",
+          "Zweite Plätze gibt es hier nicht. Die hat nie jemand abgeholt.",
+          "Rede! Rede! Oder winken. Winken geht schneller!",
+          "Da oben stand ich heute auch schon. Als alle drei!",
+          "Suri will wissen, wofür du gewonnen hast. Fürs Raufsteigen! Fall gelöst!"
+        ],
+        "hurdle": [
+          "Drei Hürden, keine gefallen! Rekord! Den haben wir jetzt alle!",
+          "Hopp, hopp, hopp! Du fliegst ja! Also kurz! Aber dreimal!",
+          "Und jetzt zurück! Von hinten sind das drei ganz neue Hürden!",
+          "Die mittlere ist die schwierigste. Weil man da schon an die letzte denkt.",
+          "Ich habe die Hürden gefragt. Sie finden, du springst sehr höflich!",
+          "Suri geht immer außen herum. Sie sagt, das ist auch ein Weg. Stimmt sogar!"
+        ],
+        "tape": [
+          "Ziel! Platz eins! Hier kommen alle als Erste an!",
+          "Zerrissen! Macht nichts! Das Band wächst nach. Ich kann einen sehr guten Knoten!",
+          "Von hinten steht Start drauf. Wer hier ankommt, ist also schon wieder losgelaufen!",
+          "Die Zeit? Vergessen zu messen! War aber eine schöne Zeit!",
+          "Das war knapp! Zwischen dir und niemandem! Aber knapp!"
+        ]
+      },
+      "peeps": {
+        "earwig": {
+          "name": "O. Hrwurm",
+          "lines": {
+            "dark": "Dunkel. Jemand summt. Das Lied kennst du irgendwoher.",
+            "tub": "In der Wanne sitzt ein Ohrwurm und singt.",
+            "song": "Kuckuck, Kuckuck, ruft’s aus dem Wald!",
+            "jump": "Danach kommt Tanzen und Springen. In der Wanne lasse ich das weg.",
+            "again": "Also wieder von vorne. Kuckuck, Kuckuck …",
+            "catch": "Das Lied bleibt dir heute im Ohr. Dafür ist ein Ohrwurm schließlich da."
+          }
+        },
+        "moth": {
+          "name": "M. Otte",
+          "lines": {
+            "dark": "Dunkel. Etwas flattert und seufzt.",
+            "sees": "Eine Motte. Sie sieht nicht dich an. Sie sieht dein Licht an.",
+            "shine": "Oh. Besuch. Und so ein strahlender.",
+            "pullover": "Der Pullover da? Der war schon so.",
+            "dance": "Sie tanzt mit dem Licht. Einmal stößt sie dagegen. Das gehört so.",
+            "soon": "Kommst du bald wieder? Also, du, Licht?",
+            "waves": "Sie winkt. Nicht dir."
+          }
+        },
+        "woodworm": {
+          "name": "H. Olzwurm",
+          "lines": {
+            "dark": "Dunkel. Es knuspert.",
+            "new": "Ein Holzwurm. Er hat sich gerade neu eingerichtet.",
+            "chair": "Der Stuhl ist sehr gut. Also: war.",
+            "table": "Der Tisch ist Eiche. Da hat man länger was davon.",
+            "bed": "Vor dem Schlafengehen gibt es das Bett.",
+            "count": "Draußen zählst du vorsichtshalber die Stufen. Noch sind alle da."
+          }
+        },
+        "bat": {
+          "name": "F. Ledermaus",
+          "lines": {
+            "dark": "Dunkel. Es schnarcht, und zwar von oben.",
+            "hangs": "Bei der Fledermaus hängt alles.",
+            "huh": "Huch. Warum stehst du denn auf dem Kopf?",
+            "sit": "Der Stuhl hängt an der Decke. Du bleibst lieber stehen.",
+            "cocoa": "Kakao? Man muss nur schnell trinken.",
+            "night": "Dann gute Nacht. Oder guten Morgen. Je nachdem, wo bei dir oben ist.",
+            "dark-out": "Dunkel. Niemand schnarcht. Das ist fast noch lauter.",
+            "note": "Niemand da. An der Decke klebt ein Zettel.",
+            "out": "Bin nachts außer Haus. Wer Mücken mitbringt, darf warten."
+          }
+        },
+        "ants": {
+          "name": "A. Meisen",
+          "lines": {
+            "dark": "Dunkel. Viele kleine Füße. Jemand ruft: „Links!“ Jemand ruft: „Dein Links!“",
+            "carry": "Drei Ameisen tragen einen Keks nach Hause.",
+            "halt": "Halt! Er passt nicht durch die Tür.",
+            "left": "Drehen! Links! Nein, mein Links!",
+            "idea": "Nach einer kurzen Besprechung hat jemand eine Idee.",
+            "fits": "Jetzt passt er.",
+            "door": "Durch die Tür passt jetzt auch kaum noch eine Ameise."
+          }
+        },
+        "glowworm": {
+          "name": "G. Lühwurm",
+          "lines": {
+            "dark": "Dunkel. Klick. Klick. „Birne kaputt“, sagt jemand.",
+            "glasses": "Ein Glühwürmchen. Erst mal die Sonnenbrille auf.",
+            "nice": "Nettes Licht. Ein bisschen angeberisch, vielleicht.",
+            "one": "Pass auf. Das ist Stufe eins.",
+            "two": "Stufe zwei!",
+            "fuse": "Das war die Sicherung.",
+            "cosy": "Dein Licht ist vor Schreck mit ausgegangen. Es ist ganz gemütlich so."
+          }
+        },
+        "snail": {
+          "name": "S. Chnecke",
+          "lines": {
+            "dark": "Dunkel. Stille. Nach einer Weile: immer noch Stille, aber etwas näher.",
+            "moves": "Eine Schnecke zieht gerade ein.",
+            "since": "Seit wann, weiß niemand mehr genau.",
+            "soon": "Moment. Ich bin sofort da.",
+            "crumb": "Du wartest. Sie hat jetzt fast die ganze Länge eines Krümels geschafft.",
+            "later": "Komm in ein paar Tagen wieder. Dann ist sie weiter.",
+            "dark-home": "Dunkel. Jemand ist außer Atem, aber ganz langsam.",
+            "here": "Da bin ich! Habe ich etwas verpasst?",
+            "again": "Schön hier. Und jetzt hole ich die zweite Kiste."
+          }
+        },
+        "empty": {
+          "name": "frei",
+          "lines": {
+            "dark": "Dunkel. Du rufst Hallo. Es sagt auch Hallo, klingt aber nach dir.",
+            "bare": "Leer. Ein Haken, ein Nagel und sehr viel Platz für jemand Kleinen.",
+            "wanted": "An der Wand steht: Nachmieter gesucht. Bitte nur Leute, die gern durch Löcher gucken.",
+            "nobody": "Das trifft auf niemanden zu, den du kennst.",
+            "dark-own": "Dunkel. Jemand atmet. Ungefähr so wie du.",
+            "home": "Da wohnst ja du. In klein.",
+            "peeping": "Du guckst gerade durch ein Astloch.",
+            "turn": "Dreh dich mal um.",
+            "behind": "Hinter dir ist niemand. Wahrscheinlich."
+          },
+          "news": "An Nummer 8 hängt jetzt ein Schild."
+        }
+      },
+      "haunts": {
+        "twigs": "auf den Zweigen am großen Stamm",
+        "bark": "hinter der Rinde an der Wendeltreppe",
+        "leaves": "zwischen den großen Blättern der Baumhausinsel",
+        "meadow": "auf der Wiese unter dem großen Baum",
+        "jetty": "am Steg der Baumhausinsel"
+      },
+      "portraits": {
+        "hall": "Die Ahnengalerie",
+        "home": "Wer am Baum wohnt, hängt auch am Baum. Da bin ich altmodisch."
+      }
+    }
+  },
+  "host": "zipp",
+  "slides": [
+    {
+      "id": "zipline",
+      "least": 12,
+      "bells": 8,
+      "stars": {
+        "down": 1,
+        "bells": 1
+      },
+      "times": [
+        {
+          "by": "zipp",
+          "seconds": 22.4
+        },
+        {
+          "by": "suri",
+          "seconds": 26.5
+        }
+      ],
+      "texts": {
+        "de": {
+          "name": "Zippline",
+          "go": "Abflug",
+          "board": "Bestzeiten",
+          "seat": {
+            "name": "Nussschale",
+            "words": "Abflug ist ganz oben in der Krone. Immer die Treppe hoch, bis keine mehr kommt."
+          },
+          "start": [
+            "Die Zippline! Mit zwei P, wie ich. Rein in die Nuss, gut festhalten, Beine mitnehmen!",
+            "Einmal um den ganzen Baum! Ich nehme die Treppe. Unten sehen wir uns. Ich sehe dich zuerst!",
+            "Die Nuss habe ich selbst ausgehöhlt. Mit den Zähnen. War lecker!",
+            "Wo es pustet, gibt es Tempo geschenkt. Reinschaukeln!",
+            "Acht Glocken! Triff sie alle, dann hörst du ein Lied. Es fängt mit Kuckuck an.",
+            "Bei Suri bitte winken. Sie sitzt am Fenster und schreibt alle auf, die vorbeifliegen.",
+            "Gestern ist eine Möwe mitgefahren. Rückwärts! Die Zeit gilt nicht. Der Stil schon.",
+            "Unten liegen Kissen! Die meisten bremsen vorher. Ich sage nicht, wer nicht."
+          ],
+          "end": {
+            "first": "Da bist du! Und ich bin auch schon da! Die Treppe und ich, wir sind ein Team!",
+            "lead": "REKORD! Ich bin bloß noch Zweiter! Das ist das Schönste, was mir heute passiert ist! Revanche!",
+            "bells": "Alle acht! Kuckuck, Kuckuck, ruft’s aus dem Wald! Und du hast dabei nicht mal gesungen!",
+            "best": "Neue Bestzeit! Du hast dich selbst überholt! Links oder rechts herum?",
+            "again": [
+              "Noch mal? Sag ja. Sag ja! … Ich laufe schon mal hoch.",
+              "Du hast ein Blatt am Ohr. Das ist die Medaille!",
+              "Runter brauche ich nur einunddreißig Stufen. Die anderen stehen da bloß so rum.",
+              "Suri hat dich gesehen! Das steht jetzt in ihrer Akte. Gleich unter der Möwe.",
+              "Die Nuss wackelt noch. Das ist Vorfreude!",
+              "Ich war drei Sekunden vor dir da. Zwei davon habe ich gewunken!"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "cases": {
+    "by": "suri",
+    "after": {
+      "list": "clues",
+      "order": "board"
+    },
+    "spots": ["saw", "soup", "goal", "mats", "bench", "swing", "mail", "zipp", "suri", "top"],
+    "suspects": {
+      "earwig": {
+        "is": ["flies", "day", "dark", "song"],
+        "gives": {
+          "reed": 2
+        }
+      },
+      "moth": {
+        "is": ["flies", "night", "light", "holes"],
+        "gives": {
+          "flax": 1
+        }
+      },
+      "woodworm": {
+        "is": ["walks", "day", "dark", "sawdust"],
+        "gives": {
+          "plank": 2
+        }
+      },
+      "bat": {
+        "is": ["flies", "night", "dark", "upside"],
+        "gives": {
+          "berry": 2
+        }
+      },
+      "ants": {
+        "is": ["walks", "day", "light", "queue"],
+        "gives": {
+          "cookies": 1
+        }
+      },
+      "glowworm": {
+        "is": ["walks", "night", "light", "glow"],
+        "gives": {
+          "glass": 1
+        }
+      },
+      "snail": {
+        "is": ["walks", "night", "dark", "slime"],
+        "gives": {
+          "stone": 2
+        }
+      }
+    },
+    "things": [
+      {
+        "id": "watch",
+        "spot": "zipp"
+      },
+      {
+        "id": "sock",
+        "spot": "mats"
+      },
+      {
+        "id": "lid",
+        "spot": "soup"
+      },
+      {
+        "id": "flag",
+        "spot": "goal"
+      },
+      {
+        "id": "pot",
+        "spot": "suri"
+      },
+      {
+        "id": "hat",
+        "spot": "bench"
+      },
+      {
+        "id": "lens",
+        "spot": "mail"
+      }
+    ],
+    "ranks": [
+      {
+        "cases": 1,
+        "stars": 1
+      },
+      {
+        "cases": 3,
+        "stars": 1
+      },
+      {
+        "cases": 6,
+        "stars": 1
+      },
+      {
+        "cases": 10,
+        "stars": 1
+      },
+      {
+        "cases": 15,
+        "stars": 1
+      },
+      {
+        "cases": 21,
+        "stars": 1
+      },
+      {
+        "cases": 28,
+        "stars": 1
+      }
+    ],
+    "texts": {
+      "de": {
+        "board": "Suris Fahndungsbrett",
+        "pass": "Dein Ausweis",
+        "closed": "Gelöst! Seitdem ist nichts mehr verschwunden. Ich gucke trotzdem alle fünf Minuten nach.",
+        "straight": "Gleich beim ersten Loch! Andere fragen sich da erst durch das ganze Haus. Ich zum Beispiel.",
+        "asks": [
+          "Du hältst den Zettel mit dem Bild hoch. Du guckst dabei so streng du kannst.",
+          "Du fragst, wie Suri fragen würde: „Wo warst du, als nichts passiert ist?“",
+          "Du sagst erst mal nichts. Das macht Suri auch immer so.",
+          "Du räusperst dich. Das klingt in so einem Loch ziemlich wichtig.",
+          "Du zeigst auf das Bild. Dann auf das Loch. Dann wieder auf das Bild. Das wirkt."
+        ],
+        "spots": {
+          "saw": "an der Säge",
+          "soup": "am Suppentisch",
+          "goal": "am Tor",
+          "mats": "bei den Matten",
+          "bench": "an der Bank",
+          "swing": "an der Schaukel",
+          "mail": "am Briefkasten",
+          "zipp": "vor Zipps Haus",
+          "suri": "vor Suris Haus",
+          "top": "ganz oben"
+        },
+        "traits": {
+          "flies": {
+            "is": "kann fliegen",
+            "traces": [
+              "Frisch geharkter Sand, und kein einziger Abdruck. Da ist jemand gekommen, ohne den Boden zu fragen.",
+              "Keine Spur im Sand. Das ist auch eine Spur. Man muss nur nach oben gucken."
+            ],
+            "heard": [
+              "Gestern ist etwas an meinem Loch vorbeigeflogen. Es hatte es eilig. Und etwas unter dem Arm.",
+              "Auf der Treppe war niemand. Aber in der Luft, da war Betrieb."
+            ]
+          },
+          "walks": {
+            "is": "geht zu Fuß",
+            "traces": [
+              "Eine Spur im Sand, einmal quer durch. Geflogen ist hier niemand.",
+              "Ein Abdruck neben dem anderen. Wer fliegt, gibt sich nicht so viel Mühe."
+            ],
+            "heard": [
+              "Da ist jemand die Treppe hochgekommen. Zu Fuß. Flügel hätten sich anders angehört.",
+              "Es ging draußen vorbei, eine Stufe nach der anderen. Ich habe mitgezählt und bin eingeschlafen."
+            ]
+          },
+          "night": {
+            "is": "nachts wach",
+            "traces": [
+              "Die Nachtkerze ist geknickt, und zwar offen. Offen ist sie nur nachts. Da schlafe ich. Meistens.",
+              "Diese Blume macht erst auf, wenn es dunkel wird. Jemand hat sie offen erwischt. Um Mitternacht!"
+            ],
+            "heard": [
+              "Mitten in der Nacht hat draußen jemand ganz leise „Ups“ gesagt.",
+              "Heute Nacht war noch jemand wach. Ich weiß es, denn ich habe auch nicht geschlafen. Aus Versehen."
+            ]
+          },
+          "day": {
+            "is": "am Tag wach",
+            "traces": [
+              "Das Gänseblümchen ist geknickt, und zwar offen. Nachts machen die zu. Das war also am helllichten Tag.",
+              "Gänseblümchen schlafen nachts. Das hier war wach, als es umfiel. Es will aber keine Aussage machen."
+            ],
+            "heard": [
+              "Das war am Vormittag. Da habe ich es nämlich klappern gehört. Nachts war alles still.",
+              "Nachts war hier niemand unterwegs. Wer das war, war ausgeschlafen."
+            ]
+          },
+          "light": {
+            "is": "mag es hell",
+            "traces": [
+              "Jemand hat meine Lampe angelassen. Und noch eine dazugestellt.",
+              "Ich mache die Lampe aus. Ich drehe mich um. Jetzt brennen zwei. Da mag es jemand hell."
+            ],
+            "heard": [
+              "Einer im Haus lässt immer das Licht an. Man kommt ja kaum noch zum Dunkelsein.",
+              "Ich habe nur gesehen, wie jemand zur hellsten Lampe wollte. Auf dem kürzesten Weg."
+            ]
+          },
+          "dark": {
+            "is": "mag es dunkel",
+            "traces": [
+              "Jemand hat über meine Lampe einen Eimer gestülpt. Von allein macht ein Eimer so etwas nicht.",
+              "Das war einmal ein sehr heller Platz. Dann kam jemand mit einem Eimer."
+            ],
+            "heard": [
+              "Da hat jemand erst das Licht ausgemacht und dann zufrieden geseufzt.",
+              "Jemand hat gerufen: „Mach das aus, das blendet!“ Dabei hatte ich nur gelächelt."
+            ]
+          },
+          "song": {
+            "is": "singt in einem fort",
+            "traces": [
+              "Zipp summt seit heute früh ein Lied. Ich habe es aufgeschrieben. Auf die Frage, woher er es hat, summt er.",
+              "Nicht mitsingen! Das ist ein Beweisstück. Kuckuck, Kuck… Jetzt habe ich es auch."
+            ],
+            "heard": [
+              "Da hat jemand im Treppenhaus gesungen. Seitdem singe ich das auch. Ich kann nicht mehr.",
+              "Ich weiß nichts. Kuckuck, Kuckuck. Entschuldigung. Das geht schon den ganzen Tag so."
+            ]
+          },
+          "holes": {
+            "is": "isst Wolle",
+            "traces": [
+              "Mein Schal! Gestern hatte er Streifen. Heute hat er Streifen und Aussicht.",
+              "Da hat jemand meinen Schal probiert. Mit den Zähnen."
+            ],
+            "heard": [
+              "Jemand hat sich nach meiner Wolldecke erkundigt. Ob die noch frisch ist.",
+              "Mein Vorhang ist über Nacht durchsichtig geworden. An elf Stellen."
+            ]
+          },
+          "sawdust": {
+            "is": "isst Holz",
+            "traces": [
+              "Sägemehl. Zipp schwört, dass er heute noch gar nicht gesägt hat.",
+              "Jemand hat vom Brett abgebissen. Ohne Butter. Das grenzt den Kreis ein."
+            ],
+            "heard": [
+              "Es hat geknuspert. Und danach hat jemand gesagt: „Ein bisschen trocken, die Kiefer.“",
+              "Gestern hatte meine Bank noch vier Beine. Ich sage ja nichts."
+            ]
+          },
+          "upside": {
+            "is": "hängt kopfüber",
+            "traces": [
+              "Jemand hat mein Schild umgedreht. Jetzt ist oben unten. Mir ist ein bisschen schwindlig.",
+              "Auf dem Schild steht, wo oben ist. Jetzt stimmt es nur noch im Handstand. Ich habe es geprüft."
+            ],
+            "heard": [
+              "Jemand hat mich gegrüßt. Das Gesicht war unten und die Füße waren oben.",
+              "Jemand wollte wissen, wer hier ständig die Zimmer falsch herum hinstellt."
+            ]
+          },
+          "queue": {
+            "is": "nie allein unterwegs",
+            "traces": [
+              "Krümel. In einer Reihe, alle gleich weit auseinander. Einer allein krümelt nie so ordentlich.",
+              "Elf Krümel, und alle halten Abstand. Das haben mehrere zusammen gekrümelt. Mit Absprache."
+            ],
+            "heard": [
+              "Draußen hat jemand gezählt. Bis dreihundert. Dann rief es: „Einer fehlt!“",
+              "Da kam jemand vorbei. Und noch jemand. Und noch jemand. Um vier habe ich aufgehört mitzuzählen."
+            ]
+          },
+          "glow": {
+            "is": "leuchtet von allein",
+            "traces": [
+              "Der Stein leuchtet. Steine leuchten nicht. Da hat jemand gesessen.",
+              "Ein Abdruck, und er leuchtet. Ich weiß jetzt genau, wie groß der Po ist. Nur nicht, von wem."
+            ],
+            "heard": [
+              "Hier hat es geblinkt. Ich dachte schon, ich hätte Geburtstag.",
+              "Es wurde hell, und dann ging es wieder weg. Lampen gehen nicht weg. Lampen sagen auch nicht „Autsch“."
+            ]
+          },
+          "slime": {
+            "is": "zieht eine Schleimspur",
+            "traces": [
+              "Eine silberne Spur, schnurgerade. Nach einer Stunde habe ich das Ende gefunden. Es war noch unterwegs.",
+              "Neun Uhr, zehn Uhr, elf Uhr. Das ist die langsamste Verfolgungsjagd, die ich je gewonnen habe. Fast."
+            ],
+            "heard": [
+              "Da ist jemand vorbeigekommen. Das war am Dienstag. Und am Mittwoch. Und am Donnerstag.",
+              "Ich wollte schnell raus und bin auf der Treppe ausgerutscht. Da hat es geglänzt."
+            ]
+          }
+        },
+        "suspects": {
+          "earwig": {
+            "about": "Kann fliegen. Macht es aber nie, wenn jemand zuguckt. Wer nachfragt, hat danach ein Lied im Kopf.",
+            "no": [
+              "Ich? Ich habe gebadet. Seit Montag. Kuckuck, Kuckuck …",
+              "Ich war hier, von der ersten bis zur letzten Strophe. Und es gibt sehr viele.",
+              "Ich bin ganz sauber. Guck mich an. Ich sitze in der Wanne."
+            ],
+            "yes": "Kuckuck, Kuck… oh. Ja. Das war ich. Ich wollte es dir gerade vorsingen.",
+            "sorry": "Nimm es wieder mit. Und zwei Bündel Schilf dazu. Da kann man ganz toll reinpusten.",
+            "closed": "Der Ohrwurm also! Ich hatte es die ganze Zeit im Ohr."
+          },
+          "moth": {
+            "about": "Isst Pullover. Sagt, die waren schon so. Guckt einem nie in die Augen, immer nur in die Lampe.",
+            "no": [
+              "Ich war bei einer Lampe. Die ganze Nacht. Frag sie ruhig. Sie ist sehr ehrlich.",
+              "Weggenommen? Ich? Ich nehme nie etwas weg. Ich esse es gleich da.",
+              "Wie bitte? Entschuldige, ich habe nur deinem Licht zugehört."
+            ],
+            "yes": "Ja. Ich war das. Aber schau mich nicht so hell an.",
+            "sorry": "Nimm alles wieder mit. Und ein Bündel Flachs. Das ist wie Pullover, nur noch nicht fertig.",
+            "closed": "Die Motte. Ich hätte draufkommen können. Sie hat mir nie in die Augen gesehen, nur in die Taschenlampe."
+          },
+          "woodworm": {
+            "about": "Frühstückt am Tisch. Danach braucht man einen neuen Tisch.",
+            "no": [
+              "Ich war beim Essen. Es gab Regal. Mit Nachschlag.",
+              "Meine Zähne sind voller Eiche. Da passt nichts anderes mehr dazwischen.",
+              "Ich gehe nie aus dem Haus. Ich esse mich höchstens mal raus."
+            ],
+            "yes": "Ja, gut. Ich habe es. Ich habe auch schon mal reingebissen. Nur ganz außen.",
+            "sorry": "Nimm zwei Bretter mit. Ich habe sie nur angeknabbert. Man sieht es kaum. Also, von hinten.",
+            "closed": "Der Holzwurm! In dem Fall war von Anfang an der Wurm drin."
+          },
+          "bat": {
+            "about": "Hängt an der Decke und behauptet, das sei der Boden. Abends ist sie nie zu Hause. Verdächtig.",
+            "no": [
+              "Ich hänge hier schon den ganzen Tag rum. Frag den Stuhl. Der hängt auch.",
+              "Ich war das nicht. Aber dreh dich bitte erst mal richtig rum, ich kann so nicht mit dir reden.",
+              "Ich kann es gar nicht sein. Bei mir fällt alles immer gleich nach oben."
+            ],
+            "yes": "Ja. Ich war es. Ich hänge da leider mit drin.",
+            "sorry": "Und zwei Handvoll Brombeeren als Entschuldigung. Ich habe sie extra für dich richtig rum gehalten.",
+            "closed": "Die Fledermaus! Ich habe den Fall einfach mal auf den Kopf gestellt. Da war er gelöst.",
+            "lines": {
+              "home": "Ich bin nur kurz zu Hause. Kakao vergessen."
+            }
+          },
+          "ants": {
+            "about": "Dreihundert Leute in einer Wohnung. Alle heißen A. Meise, außer Hans. Das macht die Befragung schwierig.",
+            "no": [
+              "Wir? Unmöglich. Wir haben dreihundert Zeugen.",
+              "Wir waren alle hier. Moment, ich zähle nach. … Zweihundertneunundneunzig. … Hans? … Ach, da bist du.",
+              "Nein! Also ich nicht. Du etwa? Nein. Du? Nein. Das dauert jetzt kurz, wir sind dreihundert."
+            ],
+            "yes": "Wir geben es zu. Alle zusammen, auf drei! Eins, zwei … Nicht jetzt, Hans!",
+            "sorry": "Dafür bekommst du einen Teller Klecksplätzchen. Wir haben ihn zu neunt getragen. Drei haben gelenkt.",
+            "closed": "Die Ameisen! Ich hatte sie alle dreihundert im Verdacht. Hans am meisten."
+          },
+          "glowworm": {
+            "about": "Macht überall das Licht an und nie wieder aus. Zahlt als Einziger keine Stromrechnung.",
+            "no": [
+              "Ich? Wenn ich irgendwo bin, sieht das jeder. Das ist ja mein Problem.",
+              "Ich war hier und habe geleuchtet. Das können alle bezeugen, die nicht schlafen konnten.",
+              "Im Dunkeln schleichen? Wie denn? Um mich rum ist es nie dunkel."
+            ],
+            "yes": "Ja, ich. Ich dachte, mich sieht keiner. Das denke ich jedes Mal.",
+            "sorry": "Hier, noch eine Scheibe Glas. Aus meiner alten Sonnenbrille. Die war mir nicht dunkel genug.",
+            "closed": "Das Glühwürmchen! Da ist mir gleich ein Licht aufgegangen. Also ihm."
+          },
+          "snail": {
+            "about": "Kommt überall hin. Nur nie heute.",
+            "no": [
+              "Wann war das? Heute? Das schaffe ich nie.",
+              "Ich bin unschuldig. Ich bin noch auf dem Weg zum Tatort.",
+              "Nein. Frag mich gern am Donnerstag noch mal. Dann habe ich darüber nachgedacht."
+            ],
+            "yes": "Ja. Das war ich. Ich war schon auf der Flucht. Weiter bin ich nicht gekommen.",
+            "sorry": "Nimm noch zwei Steine mit, für dein Haus. Ich weiß, wie schwer das ist.",
+            "closed": "Die Schnecke! Ich war ihr dicht auf den Fersen. Also dicht auf der einen."
+          }
+        },
+        "things": {
+          "watch": {
+            "name": "Zipps Stoppuhr",
+            "text": "Seit heute früh weiß Zipp nicht mehr, wie schnell er ist. Er ist einfach schnell. Furchtbar.",
+            "why": {
+              "earwig": "Dieses Ticken! Viervierteltakt! Da konnte ich nicht einfach danebensitzen.",
+              "moth": "Sie hat im Mondlicht so geglänzt. Und dann hat sie mich angetickt.",
+              "woodworm": "Ich dachte, da ist Holz drin. Es ist aber nur Zeit drin.",
+              "bat": "Ich wollte mal zusehen, wie die Zeit verfliegt. Sie ist dann doch nur gelaufen.",
+              "ants": "Dreihundert Leute, und alle wollen wissen, wann Pause ist.",
+              "glowworm": "Ich wollte wissen, wie lange ich leuchte. Nach neun Stunden ist einer von uns ausgegangen.",
+              "snail": "Ich wollte nur wissen, ob sie bei mir auch so schnell geht."
+            }
+          },
+          "sock": {
+            "name": "Zipps linke Glückssocke",
+            "text": "Jetzt hat Zipp nur noch rechts Glück. Er läuft seit heute früh im Kreis.",
+            "why": {
+              "earwig": "Die war für meine Ohren. Damit ich das Lied mal nicht höre. Es singt aber von innen.",
+              "moth": "Ich wollte nur kurz riechen. Dann nur kurz halten. Dann hatte ich Messer und Gabel in der Hand.",
+              "woodworm": "Mir war kalt. Und ich bin überall gleich dick. Sie passt wie angegossen.",
+              "bat": "Kalte Füße! Weißt du, wie es da oben zieht, wo ich die Füße habe?",
+              "ants": "Socke? Da schlafen zweihundert von uns drin. Die anderen hundert lüften.",
+              "glowworm": "Die habe ich mir übergezogen. Damit ich nachts auch mal schlafen kann.",
+              "snail": "Ich habe ja nur einen Fuß. Da reicht mir eine."
+            }
+          },
+          "lid": {
+            "name": "Der Deckel vom Suppentopf",
+            "text": "Ohne Deckel kocht die Suppe über. Mit Deckel kochte sie auch über, aber da sah es keiner.",
+            "why": {
+              "earwig": "Das ist ein Becken! Tsching! Kein Lied ohne Becken.",
+              "moth": "Der glänzt so schön. Da sieht man gleich zwei Lichter, wo vorher nur eins war.",
+              "woodworm": "Ich dachte, das ist ein Teller. Ich wollte einmal essen wie die feinen Leute.",
+              "bat": "Bei euch liegt der Deckel oben drauf? Dann fällt ja unten alles raus!",
+              "ants": "Ein Karussell! Dreihundert Leute passen drauf. Zweihundertneunzig sind noch schwindlig.",
+              "glowworm": "Mein Sonnenschirm. Ich blende mich nämlich selbst.",
+              "snail": "Endlich mal ein Dach, das man auch abnehmen kann."
+            }
+          },
+          "flag": {
+            "name": "Die Eckfahne vom Tor",
+            "text": "Ohne Eckfahne gibt es keine Ecke. Zipp sagt, das Feld ist seitdem rund.",
+            "why": {
+              "earwig": "Zum Dirigieren! Ohne Stock denken alle, ich winke nur.",
+              "moth": "Die Fahne hat mir zugewinkt. Da bin ich hin. Man winkt mir so selten.",
+              "woodworm": "Der Stiel ist Esche! Du hast ja keine Ahnung, wie selten man hier Esche bekommt.",
+              "bat": "Die Fahne hing bei euch verkehrt herum. Ich habe sie nur mal richtig aufgehängt.",
+              "ants": "Einer muss vorne die Fahne tragen. Sonst laufen die hinteren hundert woandershin.",
+              "glowworm": "Ich wollte auch mal etwas schwenken. Immer nur blinken ist so einseitig.",
+              "snail": "Ich wollte wissen, wie es ist, als Erste im Ziel zu sein. Da habe ich das Ziel mitgenommen."
+            }
+          },
+          "pot": {
+            "name": "Suris Teekanne",
+            "text": "Meine Kanne ist weg, und der Tee war noch drin. Der Fall ist also heiß.",
+            "why": {
+              "earwig": "Zum Gurgeln! Nach der hundertsten Strophe wird man ganz heiser.",
+              "moth": "Da kam Dampf raus, der hat im Licht getanzt. Und ich tanze so gern zu zweit.",
+              "woodworm": "Von den ganzen Möbeln kriegt man so einen Durst.",
+              "bat": "Ich wollte mir Tee eingießen. Er ist mir aus der Tasse nach oben gefallen. Alle zwölf Mal.",
+              "ants": "Das ist unser Freibad. Der Henkel ist die Rutsche. Bitte nicht vom Rand springen.",
+              "glowworm": "Ich hatte mich erkältet. Ich habe nur noch geflackert.",
+              "snail": "Ich wollte nur Tee kochen. Er ist jetzt kalt. Du kannst ihn gern als Eistee haben."
+            }
+          },
+          "hat": {
+            "name": "Suris Zweithut",
+            "text": "Er lag auf der Bank, damit alle denken, da sitze ich. Jetzt denkt keiner mehr etwas.",
+            "why": {
+              "earwig": "Da kommt beim Singen das Geld rein! Bisher: ein Knopf.",
+              "moth": "Suri hat ja noch einen auf dem Kopf. Und ich hatte noch kein Abendbrot.",
+              "woodworm": "Da wollte ich drin wohnen. Zu Hause habe ich ja schon alles aufgegessen.",
+              "bat": "Das ist mein Bett für Gäste. Falls mal einer nicht so gut hängen kann.",
+              "ants": "Wir wollten unerkannt bleiben. Dreihundert Leute, ein Hut. Es hat nicht ganz gereicht.",
+              "glowworm": "Jeder Detektiv braucht einen Hut. Und jede Lampe einen Schirm.",
+              "snail": "Ein Haus aus Stoff! So leicht! Ich bin heute zum ersten Mal gerannt. Glaube ich."
+            }
+          },
+          "lens": {
+            "name": "Suris Ersatzlupe",
+            "text": "Ich habe mit der anderen überall nach ihr gesucht. Dabei kam mir alles sehr groß vor.",
+            "why": {
+              "earwig": "Meine Noten sind so klein geschrieben. Ich singe seit Jahren auf Verdacht.",
+              "moth": "Damit wird jedes Licht viermal so groß. Viermal! Ich musste mich hinsetzen.",
+              "woodworm": "Zum Lesen! Auf jedem Brett steht etwas. Meistens: Eiche.",
+              "bat": "Ich sehe nicht so gut. Gestern habe ich eine halbe Stunde mit einer Tür geredet. Sehr nett.",
+              "ants": "Stell dich mal davor und sag: Ganz schön groß, ihr Ameisen! … Danke. Nur das wollten wir hören.",
+              "glowworm": "Da stelle ich mich dahinter und bin ein Leuchtturm.",
+              "snail": "Ich wollte sehen, ob es noch weit ist. Ist es."
+            }
+          }
+        },
+        "ranks": [
+          "Spürnase auf Probe",
+          "Geprüfte Spürnase",
+          "Spürnase mit Lupe",
+          "Oberspürnase",
+          "Spürnase vom Dienst",
+          "Suris rechte Hand",
+          "Verdächtig gut"
+        ]
+      }
+    }
+  },
+  "stops": ["shore", "list", "bell", "saw", "stairs", "crown"]
+}

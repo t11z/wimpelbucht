@@ -6,6 +6,10 @@ import { readShipped } from '@wimpelbucht/packs/files';
 import { readContent } from '@wimpelbucht/rules/files';
 import { defineConfig, type Plugin } from 'vite';
 
+/** Which release this is. The page says so where it tells of itself. */
+const { version } = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../package.json'), 'utf8')) as {
+  version: string;
+};
 const CONTENT = resolve(import.meta.dirname, '../../content');
 const PACKS = resolve(import.meta.dirname, '../../packs');
 
@@ -44,8 +48,10 @@ const packs = () =>
 /** Whoever passes the page on passes the licenses on with it. */
 function licenses(packages: string[]): Plugin {
   const texts = packages.map((name) => {
-    const file = resolve(import.meta.dirname, '../../node_modules', name, 'LICENSE');
-    return `${name}\n\n${readFileSync(file, 'utf8').trim()}\n`;
+    const folder = resolve(import.meta.dirname, '../../node_modules', name);
+    const file = readdirSync(folder).find((one) => /^LICENSE(\.md)?$/.test(one));
+    if (!file) throw new Error(`${name} does not say under which license it comes.`);
+    return `${name}\n\n${readFileSync(join(folder, file), 'utf8').trim()}\n`;
   });
   return {
     name: 'wimpelbucht:licenses',
@@ -102,7 +108,7 @@ export default defineConfig(({ mode, command }) => {
   return {
     // The page runs in whatever folder it is put.
     base: './',
-    define: { __BUILD__: JSON.stringify(build) },
+    define: { __BUILD__: JSON.stringify(build), __VERSION__: JSON.stringify(version) },
     plugins: [
       content(alone),
       packs(),
@@ -111,8 +117,8 @@ export default defineConfig(({ mode, command }) => {
         '@fontsource/andika',
         '@fontsource/shantell-sans',
         '@fontsource/stardos-stencil',
-        // Only the page of a household draws a code for the devices of the others.
-        ...(alone ? [] : ['lean-qr']),
+        // Only the page of a household draws a code for the devices of the others, and asks the host for a passkey.
+        ...(alone ? [] : ['lean-qr', '@simplewebauthn/browser']),
       ]),
       ...(build ? [named(build), packed()] : []),
       ...(alone ? [described(ABOUT)] : []),

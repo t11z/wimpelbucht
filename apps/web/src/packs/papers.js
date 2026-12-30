@@ -1,19 +1,21 @@
 /*
- * Paper that the game writes on: what somebody still needs, the best times, the law of the day and what one votes on. A pack
- * says where a sheet hangs, how large it is and what its title is. They all look alike: cream paper, red letters for whatever
- * counts most, and blue ink for the rest.
+ * Paper that the game writes on: what somebody still needs, the best times, the law of the day, what one votes on, and what
+ * has gone from an island. A pack says where a sheet hangs, how large it is and what its title is. They all look alike: cream
+ * paper, red letters for whatever counts most, and blue ink for the rest.
  */
 import { picture, sheet, write } from '../bay.js';
+import { shot } from '../game/shots.js';
 
 const DEG = Math.PI / 180;
-const [CREAM, RED, INK, TICK, MARKER] = ['#FFFDF4', '#C03A38', '#3A4390', '#27A05B', '#FFE9A8'];
+const [CREAM, RED, INK, TICK, MARKER, FAINT] = ['#FFFDF4', '#C03A38', '#3A4390', '#27A05B', '#FFE9A8', '#DDD8EC'];
 const HAND = '400 # Andika';
 
 /**
  * A sheet that hangs in "parent", at a place in its frame. draw(ctx, w, h, what) writes on it. Call what comes back with
- * whatever is to stand there now, or with null if there is nothing: it is drawn anew only if that is something else.
+ * whatever is to stand there now, or with null if there is nothing: it is drawn anew only if that is something else. fine:
+ * how many dots there are to a metre.
  */
-export function pinned(parent, { at, turn = 0, size: [w, h] }, draw) {
+export function pinned(parent, { at, turn = 0, size: [w, h] }, draw, { fine = 260 } = {}) {
   let paper = null;
   let written = 'null';
   return (what) => {
@@ -33,7 +35,7 @@ export function pinned(parent, { at, turn = 0, size: [w, h] }, draw) {
         ctx.fillRect(0, 0, w, h);
         draw(ctx, w, h, what);
       },
-      { scale: 260 },
+      { scale: fine },
     );
     paper = sheet(w, h, drawing, { transparent: false, shade: '#D8D0E6', veil: true });
     paper.position.set(...at);
@@ -141,4 +143,61 @@ export function proposed(ctx, w, h, { title, votes }) {
     }
     ctx.stroke();
   }
+}
+
+/** What has gone from an island: { island, thing, name }. solved: it is back again. */
+export function gone(ctx, w, h, { island, thing, name, solved }) {
+  const side = Math.min(w - 0.1, h * 0.58);
+  ctx.fillStyle = RED;
+  write(ctx, 'Verschwunden', w / 2, h * 0.13, h * 0.115, { most: w - 0.08, align: 'center' });
+  ctx.drawImage(shot('gone', `${island}/${thing}`).canvas, (w - side) / 2, h * 0.16, side, side);
+  ctx.fillStyle = INK;
+  read(ctx, name, 0.04, h * 0.745, w - 0.08, h * 0.225, h * 0.1);
+  if (!solved) return;
+  ctx.save();
+  ctx.translate(w / 2, h * 0.46);
+  ctx.rotate(-14 * DEG);
+  const [wide, high] = [w * 0.82, h * 0.2];
+  ctx.globalAlpha = 0.88;
+  ctx.fillStyle = CREAM;
+  ctx.fillRect(-wide / 2, -high / 2, wide, high);
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = RED;
+  ctx.fillStyle = RED;
+  ctx.lineWidth = 0.014;
+  ctx.strokeRect(-wide / 2, -high / 2, wide, high);
+  write(ctx, 'GELÖST', 0, high * 0.29, high * 0.78, { most: wide * 0.9, align: 'center' });
+  ctx.restore();
+}
+
+/** Whoever may have it: { island, hole, name }. out: it cannot have been them, has: it was. */
+export function wanted(ctx, w, h, { island, hole, name, out, has }) {
+  const foot = h * 0.8;
+  ctx.strokeStyle = FAINT;
+  ctx.lineWidth = 0.006;
+  for (let y = h * 0.1; y < foot - 0.02; y += h * 0.115) {
+    ctx.beginPath();
+    ctx.moveTo(0.03, y);
+    ctx.lineTo(w - 0.03, y);
+    ctx.stroke();
+  }
+  const { canvas } = shot('suspect', `${island}/${hole}`);
+  const high = foot - h * 0.03;
+  const wide = (high * canvas.width) / canvas.height;
+  ctx.drawImage(canvas, (w - wide) / 2, h * 0.03, wide, high);
+  ctx.fillStyle = INK;
+  write(ctx, name, w / 2, h * 0.93, h * 0.125, { most: w - 0.06, align: 'center' });
+  if (!out && !has) return;
+  ctx.strokeStyle = RED;
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 0.018;
+  ctx.beginPath();
+  if (has) ctx.ellipse(w / 2, foot / 2 + h * 0.01, w * 0.45, foot * 0.47, -0.06, 0.3, Math.PI * 2 + 0.55);
+  else {
+    ctx.moveTo(w * 0.12, h * 0.09);
+    ctx.lineTo(w * 0.87, foot - 0.03);
+    ctx.moveTo(w * 0.86, h * 0.07);
+    ctx.lineTo(w * 0.14, foot - 0.02);
+  }
+  ctx.stroke();
 }

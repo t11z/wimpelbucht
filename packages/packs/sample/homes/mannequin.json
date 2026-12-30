@@ -1,0 +1,201 @@
+{
+  "id": "sample.mannequin",
+  "house": "AIASB.AAAABAADCAADDAAAHAAAGAAAIAAAFAAAKAFCLAFCKAOBLAOF.FEDGBESGCEUALEdbANDAKNFDONSB",
+  "loves": ["plank", "sample.rope"],
+  "yard": { "what": "sample.mosskin", "count": 1, "stars": 2 },
+  "habits": [
+    {
+      "id": "strolls",
+      "when": ["day"]
+    },
+    {
+      "id": "sits",
+      "when": ["evening"]
+    }
+  ],
+  "talks": {
+    "inside": {
+      "tour": {
+        "begin": {
+          "who": "sample.mannequin",
+          "mood": "happy",
+          "ask": ["where", "real"]
+        },
+        "where": {
+          "who": "sample.mannequin",
+          "go": "rooms"
+        },
+        "real": {
+          "who": "sample.mannequin",
+          "mood": "thinking",
+          "go": "rooms"
+        },
+        "rooms": {
+          "who": "sample.mannequin",
+          "ask": ["nice", "kitchen"]
+        },
+        "nice": {
+          "who": "sample.mannequin",
+          "mood": "happy",
+          "go": "end"
+        },
+        "kitchen": {
+          "who": "sample.mannequin",
+          "go": "end"
+        },
+        "end": {
+          "who": "sample.mannequin",
+          "mood": "happy"
+        }
+      },
+      "joints": {
+        "begin": {
+          "who": "sample.mannequin",
+          "mood": "happy",
+          "ask": ["which", "today"]
+        },
+        "which": {
+          "who": "sample.mannequin",
+          "go": "pose"
+        },
+        "today": {
+          "who": "sample.mannequin",
+          "mood": "thinking",
+          "go": "pose"
+        },
+        "pose": {
+          "who": "sample.mannequin",
+          "ask": ["walk", "show"]
+        },
+        "walk": {
+          "who": "sample.mannequin",
+          "mood": "thinking",
+          "go": "end"
+        },
+        "show": {
+          "who": "sample.mannequin",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "end": {
+          "who": "sample.mannequin",
+          "mood": "happy"
+        }
+      }
+    },
+    "outside": {
+      "stroll": {
+        "begin": {
+          "who": "sample.mannequin",
+          "mood": "happy",
+          "ask": ["how", "join"]
+        },
+        "how": {
+          "who": "sample.mannequin",
+          "go": "end"
+        },
+        "join": {
+          "who": "sample.mannequin",
+          "mood": "happy",
+          "go": "end"
+        },
+        "end": {
+          "who": "sample.mannequin",
+          "mood": "thinking"
+        }
+      },
+      "lines": {
+        "begin": {
+          "who": "sample.mannequin",
+          "ask": ["then", "rub"]
+        },
+        "then": {
+          "who": "sample.mannequin",
+          "mood": "thinking",
+          "go": "end"
+        },
+        "rub": {
+          "who": "sample.mannequin",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "end": {
+          "who": "sample.mannequin",
+          "mood": "happy"
+        }
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "out": "Bin draußen und führe vor, wie man spazieren geht. Das Haus darf angesehen werden.",
+      "away": "Heute auf der Messe. Das Haus steht weiter hier. So sind Häuser.",
+      "habits": {
+        "sits": "Sitze draußen auf dem Stuhl. Jemand muss ja zeigen, dass er hält."
+      },
+      "loved": {
+        "plank": "Ein Brett! So sah ich als Kind aus.",
+        "sample.rope": "Ein Seil! Daraus lasse ich mir Haare machen. Die Späne sind nur vorläufig."
+      },
+      "thanks": ["Danke. Das stelle ich aus.", "Ein Geschenk! Endlich etwas im Haus, das kein Muster ist."],
+      "later": "Die Vorführung ist für heute zu Ende. Morgen läuft sie wieder. Mit mir.",
+      "yard": {
+        "wish": "Vor meiner Tür fehlt jemand, der einfach nur dasteht. Ein Moosmännchen vielleicht. Dann hätte ich mal frei.",
+        "note": "Frau Muster wünscht sich ein Moosmännchen vor der Tür.",
+        "glad": "Da steht es, ganz ohne Gelenke. Von dem kann ich noch etwas lernen. Und es wächst sogar von selbst."
+      },
+      "things": {
+        "shelf": "Alle Bücher haben sehr schöne Rücken. Innen sind sie leer, zum Selberschreiben.",
+        "table": "Für vier Personen. Gezeigt wird eine.",
+        "chair": "Auf dem Schild steht: Bitte setzen. Auf der Rückseite steht: Danke.",
+        "bed": "Probeliegen ist erlaubt. Frau Muster macht es jede Nacht.",
+        "lamp": "Sie leuchtet auch, wenn keiner hinsieht. Sagt Frau Muster.",
+        "plant": "Sie ist echt. Das hat hier alle überrascht, am meisten die Pflanze."
+      },
+      "book": {
+        "title": "Der Katalog",
+        "pages": [
+          "Modell Eins: ein Zimmer, ein Dach. Das Dach ist im Preis enthalten, der Regen nicht.",
+          "Modell Zwei: wie Modell Eins, aber mit oben. Oben ist es wie unten, nur höher.",
+          "Modell Drei ist vergriffen. Jemand ist eingezogen und will nicht mehr heraus."
+        ]
+      },
+      "lines": {
+        "tour.begin": "Willkommen im Musterhaus. Hier sieht man, wie man wohnen würde, wenn man wohnen würde.",
+        "tour.begin.1": "Und wo wohnst du?",
+        "tour.begin.2": "Ist das hier alles echt?",
+        "tour.where": "Hier. Aber nur zur Ansicht.",
+        "tour.real": "Alles. Nur bei mir hat noch keiner nachgesehen.",
+        "tour.rooms": "Oben schläft man, unten wohnt man. In der Mitte ist eine Treppe, da macht man beides kurz nicht.",
+        "tour.rooms.1": "Ach, schön.",
+        "tour.rooms.2": "Und wo ist die Küche?",
+        "tour.nice": "Genau so sagt man das! Die meisten üben jahrelang.",
+        "tour.kitchen": "Auf Seite zwölf. Der Katalog hat drei.",
+        "tour.end": "Fass ruhig alles an. Dafür steht es da. Ich stehe auch dafür da.",
+        "joints.begin": "Ich habe vierzehn Gelenke. Zwei davon benutze ich nur sonntags.",
+        "joints.begin.1": "Welche denn?",
+        "joints.begin.2": "Und welcher Tag ist heute?",
+        "joints.which": "Das sieht man dann sonntags.",
+        "joints.today": "Einer, an dem zwölf reichen.",
+        "joints.pose": "Man hat mich zum Abzeichnen gemacht. Ich kann sehr gut stehen, als ob ich liefe.",
+        "joints.pose.1": "Und kannst du auch laufen?",
+        "joints.pose.2": "Zeig mal!",
+        "joints.walk": "Ja. Aber dann zeichnet mich keiner mehr ab. Ich werde so schnell verwischt.",
+        "joints.show": "Hast du es gesehen? Nein? Dann war es gut.",
+        "joints.end": "Im Stehen bin ich eine der Besten auf dieser Insel.",
+        "stroll.begin": "Ich laufe hier auf und ab, damit man sieht, wie das geht.",
+        "stroll.begin.1": "Und wie geht das?",
+        "stroll.begin.2": "Kann ich mitlaufen?",
+        "stroll.how": "Links, rechts. Mehr ist es nicht. Viele machen zu viel daraus.",
+        "stroll.join": "Gern. Aber der Reihe nach: erst links, dann rechts. Nie beides.",
+        "stroll.end": "Und am Ende dreht man um. Das vergessen die meisten, und dann sind sie weg.",
+        "lines.begin": "Die Striche in meinem Gesicht sind Hilfslinien. Man zieht sie, bevor man anfängt.",
+        "lines.begin.1": "Und dann?",
+        "lines.begin.2": "Soll ich sie wegradieren?",
+        "lines.then": "Dann fängt man an. Bei mir ist das bisher ausgefallen.",
+        "lines.rub": "Lieber nicht! Daran merke ich morgens, wo vorn ist.",
+        "lines.end": "Andere haben Falten. Ich habe einen Plan."
+      }
+    }
+  }
+}

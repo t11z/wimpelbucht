@@ -7,11 +7,18 @@
  *   swims    straight ways through the water
  *   orbit    a place that moves by itself: says where it is, which way it goes and how fast
  *   late     how far somebody has come at this time of day, for whoever takes all day for one way
+ *
+ * Whoever is here for a visit goes from one stop to the next. The content says what they are called, visitors.js who
+ * goes where.
  */
+import * as rules from '@wimpelbucht/rules/play';
 import { beachAt, HOMES, PLACES, PLOTS } from '../land.js';
 import { atFeast } from './crowd.js';
-import { seatOf } from './hearth.js';
-import { HOME } from './mine.js';
+import { STUDIO } from './gallery.js';
+import { FIRE, seatOf } from './hearth.js';
+import { HOME, yardOf } from './mine.js';
+import { content, store } from './store.js';
+import { bringerOf, visit } from './visitors.js';
 
 const [NORTH, EAST, WEST] = [Math.PI, Math.PI / 2, -Math.PI / 2];
 const at = (x, z, face, act = null, stay = [5, 9]) => ({ x, z, face, act, stay });
@@ -200,4 +207,42 @@ export function bayHabits(who, habit, isle) {
   ];
   const own = all.find(([one]) => one === who)?.[1].door.at ?? { x: HOME.x - 3.4, z: HOME.z + 8.1 };
   return make({ doors, home: { x: own.x, z: own.z }, spots: isle.site.spots });
+}
+
+/** In front of the door of whoever has brought somebody along, if they have a yard by now. */
+function house(who) {
+  const { x, z } = yardOf(store.world.players[bringerOf(who)] ?? store.me);
+  return { ...at(x - 3.4, z + 8.1, NORTH, 'marvel', LONG), yours: true };
+}
+/** Nobody hurries who has all day. */
+const LONG = [10, 18];
+const STOPS = {
+  jetty: at(-10.4, -8.9, WEST, 'gaze', LONG),
+  sign: before(PLACES.sign, 0.2, 1.3, 'think', LONG),
+  fire: before(FIRE, 1.8, -0.8, 'peer', LONG),
+  stall: before(PLACES.stall, -0.9, 2.6, 'peer', LONG),
+  oven: before(PLACES.oven, 0.6, 3.1, 'peer', LONG),
+  board: before({ ...PLACES.board, turn: -0.42 }, 0.9, 1.9, 'think', LONG),
+  tent: before(PLACES.tent, -1.2, 3, 'marvel', LONG),
+  tower: before(PLACES.tower, 3.6, 2.3, 'gaze', LONG),
+  lime: before(PLACES.lime, -2.6, 3.4, 'gaze', LONG),
+  gallery: before(STUDIO, -2.4, 3.2, 'peer', LONG),
+  beach: { ...beachAt({ z: 9.6 }, 1.2), face: WEST, act: 'gaze', stay: LONG },
+};
+/** Where whoever comes along gets off the boat, and where they spend the night: so far along the jetty, one after the other. */
+const MATES = [-7.5, -5.1, -3.9, -2.7];
+const BEDS = [-6.6, -4.3, -3.3, -2.3];
+/** Those who could come along from elsewhere keep their order, whoever is here. */
+const orderOf = (who) =>
+  Object.values(content.cast)
+    .filter(({ id, sails }) => sails && rules.homeOf(content, store.world, id)?.island !== 'bay')
+    .findIndex(({ id }) => id === who);
+
+/** What somebody does who lives on another island and is here until tomorrow. */
+export function visitsBay(who, habit) {
+  const n = Math.max(0, orderOf(who)) % MATES.length;
+  const mate = at(MATES[n], -9.15, EAST);
+  if (habit === 'feast') return { from: mate, ...atFeast(who) };
+  if (habit === 'fire') return { from: mate, ...fire(who) };
+  return visit(who, 'bay', { mate, bed: at(BEDS[n], -7.95, 0), stops: { ...STOPS, house: house(who) } });
 }

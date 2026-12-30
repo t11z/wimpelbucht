@@ -3,16 +3,24 @@
  * to say. The rules know which of their habits it is; the site knows what it looks like (habits.js).
  * Whoever is in their house is not to be seen out here.
  */
+import { leapFrom, liftAt } from '@wimpelbucht/packs/leap';
 import * as rules from '@wimpelbucht/rules/play';
 import { ease, towards, wrap } from '../actors.js';
-import { Track } from './roads.js';
+import { seatOf } from './party.js';
+import { groundOf, Track } from './roads.js';
 import { content, store } from './store.js';
 
 const PACE = 1.35;
+/** Whoever is called runs at least as fast as this and at most as fast as that. */
+const HASTE = [3.4, 8];
+/** Whoever is faster than this leaps over what is low, and everybody else goes around it. */
+const LEAPS = 2.4;
 /** Where somebody begins or ends to be seen: so many metres behind the own door. */
 const BEHIND = 0.7;
 /** Whoever is further away than this comes and goes without being seen. */
 const SIGHT = 34;
+/** So many metres somebody runs at most when they are called. */
+const FETCH = 20;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /** What somebody does while they stay at a place, every few seconds anew. */
@@ -32,7 +40,9 @@ const ACTS = {
   cosy: [9, (a, n) => a.feel(['happy', 'neutral', 'caring', 'neutral', 'thinking'][n % 5], 5)],
 };
 /** Whoever comes from Plauderkiste has brought their greeting along. */
-const HAILS = ['bolle', 'pixel', 'flora', 'hugo', 'bodo', 'funki', 'gigi', 'okto', 'mimi', 'theo'];
+const HAILS = ['bolle', 'pixel', 'flora', 'hugo', 'bodo', 'funki', 'gigi', 'okto', 'mimi', 'theo', 'zipp', 'suri'];
+/** Everybody else calls something short in the voice they talk with. */
+const AHOY = [{ word: 'Ahoi!', start: 0, ms: 380 }];
 /** How much room one leaves for whoever stands in the way. */
 const ROOM = 0.85;
 /** Whoever looks up looks there. */
@@ -40,6 +50,8 @@ const UP = { gaze: 5.2, listen: 0.6 };
 
 export class Folk {
   here = new Map();
+  /** Somebody who has just leapt ashore: { who, x, z }. */
+  landed = null;
 
   constructor(game, isle) {
     Object.assign(this, { game, isle });
@@ -54,7 +66,10 @@ export class Folk {
     const where = rules.whereabouts(content, store.world, who);
     if (where?.island !== isle.id || !['outside', 'along'].includes(where.place)) return null;
     const along = where.place === 'along';
-    const made = !along && isle.site.habits?.(who, where.habit, isle);
+    // Whoever has come along looks around, unless somebody waits for them.
+    const made = along
+      ? (isle.site.awaits?.(who) ?? isle.site.visits?.(who, where.habit, isle))
+      : isle.site.habits?.(who, where.habit, isle);
     const spots = made ? null : isle.site.outside[who];
     if (!made && !spots) return null;
     const places = made ? made.places : [spots[Math.floor(this.lot('spot', who) * spots.length)]];
@@ -71,45 +86,87 @@ export class Folk {
     return rules.chance(rules.seedOf(seed, what, who, day))();
   }
 
-  /** Looks up who is out now. Whoever begins something else sets out for it, as long as somebody is there to see it. */
+  /**
+   * Looks up who is out now. Whoever begins something else sets out for it, as long as somebody is there to see it.
+   * landed: { who, x, z } somebody who has just leapt ashore here.
+   */
   refresh() {
-    const { game, here } = this;
+    const { game, here, landed } = this;
     const { day } = store.world;
+    this.landed = null;
     /** Has anybody looked at this day before? */
     const known = this.day === day;
     this.day = day;
-    for (const [who, actor] of Object.entries(game.actors)) {
+    for (const who of Object.keys(game.actors)) {
       if (who === 'you') continue;
       const plan = this.plan(who);
-      const one = here.get(who);
+      const off = landed?.who === who ? { seat: 0, ...landed } : null;
+      const one = off ? null : here.get(who);
       const sign = plan ? `${day} ${plan.habit} ${plan.along}` : null;
+      if (one?.called) continue;
       if (one && one.sign === sign && !one.leaves) continue;
       if (one?.leaves && !plan) continue;
       if (plan) {
-        const next = {
-          who,
-          actor,
-          sign,
-          plan,
-          day,
-          along: plan.along,
-          met: false,
-          n: 0,
-          turn: 0,
-          speed: 0,
-          rise: 0,
-          seat: 0,
-          acted: 0,
-          waits: 0,
-          aside: 0,
-        };
-        next.n = plan.places.length > 1 && !plan.late ? Math.floor(this.lot('from', who) * plan.places.length) : 0;
-        this.begin(next, { last: one?.day === day ? one : null, known });
+        const next = this.someone(who, { sign, plan, day, along: plan.along });
+        // Whoever has just come begins beside the boat. Nobody knows how long all others have been here.
+        const begins = plan.late || (plan.from && (off || known));
+        next.n = begins ? 0 : Math.floor(this.lot('from', who) * plan.places.length);
+        this.begin(next, { last: off ?? (one?.day === day ? one : (known && plan.from) || null), known });
         here.set(who, next);
-      } else if (one && one.day === day && !one.along && this.home(who)) this.sendHome(one);
+      } else if (off && this.home(who)) {
+        // Whoever is back goes home from there.
+        const next = this.someone(who, { day, plan: { places: [off] } });
+        here.set(who, next);
+        this.stand(next, off);
+        this.sendHome(next);
+      } else if (one && one.day === day && !one.along && this.home(who) && !seatOf(who)) this.sendHome(one);
       else this.drop(who);
     }
     this.solid();
+  }
+  /** Somebody out here, before they have done anything. */
+  someone(who, more) {
+    const still = { met: false, n: 0, turn: 0, speed: 0, rise: 0, seat: 0, acted: 0, waits: 0, aside: 0 };
+    return { who, actor: this.game.actors[who], ...still, ...more };
+  }
+  /**
+   * Somebody drops everything and comes running to a place, also out of their house. Nobody waits for that for long: they
+   * begin where one does not see them yet. Resolves as soon as they are there.
+   */
+  async summon(who, place) {
+    const last = this.here.get(who);
+    const plan = { places: [place], habit: 'bell', along: false, pace: HASTE[0] };
+    const one = Object.assign(last ?? this.someone(who, { day: store.world.day }), {
+      plan,
+      sign: 'bell',
+      called: true,
+      leaves: false,
+      along: false,
+      met: true,
+      n: 0,
+      waits: 0,
+      aside: 0,
+    });
+    const from = last ?? this.home(who)?.door.at ?? place;
+    one.track = this.track(from, place, plan);
+    const { length } = one.track;
+    let far = 0;
+    while (far < Math.min(length, FETCH) && (far < 6 || this.sees(one.track.at(length - far)))) far += 1;
+    one.s = Math.max(0, length - far);
+    plan.pace = clamp(far / 2.2, ...HASTE);
+    one.speed = plan.pace;
+    this.here.set(who, one);
+    this.stand(one, one.track.at(one.s));
+    one.seat = 0;
+    this.solid();
+    for (let s = 0; one.track && s < 5; s += 0.1) await this.game.wait(0.1);
+  }
+  /** Whoever has come running goes on with what they have been doing, or back home. */
+  dismiss(who) {
+    const one = this.here.get(who);
+    if (!one?.called) return;
+    one.called = false;
+    this.refresh();
   }
   drop(who) {
     this.here.delete(who);
@@ -153,9 +210,17 @@ export class Folk {
     const far = Math.hypot(x - you.at.x, z - you.at.z);
     return far < SIGHT && (far < 9 || this.game.eye.seen(x, z));
   }
-  track(from, to, plan) {
-    if (plan.swims || !this.isle.roads) return new Track([from, to]);
-    return this.isle.roads.from({ x: from.x, z: from.z }, { x: to.x, z: to.z });
+  track(from, to, { swims = false, pace = PACE }) {
+    if (swims) return new Track([from, to]);
+    const [a, b] = [from, to].map(({ x, z }) => ({ x, z }));
+    const road = this.isle.roads?.from(a, b);
+    if (road) return road;
+    // Where there are no paths one goes around whatever stands in between.
+    const { terrain } = this.isle;
+    const way = (leaps) => groundOf(terrain, { leaps }).way(a, b);
+    const around = pace < LEAPS && terrain.bars.length ? way(false) : null;
+    const { x, z } = around?.at(-1) ?? { x: 1e9, z: 1e9 };
+    return new Track([a, ...((Math.hypot(x - b.x, z - b.z) < 0.1 ? around : way(true)) ?? [b])]);
   }
 
   /** Somebody begins something. last: what they did until now. known: whoever comes out now has been at home. */
@@ -170,6 +235,13 @@ export class Folk {
       this.stand(one, one.track.at(one.s));
       return;
     }
+    if (last && this.sees(last)) {
+      one.track = this.track(last, goal, plan);
+      one.s = 0;
+      this.stand(one, one.track.at(0));
+      one.seat = last.seat ?? 0;
+      return;
+    }
     const from = last ?? (known && !one.along ? this.home(one.who)?.door.at : null);
     if (from && this.sees(goal)) {
       one.track = this.track(from, goal, plan);
@@ -179,13 +251,6 @@ export class Folk {
       for (let m = 0; m < one.track.length; m += 1) if (!this.sees(one.track.at(m))) s = m;
       one.s = s;
       this.stand(one, one.track.at(s));
-      return;
-    }
-    if (last && this.sees(last)) {
-      one.track = this.track(last, goal, plan);
-      one.s = 0;
-      this.stand(one, one.track.at(0));
-      one.seat = last.seat;
       return;
     }
     this.arrive(one, { still: true });
@@ -212,6 +277,8 @@ export class Folk {
     one.track = null;
     one.speed = 0;
     one.face = place.face ?? one.actor.turn;
+    /** From where they stand to what they sit on. */
+    one.behind = [Math.sin(one.face), Math.cos(one.face)].map((v) => -v * (place.back ?? 0));
     const [a, b] = place.stay ?? [1e9, 1e9];
     one.stays = a + Math.random() * (b - a);
     one.acted = still ? Math.random() * 5 : 0.8;
@@ -299,12 +366,17 @@ export class Folk {
     return far < 4 && !one.leaves ? { ...one, far } : null;
   }
 
-  /** A sound of their own as a greeting, but never two of them at once. */
+  /**
+   * A sound of their own as a greeting, but never two of them at once. Whoever has none says something in their own voice,
+   * and does not cut in on anybody with it.
+   */
   hail(who) {
-    const { sound, clock } = this.game;
-    if (!HAILS.includes(who) || clock - (this.hailed ?? -9) < 4) return;
+    const { sound, clock, talk } = this.game;
+    const own = HAILS.includes(who);
+    if (clock - (this.hailed ?? -9) < 4 || (!own && talk.bubble)) return;
     this.hailed = clock;
-    sound.emote(who, 'greet');
+    if (own) sound.emote(who, 'greet');
+    else if (content.cast[who]) sound.speak(AHOY, content.cast[who].voice, 0.6);
   }
 
   /** Whoever is called waits a moment. */
@@ -335,8 +407,9 @@ export class Folk {
       one.waits = busy ? 4 : Math.max(0, one.waits - dt);
       const blocked = this.swerve(one, dt, child);
       if (far > 5) one.greeted = false;
-      if (far < 2.5 && !one.greeted && !one.leaves) Object.assign(one, { greeted: true, waits: 5 });
-      const stops = busy || blocked || (one.waits > 0 && far < 9);
+      if (far < 2.5 && !one.greeted && !one.leaves && !one.called) Object.assign(one, { greeted: true, waits: 5 });
+      // Nobody stops in the air.
+      const stops = !one.lift && (busy || blocked || (one.waits > 0 && far < 9));
       const left = one.track.length - one.s;
       const hurry = this.game.weather.hurry > 1 ? 2 : 1;
       const pace = (plan.pace ?? PACE) * hurry * Math.min(1, 0.3 + left * 0.8);
@@ -384,7 +457,7 @@ export class Folk {
   /** Walks around whoever stands in the way: the child, or somebody who has arrived already. True if there is no room for that. */
   swerve(one, dt, child) {
     const { track, plan } = one;
-    const ground = this.isle.roads?.ground ?? this.isle.terrain;
+    const ground = this.isle.roads?.ground ?? groundOf(this.isle.terrain);
     const here = track.at(one.s);
     const left = track.length - one.s;
     const [dx, dz] = [Math.sin(here.turn), Math.cos(here.turn)];
@@ -419,7 +492,13 @@ export class Folk {
     one.aside += (want - one.aside) * ease(want ? 3.4 : 2.2, dt);
     // Whoever is about to walk into the child stops first.
     const close = Math.hypot(one.x + dx * 0.35 - child.at.x, one.z + dz * 0.35 - child.at.z) < 0.5;
-    return stuck || close;
+    return stuck || close || this.lands(one, child);
+  }
+  /** Is somebody about to leap over something, and the child stands where they would come down? */
+  lands(one, child) {
+    const [dx, dz] = [Math.sin(one.face) * 0.3, Math.cos(one.face) * 0.3];
+    const leap = leapFrom(this.isle.terrain.bars, { x: one.x + dx, z: one.z + dz }, one.face);
+    return Boolean(leap) && Math.hypot(leap.to.x - child.at.x, leap.to.z - child.at.z) < 0.7;
   }
 
   /** child: who walks here. busy: who is being talked to right now. */
@@ -431,6 +510,7 @@ export class Folk {
       if (one.lent) continue;
       const { actor, plan } = one;
       const talks = busy === one.who;
+      one.asleep = Boolean(plan.nods) && one.seat > 0.95;
       this.go(one, dt, child, Math.hypot(one.x - child.at.x, one.z - child.at.z), talks);
       if (!this.here.has(one.who)) continue;
       const place = plan.places[one.n];
@@ -440,7 +520,11 @@ export class Folk {
           ? one.track.home.doorstep(one, off)
           : (place.y ?? this.isle.terrain.floorAt(one.x, one.z) + (place.lift ?? 0) + (place.seat ?? 0) * one.seat);
       one.y += (y - one.y) * ease(12, dt);
-      actor.at.set(one.x, one.y, one.z);
+      const { bars } = this.isle.terrain;
+      one.lift = one.track && bars.length ? liftAt(bars, one, one.face) : 0;
+      if (bars.length) actor.leap = Math.min(1, one.lift * 3);
+      const [bx, bz] = one.behind ?? [0, 0];
+      actor.at.set(one.x + bx * one.seat, one.y + one.lift, one.z + bz * one.seat);
       actor.seat = one.seat;
       if (one.circle) Object.assign(one.circle, { x: one.x, z: one.z });
       // Through a telescope one looks at somebody without being near.

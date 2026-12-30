@@ -14,8 +14,8 @@ import { roofless } from './goals.js';
 import { burning } from './hearth.js';
 import { dealsOf } from './panels.js';
 import { row, sign, ware } from './pictures.js';
-import { content, store } from './store.js';
-import { count, nameOf, nights, text, toWhom } from './words.js';
+import { content, homeNow, store } from './store.js';
+import { callsOf, count, nameOf, nights, text, toWhom } from './words.js';
 
 /** What makes every plant grow faster. */
 const [FEED] = Object.keys(content.start.feed);
@@ -91,8 +91,12 @@ export function atDoor(who, way) {
     return {
       buttons: [{ act: `visit:${who}:${way}`, label: `Zu ${toWhom(who)} reingehen`, icon: 'door', main: true }],
     };
-  const { place, habit, asleep } = rules.whereabouts(content, store.world, who) ?? {};
-  const lines = text(content.homes[who]);
+  const { island, place, habit, asleep } = rules.whereabouts(content, store.world, who) ?? {};
+  const title = `Zettel an der Tür von ${toWhom(who)}`;
+  // A house can wait for somebody who has never come home yet.
+  const later = content.moved[who];
+  if (later?.island === store.me.at && !hasMoved(who)) return { title, words: quote(text(later).empty) };
+  const lines = text(homeNow(who));
   if (asleep)
     return {
       title: `${nameOf(who)} schläft.`,
@@ -101,15 +105,22 @@ export function atDoor(who, way) {
     };
   if (place === 'inside')
     return { buttons: [{ act: `visit:${who}:${way}`, label: `Bei ${toWhom(who)} klopfen`, icon: 'door', main: true }] };
+  const feast =
+    island === store.me.at
+      ? 'Bin beim Fest. Unten am Strand. Komm auch!'
+      : `Bin zum Fest gefahren, ${callsOf(island).to}. Komm auch!`;
   return {
-    title: `Zettel an der Tür von ${toWhom(who)}`,
+    title,
     words: quote(
-      place === 'outside'
-        ? (lines.habits?.[habit] ?? (habit === rules.FEAST ? 'Bin beim Fest. Unten am Strand. Komm auch!' : lines.out))
-        : lines.away,
+      place === 'outside' ? (lines.habits?.[habit] ?? (habit === rules.FEAST ? feast : lines.out)) : lines.away,
     ),
   };
 }
+
+/** Somebody has found home at last, and does not live where they used to any more. */
+export const hasMoved = (who) => Boolean(rules.movedOf(content, store.world, who));
+/** What hangs there now, where they used to live. */
+export const atOldHome = (who) => ({ title: `Zettel von ${toWhom(who)}`, words: quote(text(content.moved[who]).left) });
 
 export function atHome(way) {
   const bed = { act: 'sleep', label: 'Schlafen', icon: 'moon', plain: true, asks: true };
@@ -210,10 +221,10 @@ export function atPlot(n) {
 /* ------------------------------------------------------------------ people and trade */
 
 const givesTo = (who) => !store.me.gave.includes(who) && Object.values(store.reach).some((n) => n > 0);
-/** Whoever sleeps finds in the morning what one leaves there. */
-export const atSleeper = (who) => ({
+/** Whoever sleeps finds in the morning what one leaves there. guest: they do not live here. */
+export const atSleeper = (who, { guest = false } = {}) => ({
   title: `${nameOf(who)} schläft.`,
-  buttons: givesTo(who) ? [{ act: `gift:${who}`, label: 'Etwas dalassen', icon: 'gift', main: true }] : [],
+  buttons: !guest && givesTo(who) ? [{ act: `gift:${who}`, label: 'Etwas dalassen', icon: 'gift', main: true }] : [],
 });
 /** fresh: they have something to tell that has not been heard today. guest: they do not live here. */
 export function atPerson(who, { fresh = true, trade = null, guest = false } = {}) {
@@ -252,9 +263,13 @@ export function atOven() {
     buttons: [{ act: 'bake', label: 'Bolles Backliste', icon: 'oven', main: true }],
   };
 }
-/** A place to sit: { key }. sits: one already does. fire: it is beside one. Whoever sits can wait there for the evening. */
-export function atSeat({ key }, { sits = false, fire = false } = {}) {
-  if (!sits) return { buttons: [{ act: `sit:${key}`, label: 'Hinsetzen', icon: 'sit', main: true }] };
+/**
+ * A place to sit: { key, swing }. sits: one already does. fire: it is beside one. Whoever sits can wait there for the
+ * evening, unless rests is false.
+ */
+export function atSeat({ key, swing = null, podium = false }, { sits = false, fire = false, rests = true } = {}) {
+  const [label, icon] = swing ? ['Schaukeln', 'swings'] : podium ? ['Aufs Treppchen', 'podium'] : ['Hinsetzen', 'sit'];
+  if (!sits) return { buttons: [{ act: `sit:${key}`, label, icon, main: true }] };
   const phase = rules.phaseOf(content, store.world);
   const late =
     fire && burning(content, store.world).lit ? 'Am Feuer sitzen, bis es Nacht ist' : 'Bis in die Nacht sitzen';
@@ -263,6 +278,7 @@ export function atSeat({ key }, { sits = false, fire = false } = {}) {
     ['night', late, 'moon', 'Bis nachts'],
   ].slice(phase === 'day' ? 0 : 1);
   const up = { act: 'rise', label: 'Aufstehen', icon: 'stand', plain: true };
+  if (!rests) return { buttons: [{ ...up, main: true }] };
   if (phase === 'night')
     return { words: 'Später wird es heute nicht mehr. Die Sterne sind schon alle da.', buttons: [up] };
   return {

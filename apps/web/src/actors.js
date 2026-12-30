@@ -5,6 +5,12 @@
 import * as THREE from 'three';
 
 const DEG = Math.PI / 180;
+/**
+ * How far somebody goes down to sit, in the units of the drawings, if their figure says nothing else. What they sit on is so
+ * many metres above the place where they have been put.
+ */
+export const SINKS = 42;
+export const SEAT = 0.1;
 const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -18,10 +24,12 @@ const WAVES = {
   okto: [-16, 26, 1],
   mimi: [-118, -100, 1.2],
   theo: [-108, -92, 2.6],
+  zipp: [-130, -92, 0.8],
+  suri: [-104, -94, 1.7],
   you: [-132, -108, 1.3],
 };
 /** Whoever carries something swings that arm less. */
-const CARRIES = { flora: 0.16, fluffi: 0.16, mimi: 0.06, theo: 0.12 };
+const CARRIES = { flora: 0.16, fluffi: 0.16, mimi: 0.06, theo: 0.12, suri: 0.14 };
 /** How long it takes to go head over heels, in seconds. */
 export const ROLL = 0.9;
 /** How long one draws breath for a sneeze, in seconds. */
@@ -114,6 +122,8 @@ export class Actor {
     this.figure = figure;
     this.id = figure.id;
     this.at = figure.root.position;
+    // Nobody who walks around is a part of what they stand in front of, see game/drawn.js.
+    figure.root.userData.walks = true;
     this.turn = 0;
     figure.root.rotation.order = 'YXZ';
     // Whoever asks how tall somebody is wants to know how tall they are right now.
@@ -185,6 +195,12 @@ export class Actor {
   get talking() {
     return this.t < this.talkUntil;
   }
+  /** Whether somebody just stands there, with nothing to do. */
+  get idle() {
+    const { seat, lie, doze, load, keys, lean, crouch, leap, give, aim, arms, carry } = this;
+    const busy = seat || lie || doze || load || keys || lean || crouch || leap || give || carry || aim !== null;
+    return !busy && !arms[0] && !arms[1] && !this.talking;
+  }
   /** Goes about as the law wants it. going: on foot, right now. */
   obey(dt, going) {
     const { walks, size, wears } = this.free ? FREE : custom;
@@ -239,7 +255,7 @@ export class Actor {
     if (this.seat) {
       // The seat carries the hips, and the legs hang in front of it.
       for (const leg of f.legs) leg.rotation.x = -1.35 * this.seat;
-      y -= 42 * this.seat;
+      y -= (f.sinks ?? SINKS) * this.seat;
     }
     if (this.leap) {
       f.legs[0].rotation.x += (-1.05 - f.legs[0].rotation.x) * this.leap;
@@ -434,7 +450,9 @@ export class Actor {
       f.hat.rotation.x = Math.sin(t * 1.9) * 0.02;
       f.ears.forEach((ear, i) => (ear.rotation.z = Math.max(0, Math.sin(t * 0.7 + i * 2.6)) ** 40 * (i ? -0.2 : 0.2)));
     } else if (id !== 'pixel') {
-      f.live?.({ t, dt, step, s, wind, mood: this.mood, talking: this.talking });
+      const { mood, talking, gaze } = this;
+      const joy = this.hops.length > 0;
+      f.live?.({ t, dt, step, s, wind, mood, talking, gaze, joy, idle: !going && this.idle });
     } else {
       f.key.rotation.x = (t / 5) * Math.PI * 2;
       f.antenna.rotation.set(step * 0.16 * s, 0, 5 * Math.sin((t / 2.7) * Math.PI * 2) * DEG);

@@ -101,6 +101,16 @@ describe('a feast', () => {
     }
   });
 
+  it('is for whoever has come along in a boat as well', () => {
+    const table = start('summer');
+    table.sail('treehouse');
+    table.sail('bay', 'mia', 'suri');
+    bringAll(table);
+    evening(table);
+    expect(whereabouts(table.content, table.world, 'suri')).toMatchObject({ place: 'along', habit: FEAST });
+    expect(whereabouts(table.content, table.world, 'zipp')?.island).toBe('treehouse');
+  });
+
   it('has something for everybody who is there, once', () => {
     const table = start('summer', ['mia', 'ben']);
     bringAll(table);

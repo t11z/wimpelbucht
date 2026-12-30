@@ -99,6 +99,7 @@ export class Stage {
     // As little as possible: with more of it the shadow of a small thing begins beside it, and the thing seems to hover.
     sun.shadow.bias = -0.0004;
     sun.shadow.normalBias = phone ? 0.026 : 0.02;
+    Object.assign(this, { reach, bias: sun.shadow.normalBias });
     this.sun = sun;
     this.sunFrom = new THREE.Vector3();
     this.scene.add(sun, sun.target);
@@ -193,7 +194,16 @@ export class Stage {
   enter(room = null) {
     this.room = room;
     this.scene.background = room?.around ?? null;
+    this.shadows(room?.reach ?? this.reach);
     this.shineFrom(room?.from ?? null);
+  }
+  /** Half the width of what gets shadows. The less it is, the finer they are. */
+  shadows(reach) {
+    const { shadow } = this.sun;
+    if (shadow.camera.right === reach) return;
+    Object.assign(shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach });
+    shadow.camera.updateProjectionMatrix();
+    shadow.normalBias = (this.bias * reach) / this.reach;
   }
   /** Lets the sun shine from another side, or from its own again. */
   shineFrom(from = null) {
@@ -212,7 +222,7 @@ export class Stage {
     const to = this.sun.target.position;
     const [x, z] = [Math.round(at.x / step) * step, Math.round(at.z / step) * step];
     if (to.x !== x || to.z !== z || this.shone !== this.time) {
-      to.set(x, 0, z);
+      to.set(x, this.room?.high ?? 0, z);
       this.sun.position.copy(to).add(this.sunFrom);
       this.sun.target.updateMatrixWorld();
       this.shone = this.time;

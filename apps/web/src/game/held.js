@@ -32,8 +32,8 @@ const CATTAIL = ['#9A6238', '#784828'];
 
 /**
  * The ways to carry something. palm: it stands on the open hand. fist: it is long and upright, the hand around it.
- * hang: it hangs from the hand. hug: both arms hold it in front of the belly. head: it lies on the head, and both hands
- * are up. The arms first the left one, as actors.js wants them.
+ * hang: it hangs from the hand. hug: both arms hold it in front of the belly. head: it stands on the head, and both arms
+ * keep the balance: nobody here can reach that far up. The arms first the left one, as actors.js wants them.
  */
 export const WAYS = {
   palm: [null, { x: -1.24, z: 0.26, out: [0, 0, 12] }],
@@ -45,8 +45,8 @@ export const WAYS = {
     { x: -1.2, z: -0.5, out: [-4, -8, 16] },
   ],
   head: [
-    { x: 0, z: 2.5 },
-    { x: 0, z: 2.5 },
+    { x: 0, z: 1.75 },
+    { x: 0, z: 1.75 },
   ],
 };
 
@@ -281,7 +281,6 @@ export function wayOf(id) {
   if (id.includes('-')) return ['fist', 0.42, { grip: 0.2 }];
   return ['palm', 0.28];
 }
-/** One of them, with the place where the hand is at its origin. high, wide: how large it has become. middle: how far up its middle is. */
 /** Where one holds it as long as one only carries it. */
 export function holdAt(actor, { how, deep, high }) {
   const { at, turn, twist, rise, figure } = actor;
@@ -297,6 +296,10 @@ export function holdAt(actor, { how, deep, high }) {
   );
 }
 
+/**
+ * One of them, with the place where the hand is at its origin. high, wide: how large it has become. middle: how far up its
+ * middle is, and foot: how far down its lowest place.
+ */
 export function held(id) {
   const [how, size, { r = [0, 0, 0], grip = how === 'hang' ? 0.98 : 0 } = {}] = wayOf(id);
   const make = one[id] ?? (id.includes('-') ? (kit) => picked(kit, ...id.split('-')) : null);
@@ -323,6 +326,7 @@ export function held(id) {
     wide: span.x * s,
     deep: span.z * s,
     middle: span.y * s * (0.5 - grip),
+    foot: span.y * s * grip,
     lean: inner.rotation.z,
   };
 }

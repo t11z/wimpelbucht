@@ -11,6 +11,8 @@ import { R, spot } from '../house/shape.js';
 import { SHEETS } from '../house/sheets.js';
 import { fromShore, gardenAt, HOMES, heightAt, ISLAND, PATHS, PLACES, rim } from '../land.js';
 import { art } from '../packs/art.js';
+import { GROUNDS } from '../packs/mapped.js';
+import { isPlanted } from '../packs/planted.js';
 import { toRim } from '../packs/rim.js';
 import { sizeOf, sketch } from '../packs/sketch.js';
 import { ABROAD, SITES } from '../voyage/chart.js';
@@ -21,6 +23,7 @@ import { STUDIO } from './gallery.js';
 import { placeIn } from './garden.js';
 import { FIRE } from './hearth.js';
 import { GARDEN, yardOf } from './mine.js';
+import { shot } from './shots.js';
 import { TONES } from './sites.js';
 import { content, store } from './store.js';
 import { COLUMNS, KEYS } from './tray.js';
@@ -33,10 +36,16 @@ const TAU = Math.PI * 2;
 const load = (name) => Object.assign(new Image(), { src: `img/${name}.webp` });
 const [WARES, FACES] = [load('waren'), load('bewohner')];
 const WARE = 112;
+/** Something out of a pack is on no sheet, but has a picture of its own. */
+const taken = (ctx, kind, id, size) => ctx.drawImage(shot(kind, id).canvas, -size / 2, -size / 2, size, size);
 /** A good, so wide, with its middle at 0,0. */
 export function good(ctx, id, size) {
   const n = KEYS.indexOf(id);
-  if (n < 0 || !WARES.complete) return;
+  if (n < 0) {
+    if (content.goods[id]) taken(ctx, 'good', id, size);
+    return;
+  }
+  if (!WARES.complete) return;
   ctx.drawImage(
     WARES,
     (n % COLUMNS) * WARE,
@@ -594,7 +603,8 @@ function plot(ctx, use) {
     );
     ctx.save();
     ctx.translate(1.75, 0.5);
-    good(ctx, use.craft, 2.3);
+    if (KEYS.includes(use.craft)) good(ctx, use.craft, 2.3);
+    else taken(ctx, 'craft', use.craft, 2.3);
     ctx.restore();
     return;
   }
@@ -883,11 +893,19 @@ function designed(ctx, { pieces = {}, paving = {} }) {
     ctx.fillStyle = PAVED[what] ?? '#C9CBE2';
     ctx.fillRect(x + 0.04, z + 0.04, 0.92, 0.92);
   }
-  for (const [key, { what }] of Object.entries(pieces)) {
+  for (const [key, { what, turn }] of Object.entries(pieces)) {
     const [x, z] = key.split(',').map(Number);
     ctx.save();
-    ctx.translate(x + 0.5, z + 0.8);
-    (PIECES[what] ?? PIECES.stump)(ctx);
+    if (PIECES[what] || !isPlanted(what)) {
+      ctx.translate(x + 0.5, z + 0.8);
+      (PIECES[what] ?? PIECES.stump)(ctx);
+    } else {
+      const { size } = rules.pieceOf(content, what);
+      const [w, d] = turn % 2 ? [size[1], size[0]] : size;
+      const { canvas, wide, foot } = shot('piece', what);
+      ctx.translate(x + w / 2, z + d / 2 + 0.3);
+      ctx.drawImage(canvas, -foot[0] * wide, -foot[1] * wide, wide, wide);
+    }
     ctx.restore();
   }
 }
@@ -1386,24 +1404,6 @@ const BAY = {
 
 /* ------------------------------------------------------------------ an island that comes with a pack */
 
-/**
- * How the ground of an island is drawn, by its kind. sea: how far out the water changes its colour. Then come the shore
- * and whatever has a line of its own on land, all of them in metres from the rim.
- */
-const GROUNDS = {
-  floe: {
-    sea: [-7, -3],
-    land: [0, 1.5],
-    paint(ctx, [shore, snow]) {
-      ctx.save();
-      ctx.translate(0, 0.45);
-      fill(ctx, shore, '#7DB9DC');
-      ctx.restore();
-      fill(ctx, shore, '#D6EFFB', INK, 0.22);
-      fill(ctx, snow, '#FAFDFF', '#C5DEF0', 0.12);
-    },
-  },
-};
 /** So much paper there is around the rim, in metres. There is more at the back, where things stand upright on it. */
 const ROOM = { left: 15, right: 17.6, top: 23, bottom: 16.6 };
 /** At least so much there is around whatever is drawn on the water, such as a slide that goes all the way around. */
@@ -1412,16 +1412,17 @@ const EDGE = 4;
 /** What a pack says about an island, as a sheet. It counts from the middle of the island. */
 function charted(id) {
   const {
-    ground: { kind, rim },
+    ground,
     places,
     paper: { land },
   } = art.islands[id];
   const { x: X, z: Z, berth } = SITES[id];
   const about = content.islands[id];
-  const inside = toRim(rim);
-  const [xs, zs] = [rim.map(([x]) => x), rim.map(([, z]) => z)];
+  const inside = toRim(ground.rim);
+  const drawn = GROUNDS[ground.kind];
+  const corners = [...ground.rim, ...drawn.reach(ground)];
+  const [xs, zs] = [corners.map(([x]) => x), corners.map(([, z]) => z)];
   const far = sizeOf(land.ground ?? []);
-  const drawn = GROUNDS[kind];
   /** The pennant has the colour of whoever put it up there. */
   const pens = () => ({ ink: INK, pennant: store.me.pennants.includes(id) ? store.self.flag.a : '#E2574C' });
   const NAMES = {
@@ -1442,13 +1443,20 @@ function charted(id) {
     notes: notesAt({ x: X, z: Z }, land.notes ?? []),
     lines() {
       const net = netOf(this.sheet, 0.75, (x, z) => inside(x - X, z - Z));
-      return [drawn.sea, drawn.land].map((levels) => levels.map((level) => smooth(contours(net, level))));
+      const own = new DOMMatrix([1, 0, 0, 1, -X, -Z]);
+      return [drawn.sea, drawn.land].map((levels) =>
+        levels.map((level) => {
+          const path = new Path2D();
+          path.addPath(smooth(contours(net, level)), own);
+          return path;
+        }),
+      );
     },
-    ground(ctx, [sea, shore]) {
-      sea.forEach((line, n) => fill(ctx, line, ['#B9E5F0', '#CFEFF4'][n]));
-      drawn.paint(ctx, shore);
+    ground(ctx, [sea, shore], year) {
       ctx.save();
       ctx.translate(X, Z);
+      sea.forEach((line, n) => fill(ctx, line, ['#B9E5F0', '#CFEFF4'][n]));
+      drawn.paint(ctx, shore, { ground, year });
       if (land.ground) sketch(ctx, land.ground, pens());
       ctx.restore();
     },

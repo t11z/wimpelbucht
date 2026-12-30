@@ -7,6 +7,8 @@ import { wordStarts } from '../voice.js';
 const PACE = 0.62;
 /** So loud a whisper is. */
 const LOW = 0.42;
+/** So far below the top of somebody's head their face ends. Metres. */
+const CHIN = 0.6;
 const now = () => performance.now() / 1000;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 /** Whatever goes on in small letters is still the same sentence. */
@@ -23,7 +25,10 @@ function mannered(text, { ends, low }) {
 }
 
 export class Talk {
-  /** Whoever may speak: id -> { name, voice, head: () => a place in the world, actor, pen }. pen: their colour. */
+  /**
+   * Whoever may speak: id -> { name, voice, head: () => a place in the world, actor, pen }. pen: their colour. Whoever is
+   * nowhere to be seen has no head.
+   */
   people = new Map();
   bubble = null;
   /**
@@ -42,9 +47,14 @@ export class Talk {
 
   /**
    * One line. Returns when the reader goes on, or with the number of the answer that was picked.
-   * A free line returns at once. from: a place in the world, for a voice whose owner is nowhere to be seen.
+   * A free line returns at once, and goes away by itself unless it stays. from: a place in the world, for a voice whose owner
+   * is nowhere to be seen.
    */
-  say(id, line, { mood = null, free = false, ask: options = null, feel = 3, from = null } = {}) {
+  say(
+    id,
+    line,
+    { mood = null, free = false, stays = false, ask: options = null, feel = 3, from = null, spares = null } = {},
+  ) {
     this.hush();
     const { name, voice, actor, pen } = this.people.get(id);
     const manner = this.manner();
@@ -80,8 +90,9 @@ export class Talk {
       free,
       ask,
       from,
+      spares,
       full: now() + seconds,
-      until: free ? now() + seconds + 2.2 + text.length * 0.045 : Infinity,
+      until: free && !stays ? now() + seconds + 2.2 + text.length * 0.045 : Infinity,
     };
     actor?.talk(seconds);
     if (mood) actor?.feel(mood, seconds + feel);
@@ -118,6 +129,7 @@ export class Talk {
   }
   complete() {
     const { bubble } = this;
+    if (!bubble) return;
     bubble.element.classList.add('is-full');
     bubble.full = 0;
     this.people.get(bubble.id).actor?.hush();
@@ -167,6 +179,26 @@ export class Talk {
     this.answers.hidden = true;
   }
 
+  /**
+   * Where a bubble goes that must not cover the face of somebody: a little to the side of whoever speaks, or else above that
+   * face. It stays with what it has chosen, and does not hop along with whoever hops.
+   */
+  #spare(bubble, [x, y, w, h], [x0, x1, y0], from) {
+    const at = this.people.get(bubble.spares).head();
+    const face = this.project(at);
+    if (face.behind) return [x, y];
+    const wide = (this.project({ x: at.x, y: at.y - CHIN, z: at.z }).y - face.y) / 2;
+    if (!bubble.goes) {
+      const aside = x + w < face.x - wide || x > face.x + wide;
+      if (aside || y + h < face.y - 6 || y > face.y + wide * 2) return [x, y];
+    }
+    const beside = from < face.x ? Math.min(x, face.x - wide - w) : Math.max(x, face.x + wide);
+    const fits = beside >= x0 && beside + w <= x1 && Math.abs(beside - x) < w / 3;
+    bubble.goes = bubble.goes !== 'up' && fits ? 'aside' : 'up';
+    if (bubble.goes === 'aside') return [beside, y];
+    bubble.high = Math.max(y0, Math.min(bubble.high ?? y, face.y - h - 14));
+    return [x, bubble.high];
+  }
   /** Keeps the bubble above the head it belongs to, inside the free part of the page. */
   place() {
     const { bubble } = this;
@@ -177,16 +209,18 @@ export class Talk {
     }
     const { element } = bubble;
     element.classList.toggle('is-said', this.full);
-    const head = this.project((bubble.from ?? this.people.get(bubble.id).head)());
-    // Whoever is behind one is heard from above.
-    if (head.behind) Object.assign(head, { x: head.w / 2, y: 0 });
+    const from = bubble.from ?? this.people.get(bubble.id).head;
+    const head = this.project(from?.() ?? { x: 0, y: 0, z: 0 });
+    // Whoever is behind one, or nowhere to be seen, is heard from above.
+    if (!from || head.behind) Object.assign(head, { x: head.w / 2, y: 0, behind: true });
     const { offsetWidth: bw, offsetHeight: bh } = element;
     const [top, right, bottom, left, free = Infinity] = this.area();
     const y1 = head.h - bottom - 12 - (this.answers.hidden ? 0 : this.answers.offsetHeight + 14);
     let y = clamp(head.y - bh - 20, top, Math.max(top, y1 - bh));
     if (y > free - 24) y = Math.max(y, free);
     const [x0, x1] = [(y >= free ? 0 : left) + 12, head.w - right - 12];
-    const x = clamp(head.x - bw * 0.42, x0, Math.max(x0, x1 - bw));
+    let x = clamp(head.x - bw * 0.42, x0, Math.max(x0, x1 - bw));
+    if (bubble.spares) [x, y] = this.#spare(bubble, [x, y, bw, bh], [x0, x1, top], head.x);
     element.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     element.style.setProperty('--tail', `${clamp(head.x - x, 34, bw - 34).toFixed(0)}px`);
     // A bubble that had to move away from its head shows no tail at all.

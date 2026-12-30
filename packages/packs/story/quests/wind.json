@@ -1,0 +1,40 @@
+{
+  "format": 0,
+  "id": "story.wind",
+  "island": "norway",
+  "steps": [
+    { "id": "letter", "talk": "letter" },
+    { "id": "stones", "takes": { "stone": 3 }, "talk": "thanks", "wait": "wait" }
+  ],
+  "reward": { "stars": 2 },
+  "leaves": "story.cairn",
+  "talks": {
+    "letter": {
+      "begin": { "who": "story.office", "ask": ["inside", "reads"], "cue": "letter" },
+      "inside": { "who": "story.office", "go": "stones" },
+      "reads": { "who": "story.office", "mood": "thinking", "go": "stones" },
+      "stones": { "who": "story.office" }
+    },
+    "wait": { "begin": { "who": "story.office" } },
+    "thanks": {
+      "begin": { "who": "story.office", "mood": "happy", "go": "filed" },
+      "filed": { "who": "story.office" }
+    }
+  },
+  "texts": {
+    "de": {
+      "title": "Post, die liegen bleibt",
+      "lines": {
+        "letter.begin": "An die Insel. Dieser Brief kommt zum dritten Mal. Die ersten beiden hatte der Wind zuerst.",
+        "letter.begin.1": "Was steht denn drin?",
+        "letter.begin.2": "Vielleicht liest der Wind gern.",
+        "letter.inside": "Dass hier dauernd Post wegfliegt. Das hat sich inzwischen bestätigt.",
+        "letter.reads": "Das haben wir geprüft. Er blättert nur.",
+        "letter.stones": "Wir brauchen drei Steine. Sie müssen nichts können außer liegen.",
+        "wait.begin": "Drei Steine, bitte. Solange halten wir den Brief fest.",
+        "thanks.begin": "Sehr gut. Ab heute bleibt hier alles liegen. Der Wind hat schon Beschwerde eingelegt.",
+        "thanks.filed": "Wir haben sie abgeheftet. Unter dem obersten Stein."
+      }
+    }
+  }
+}

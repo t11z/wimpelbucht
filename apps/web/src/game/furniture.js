@@ -15,7 +15,7 @@ import { atSeat, card } from './offers.js';
 import { atPiano, STAND } from './pianist.js';
 import { vantage } from './sight.js';
 import { inBed } from './slumber.js';
-import { content, ME, store } from './store.js';
+import { content, homeNow, ME, store } from './store.js';
 import { clockWords, list, text, whose } from './words.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -299,7 +299,7 @@ export function furniture(game, chapterOf, { cook, gifts }) {
   const house = () => chapterOf().house;
   const isOwn = () => !house().who;
   /** What a resident has to say about their house. Nothing in one's own, and nothing in that of another child. */
-  const resident = () => (content.homes[house().who] ? text(content.homes[house().who]) : null);
+  const resident = () => (content.homes[house().who] ? text(homeNow(house().who)) : null);
   const find = (id) => spots.find(({ thing }) => thing.id === Number(id));
   /** From the frame of a thing into the world. */
   const out = (one, [x, y, z]) => one.mesh.localToWorld(V(x, y, z));
@@ -888,7 +888,7 @@ export function furniture(game, chapterOf, { cook, gifts }) {
     leaf(way) {
       if (!book) return;
       const { who } = book;
-      const { title, pages } = text(content.homes[who]).book;
+      const { title, pages } = text(homeNow(who)).book;
       book.page += way === 'back' ? -1 : 1;
       noise.page();
       if (book.page < pages.length) {

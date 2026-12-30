@@ -1,34 +1,90 @@
-/* The entrance to a household: the sky of the first picture, and a line with a pennant for everybody. */
+/* What one sees before the game begins: a sheet of sky for a code, and then the bay itself with the title in front of it. */
 .door {
   position: fixed;
   inset: 0;
   z-index: 10;
-  display: grid;
   overflow: auto;
   background: linear-gradient(#6fbfff, #d6efff);
   text-align: center;
-  transition: opacity 0.6s;
+  animation: door-in 0.6s ease-out;
 }
-.door.is-done {
-  opacity: 0;
-  pointer-events: none;
+.door.is-view {
+  background: none;
 }
-.door > div {
-  width: min(860px, 100%);
+@keyframes door-in {
+  from {
+    opacity: 0;
+  }
+}
+.door-page {
+  width: min(920px, 100%);
+  min-height: 100%;
   margin: auto;
-  padding: 20px 16px;
-  display: grid;
+  padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   gap: 10px;
+}
+/* The name hangs above the picture, and what there is to choose lies below it. */
+.is-view .door-page {
+  justify-content: start;
+}
+.is-view .door-room {
+  margin-top: auto;
+}
+.is-before main > :not(canvas) {
+  visibility: hidden;
 }
 .door h1 {
   margin: 0;
-  font: 800 clamp(38px, 9vw, 68px) / 1.1 var(--display);
-  color: #fff;
-  text-shadow: 0 4px 0 #3a4390;
+}
+.garland {
+  display: block;
+  width: min(690px, 100%);
+  margin: 0 auto;
+  overflow: visible;
+}
+/* Where there is no room beside it, it hangs below the buttons in the corner. */
+@media (max-width: 960px) and (min-height: 521px) {
+  .is-view .garland {
+    margin-top: 58px;
+  }
+}
+.garland text {
+  font: 800 56px / 1 var(--display);
+}
+.garland .cloth,
+.door-line .cloth,
+.door-go .cloth {
+  animation: door-sway 3.4s ease-in-out infinite alternate;
+}
+.garland .cloth {
+  animation-delay: calc(var(--n) * -0.62s);
+}
+.door-tools {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 1;
+  display: flex;
+  gap: 10px;
+}
+.door-tools .tool {
+  background: var(--paper);
 }
 .door h2 {
   margin: 0;
   font: 800 25px / 1.2 var(--display);
+}
+.is-view h2 {
+  width: fit-content;
+  margin: 0 auto;
+  padding: 7px 20px 8px;
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: var(--edge);
 }
 .door-says {
   min-height: 1.45em;
@@ -36,14 +92,62 @@
   font-size: 19px;
   text-wrap: balance;
 }
-.door-line {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+.is-view .door-says {
+  min-height: 0;
+  width: fit-content;
+  margin: 0 auto;
+}
+.is-view .door-says:not(:empty) {
+  padding: 8px 18px;
+  border-radius: 20px;
+  background: var(--paper);
+  box-shadow: var(--edge);
+}
+.door-room > .door-ways {
   margin-top: 14px;
 }
+.door-go {
+  position: relative;
+  min-width: min(400px, 100%);
+  padding: 15px 34px 17px 132px;
+  display: inline-grid;
+  justify-items: start;
+  border: 0;
+  border-radius: 34px;
+  background: var(--berry);
+  box-shadow: 0 7px 0 var(--berry-deep);
+  color: #fff;
+  text-align: left;
+}
+.door-go:hover {
+  background: #d14a75;
+}
+.door-go:active {
+  translate: 0 4px;
+  box-shadow: 0 3px 0 var(--berry-deep);
+}
+.door-go svg {
+  position: absolute;
+  bottom: -8px;
+  left: 14px;
+  width: 112px;
+  overflow: visible;
+}
+.door-go b {
+  font: 800 32px / 1.15 var(--display);
+}
+.door-go span {
+  font-size: 18px;
+}
+/* There are never more than four of them. */
+.door-line {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
 .door-line button {
-  width: 178px;
+  flex: 0 1 158px;
+  min-width: 0;
   padding: 0 0 8px;
   display: grid;
   justify-items: center;
@@ -59,9 +163,9 @@
   overflow: visible;
   transform-origin: 50% 12%;
 }
-.door-line .cloth {
+.door-line .cloth,
+.door-go .cloth {
   transform-origin: 70px 20px;
-  animation: door-sway 3.4s ease-in-out infinite alternate;
 }
 .door-line button:nth-child(2n) .cloth {
   animation-duration: 4.1s;
@@ -93,6 +197,11 @@
   margin-top: 6px;
   color: var(--ink-soft);
   font-size: 15.5px;
+}
+.is-view .door-line span:not(:empty) {
+  padding: 1px 10px 2px;
+  border-radius: 12px;
+  background: var(--paper);
 }
 @keyframes door-sway {
   from {
@@ -142,9 +251,6 @@
   border-color: var(--navy);
   outline: 0;
 }
-.door-other {
-  margin: 14px auto 0;
-}
 .door-sheet textarea {
   width: 100%;
   margin-bottom: 14px;
@@ -175,8 +281,22 @@
   text-decoration: none;
 }
 @media (max-width: 480px) {
-  .door-line button {
-    width: 47%;
+  .door-go {
+    padding: 12px 24px 14px 104px;
+  }
+  .door-go svg {
+    left: 8px;
+    width: 94px;
+  }
+  .door-go b {
+    font-size: 27px;
+  }
+  .door-line b {
+    padding: 2px 6px 3px;
+    border-radius: 16px;
+    font-size: 15.5px;
+    white-space: normal;
+    text-wrap: balance;
   }
   .door-code {
     flex-wrap: wrap;
@@ -190,22 +310,62 @@
   }
 }
 @media (max-height: 520px) {
-  .door > div {
+  .door-page {
     gap: 4px;
-    padding: 10px 16px;
+    padding-top: 10px;
+    padding-bottom: 10px;
   }
-  .door h1 {
-    font-size: 36px;
+  .garland {
+    width: min(400px, 56%);
+  }
+  /* What there is to choose stands beside whoever stands on the beach. */
+  .is-view .door-page {
+    width: auto;
+  }
+  .is-view .door-room {
+    align-self: end;
+    width: min(430px, 52%);
   }
   .door-line {
-    margin-top: 2px;
+    margin-top: 6px;
   }
-  .door-line button {
-    width: 128px;
+  .door-line b {
+    padding: 2px 8px 3px;
+    border-radius: 16px;
+    font-size: 16px;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .door-go {
+    min-width: 0;
+    padding: 12px 28px 14px 112px;
+  }
+  .door-go svg {
+    width: 98px;
+  }
+  .door-go b {
+    font-size: 27px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .door-line .cloth {
+  .door,
+  .door .cloth {
     animation: none;
   }
+}
+
+/* The game is being put together, and the bay of the title stays where it is. */
+.has-view .loading {
+  place-content: end center;
+  padding-bottom: max(26px, env(safe-area-inset-bottom));
+  background: none;
+}
+.has-view .loading-name {
+  display: none;
+}
+.has-view .loading p {
+  padding: 8px 20px;
+  border-radius: 20px;
+  background: var(--paper);
+  box-shadow: var(--edge);
 }

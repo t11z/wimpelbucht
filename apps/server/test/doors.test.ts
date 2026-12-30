@@ -2,12 +2,13 @@ import { gunzipSync } from 'node:zlib';
 import type { DeviceCard, Invitation } from '@wimpelbucht/protocol';
 import { describe, expect, it } from 'vitest';
 import * as store from '../src/store.ts';
-import { ABOUT, Bench, Browser, content, ORIGIN, volume } from './bench.ts';
+import { PATIENCE } from '../src/table.ts';
+import { ABOUT, Bench, Browser, content, gather, ORIGIN, volume } from './bench.ts';
 
 describe('a device', () => {
   it('without a household sees nothing but that', async () => {
     const browser = new Browser(await Bench.open());
-    expect((await browser.get('/api/state')).json()).toEqual({ origin: ORIGIN, household: null });
+    expect((await browser.get('/api/state')).json()).toEqual({ origin: ORIGIN, passkeys: false, household: null });
     for (const [method, url] of [
       ['GET', `/api/content/${volume.id}`],
       ['GET', '/api/devices'],
@@ -23,7 +24,14 @@ describe('a device', () => {
     const bench = await Bench.open();
     const code = bench.firstCode();
     const host = await bench.pair(code.toLowerCase().replaceAll('-', ' '));
-    expect(await host.household()).toEqual({ host: true, content: volume.id, looks: [], room: 4, players: [] });
+    expect(await host.household()).toEqual({
+      host: true,
+      content: volume.id,
+      looks: [],
+      room: 4,
+      players: [],
+      now: null,
+    });
     const other = new Browser(bench);
     expect((await other.post('/api/pair', { code })).statusCode).toBe(403);
     expect(store.issueFirstCode(bench.db, bench.now)).toBeNull();
@@ -75,7 +83,7 @@ describe('a device', () => {
     expect((await host.delete(`/api/devices/${other}`)).statusCode).toBe(200);
     await bench.settle();
     expect([page.stopped, page.closed]).toEqual(['removed', 4003]);
-    expect((await guest.get('/api/state')).json()).toEqual({ origin: ORIGIN, household: null });
+    expect((await guest.get('/api/state')).json()).toEqual({ origin: ORIGIN, passkeys: false, household: null });
     expect((await host.delete(`/api/devices/${other}`)).statusCode).toBe(404);
   });
 
@@ -189,6 +197,22 @@ describe('the players of a household', () => {
     expect(players.map(({ on }) => on)).toEqual([true, false, false, false]);
     expect(players[0]?.about).toEqual(ABOUT);
     expect(players[1]?.about).toBeNull();
+  });
+
+  it('see at the entrance how late it is in their bay, whether somebody plays or not', async () => {
+    const bench = await Bench.open();
+    const host = await bench.host();
+    const page = await host.open(await host.newPlayer());
+    const morning = page.mirror.world.time;
+    page.do(gather(0));
+    await bench.settle();
+    const { seed, day, time } = page.mirror.world;
+    expect(time).toBeGreaterThan(morning);
+    expect((await host.household()).now).toEqual({ seed, day, time });
+    await page.shut();
+    await bench.advance(PATIENCE);
+    expect(bench.app.tables.peek(store.listHouseholds(bench.db)[0]?.id ?? '')).toBeUndefined();
+    expect((await host.household()).now).toEqual({ seed, day, time });
   });
 
   it('can be sent away by the host, and leave their things to the others', async () => {

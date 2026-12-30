@@ -114,6 +114,28 @@ const YARD = [
 /** The hour each time of day begins with here. */
 const HOURS = { day: 10, evening: 19, night: 22 };
 
+/**
+ * On every island where one has not been yet everything on the lists has been brought, and the own pennant is up. Whoever has
+ * looked around here before finds the islands like that which have come since.
+ */
+export function helped(content, before, me) {
+  let world = structuredClone(before);
+  const { at } = world.players[me];
+  for (const { id, lists } of Object.values(content.islands)) {
+    const player = world.players[me];
+    if (player.routes.includes(id)) continue;
+    player.routes.push(id);
+    player.at = id;
+    player.lived[id] = lists.map((list) => list.id);
+    Object.assign(world.islands[id], { list: lists.length, given: {} });
+    const outcome = rules.apply(content, world, me, { do: 'hoist' });
+    if (outcome.ok) ({ world } = outcome);
+    else console.warn(`probe: hoist ${id} ${outcome.reason}`);
+  }
+  world.players[me].at = at;
+  return world;
+}
+
 /** Builds the world by doing everything in it, with a store that is never short of anything. */
 export function furnished(content, me) {
   let world = rules.newWorld(content, SEED);
@@ -172,13 +194,9 @@ export function furnished(content, me) {
     act({ do: 'put', what, x, z, turn, tone, flower });
   }
 
-  // Over there somebody has been, helped, and hoisted the own pennant.
+  world = helped(content, world, me);
   player().at = 'norway';
-  player().routes = ['bay', 'norway'];
   plenty('norway', 200);
-  for (const { id, count } of rules.listAt(world.islands.norway, content.islands.norway).orders)
-    act({ do: 'deliver', order: id, count });
-  act({ do: 'hoist' });
   act({ do: 'dig', plot: 0 });
   act({ do: 'sow', plot: 0, crop: 'frostflower' });
   if (world.islands.norway.plots[0]?.use) world.islands.norway.plots[0].use.grown = 3;

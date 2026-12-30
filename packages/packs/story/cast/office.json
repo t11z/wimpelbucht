@@ -1,0 +1,5 @@
+{
+  "id": "story.office",
+  "voice": { "pitch": 180, "pace": 0.95, "timbre": "reedy" },
+  "texts": { "de": { "name": "Das Windamt" } }
+}

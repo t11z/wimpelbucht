@@ -119,6 +119,8 @@ export const BEAT = 20_000;
 export interface AppState {
   /** The address of the server as it knows it. Nothing works on a page that was opened under another one. */
   origin: string;
+  /** Does a passkey open this server? null: there cannot be any under this address. */
+  passkeys: boolean | null;
   /** What a device without a household gets to see is a field for a code. */
   household: Household | null;
 }
@@ -133,6 +135,17 @@ export interface Household {
   /** How many there can be. Everybody needs a lot for their house. */
   room: number;
   players: PlayerCard[];
+  /** What it is like in the bay right now, or null as long as nobody has ever played. */
+  now: Hour | null;
+}
+
+/** The sky over a bay, and how late it is there, follow from these. */
+export interface Hour {
+  /** The weather is drawn from it. */
+  seed: number;
+  day: number;
+  /** Minutes since midnight. */
+  time: number;
 }
 
 export interface LooksCard {
@@ -153,6 +166,20 @@ export interface Invitation {
   code: string;
   /** When it ends, in milliseconds since 1970. */
   until: number;
+}
+
+/** What a browser shall do with a passkey. The answer names the same id, and it is taken once. */
+export interface Ceremony<Options = unknown> {
+  id: string;
+  options: Options;
+}
+
+export interface PasskeyCard {
+  id: string;
+  label: string;
+  /** The days it was made and used last, like "2027-01-05". */
+  made: string;
+  used: string | null;
 }
 
 export interface DeviceCard {

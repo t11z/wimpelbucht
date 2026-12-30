@@ -445,12 +445,12 @@ const SOLID = {
 };
 /**
  * A workshop as it stands on a plot. slide(k): how far the part one works with has gone, -1 to 1 from one side to the other.
- * solidAt(place): what one bumps into, with the plot at this place.
+ * solidAt(place): what one bumps into, with the plot at this place. material, climate: as for a body().
  */
-export function workshop(craft, material) {
+export function workshop(craft, { material, climate } = {}) {
   const one = art.crafts[craft];
   if (one) {
-    const { group, work } = alive(body(one, { material }), one.moves);
+    const { group, work } = alive(body(one, { material, climate }), one.moves);
     return { group, slide: work, solidAt: (place) => solidOf(one, place) };
   }
   const group = new THREE.Group();

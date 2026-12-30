@@ -1,7 +1,6 @@
 {
   "turn": 35.52,
   "entry": {
-    "by": "bell",
     "way": [[2.9, 0, 4.06], [2.05, 0.09, 2.87], [1.1, 0.09, 1.54]],
     "mouth": "norway"
   },
@@ -62,7 +61,10 @@
     { "thing": "ministry-cupboard", "at": [-2.95, 3.12], "turn": 180 },
     { "thing": "ministry-museum", "at": [-4.35, -0.05], "turn": 118 },
     { "thing": "ministry-pool", "at": [1.9, -3.1], "turn": 20 },
-    { "thing": "ministry-votes", "at": [-1.9, -4.1], "turn": 8 }
+    { "thing": "ministry-votes", "at": [-1.9, -4.1], "turn": 8 },
+    { "thing": "ministry-bench", "at": [5.68, -2.46], "turn": -70 },
+    { "thing": "ministry-journals", "at": [5.0, -4.05], "turn": -50 },
+    { "thing": "ministry-cactus", "at": [3.5, -4.5], "turn": 170 }
   ],
   "places": {
     "door": {
@@ -174,6 +176,8 @@
     "numbers": { "at": [1.6, -0.05], "reach": 0.75, "body": { "at": [1.62, 0.75], "r": 0.32, "tall": 1.4 } },
     "files": { "at": [2, 2.6], "reach": 0.9, "body": { "at": [3.05, 3.26], "r": 0.95, "tall": 2.1 } },
     "cupboard": { "at": [-2.55, 2.3], "reach": 0.9, "body": { "at": [-2.95, 3.12], "r": 0.75, "tall": 2.2 } },
-    "pool": { "at": [1.2, -2.2], "reach": 1.4, "body": { "at": [1.9, -3.1], "r": 1.1, "tall": 0.12 } }
+    "pool": { "at": [1.2, -2.2], "reach": 1.4, "body": { "at": [1.9, -3.1], "r": 1.1, "tall": 0.12 } },
+    "journals": { "at": [4.4, -4.6], "reach": 0.7, "body": { "at": [5.0, -4.05], "r": 0.32, "tall": 0.62 } },
+    "cactus": { "at": [2.9, -5.1], "reach": 0.8, "body": { "at": [3.5, -4.5], "r": 0.4, "tall": 1.3 } }
   }
 }

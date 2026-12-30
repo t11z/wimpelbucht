@@ -74,6 +74,8 @@ export function noises(sound) {
     /** The door falls shut behind one, a moment after one has let go of it. */
     latch: () => sound.tone(150, { to: 96, at: 0.36, seconds: 0.09, level: 0.08, type: tri }),
     star: () => [1046.5, 1318.5, 1568].forEach((hz, n) => sound.bell(hz, n * 0.09, 0.05)),
+    /** Another pennant hangs on the line of what one has learned. */
+    learned: () => [784, 1046.5].forEach((hz, n) => sound.bell(hz, n * 0.11, 0.05)),
     gone: () => run([392, 330, 247], 0.07),
     no: () => sound.tone(220, { to: 160, seconds: 0.16, level: 0.06, type: tri }),
     night: () => [523, 440, 392, 330].forEach((hz, n) => sound.bell(hz, n * 0.24, 0.035)),
@@ -84,6 +86,16 @@ export function noises(sound) {
         [260, 760],
         [390, 1140],
       ].forEach(([hz, to], n) => sound.tone(hz, { to, at: n * 0.04, seconds: 0.4, level: 0.026 })),
+    /** The air, on the way through the middle of a swing. fast: from 0 to 1. front: that is where one is going. */
+    whoosh: (fast, front) =>
+      sound.tone(front ? 210 : 170, { to: front ? 430 : 300, seconds: 0.55, level: 0.055 * fast ** 2 }),
+    /** The ropes, where a swing turns around. high: from 0 to 1. */
+    ropes: (high) => sound.tone(150, { to: 112, seconds: 0.2, level: 0.016 * high, type: 'sawtooth' }),
+    /** Somebody gives a swing a push. good: from 0 to 1. */
+    push: (good) => {
+      sound.tone(260, { to: 260 + 420 * good, seconds: 0.2, level: 0.03 + 0.03 * good, type: tri });
+      if (good > 0.9) sound.tone(780, { to: 1040, at: 0.09, seconds: 0.12, level: 0.022 });
+    },
     page: () => sound.tone(900, { to: 500, seconds: 0.09, level: 0.03 }),
     /** At the string, under the sand and on the hand. */
     nibble: () => [0, 0.07].forEach((at) => sound.tone(620, { to: 760, at, seconds: 0.05, level: 0.05, type: tri })),
@@ -103,6 +115,18 @@ export function noises(sound) {
         sound.tone(n ? 620 : 480, { to: n ? 500 : 400, at, seconds: 0.05, level: 0.08, type: tri }),
       ),
     fanfare: () => sound.fanfare(),
+    /** Many hands, or as many leaves. much: from 0 to 1. */
+    applause(much = 1) {
+      const many = Math.round(12 + 26 * much);
+      for (let n = 0; n < many; n += 1)
+        sound.tone(1300 + Math.random() * 1500, {
+          to: 700,
+          at: (n / many) * (0.8 + much) + Math.random() * 0.07,
+          seconds: 0.022,
+          level: 0.018 * Math.sin(((n + 0.5) / many) * Math.PI),
+          type: 'square',
+        });
+    },
     land: () => [784, 1175].forEach((hz, n) => sound.bell(hz, n * 0.09, 0.035)),
     /** Something falls into the pot, the pot bubbles, and a lid is lifted. */
     plop(n = 0) {
@@ -152,6 +176,18 @@ export function noises(sound) {
       sound.tone(hz * 2, { at, seconds: Math.max(0.16, long * 0.5), level: level * 0.3 });
     },
     strike: (n = 0) => sound.bell(330, n * 0.62, 0.07),
+    /** Many small feet on wood. */
+    steps: () =>
+      [0, 0.08, 0.17, 0.25, 0.34, 0.42].forEach((at) =>
+        sound.tone(1000 + Math.random() * 500, { to: 560, at, seconds: 0.022, level: 0.014, type: 'square' }),
+      ),
+    stamp: () => [0, 0.13].forEach((at) => thud(120, at)),
+    buzz: () => sound.tone(118, { to: 122, seconds: 0.5, level: 0.018, type: 'sawtooth' }),
+    /** In, and out again with a whistle at the end. */
+    snore() {
+      sound.tone(76, { to: 104, seconds: 0.85, level: 0.024, type: 'sawtooth' });
+      sound.tone(920, { to: 640, at: 1.15, seconds: 0.75, level: 0.012 });
+    },
     /** Drawing breath for so many seconds, and then it bursts out. */
     sneeze(at = 0) {
       [0, 0.24, 0.5].forEach((k, n) =>
@@ -162,6 +198,29 @@ export function noises(sound) {
     },
     sniff: () =>
       [0, 0.3].forEach((at, n) => sound.tone(1500 + n * 200, { to: 2500 + n * 300, at, seconds: 0.2, level: 0.012 })),
+    /** The same as under the sand, behind the bark of a tree. */
+    wood: (far = 0) => sound.tone(330, { to: 205, seconds: 0.08, level: 0.13 * (1 - 0.8 * far), type: tri }),
+    /**
+     * A bird. key: as on a piano. near: 1 for whoever stands beside it. hollow: it sounds like somebody who blows over a
+     * bottle, and like a flute if not.
+     */
+    bird(key, { seconds, near = 1, hollow = false }) {
+      const hz = 440 * 2 ** ((key - 69) / 12);
+      if (hollow) {
+        sound.tone(hz * 0.97, { to: hz, seconds, level: 0.085 * near, type: tri, hold: 0.55 });
+        sound.tone(hz * 2, { seconds: seconds * 0.7, level: 0.009 * near, hold: 0.4 });
+        return;
+      }
+      sound.tone(hz * 1.09, { to: hz, seconds: 0.05, level: 0.035 * near });
+      sound.tone(hz, { to: hz * 0.985, at: 0.02, seconds, level: 0.055 * near, hold: 0.55 });
+      sound.tone(hz * 2, { at: 0.02, seconds: seconds * 0.6, level: 0.007 * near });
+    },
+    /** The child, through its lips. What is too low for that comes out an octave higher. */
+    whistle(key, { seconds, hollow = false }) {
+      const hz = 440 * 2 ** ((key - 69) / 12 + (hollow ? 1 : 0));
+      sound.tone(hz * 0.94, { to: hz, seconds: 0.07, level: 0.03 });
+      sound.tone(hz, { to: hz * 1.004, at: 0.05, seconds, level: 0.05, hold: 0.6 });
+    },
     /** Whoever lives in the old lime tree. */
     hoot: () =>
       [0, 0.3].forEach((at, n) =>

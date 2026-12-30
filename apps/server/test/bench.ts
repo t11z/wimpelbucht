@@ -46,6 +46,7 @@ const config = (dataDir: string): Config => ({
   dataDir,
   trustProxy: false,
   secure: true,
+  passkeysFor: new URL(ORIGIN).hostname,
   webRoot: null,
   contentDir: '',
   packsDir: '',

@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { isIPv4 } from 'node:net';
+import { isIP, isIPv4 } from 'node:net';
 import { resolve } from 'node:path';
 
 export type Config = {
@@ -12,6 +12,8 @@ export type Config = {
   trustProxy: boolean;
   /** Whether the origin is encrypted. Without it anybody in the same net could read along. */
   secure: boolean;
+  /** The name passkeys are made for, or null: they need an encrypted address with a name of its own. */
+  passkeysFor: string | null;
   /** Directory with the built page, or null when it is served elsewhere (development). */
   webRoot: string | null;
   rateLimit: boolean;
@@ -43,6 +45,12 @@ export function isAtHome(hostname: string): boolean {
   if (hostname === 'localhost' || hostname === '[::1]' || /^\[f[cd]/.test(hostname)) return true;
   if (isIPv4(hostname)) return /^(127|10)\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^169\.254\./.test(hostname);
   return !hostname.includes('.') || /\.(local|lan|internal|home\.arpa|fritz\.box)$/.test(hostname);
+}
+
+/** Browsers make passkeys for a name only, and trust nothing that is not encrypted, except on the same computer. */
+export function passkeysFor({ protocol, hostname }: URL): string | null {
+  if (hostname === 'localhost') return hostname;
+  return protocol === 'https:' && !isIP(hostname.replace(/^\[|\]$/g, '')) ? hostname : null;
 }
 
 export function loadConfig(env: Env = process.env): Config {
@@ -82,6 +90,7 @@ export function loadConfig(env: Env = process.env): Config {
     // The server speaks no https itself, so with such an address there is a proxy in front of it.
     trustProxy: env.TRUST_PROXY ? /^(1|true|yes)$/i.test(env.TRUST_PROXY) : secure,
     secure,
+    passkeysFor: passkeysFor(url),
     webRoot,
     ...foldersFromEnv(env),
     rateLimit: true,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { check, checkAll, checkDrawing, type Drawing, lost, MOST } from '../src/index.ts';
-import { base, type Change, changed, dot, files, lived, packOf, plain, seat, twin } from './sample.ts';
+import { check, checkAll, checkDrawing, type Drawing, drawingSchema, lost, MOST } from '../src/index.ts';
+import { base, type Change, changed, dot, files, lived, packOf, plain, seat, tree, treeless, twin } from './sample.ts';
 
 /** What the check says about the sample with these things changed in it. */
 const about = (...changes: [string, Change | null][]) =>
@@ -35,13 +35,16 @@ const lawless: [string, Change] = [
 // biome-ignore lint/suspicious/noExplicitAny: whoever breaks something does not stick to the types
 const ghost = ({ curios }: any) => ({ ...curios.ropes, thing: 'bench', head: [0, 1, 0], face: [0, 1, 0] });
 
+/** One goes in through the mouth of somebody who is not there from the start. */
+const gate = den(({ entry }) => Object.assign(entry, { mouth: 'sample.knot' }));
+
 /** A problem, and what has to be changed in the sample so that it turns up. */
 type Case = [string, ...[string, Change | null][]];
 const finds = (cases: Case[]) => {
   for (const [problem, ...changes] of cases) expect(about(...changes).join('\n'), problem).toContain(problem);
 };
 
-describe('the check of a pack', () => {
+describe('the check of a pack', { timeout: 30_000 }, () => {
   it('finds nothing wrong with the sample', () => {
     expect(about()).toEqual([]);
     expect(about(['art/islands/isle.json', puts('pole', 'floor')])).toEqual([]);
@@ -81,6 +84,66 @@ describe('the check of a pack', () => {
         ],
       ],
     ]);
+  });
+
+  it('lets nothing hang in the air, whatever it is a picture of', () => {
+    /** The whole of it a little higher, or one more part of it far above. */
+    const lifted: Change = (one) =>
+      Object.assign(one, { parts: [{ shape: 'group', at: [0, 0.4, 0], parts: one.parts }] });
+    const torn: Change = (one) => one.parts.push({ shape: 'ball', r: 0.1, tone: 'wood', at: [0, 9, 0] });
+    const part = 'of it hangs in the air, around [0, 9, 0]';
+    const said = about(
+      ['art/goods/rope.json', torn],
+      ['art/goods/moss.json', lifted],
+      ['art/pieces/mosskin.json', lifted],
+      ['art/crafts/ropery.json', torn],
+      ['art/sources/coil.json', ({ looks }) => lifted(looks[1])],
+      ['art/crops/moss.json', ({ stages }) => lifted(stages[2].looks[0])],
+      ['art/crops/moss.json', ({ stages }) => Object.assign(stages[1].looks[0].parts[0], { at: [0, 0.1, 0] })],
+      ['art/things/knot.json', torn],
+      ['art/cast/mannequin.json', ({ body }) => body.trunk.parts.push({ ...body.trunk.parts[0], at: [0, 0.6, 0.45] })],
+      ['art/islands/isle.json', ({ stands }) => Object.assign(stands[1], { above: 0.5 })],
+      den(({ stands }) => Object.assign(stands[0], { above: 0.5 })),
+    );
+    expect(said).toEqual([
+      'art/cast sample.mannequin: a part of it hangs in the air, around [0, 0.6, 0.45]',
+      `good sample.rope: a part ${part}`,
+      'piece sample.mosskin: it hangs in the air',
+      `craft sample.ropery: a part ${part}`,
+      `thing knot: a part ${part}`,
+      'source sample.coil, look 2: it hangs in the air',
+      'crop sample.moss, day 1, look 1: it lies below the earth, which is 0.24 m high in its row',
+      'crop sample.moss, day 2, look 1: it hangs in the air',
+      'island sample.isle: "bell" hangs in the air',
+      'room sample.den: "bench" hangs in the air',
+    ]);
+  });
+
+  it('wants every cue of a bubble to be one that the game knows there', () => {
+    const cued =
+      (cue: string, talk: (one: Parameters<Change>[0]) => object): Change =>
+      (one) =>
+        Object.assign(Object.values(talk(one))[0], { cue });
+    const isle = (cue: string, talk: string) =>
+      ['islands/isle.json', cued(cue, ({ talks }) => talks[talk])] as [string, Change];
+    finds([
+      ['island sample.isle: nobody knows what "boom" is, the cue of "hello.begin"', isle('boom', 'hello')],
+      // Somebody arrives only where people come to stay, and at sea nobody rings.
+      ['nobody knows what "arrive" is, the cue of "still.', isle('arrive', 'still')],
+      [
+        'quest sample.loop: nobody knows what "boom" is',
+        ['quests/loop.json', cued('boom', ({ talks }) => talks.letter)],
+      ],
+      [
+        'home of sample.knot: nobody knows what "boom" is, the cue of "hello.',
+        ['homes/knot.json', cued('boom', ({ hello }) => hello)],
+      ],
+      [
+        'home of sample.mannequin: nobody knows what "bell" is, the cue of "stroll.',
+        ['homes/mannequin.json', cued('bell', ({ talks }) => talks.outside.stroll)],
+      ],
+    ]);
+    expect(about(isle('gift', 'hello'))).toEqual([]);
   });
 
   it('walks across its island and sails around it', () => {
@@ -130,11 +193,30 @@ describe('the check of a pack', () => {
       ['nobody gets to "bell" on foot', ['art/things/bell.json', (one) => Object.assign(one.solid.round[0], { r: 3 })]],
       ['plot 1 hangs over the rim', ['art/islands/isle.json', (one) => Object.assign(one.plots, [[-5, 5, 5.6]])]],
       [
-        'something stands on plot 1',
+        '"crate" stands on plot 1',
         ['art/islands/isle.json', (one) => one.stands.push({ thing: 'crate', at: [-3, 3] })],
       ],
       ['the boat lies on dry land', ['art/islands/isle.json', (one) => Object.assign(one.sea.berth, { at: [0, 0] })]],
       ['no boat gets to its roads', ['art/islands/isle.json', (one) => one.sea.solid.push([34, 0, 6])]],
+    ]);
+  });
+
+  it('looks where whoever has come along goes to see something', () => {
+    const goes = (change: Change) => sees(({ stops }) => change(stops));
+    finds([
+      ['nobody knows where one goes to see "stump"', goes((all) => Reflect.deleteProperty(all, 'stump'))],
+      ['knows where one goes to see "pool", which nobody does', goes((all) => Object.assign(all, { pool: all.bell }))],
+      ['"stop stump" lies in the water', goes(({ stump }) => (stump.at = [30, 0]))],
+      ['nobody gets to "stop bell" on foot', goes(({ bell }) => (bell.at = [-5.5, -5.5]))],
+      ['"stop bell" sits down where there is nothing to sit on', goes(({ bell }) => (bell.seat = 0.5))],
+      [
+        '"flora" has gone to see "bench", which is not there',
+        ['islands/isle.json', ({ texts }) => Object.assign(texts.de.crew.flora, { at: { bench: 'Eine Bank!' } })],
+      ],
+      [
+        'looks around on other islands, and never gets into a boat',
+        ['cast/mannequin.json', (one) => Reflect.deleteProperty(one, 'sails')],
+      ],
     ]);
   });
 
@@ -163,6 +245,18 @@ describe('the check of a pack', () => {
       ['nothing swings on "coils"', den((one) => Object.assign(one.curios.ropes, { swings: 'coils' }))],
       ['"bell" has to stand there once', den((one) => Object.assign(one.curios.ropes, { swings: 'bell' }))],
       ['nobody knows "ghost", who is in there', den((one) => Object.assign(one, { people: { ghost: ghost(one) } }))],
+      ['one is asked at the bell whether', sees((one) => Reflect.deleteProperty(one.places, 'bell'))],
+      [
+        'nobody is the door',
+        ['islands/isle.json', (one) => Object.assign(one.rooms[0].texts.de, { open: 'Bitte die Füße abtreten.' })],
+      ],
+      ['its door is the mouth of "sample.knot", and nothing on the island is them', gate],
+      [
+        'its door is the mouth of "sample.knot", and it does not open',
+        gate,
+        sees((one) => one.stands.push({ thing: 'fellow', at: [-3, 5] })),
+        ['art/things/fellow.json', (one) => Object.assign(one, { moves: [] })],
+      ],
       [
         '"gull" is in there and has no eyes that could shut',
         den((one) => {
@@ -205,7 +299,7 @@ describe('the check of a pack', () => {
       ['nobody may need less than 4 seconds', rules((one) => Object.assign(one, { least: 4 }))],
       ['nobody beats "gull", who took 3.1 seconds', rules((one) => Object.assign(one.times[0], { seconds: 3.1 }))],
       ['nobody gets to "sample.ropeway, off" on foot', run((one) => Object.assign(one.off, { at: [7.6, -2.6] }))],
-      ['"sample.ropeway, start" lies in the water', run((one) => Object.assign(one.start, { at: [-14, 0] }))],
+      ['"sample.ropeway, start" lies in the water', run((one) => Object.assign(one.start, { at: [-20, 0] }))],
     ]);
   });
 
@@ -235,6 +329,11 @@ describe('the check of a pack', () => {
       // where it is
       ['has no place for "law"', sees((one) => Reflect.deleteProperty(one.places, 'law'))],
       ['has a place for "law", and there are none', lawless],
+      ['has a place for "list", and there are none', ['islands/isle.json', (one) => Object.assign(one, { lists: [] })]],
+      [
+        'has a place for "swap", and there are none',
+        ['islands/isle.json', (one) => Object.assign(one, { trades: [] })],
+      ],
       ['has 1 places where one votes on its laws, and needs 0', lawless],
       ['has 0 places where one votes', sees((one) => Reflect.deleteProperty(one.places, 'votes'))],
       ['has 2 places where one votes', den((one) => Object.assign(one.places, { votes: box }))],
@@ -248,10 +347,6 @@ describe('the check of a pack', () => {
       ['"law knots" lies in the water', sees((one) => (one.laws.knots.curio.at = [30, 0]))],
       ['nobody gets to "votes" on foot', sees(({ places }) => (places.votes.at = [3.2, 2.6]))],
       ['there is no picture of "knot"', ['art/things/knot.json', null]],
-      [
-        'is something to wear, and has letters on it or parts that move',
-        ['art/things/knot.json', (one) => one.parts.push({ shape: 'joint', id: 'bow', parts: [one.parts[0]] })],
-      ],
       [
         'triangles, and 250000 are enough',
         ['art/things/knot.json', (one) => one.parts.push(...Array(5).fill({ ...one.parts[0], fine: 64, sides: 64 }))],
@@ -332,6 +427,119 @@ describe('the check of a pack', () => {
     expect(check(base, packOf(crab)).join('\n')).toContain('"sample.crab" is there already and comes to stay');
   });
 
+  it('looks at the houses of whoever lives in one', () => {
+    const [isle, home] = ['art/islands/treehouse.json', 'homes/zipp.json'];
+    const says = (path: string, change: Change) =>
+      check(treeless, packOf(changed(path, change, tree), { ships: true })).join('\n');
+    const his = (change: Change) => says(isle, ({ homes }) => change(homes.zipp));
+    expect(check(treeless, packOf(tree, { ships: true }))).toEqual([]);
+    expect(says(isle, ({ homes }) => Reflect.deleteProperty(homes, 'zipp'))).toContain(
+      'there is no place for the house of "zipp"',
+    );
+    expect(says(home, (one) => Reflect.deleteProperty(one, 'house'))).toContain(
+      'has a place for the house of "zipp", who has none there',
+    );
+    // One step to the side, and a corner of it is where the deck ends.
+    expect(his((one) => (one.at[0] += 2))).toContain('the house of "zipp" hangs over the rim');
+    // Up at the roots of the tree it goes uphill.
+    expect(his((one) => Object.assign(one, { at: [4, 10], turn: 0 }))).toContain(
+      'the house of "zipp" stands on a slope',
+    );
+    expect(his((one) => (one.turn += 180))).toContain('door of zipp');
+    const lost = his((one) => {
+      const { habits } = one;
+      one.flag = 'plaid';
+      habits.naps = habits.laps;
+      Reflect.deleteProperty(habits, 'laps');
+      habits.naps.places[0].at = [18, -0.4];
+      habits.naps.places[1].at = [0, 40];
+    });
+    for (const problem of [
+      'there is no tone "plaid"',
+      'nobody knows where "zipp" goes for "laps"',
+      'knows where "zipp" goes for "naps", which they never do',
+      'nobody gets to "zipp, naps 1" on foot',
+      '"zipp, naps 2" lies in the water',
+    ])
+      expect(lost).toContain(problem);
+  });
+
+  it('wants a home for whoever has arms and legs, and something to sit on', () => {
+    const her = 'sample.mannequin';
+    const homeless = `art/cast ${her}: has arms and legs, and no house of their own`;
+    const sits = (change: Change) => sees(({ homes }) => change(homes[her].habits.sits.places[0]));
+    const crate = (more: object) => sees((one) => one.stands.push({ thing: 'crate', ...more }));
+    finds([
+      [homeless, ['homes/mannequin.json', (one) => Reflect.deleteProperty(one, 'house')]],
+      [`there is no place for the house of "${her}"`, sees((one) => Reflect.deleteProperty(one.homes, her))],
+      [`"${her}, sits 1" sits down where there is nothing to sit on`, sits((one) => (one.at = [-9.7, 2.6]))],
+      [`"${her}, sits 1" sits down where there is nothing to sit on`, sits((one) => (one.seat = 0.7))],
+      [`"${her}, sits 1" sits down in the middle of "crate"`, crate({ at: [-9.7, 0.2], above: 0.4 })],
+      // One stops in front of it first, and then turns around.
+      [`nobody gets to "${her}, sits 1" on foot`, crate({ at: [-9.5, 0.8] })],
+      ['would come along in a boat, and has no legs to get into one', ['cast/knot.json', (one) => (one.sails = true)]],
+      [`"${her}" comes to the bell, and nobody knows where to`, ['islands/isle.json', (one) => (one.host = her)]],
+      ['moves with every step, and there are no legs', ['art/things/bell.json', (one) => (one.moves[0].does = 'step')]],
+    ]);
+  });
+
+  it('counts everybody who lives on an island, because all of them are there at once', () => {
+    const who = files['cast/mannequin.json'] ?? '';
+    const heavy = JSON.parse(files['art/cast/mannequin.json'] ?? '');
+    const { parts } = heavy.body.trunk;
+    parts.push(...Array(5).fill({ ...parts[0], fine: 64 }));
+    const crowd = Object.fromEntries(
+      ['one', 'two', 'three', 'four'].flatMap((name) => [
+        [`cast/${name}.json`, who.replace('sample.mannequin', `sample.${name}`)],
+        [`art/cast/${name}.json`, JSON.stringify(heavy)],
+      ]),
+    );
+    expect(check(base, packOf({ ...files, ...crowd })).join('\n')).toMatch(
+      /has 5 people of its own with \d+ triangles, and 150000 are enough/,
+    );
+  });
+
+  it('knows where everybody stops who comes when they are needed', () => {
+    const isle = 'art/islands/treehouse.json';
+    const says = (path: string, change: Change | null) =>
+      check(treeless, packOf(changed(path, change, tree), { ships: true })).join('\n');
+    const lost = says(isle, ({ places: { bell, mast, mail } }) => {
+      for (const place of [bell, mast]) Reflect.deleteProperty(place, 'comes');
+      mail.comes = { bolle: mail.comes.suri, flora: [0, 40] };
+    });
+    for (const problem of [
+      '"zipp" comes to the bell, and nobody knows where to',
+      '"zipp" comes to the mast, and nobody knows where to',
+      '"suri" has something to say at the mailbox and no place there',
+      '"bolle" comes to the mailbox and has nothing to say there',
+      '"flora at the mailbox" lies in the water',
+    ])
+      expect(lost).toContain(problem);
+    expect(says(isle, ({ places }) => Reflect.deleteProperty(places.mail, 'view'))).toContain(
+      'quest "address" goes on at the mailbox, and nobody knows what one sees there',
+    );
+    // What lies there until the quest is over is a thing like any other, and so is the house of whoever comes home then.
+    expect(says('art/things/letters.json', null)).toContain('there is no picture of "letters"');
+    expect(says(isle, ({ homes }) => Reflect.deleteProperty(homes, 'flora'))).toContain(
+      'there is no place for the house of "flora"',
+    );
+    // Whoever has no legs is where the bell is. If one sees the mailbox from the front, they have to get there all the same.
+    finds([
+      ['nobody comes to the bell', sees(({ places }) => (places.bell.comes = [0, -2]))],
+      [
+        '"sample.mannequin" has something to say at the mailbox and no place there',
+        sees(({ places }) => (places.mail.view = places.bell.view)),
+        ['quests/loop.json', ({ talks }) => (talks.letter.begin.who = 'sample.mannequin')],
+      ],
+      [
+        'quest "sample.loop": "sample.mannequin" has something to say at the bell, and only "gull" is there',
+        ['quests/loop.json', ({ talks }) => (talks.thanks.begin.who = 'sample.mannequin')],
+      ],
+    ]);
+    // The gull is far out at sea. One hears it all the same, out of the mailbox.
+    expect(about(sees(({ places }) => (places.mail.view = places.bell.view)))).toEqual([]);
+  });
+
   it('looks at one drawing alone, for whoever is still drawing', () => {
     const { tones, things } = packOf().art;
     const bell = things.bell as Drawing;
@@ -340,6 +548,18 @@ describe('the check of a pack', () => {
       expect.stringMatching(/^there is no tone/),
       expect.stringMatching(/^there is no tone/),
       expect.stringMatching(/^has \d+ triangles, and 1 are enough$/),
+    ]);
+    // A ribbon that goes up and then to the side, and is wide to the side.
+    const path = [
+      [0, 0, 0],
+      [0, 1, 0],
+      [2, 1, 0],
+    ];
+    const ribbon = (across: number[]) =>
+      drawingSchema.parse({ parts: [{ shape: 'band', tone: 'rope', path, wide: 0.1, thick: 0.02, across }] });
+    expect(checkDrawing(ribbon([0, 0, 1]), tones, MOST.thing)).toEqual([]);
+    expect(checkDrawing(ribbon([1, 0, 0]), tones, MOST.thing)).toEqual([
+      'a ribbon turns over between [0,0,0] and [2,1,0], where it runs the way it is wide',
     ]);
   });
 

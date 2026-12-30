@@ -1,13 +1,19 @@
 /* What all tests need: the real content of the game, the sample pack, and a way to break something in it. */
 import { fileURLToPath } from 'node:url';
 import type { Catalogue, Files } from '@wimpelbucht/rules';
-import { readContent } from '@wimpelbucht/rules/files';
-import { filesOf } from '../src/files.ts';
+import { gather, readContent } from '@wimpelbucht/rules/files';
+import { filesOf, readShipped } from '../src/files.ts';
 import { type Origin, open, type Pack } from '../src/index.ts';
 
 const folder = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 export const base: Catalogue = readContent(folder('../../../content'), folder('../../../packs'));
 export const files: Files = filesOf(folder('../sample'));
+/** The island with the tree, which ships with the game, and the game without it. People live there in houses. */
+export const tree: Files = filesOf(folder('../../../packs/treehouse'));
+export const treeless: Catalogue = gather(folder('../../../content'), folder('../../../packs'), 'treehouse');
+/** A story that happens on an island of the game, and all packs which ship with it. */
+export const story: Files = filesOf(folder('../story'));
+export const ships: readonly Pack[] = readShipped(folder('../../../packs'));
 
 /** The sample, or a pack made of other files. */
 export function packOf(from: Files = files, origin?: Origin): Pack {

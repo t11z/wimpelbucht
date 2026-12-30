@@ -9,9 +9,25 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./traces": {
+      "types": "./dist/traces.d.ts",
+      "default": "./dist/traces.js"
+    },
     "./draw": {
       "types": "./dist/build.d.ts",
       "default": "./dist/build.js"
+    },
+    "./ground": {
+      "types": "./dist/ground.d.ts",
+      "default": "./dist/ground.js"
+    },
+    "./leap": {
+      "types": "./dist/leap.d.ts",
+      "default": "./dist/leap.js"
+    },
+    "./haunts": {
+      "types": "./dist/haunts.d.ts",
+      "default": "./dist/haunts.js"
     },
     "./hall": {
       "types": "./dist/hall.d.ts",
@@ -20,6 +36,18 @@
     "./ride": {
       "types": "./dist/ride.d.ts",
       "default": "./dist/ride.js"
+    },
+    "./rock": {
+      "types": "./dist/rock.d.ts",
+      "default": "./dist/rock.js"
+    },
+    "./scene": {
+      "types": "./dist/scene.d.ts",
+      "default": "./dist/scene.js"
+    },
+    "./swing": {
+      "types": "./dist/swing.d.ts",
+      "default": "./dist/swing.js"
     },
     "./files": {
       "types": "./dist/files.d.ts",

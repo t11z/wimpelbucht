@@ -1,0 +1,359 @@
+{
+  "set": {
+    "walls": [
+      {
+        "shape": "turned",
+        "profile": [
+          [0, -3.7],
+          [2.6, -3.7],
+          [2.6, -0.3],
+          [2.4, -0.3],
+          [2.5, -1.26],
+          [2.35, -2.34],
+          [1.8, -3.168],
+          [0.9, -3.528],
+          [0, -3.6]
+        ],
+        "fine": 40,
+        "tone": "hollow",
+        "at": [0, 0.25, 0],
+        "turn": [90, 0, 0],
+        "scale": [1, 1, 0.92]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 1.73],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank",
+        "at": [-2.222, -1.08, -1.185]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 2.511],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank",
+        "at": [-1.667, -1.08, -1.575]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 2.945],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank",
+        "at": [-1.111, -1.08, -1.792]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 3.176],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank",
+        "at": [-0.556, -1.08, -1.908]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 3.25],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank",
+        "at": [0, -1.08, -1.945]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 3.176],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank",
+        "at": [0.556, -1.08, -1.908]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 2.945],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank",
+        "at": [1.111, -1.08, -1.792]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 2.511],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank",
+        "at": [1.667, -1.08, -1.575]
+      },
+      {
+        "shape": "slab",
+        "size": [0.536, 0.12, 1.73],
+        "round": 0.01,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "plank",
+        "at": [2.222, -1.08, -1.185]
+      },
+      {
+        "shape": "slab",
+        "size": [5.2, 3.8, 0.1],
+        "round": 0,
+        "edge": 0.012,
+        "fine": 2,
+        "bevel": 2,
+        "tone": "hollow",
+        "at": [0, 0.1, -2.75]
+      },
+      {
+        "shape": "ring",
+        "r": 0.24,
+        "thick": 0.012,
+        "fine": 40,
+        "sides": 8,
+        "tone": "plank",
+        "at": [-1.05, 0.75, -2.698],
+        "scale": [1, 0.86, 1]
+      },
+      {
+        "shape": "ring",
+        "r": 0.5,
+        "thick": 0.012,
+        "fine": 40,
+        "sides": 8,
+        "tone": "plank",
+        "at": [-1.05, 0.75, -2.698],
+        "scale": [1, 0.86, 1]
+      },
+      {
+        "shape": "ring",
+        "r": 0.82,
+        "thick": 0.012,
+        "fine": 40,
+        "sides": 8,
+        "tone": "plank",
+        "at": [-1.05, 0.75, -2.698],
+        "scale": [1, 0.86, 1]
+      },
+      {
+        "shape": "ball",
+        "r": 0.03,
+        "fine": 10,
+        "tone": "brass",
+        "at": [0.72, 0.62, -2.67]
+      },
+      {
+        "shape": "ring",
+        "r": 0.06,
+        "thick": 0.016,
+        "fine": 14,
+        "sides": 8,
+        "tone": "brass",
+        "at": [0.72, 0.53, -2.64],
+        "arc": 220,
+        "turn": [0, 0, 160]
+      },
+      {
+        "shape": "ball",
+        "r": 0.026,
+        "fine": 8,
+        "tone": "stone",
+        "at": [1.08, 0.3, -2.68]
+      }
+    ],
+    "parts": [
+      {
+        "shape": "group",
+        "at": [-0.05, 0.12, -2.68],
+        "turn": [0, 0, -3],
+        "parts": [
+          {
+            "shape": "slab",
+            "size": [1.02, 0.5, 0.02],
+            "round": 0.02,
+            "edge": 0.012,
+            "fine": 2,
+            "bevel": 2,
+            "tone": "white",
+            "at": [0, 0, 0]
+          },
+          {
+            "shape": "words",
+            "size": [0.94, 0.19],
+            "text": {
+              "de": "Nachmieter"
+            },
+            "high": 0.15,
+            "tone": "ink",
+            "at": [0, 0.1, 0.012]
+          },
+          {
+            "shape": "words",
+            "size": [0.94, 0.19],
+            "text": {
+              "de": "gesucht!"
+            },
+            "high": 0.15,
+            "tone": "ink",
+            "at": [0, -0.1, 0.012]
+          },
+          {
+            "shape": "ball",
+            "r": 0.026,
+            "fine": 10,
+            "tone": "berry",
+            "at": [0, 0.2, 0.02]
+          }
+        ]
+      }
+    ]
+  },
+  "cast": {
+    "fluff": {
+      "at": [0, -0.89, -1.5],
+      "parts": [
+        {
+          "shape": "ball",
+          "r": 0.1,
+          "fine": 12,
+          "tone": "fluff",
+          "at": [0, 0, 0]
+        },
+        {
+          "shape": "ball",
+          "r": 0.052,
+          "fine": 8,
+          "tone": "fluff",
+          "at": [0, -0.016, 0.073]
+        },
+        {
+          "shape": "ball",
+          "r": 0.061,
+          "fine": 8,
+          "tone": "fluff",
+          "at": [0.052, 0.015, -0.052]
+        },
+        {
+          "shape": "ball",
+          "r": 0.046,
+          "fine": 8,
+          "tone": "fluff",
+          "at": [0.022, -0.07, 0.018]
+        },
+        {
+          "shape": "ball",
+          "r": 0.059,
+          "fine": 8,
+          "tone": "fluff",
+          "at": [-0.051, -0.052, 0.018]
+        },
+        {
+          "shape": "ball",
+          "r": 0.049,
+          "fine": 8,
+          "tone": "fluff",
+          "at": [0.002, -0.059, -0.046]
+        },
+        {
+          "shape": "ball",
+          "r": 0.046,
+          "fine": 8,
+          "tone": "fluff",
+          "at": [-0.009, -0.073, -0.015]
+        },
+        {
+          "shape": "ball",
+          "r": 0.051,
+          "fine": 8,
+          "tone": "fluff",
+          "at": [0.049, -0.045, 0.035]
+        }
+      ]
+    }
+  },
+  "dark": {
+    "line": "dark",
+    "does": [
+      {
+        "who": "fluff",
+        "keys": [
+          {
+            "when": [0, 0],
+            "at": [-2.3, 0, 0]
+          }
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "line": "bare",
+      "does": [
+        {
+          "who": "fluff",
+          "keys": [
+            {
+              "when": [0.8, 2.2],
+              "at": [-0.5, 0, 0],
+              "turn": [0, 0, -220],
+              "how": "even",
+              "over": 0.12
+            },
+            {
+              "when": [2.2, 3],
+              "at": [0.1, 0, 0.1],
+              "turn": [0, 0, -300]
+            }
+          ]
+        }
+      ],
+      "sounds": [
+        {
+          "t": 0.9,
+          "make": "whoosh"
+        }
+      ]
+    },
+    {
+      "line": "wanted"
+    },
+    {
+      "line": "nobody",
+      "does": [
+        {
+          "who": "fluff",
+          "keys": [
+            {
+              "when": [0.4, 2.2],
+              "at": [2.3, 0, 0.1],
+              "turn": [0, 0, 330],
+              "how": "fall",
+              "over": 0.1
+            }
+          ]
+        }
+      ],
+      "sounds": [
+        {
+          "t": 0.6,
+          "make": "whoosh"
+        }
+      ]
+    }
+  ]
+}

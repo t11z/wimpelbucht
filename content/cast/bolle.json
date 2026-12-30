@@ -9,7 +9,32 @@
   "sails": true,
   "texts": {
     "de": {
-      "name": "Bolle"
+      "name": "Bolle",
+      "aboard": {
+        "why": "Hat etwas auf dem Herzen. Und Brötchen dabei.",
+        "off": "Leinen los! Ich habe Brötchen dabei. Für unterwegs und für danach.",
+        "find": [
+          "Das nehme ich als Türstopper.",
+          "Riecht nach Salz. Und ein bisschen nach Abenteuer.",
+          "Meine Oma hatte genau so eins. Nur trocken."
+        ],
+        "see": "Hörst du das? Da spielt jemand Klavier. Also, jemand versucht es.",
+        "after": "Ich hätte ihr ein Brötchen dalassen sollen. Eins ohne Rosinen.",
+        "passed": "Macht nichts. Üben muss man allein. Backen übrigens auch.",
+        "around": "Immer geradeaus und trotzdem wieder zu Hause. So einen Arbeitsweg wünsche ich mir.",
+        "round": "Einmal ganz herum! Von hinten sieht unser Zuhause aus, als wollte es gleich aufstehen.",
+        "stop": "Pause? Gut. Brötchen schmecken sowieso besser, wenn man nirgends hinmuss.",
+        "shore": "Hoppla. Ich glaube, der war zuerst da.",
+        "there": "Da steckt unser Wimpel, und sonst ist nichts. Genau so habe ich mir Urlaub vorgestellt.",
+        "lost": "Fahren wir eigentlich irgendwohin? Ich frage nur. Irgendwo ist auch schön.",
+        "whale": "Der Wal hat gepustet! So klingt mein Ofen, wenn er fertig ist.",
+        "haven": "Da ist die Bucht. Ich rieche bis hierher, dass jemand den Ofen angelassen hat.",
+        "home": "Festmachen, reingehen, Teig wecken. Das Meer läuft uns ja nicht weg.",
+        "yields": "Fahrt ihr ruhig. Ich nehme später die Abkürzung. Ich verrate nur nicht, wo die ist.",
+        "sight": "Land! Es riecht noch nicht nach Brötchen. Das lässt sich ändern.",
+        "ashore": "Ich warte hier beim Korb. Möwen sind auch nur Kundschaft, aber sie zahlen nie.",
+        "leaving": "Schön war’s. Ich habe ein Brötchen dagelassen. Eine Insel soll auch mal frühstücken."
+      }
     }
   }
 }

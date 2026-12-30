@@ -1,0 +1,271 @@
+{
+  "haunts": [
+    {
+      "id": "twigs",
+      "way": "sing",
+      "texts": {
+        "de": {
+          "name": "In den Zweigen"
+        }
+      }
+    },
+    {
+      "id": "bark",
+      "way": "knock",
+      "texts": {
+        "de": {
+          "name": "Hinter der Rinde"
+        }
+      }
+    },
+    {
+      "id": "leaves",
+      "way": "still",
+      "texts": {
+        "de": {
+          "name": "Im Laub"
+        }
+      }
+    }
+  ],
+  "creatures": [
+    {
+      "id": "cuckoo",
+      "at": ["twigs"],
+      "seasons": ["spring", "summer"],
+      "phases": ["day"],
+      "stars": 1,
+      "gives": {
+        "reed": 1
+      },
+      "song": [[[76, 1], [73, 1]], [[76, 1], [73, 1], [76, 1], [73, 1]]],
+      "texts": {
+        "de": {
+          "name": "Kuckuck",
+          "note": "Ruft den ganzen Tag seinen eigenen Namen. Gemeldet hat sich noch niemand.",
+          "song": [["Kuck", "uck"], ["Kuck", "uck", "Kuck", "uck"]]
+        }
+      }
+    },
+    {
+      "id": "greattit",
+      "at": ["twigs"],
+      "phases": ["day"],
+      "stars": 1,
+      "gives": {
+        "sunflowerseed": 1
+      },
+      "song": [[[91, 0.5], [91, 0.5], [86, 1]], [[91, 0.5], [86, 1], [91, 0.5], [86, 1]]],
+      "texts": {
+        "de": {
+          "name": "Kohlmeise",
+          "note": "Kennt sechs Strophen. Alle handeln von der Meise.",
+          "song": [["Zi", "zi", "bäh"], ["Zi", "bäh", "zi", "bäh"]]
+        }
+      }
+    },
+    {
+      "id": "woodpigeon",
+      "at": ["twigs"],
+      "seasons": ["spring", "summer", "autumn"],
+      "phases": ["day", "evening"],
+      "stars": 1,
+      "gives": {
+        "bough": 1
+      },
+      "song": [[[67, 0.5], [69, 1.5], [67, 1]], [[67, 0.5], [69, 1.5], [67, 1], [64, 1]]],
+      "texts": {
+        "de": {
+          "name": "Ringeltaube",
+          "note": "Baut ihr Nest aus elf Zweigen und Zuversicht.",
+          "song": [["Ru", "guh", "gu"], ["Ru", "guh", "gu", "gu"]]
+        }
+      }
+    },
+    {
+      "id": "yellowhammer",
+      "at": ["twigs"],
+      "seasons": ["spring", "summer"],
+      "phases": ["day"],
+      "stars": 2,
+      "gives": {
+        "reed": 2
+      },
+      "song": [[[91, 0.5], [91, 0.5], [91, 0.5], [87, 2]], [[89, 0.5], [89, 0.5], [89, 0.5], [86, 2]]],
+      "texts": {
+        "de": {
+          "name": "Goldammer",
+          "note": "Beethoven soll bei ihr abgeschrieben haben. Sie wartet noch auf eine Antwort.",
+          "song": [["Zi", "zi", "zi", "düüh"], ["Zi", "zi", "zi", "düüh"]]
+        }
+      }
+    },
+    {
+      "id": "blackbird",
+      "at": ["twigs"],
+      "seasons": ["spring", "summer"],
+      "phases": ["evening"],
+      "stars": 2,
+      "gives": {
+        "berry": 2
+      },
+      "song": [[[76, 1], [79, 0.5], [83, 1], [81, 1.5]], [[83, 0.5], [79, 0.5], [83, 0.5], [79, 1]]],
+      "texts": {
+        "de": {
+          "name": "Amsel",
+          "note": "Ahmt Klingeltöne nach. Geht aber nie ran.",
+          "song": [["Dü", "da", "dii", "do"], ["Klin", "gel", "klin", "gel"]]
+        }
+      }
+    },
+    {
+      "id": "oriole",
+      "at": ["twigs"],
+      "seasons": ["summer"],
+      "phases": ["day"],
+      "stars": 3,
+      "gives": {
+        "lantern": 1
+      },
+      "song": [
+        [[79, 0.5], [84, 0.5], [76, 1], [81, 1]],
+        [[79, 0.5], [84, 0.5], [79, 0.5], [84, 0.5], [76, 1], [81, 1]]
+      ],
+      "texts": {
+        "de": {
+          "name": "Pirol",
+          "note": "Heißt auf Französisch Loriot. Er weiß, dass das komisch ist.",
+          "song": [["Vo", "gel", "Bü", "low"], ["Vo", "gel", "Vo", "gel", "Bü", "low"]]
+        }
+      }
+    },
+    {
+      "id": "robin",
+      "at": ["twigs"],
+      "seasons": ["autumn", "winter"],
+      "phases": ["day", "evening"],
+      "stars": 2,
+      "gives": {
+        "rosehip": 2
+      },
+      "song": [[[96, 0.5], [93, 0.5], [91, 0.5], [88, 1]], [[88, 0.5], [91, 0.5], [93, 0.5], [96, 1]]],
+      "texts": {
+        "de": {
+          "name": "Rotkehlchen",
+          "note": "Singt auch im Winter. Einer muss ja.",
+          "song": [["Ti", "ri", "li", "lüü"], ["Lü", "li", "ri", "tii"]]
+        }
+      }
+    },
+    {
+      "id": "owl",
+      "at": ["twigs"],
+      "phases": ["night"],
+      "stars": 2,
+      "gives": {
+        "bough": 2
+      },
+      "song": [[[64, 0.5], [67, 2]], [[62, 0.5], [62, 0.5], [64, 0.5], [67, 2]]],
+      "texts": {
+        "de": {
+          "name": "Waldkauz",
+          "note": "Dreht den Kopf ganz nach hinten. Trotzdem hat er nie gesehen, wer da immer ruft.",
+          "song": [["Hu", "huuu"], ["Hu", "hu", "hu", "huuu"]]
+        }
+      }
+    },
+    {
+      "id": "woodpecker",
+      "at": ["bark"],
+      "phases": ["day"],
+      "stars": 1,
+      "gives": {
+        "bough": 1
+      },
+      "texts": {
+        "de": {
+          "name": "Buntspecht",
+          "note": "Haut zwanzigmal in der Sekunde den Kopf gegen den Baum. Kopfweh hat der Baum."
+        }
+      }
+    },
+    {
+      "id": "nuthatch",
+      "at": ["bark"],
+      "phases": ["day", "evening"],
+      "stars": 1,
+      "gives": {
+        "nut": 1
+      },
+      "texts": {
+        "de": {
+          "name": "Kleiber",
+          "note": "Läuft den Stamm kopfüber hinunter. Für ihn steht die Insel auf dem Kopf."
+        }
+      }
+    },
+    {
+      "id": "dormouse",
+      "at": ["bark"],
+      "seasons": ["summer", "autumn"],
+      "phases": ["evening", "night"],
+      "stars": 2,
+      "gives": {
+        "nut": 2
+      },
+      "texts": {
+        "de": {
+          "name": "Siebenschläfer",
+          "note": "Schläft sieben Monate im Jahr. Die restlichen fünf ist er müde."
+        }
+      }
+    },
+    {
+      "id": "caterpillar",
+      "at": ["leaves"],
+      "seasons": ["spring", "summer"],
+      "phases": ["day", "evening"],
+      "stars": 1,
+      "gives": {
+        "flax": 1
+      },
+      "texts": {
+        "de": {
+          "name": "Raupe",
+          "note": "Frisst erst einmal alles auf. Über das Fliegen redet man später."
+        }
+      }
+    },
+    {
+      "id": "treefrog",
+      "at": ["leaves"],
+      "seasons": ["spring", "summer"],
+      "weather": ["rain"],
+      "stars": 2,
+      "gives": {
+        "meltwater": 1
+      },
+      "texts": {
+        "de": {
+          "name": "Laubfrosch",
+          "note": "Wird ständig nach dem Wetter gefragt. Dabei mag er nur Regen."
+        }
+      }
+    },
+    {
+      "id": "stickinsect",
+      "at": ["leaves"],
+      "seasons": ["summer", "autumn"],
+      "stars": 3,
+      "gives": {
+        "bough": 3
+      },
+      "texts": {
+        "de": {
+          "name": "Stabheuschrecke",
+          "note": "Gilt seit Dienstag als Ast. Sie hat nicht widersprochen."
+        }
+      }
+    }
+  ]
+}

@@ -8,12 +8,14 @@ import * as rules from '@wimpelbucht/rules/play';
 import * as THREE from 'three';
 import { clamp, ease } from '../actors.js';
 import { BEND_GLSL, world } from '../kit.js';
+import { art } from '../packs/art.js';
+import { isPlanted, paintOf } from '../packs/planted.js';
 import { calm } from '../stage.js';
 import { wordStarts } from '../voice.js';
 import { outdoor, portrait, row, ware } from './pictures.js';
-import { LINKS, LIVE, PLAIN, TONES } from './pieces.js';
-import { content, store } from './store.js';
-import { because, nameOf, stars, text } from './words.js';
+import { LINKS, PLAIN, TONES } from './pieces.js';
+import { content, homeNow, store } from './store.js';
+import { because, nameOf, SEASONS, stars, text } from './words.js';
 
 const $ = (id) => document.getElementById(id);
 const { metre, placeOf } = rules;
@@ -52,6 +54,25 @@ const NOTES = {
 };
 for (const id of ['bench', 'chair', 'stump', 'table']) NOTES[id] = 'Hier kann man sich hinsetzen.';
 for (const id of LINKS) NOTES[id] = 'Wo ein Weg hindurchführt, wird daraus ein Tor.';
+/** The same about something that has come with a pack, by what it can do. */
+function noteOf(what) {
+  if (!isPlanted(what)) return NOTES[what];
+  const { seats = [], lamps = [] } = art.pieces[what];
+  const { washes, seasons } = rules.pieceOf(content, what);
+  const swings = seats.filter((seat) => seat.swings).length;
+  return [
+    swings && 'Hier kann man schaukeln.',
+    seats.length > swings && 'Hier kann man sich hinsetzen.',
+    lamps.length && NOTES.lantern,
+    washes && NOTES.castle,
+    seasons && `Bleibt, solange ${seasons.map((season) => SEASONS[season]).join(' oder ')} ist.`,
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+/** The paint with which something has come. */
+const OWN = 'own';
 
 const START = { pitch: 0.95, dist: 17 };
 const NEAREST = 7;
@@ -142,13 +163,18 @@ const button = (act, art, label, off = false) =>
   `<button type="button" class="act-button" data-do="${act}"${off ? ' disabled' : ''}>${art === 'star' ? STAR : `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[art]}</svg>`}${label}</button>`;
 const head = (title, where) =>
   `<div class="head"><div><h2>${title}</h2>${where ? `<p class="where">${where}</p>` : ''}</div><button type="button" class="shut" data-do="close" aria-label="Auswahl aufheben"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS.close}</svg></button></div>`;
-const tones = (now) =>
-  `<h3>Farbe</h3><div class="swatches">${Object.entries(TONES)
-    .map(
-      ([id, [name, [a, b]]]) =>
-        `<button type="button" class="swatch" style="--a:${a};--b:${b}" data-do="dye:${id}" aria-label="${name}" title="${name}" aria-pressed="${id === now}"></button>`,
-    )
+const swatch = (id, name, [a, b], on) =>
+  `<button type="button" class="swatch" style="--a:${a};--b:${b}" data-do="dye:${id}" aria-label="${name}" title="${name}" aria-pressed="${on}"></button>`;
+/** All the colours for a piece. Whatever has come with a pack can also be again as it was painted there. */
+const tones = (what, tone) => {
+  const now = tone ?? PLAIN[what] ?? OWN;
+  const own = isPlanted(what) ? paintOf(art.pieces[what]) : null;
+  return `<h3>Farbe</h3><div class="swatches">${own ? swatch(OWN, 'Wie am Anfang', [own.light, own.shade], now === OWN) : ''}${Object.entries(
+    TONES,
+  )
+    .map(([id, [name, both]]) => swatch(id, name, both, id === now))
     .join('')}</div>`;
+};
 
 export function designer(game) {
   const { stage, eye, sound, noise, actors, hud, bench } = game;
@@ -313,7 +339,7 @@ export function designer(game) {
   function told({ news = [] }) {
     const happy = news.find(({ what }) => what === 'pleased')?.who;
     if (!happy) return;
-    say(happy, text(content.homes[happy]).yard.glad);
+    say(happy, text(homeNow(happy)).yard.glad);
     noise.star();
     if (site.ask === happy) ask(null);
   }
@@ -567,7 +593,7 @@ export function designer(game) {
     const old = grab.group;
     if (!old || LINKS.has(one.what)) {
       grab.group = yard.single(one);
-      grab.live = LIVE[one.what]?.(one.tone) ?? null;
+      grab.live = yard.lively(one) ?? null;
       if (grab.live) {
         grab.live.group.rotation.y = (one.turn * Math.PI) / 2;
         grab.group.add(grab.live.group);
@@ -824,7 +850,7 @@ export function designer(game) {
     Object.assign(view, { x: door.x + 0.5, z: door.z + 2.5, dist: Math.max(view.dist, 17) });
     // Nobody wants to look at the back of a house.
     view.yaw += Math.round((0 - view.yaw) / (Math.PI * 2)) * Math.PI * 2 - view.yaw;
-    say(who, text(content.homes[who]).yard.wish);
+    say(who, text(homeNow(who)).yard.wish);
   }
 
   /* ---------------------------------------------------------------- the bench */
@@ -864,9 +890,9 @@ export function designer(game) {
     const about = pieceOf(one.what);
     const there = flowersThere();
     const flowers = about.flower ? [...new Set([one.flower, ...there])] : [];
-    return `${head(called(one.what), NOTES[one.what])}
+    return `${head(called(one.what), noteOf(one.what))}
       <div class="acts">${button('stow', 'gone', 'Einpacken')}${button('more', 'add', 'Noch eins')}</div>
-      ${about.tones ? tones(one.tone ?? PLAIN[one.what]) : ''}
+      ${about.tones ? tones(one.what, one.tone) : ''}
       ${flowers.length > 1 ? `<h3>Blume</h3><div class="pocket">${flowers.map((good) => `<button type="button" data-do="plant:${good}" aria-pressed="${good === one.flower}" aria-label="${text(content.goods[good]).one}" title="${text(content.goods[good]).one}">${ware(good)}</button>`).join('')}</div>` : ''}
       <p class="reason">Ziehen verschiebt.${LINKS.has(one.what) ? '' : ' Der Pfeil darüber dreht.'} Beim Einpacken kommt alles Material zurück.</p>
       <h3>Dazustellen</h3>${pantry()}${stock()}`;
@@ -900,7 +926,7 @@ export function designer(game) {
     return `<h2>Wege und Zäune</h2><p class="lead">${lead}</p>${pantry()}
       <h3>Wege</h3>${tiles(PATHS)}</div>
       <h3>Zäune</h3>${tiles([...LINKS])}${`<button type="button" class="tile" data-do="brush:${WIPE}" aria-pressed="${brush === WIPE}"><span class="wipe"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS.wipe}</svg></span>Wegnehmen</button>`}</div>
-      ${brush && brush !== WIPE && pieceOf(brush)?.tones ? tones(site.tones[brush] ?? PLAIN[brush]) : ''}
+      ${brush && brush !== WIPE && pieceOf(brush)?.tones ? tones(brush, site.tones[brush]) : ''}
       <p class="reason">Auf Wegen läufst du schneller. Wo ein Zaun über einen Weg geht, wird daraus ein Tor.</p>`;
   }
   function render() {
@@ -925,7 +951,7 @@ export function designer(game) {
     more() {
       const one = standing(site.pick);
       if (!one) return;
-      if (one.tone) site.tones[one.what] = one.tone;
+      site.tones[one.what] = one.tone;
       if (one.flower) site.flower = one.flower;
       if (LINKS.has(one.what)) return DO.brush(one.what);
       add(one.what);
@@ -940,7 +966,8 @@ export function designer(game) {
       });
       render();
     },
-    dye(tone) {
+    dye(id) {
+      const tone = id === OWN ? null : id;
       if (site.mode === 'wege') {
         site.tones[site.brush] = tone;
         noise.paint();
@@ -1350,6 +1377,7 @@ export function designer(game) {
           wet: yard.wet,
           frozen: yard.frozen,
           near: 9,
+          eyes: null,
         });
       }
       aim(site.gripped ? 12 : 5.5);

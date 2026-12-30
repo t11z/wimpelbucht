@@ -42,12 +42,13 @@ export function guestsOn(content: Catalogue, world: World, player: Player, islan
     return deal(content, world, island, haunt, spots)
       .slice(0, room)
       .flatMap((id, spot) =>
-        id === null || player.visited.includes(spotOf(haunt, phase, spot)) ? [] : [{ haunt, spot, id }],
+        id === null || player.visited.includes(spotOf(island, haunt, phase, spot)) ? [] : [{ haunt, spot, id }],
       );
   });
 }
 
-const spotOf = (haunt: string, phase: string, spot: number): string => `${haunt}.${phase}.${spot}`;
+const spotOf = (island: string, haunt: string, phase: string, spot: number): string =>
+  `${island}.${haunt}.${phase}.${spot}`;
 
 const flowersIn = (content: Catalogue, { garden }: Player): number =>
   Object.values(garden.beds).filter((bed) => bed.colour !== null && blooms(content, bed)).length;
@@ -86,7 +87,7 @@ export function coax(turn: Turn, { haunt, spot }: ActionOf<'coax'>): void {
   demand(creature, 'away');
   const { id, gives } = creature;
   const fresh = !isKnown(player, id);
-  player.visited.push(spotOf(haunt, phaseOf(content, world), spot));
+  player.visited.push(spotOf(at, haunt, phaseOf(content, world), spot));
   news.push({ what: 'creature', who: by, id, fresh });
   if (fresh) player.sitters.push(id);
   else bring(turn, gives);

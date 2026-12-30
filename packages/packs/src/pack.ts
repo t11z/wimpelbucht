@@ -1,25 +1,28 @@
 import { type Additions, additionsIn, type Files, LANGUAGES, Reader } from '@wimpelbucht/rules';
 import { z } from 'zod';
 import {
-  type CastArt,
   type CraftArt,
   type CropArt,
-  castArtSchema,
   craftArtSchema,
   cropArtSchema,
-  type Drawing,
-  drawingSchema,
   type GoodArt,
   goodArtSchema,
+  type PieceArt,
+  pieceArtSchema,
   type SourceArt,
   sourceArtSchema,
+  type Thing,
   type Tones,
+  thingSchema,
   tonesSchema,
 } from './art.ts';
+import { type CastArt, castArtSchema } from './cast.ts';
 import { type IslandArt, islandArtSchema, type QuestArt, questArtSchema } from './island.ts';
 import { line, packIdSchema } from './names.ts';
+import { type SceneArt, sceneArtSchema } from './peep.ts';
 import { type RoomArt, roomArtSchema } from './room.ts';
 import { type SlideArt, slideArtSchema } from './slide.ts';
+import { type CreatureArt, creatureArtSchema, type HauntArt, hauntArtSchema } from './wild.ts';
 
 /*
  * A pack is a folder of data: what there is in it, in the shape of content/, and what that looks like, in art/.
@@ -49,17 +52,20 @@ export type Manifest = z.infer<typeof manifestSchema>;
 /** What all of that looks like. Things and tones are for the pack itself, the rest goes by the id of what it shows. */
 export interface Art {
   tones: Tones;
-  things: Record<string, Drawing>;
+  things: Record<string, Thing>;
   goods: Record<string, GoodArt>;
-  pieces: Record<string, Drawing>;
+  pieces: Record<string, PieceArt>;
   crops: Record<string, CropArt>;
   crafts: Record<string, CraftArt>;
   sources: Record<string, SourceArt>;
   islands: Record<string, IslandArt>;
   rooms: Record<string, RoomArt>;
   slides: Record<string, SlideArt>;
+  scenes: Record<string, SceneArt>;
   cast: Record<string, CastArt>;
   quests: Record<string, QuestArt>;
+  haunts: Record<string, HauntArt>;
+  creatures: Record<string, CreatureArt>;
 }
 export interface Pack {
   about: Manifest;
@@ -77,17 +83,20 @@ export type Origin = Partial<Pick<Pack, 'ships'>>;
 
 /** What things look like, a file for each. */
 const ART = {
-  things: drawingSchema,
+  things: thingSchema,
   goods: goodArtSchema,
-  pieces: drawingSchema,
+  pieces: pieceArtSchema,
   crops: cropArtSchema,
   crafts: craftArtSchema,
   sources: sourceArtSchema,
   islands: islandArtSchema,
   rooms: roomArtSchema,
   slides: slideArtSchema,
+  scenes: sceneArtSchema,
   cast: castArtSchema,
   quests: questArtSchema,
+  haunts: hauntArtSchema,
+  creatures: creatureArtSchema,
 };
 
 /** So large a pack may be at most: files, letters in one file, and letters in all of them. */

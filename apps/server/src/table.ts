@@ -5,6 +5,7 @@ import {
   type End,
   type Hear,
   type Here,
+  type Hour,
   type Member,
   type Refusal,
   type Say,
@@ -79,6 +80,10 @@ export class Table {
   }
   get volume(): Volume {
     return this.#volume;
+  }
+  get hour(): Hour {
+    const { seed, day, time } = this.#world;
+    return { seed, day, time };
   }
   get seq(): number {
     return this.#seq;

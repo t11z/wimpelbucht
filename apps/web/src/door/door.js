@@ -1,11 +1,15 @@
 /*
- * The entrance to a household. A device that has never been here needs a code, and only once. Then everybody finds their
- * own pennant on the line, or hangs up a new one. Nobody needs a password: whoever is let in belongs here.
+ * The entrance to a household. A device that has never been here needs a code, and only once. Then one goes on as whoever
+ * has played on it last, or everybody finds their own pennant on the line, or hangs up a new one. Nobody needs a
+ * password: whoever is let in belongs here.
  */
-import './door.css';
 import { ask } from './ask.js';
+import { kindOf } from './device.js';
+import { close, greet, lift, onward, renew, room, say, show, wait } from './front.js';
+import { Hosting } from './hosting.js';
 import { Link } from './link.js';
-import { isOld, LAST, opened } from './opened.js';
+import { isOld, LAST, opened, USUAL } from './opened.js';
+import { canHave, showPasskey } from './passkey.js';
 import { pennant } from './pennant.js';
 
 const WORDS = {
@@ -18,46 +22,16 @@ const WORDS = {
   unreadable_pack:
     'In dieser Bucht liegt ein Content Pack, das der Server nicht lesen kann. Sein Protokoll sagt, was fehlt.',
   lived_in: 'Hier wohnt schon jemand.',
+  invalid_passkey: 'Dieser Passkey gehört nicht zu dieser Bucht.',
+  passkey_kept: 'Der Browser hat keinen Passkey bekommen. Versuch es noch einmal, oder nimm einen Code.',
   offline: 'Die Bucht ist gerade nicht zu erreichen. Ich versuche es weiter.',
 };
 const because = ({ code }) => WORDS[code] ?? 'Das hat nicht geklappt. Versuch es bitte noch einmal.';
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
-const box = document.createElement('section');
-box.className = 'door';
-box.innerHTML = '<div><h1>Wimpelbucht</h1><div class="door-room"></div><p class="door-says" role="status"></p></div>';
-const room = box.querySelector('.door-room');
-const says = box.querySelector('.door-says');
-const say = (text = '') => {
-  says.textContent = text;
-};
-
-/** What this device is, for the list of the host. */
-function kindOf() {
-  const { userAgent: about, maxTouchPoints } = navigator;
-  const device = [
-    [/iPhone/, 'iPhone'],
-    [/iPad/, 'iPad'],
-    // An iPad says that it is a Mac, but nobody can touch a Mac.
-    [/Macintosh/, maxTouchPoints > 1 ? 'iPad' : 'Mac'],
-    [/Android.*Mobile/, 'Android-Handy'],
-    [/Android/, 'Android-Tablet'],
-    [/Windows/, 'Windows-Rechner'],
-    [/CrOS/, 'Chromebook'],
-    [/Linux/, 'Linux-Rechner'],
-    [/./, 'Gerät'],
-  ].find(([sign]) => sign.test(about))?.[1];
-  const browser = [
-    [/Edg/, 'Edge'],
-    [/Firefox|FxiOS/, 'Firefox'],
-    [/Chrome|CriOS/, 'Chrome'],
-    [/Safari/, 'Safari'],
-  ].find(([sign]) => sign.test(about))?.[1];
-  return [device, browser].filter(Boolean).join(', ');
-}
-
 /** The server only listens to pages under its own address. Whoever has come by another one is sent there. */
 function elsewhere(origin, code) {
+  show();
   room.innerHTML = `<div class="door-sheet">
     <h2>Diese Bucht hat eine andere Adresse</h2>
     <p>Nur dort kommst du an Land:</p>
@@ -69,16 +43,20 @@ function elsewhere(origin, code) {
   way.textContent = origin.replace(/^https?:\/\//, '');
 }
 
+/** Is there somebody who comes in with a passkey? */
+let hasPasskeys = false;
 /** The household this device belongs to, or null. Without an answer the question is asked again. */
 async function household(code) {
   for (;;) {
     try {
-      const { household: ours, origin } = await ask('state');
+      const { household: ours, origin, passkeys } = await ask('state');
+      hasPasskeys = Boolean(passkeys) && canHave(passkeys);
       say();
       if (origin === location.origin) return ours;
       elsewhere(origin, code);
       await new Promise(() => {});
     } catch (refused) {
+      show();
       say(because(refused));
       await pause(2500);
     }
@@ -103,6 +81,7 @@ async function pair(code) {
       say(because(refused));
     }
   }
+  show();
   room.innerHTML = `<form class="door-sheet">
     <h2>Dieses Gerät war noch nie hier</h2>
     <p>Mit einem Code kommt es an Land. Den zeigt dir, wer die Bucht eingerichtet hat, in den Einstellungen unter „Einladen“.</p>
@@ -112,21 +91,34 @@ async function pair(code) {
   const form = room.querySelector('form');
   const [field, button] = [form.querySelector('input'), form.querySelector('button')];
   if (matchMedia('(pointer: fine)').matches) field.focus();
-  await new Promise((done) =>
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      button.disabled = true;
+  await new Promise((done) => {
+    /** Tries to get in. again(): what to do if that has not worked. */
+    const attempt = async (way, one, again = () => {}) => {
+      one.disabled = true;
       say();
       try {
-        await enter(field.value);
+        await way();
         done();
       } catch (refused) {
         say(because(refused));
-        field.select();
+        again();
       }
-      button.disabled = false;
-    }),
-  );
+      one.disabled = false;
+    };
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      attempt(
+        () => enter(field.value),
+        button,
+        () => field.select(),
+      );
+    });
+    if (!hasPasskeys) return;
+    const ways = Object.assign(document.createElement('div'), { className: 'door-ways' });
+    const host = plain('Ich bin Gastgeber und habe einen Passkey', () => attempt(showPasskey, host));
+    ways.append(host);
+    room.append(ways);
+  });
 }
 
 /** Takes in a bay that somebody has played alone. moved: called once it is there. */
@@ -158,11 +150,35 @@ function takeIn(moved) {
   text.focus();
 }
 
-/** Everybody's pennant on the line. Returns who somebody is, null for somebody new, and nothing if one has to look again. */
-async function choose({ host, players, room: lots }) {
+const plain = (text, act) => {
+  const one = Object.assign(document.createElement('button'), {
+    type: 'button',
+    className: 'plain-button',
+    textContent: text,
+  });
+  one.addEventListener('click', act);
+  return one;
+};
+/** A pennant that nobody has chosen yet. */
+const BLANK = { sign: 'stern', a: '#C9CFF2', b: '#FFFFFF' };
+
+/**
+ * What there is to choose, in front of the bay. Returns who somebody is, null for somebody new, and nothing if one has
+ * to look again.
+ */
+async function choose(ours) {
+  const menu = await lift({
+    now: ours.now,
+    people: ours.players,
+    home: (sheet) => (opened.home = new Hosting(sheet)),
+  });
+  let { players } = ours;
   let shown = '';
   let done;
   const chosen = new Promise((resolve) => (done = resolve));
+  /** Whoever has played on this device last goes on with one tap. Everybody else hangs on the line. */
+  let usual = localStorage.getItem(USUAL);
+
   /** Whoever plays somewhere else is asked twice, so that nobody throws out their sister by mistake. */
   function sure({ id, about }) {
     const sheet = document.createElement('div');
@@ -178,62 +194,115 @@ async function choose({ host, players, room: lots }) {
     room.append(sheet);
     yes.focus();
   }
-  function draw(all) {
-    const text = JSON.stringify(all);
-    if (text === shown) return;
-    shown = text;
-    room.innerHTML = '<h2></h2><div class="door-line"></div>';
-    room.querySelector('h2').textContent = all.length ? 'Wer bist du?' : 'Hier wohnt noch niemand.';
-    const line = room.querySelector('.door-line');
-    const hang = (flag, name, note, click) => {
+  const pick = (player) => (player.on ? sure(player) : done(player.id));
+
+  /** Goes on where this device has stopped. */
+  function goOn(player) {
+    const { id, about } = player;
+    const day = ours.now ? `Tag ${ours.now.day}` : '';
+    const note = player.on ? `${about.name} spielt gerade` : [about.name, day].filter(Boolean).join(', ');
+    const ways = Object.assign(document.createElement('div'), { className: 'door-ways' });
+    room.replaceChildren(onward({ flag: about.flag, name: 'Weiterspielen', note, act: () => pick(player) }), ways);
+    ways.append(
+      plain('Jemand anders', () => {
+        usual = null;
+        draw();
+      }),
+    );
+    if (ours.host) ways.append(plain('Einladen', invite));
+    greet(id);
+  }
+  function invite() {
+    menu.show();
+    opened.home.invite();
+  }
+  /** The first one of all. Whoever has set up the household may bring a bay along. */
+  function begin() {
+    const ways = Object.assign(document.createElement('div'), { className: 'door-ways' });
+    const act = () => done(null);
+    room.replaceChildren(onward({ flag: null, name: 'Losspielen', note: 'Hier wohnt noch niemand', act }), ways);
+    if (ours.host)
+      ways.append(
+        plain('Ich bringe meine Bucht mit', () => takeIn(() => done())),
+        plain('Einladen', invite),
+      );
+  }
+  /** Everybody's pennant. */
+  function line() {
+    room.innerHTML = '<h2>Wer bist du?</h2><div class="door-line"></div><div class="door-ways"></div>';
+    const [, all, ways] = room.children;
+    const hang = (flag, name, note, click, near = () => {}) => {
       const one = document.createElement('button');
       one.type = 'button';
       one.innerHTML = `${pennant(flag)}<b></b><span></span>`;
       one.querySelector('b').textContent = name;
       one.querySelector('span').textContent = note;
       one.addEventListener('click', click);
-      line.append(one);
+      for (const type of ['pointerenter', 'focus']) one.addEventListener(type, near);
+      all.append(one);
     };
-    for (const player of all) {
+    for (const player of players) {
       const { id, about, on } = player;
-      const flag = about?.flag ?? { sign: 'stern', a: '#C9CFF2', b: '#FFFFFF' };
-      hang(flag, about?.name ?? 'Noch namenlos', on ? 'spielt gerade' : '', () => (on ? sure(player) : done(id)));
+      hang(
+        about?.flag ?? BLANK,
+        about?.name ?? 'Noch namenlos',
+        on ? 'spielt gerade' : '',
+        () => pick(player),
+        () => greet(id),
+      );
     }
-    if (all.length < lots) hang(null, all.length ? 'Ich bin neu' : 'Ich ziehe ein', '', () => done(null));
-    if (all.length || !host) return;
-    const other = Object.assign(document.createElement('button'), {
-      type: 'button',
-      className: 'plain-button door-other',
-      textContent: 'Ich bringe meine Bucht mit',
-    });
-    other.addEventListener('click', () => takeIn(() => done()));
-    room.append(other);
+    if (players.length < ours.room) hang(null, 'Ich bin neu', '', () => done(null));
+    if (ours.host) ways.append(plain('Einladen', invite));
   }
-  draw(players);
-  // Whoever begins or stops playing meanwhile is to be seen.
+  function draw() {
+    const mine = players.find(({ id, about }) => about && id === usual);
+    const text = JSON.stringify([players, Boolean(mine)]);
+    if (text === shown) return;
+    shown = text;
+    if (mine) goOn(mine);
+    else if (players.length) line();
+    else begin();
+  }
+  draw();
+  // Whoever begins or stops playing meanwhile is to be seen, and the hour that they are in.
   const looks = setInterval(async () => {
     if (document.hidden) return;
-    const { household: ours } = await ask('state').catch(() => ({}));
-    if (ours && !room.querySelector('.is-asking')) draw(ours.players);
+    const { household: now } = await ask('state').catch(() => ({}));
+    if (!now || room.querySelector('.is-asking')) return;
+    if (now.content !== ours.content) location.reload();
+    ours = now;
+    ({ players } = now);
+    renew({ now: now.now, people: players });
+    draw();
   }, 4000);
   const id = await chosen;
   clearInterval(looks);
   return id;
 }
 
-/** Joins the others. True if somebody plays now. */
-async function join(player, { content, looks }) {
-  room.innerHTML = '';
-  say('Die Flut bringt etwas Neues');
+/** Gets what this household plays with. It comes once: with anything else the page has to begin anew. */
+async function load({ content, looks }) {
+  if (opened.content) return;
+  wait();
   [opened.content, ...opened.looks] = await Promise.all([
     ask(`content/${content}`),
     ...looks.map(({ id, sum }) => ask(`looks/${id}/${sum}`)),
   ]);
+}
+
+/** Joins the others. True if somebody plays now. */
+async function join(player, { content }) {
+  room.innerHTML = '';
+  wait();
   const link = new Link({ player, content: opened.content, version: content });
-  const late = setTimeout(() => say(WORDS.offline), 6000);
+  const late = setTimeout(() => {
+    show();
+    say(WORDS.offline);
+  }, 6000);
   const over = new Promise((done) => link.on(({ what, state }) => what === 'line' && state === 'over' && done('over')));
   const how = await Promise.race([link.ready, over]);
   clearTimeout(late);
+  say();
   if (how === 'over') return false;
   // The server may have got another page than the one that lies in this browser.
   if (isOld(link.latest, content)) {
@@ -245,7 +314,6 @@ async function join(player, { content, looks }) {
 }
 
 export async function enter() {
-  document.body.append(box);
   const code = codeInAddress();
   let last = sessionStorage.getItem(LAST);
   for (let ours = await household(code); ; ours = await household(code)) {
@@ -253,18 +321,21 @@ export async function enter() {
       await pair(code);
       continue;
     }
-    let player = ours.players.some(({ id }) => id === last) ? last : await choose(ours);
-    last = null;
-    if (player === undefined) continue;
     try {
+      await load(ours);
+      let player = ours.players.some(({ id }) => id === last) ? last : await choose(ours);
+      last = null;
+      if (player === undefined) continue;
       player ??= (await ask('players', { method: 'POST' })).id;
       sessionStorage.setItem(LAST, player);
-      if (await join(player, ours)) break;
+      if (!(await join(player, ours))) continue;
+      localStorage.setItem(USUAL, player);
+      break;
     } catch (refused) {
+      show();
       say(because(refused));
       await pause(1800);
     }
   }
-  box.classList.add('is-done');
-  setTimeout(() => box.remove(), 700);
+  close();
 }

@@ -135,6 +135,25 @@ export const MIGRATIONS: readonly string[] = [
   DROP TABLE snapshots;
   ALTER TABLE mornings RENAME TO snapshots;
   `,
+  `
+  -- Passkeys of the host. As soon as there is one, nobody is invited or sent away without it, and whoever has it comes
+  -- in with any device.
+  CREATE TABLE passkeys (
+    -- The name the authenticator has given to it.
+    id TEXT PRIMARY KEY,
+    household TEXT NOT NULL REFERENCES households(id) ON DELETE CASCADE,
+    public_key BLOB NOT NULL,
+    counter INTEGER NOT NULL,
+    -- How a browser gets hold of it, as JSON: "usb", "internal" and the like.
+    transports TEXT NOT NULL,
+    label TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    last_used_at INTEGER
+  ) STRICT;
+  CREATE INDEX passkeys_household ON passkeys(household);
+  -- When somebody has shown a passkey on it the last time.
+  ALTER TABLE devices ADD COLUMN confirmed_at INTEGER;
+  `,
 ];
 
 export function schemaVersion(db: Db): number {

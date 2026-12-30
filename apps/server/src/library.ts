@@ -3,6 +3,7 @@ import { dirname, join as path } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { join, open, type Pack } from '@wimpelbucht/packs';
+import { readShipped } from '@wimpelbucht/packs/files';
 import type { Catalogue } from '@wimpelbucht/rules';
 import { readContent } from '@wimpelbucht/rules/files';
 import type { Folders } from './config.ts';
@@ -65,19 +66,28 @@ export class Shelves implements Library {
   readonly game: Catalogue;
   readonly #db: Db;
   readonly #rules: string;
+  /** Reads the packs that ship with the game, with all their pictures. */
+  readonly #ships: () => readonly Pack[];
+  #shipped: readonly Pack[] | null = null;
   /** In the order in which they have come to the server. */
   #kept: ReadonlyMap<string, Kept> = new Map();
   readonly #volumes = new Map<string, Volume>();
 
-  constructor(db: Db, game: Catalogue, rules = rulesSum()) {
+  constructor(db: Db, game: Catalogue, rules = rulesSum(), ships: () => readonly Pack[] = () => []) {
     this.#db = db;
     this.game = game;
     this.#rules = rules;
+    this.#ships = ships;
     this.look();
   }
 
   get kept(): readonly Kept[] {
     return [...this.#kept.values()];
+  }
+  /** Every other pack that a world may have besides this one. Only whoever looks at a new pack wants to know. */
+  besides(id: string): readonly Pack[] {
+    this.#shipped ??= this.#ships();
+    return [...this.#shipped, ...this.kept.flatMap(({ id: other, pack }) => (pack && other !== id ? [pack] : []))];
   }
 
   look(): void {
@@ -129,7 +139,7 @@ export class Shelves implements Library {
 }
 
 export const openLibrary = (db: Db, { contentDir, packsDir }: Folders): Shelves =>
-  new Shelves(db, readContent(contentDir, packsDir));
+  new Shelves(db, readContent(contentDir, packsDir), rulesSum(), () => readShipped(packsDir));
 
 /** The sum of the rules as they run. Whoever changes a line of them changes it. */
 export function rulesSum(): string {

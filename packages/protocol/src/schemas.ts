@@ -82,10 +82,14 @@ export const numberSchema = z.object({ t: z.literal('do'), n: z.int().min(1) });
 
 /* ------------------------------------------------------------------ before the game */
 
-export const pairInput = z.strictObject({
-  code: z.string().min(1).max(40),
-  /** What the device is called in the list of devices. */
-  label: z.string().trim().max(60).default(''),
+/** What a device or a passkey is called in the list of the host. */
+const label = z.string().trim().max(60).default('');
+export const pairInput = z.strictObject({ code: z.string().min(1).max(40), label });
+/** The answer to a ceremony. What the browser says is looked at by whoever knows how to read it. */
+export const passkeyInput = z.strictObject({
+  id: z.string().min(1).max(60),
+  response: z.looseObject({ id: z.string().min(1).max(2048) }),
+  label,
 });
 export const boxInput = z.strictObject({ box: z.string().max(BOX_MAX) });
 /** The world in it is looked at by the rules. */

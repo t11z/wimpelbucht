@@ -7,8 +7,11 @@
 import * as rules from '@wimpelbucht/rules/play';
 import * as THREE from 'three';
 import { pennants } from '../bay.js';
-import { BEND_GLSL, Kit, OPEN, quality, SHARED, toon, world } from '../kit.js';
+import { BEND_GLSL, Kit, quality, SHARED, toon, world } from '../kit.js';
 import { PLACES, smooth } from '../land.js';
+import { MATTERS, outdoors } from '../packs/draw.js';
+import { heightOf, isPlanted, lightsOf, liveOf, restOf, seatsAt, solidAt } from '../packs/planted.js';
+import { yearOf } from '../season.js';
 import { LIGHTS, LINKS, LIVE, MAKE, PAVE, TOP } from './pieces.js';
 import { content, store } from './store.js';
 
@@ -22,8 +25,16 @@ export const SWIFT = 1.2;
 /** Pennants reach from one mast to the next if it is no further away than this. */
 const LINE = 11;
 const SPREAD = { e: [1, 0], w: [-1, 0], s: [0, 1], n: [0, -1] };
-/** Leaves sway in the wind and turn with the seasons, like those of all bushes. */
-const LEAVES = toon({ wave: 0.3, veil: true, leaf: true, snow: true });
+/** What of all pieces around there is one mesh, by what it is made of, with its material. climate: as in outdoors(). */
+const layers = new Map();
+function layersOf(climate) {
+  if (!layers.has(climate)) {
+    // Leaves sway in the wind and turn with the seasons, like those of all bushes.
+    const green = toon({ wave: 0.3, veil: true, leaf: true, snow: true, uniforms: yearOf(climate) });
+    layers.set(climate, { pave: SHARED, green, ...outdoors(climate) });
+  }
+  return layers.get(climate);
+}
 /** What one bumps into, in the frame of the piece: circles [x, z, r] and boxes [x, z, half its width, half its depth]. */
 const SOLID = {
   lantern: { round: [[0, 0, 0.14]] },
@@ -73,6 +84,8 @@ const { metre, placeOf } = rules;
 /** The square whose mesh something belongs to. */
 const chunkOf = ({ x, z }) => metre(Math.floor(x / SIDE), Math.floor(z / SIDE));
 const back = (t) => 1 + 2.6 * (t - 1) ** 3 + 1.6 * (t - 1) ** 2;
+const QUARTER = Math.PI / 2;
+const FULL = new THREE.Vector3(1, 1, 1);
 /** From the frame of a piece that has been turned by quarters into the island's. */
 const turned = (turn, x, z) =>
   [
@@ -84,20 +97,27 @@ const turned = (turn, x, z) =>
 
 /* ------------------------------------------------------------------ shapes */
 
+/** Whatever the game can put up itself, as kits by what they are made of. */
+function own(make, look) {
+  const kit = new Kit();
+  kit.green = new Kit();
+  make(kit, look);
+  return new Map([
+    ['plain', kit],
+    ['green', kit.green],
+  ]);
+}
 const shapes = new Map();
-/** A shape is made once: { solid, green }, each a geometry or null. */
+/** A shape is made once: a geometry for each of the layers in which there is something of it, as [layer, geometry]. */
 function shapeOf(kind, what, look) {
   const key = `${kind} ${what} ${JSON.stringify(look)}`;
   let shape = shapes.get(key);
   if (!shape) {
     const { detail } = quality;
     quality.detail = detail * FINE;
-    const kit = new Kit();
-    kit.green = new Kit();
-    (kind === 'pave' ? PAVE : MAKE)[what](kit, look);
+    const kits = kind === 'pave' ? own(PAVE[what], look) : isPlanted(what) ? restOf(what, look) : own(MAKE[what], look);
     quality.detail = detail;
-    const of = (one) => (one.parts.length ? one.geometry() : null);
-    shape = { solid: of(kit), green: of(kit.green) };
+    shape = [...kits].flatMap(([layer, kit]) => (kit.parts.length ? [[layer, kit.geometry()]] : []));
     shapes.set(key, shape);
   }
   return shape;
@@ -115,9 +135,10 @@ const [FOOT, KNEE] = [0.06, 0.6];
 /**
  * Pours shapes into one mesh. Each: { geometry, x, z, turn, y, high }. With a height y it stands level, but its foot
  * is on the ground everywhere, also on a slope; what is as low as a blanket lies on it. Without a height it follows
- * the ground all the way up. high: how high the whole piece is.
+ * the ground all the way up. high: how high the whole piece is. rooted: it has to know where its foot is, so that the wind
+ * only moves what is above that.
  */
-function pour(list, ground, [ox, oy, oz] = [0, 0, 0]) {
+function pour(list, ground, { at: [ox, oy, oz] = [0, 0, 0], rooted = false } = {}) {
   let count = 0;
   let indices = 0;
   for (const { geometry } of list) {
@@ -126,6 +147,7 @@ function pour(list, ground, [ox, oy, oz] = [0, 0, 0]) {
   }
   const arrays = NAMES.map(([, size]) => new Float32Array(count * size));
   const index = new Uint32Array(indices);
+  const feet = new Float32Array(rooted ? count : 0);
   let [v, n] = [0, 0];
   for (const { geometry, x, z, turn = 0, y = null, high = 1 } of list) {
     const firm = y === null || high < 0.45;
@@ -145,6 +167,7 @@ function pour(list, ground, [ox, oy, oz] = [0, 0, 0]) {
       const under = ground(wx, wz);
       to[k + 1] = h + (firm ? under : y + (under - y) * (1 - smooth(FOOT, KNEE, h))) - oy;
       to[k + 2] = wz - oz;
+      if (rooted) feet[v + i] = (firm ? under : y) - oy;
       const [na, nb] = [q.array[i * 3], q.array[i * 3 + 2]];
       up[k] = na * c + nb * s;
       up[k + 1] = q.array[i * 3 + 1];
@@ -158,16 +181,10 @@ function pour(list, ground, [ox, oy, oz] = [0, 0, 0]) {
   }
   const out = new THREE.BufferGeometry();
   NAMES.forEach(([name, size], i) => out.setAttribute(name, new THREE.BufferAttribute(arrays[i], size)));
+  if (rooted) out.setAttribute('foot', new THREE.BufferAttribute(feet, 1));
   out.setIndex(new THREE.BufferAttribute(index, 1));
   return out;
 }
-const meshOf = (geometry, material, shadow = true) => {
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.castShadow = shadow;
-  mesh.receiveShadow = true;
-  mesh.frustumCulled = false;
-  return mesh;
-};
 const drop = (group) => {
   group?.removeFromParent();
   group?.traverse((o) => o.geometry?.dispose());
@@ -211,7 +228,8 @@ export class Yard {
 
   /** at: where the island lies in the world. Everything here is in its own metres. */
   constructor(game, { id, height, terrain, parent, at = [0, 0] }) {
-    Object.assign(this, { game, id, terrain, at });
+    const { climate } = content.islands[id];
+    Object.assign(this, { game, id, terrain, at, climate, layers: layersOf(climate) });
     this.high = (x, z) => height(x + at[0], z + at[1]);
     this.root = new THREE.Group();
     this.root.position.set(at[0], 0, at[1]);
@@ -288,23 +306,23 @@ export class Yard {
   }
   /** How high something reaches above the ground it stands on. */
   tall(one) {
-    if (one.high === undefined) {
-      const { solid, green } = shapeOf('piece', one.what, this.lookOf(one));
-      one.high = Math.max(
-        ...[solid, green]
-          .filter(Boolean)
-          .map((geometry) => (geometry.boundingBox ?? (geometry.computeBoundingBox(), geometry.boundingBox)).max.y),
-      );
-    }
+    one.high ??= isPlanted(one.what)
+      ? heightOf(one.what)
+      : Math.max(
+          ...shapeOf('piece', one.what, this.lookOf(one)).map(
+            ([, geometry]) => (geometry.boundingBox ?? (geometry.computeBoundingBox(), geometry.boundingBox)).max.y,
+          ),
+        );
     return one.high;
   }
-  /** The look of a piece as pieces.js wants it. */
+  /** The look of a piece as pieces.js wants it, or planted.js if it has come with a pack. */
   lookOf(one) {
-    const { what, tone, flower } = one;
+    const { what, tone, flower, off } = one;
+    if (isPlanted(what)) return { tone, off };
     if (LINKS.has(what)) return { tone, sides: one.sides ?? {}, ...(one.gate ? { gate: one.gate } : {}) };
     if (what === 'tub') return { tone, flower: flower ? rules.flowerOf(content, flower) : null };
     if (what === 'mast') return { tone, alone: one.alone ?? true };
-    if (one.off) return { tone, frozen: this.frozen, off: true };
+    if (off) return { tone, frozen: this.frozen, off };
     return { tone, frozen: this.frozen };
   }
 
@@ -407,19 +425,28 @@ export class Yard {
     };
   }
 
-  /** The parts of one thing for pour(). */
+  /** The parts of one thing for pour(), each with its layer. */
   parts(one) {
     if (one.kind === 'pave')
-      return [{ layer: 'pave', geometry: shapeOf('pave', one.what, one.shape).solid, x: one.x - 0.5, z: one.z - 0.5 }];
+      return shapeOf('pave', one.what, one.shape).map(([, geometry]) => ({
+        layer: 'pave',
+        geometry,
+        x: one.x - 0.5,
+        z: one.z - 0.5,
+      }));
     const linked = LINKS.has(one.what);
     // A fence without neighbours stands as it was put there. With neighbours it follows them.
     const turn = linked && (one.gate || Object.keys(one.sides ?? {}).length) ? 0 : one.turn;
-    const { solid, green } = shapeOf('piece', one.what, this.lookOf(one));
     const at = { x: one.x, z: one.z, turn, y: linked ? null : this.level(one), high: linked ? 1 : this.tall(one) };
-    return [
-      ...(solid ? [{ layer: 'solid', geometry: solid, ...at }] : []),
-      ...(green ? [{ layer: 'green', geometry: green, ...at }] : []),
-    ];
+    return shapeOf('piece', one.what, this.lookOf(one)).map(([layer, geometry]) => ({ layer, geometry, ...at }));
+  }
+  /** All of these as one mesh of this layer. at: its origin. */
+  poured(layer, list, ground, at) {
+    const mesh = new THREE.Mesh(pour(list, ground, { at, rooted: layer in MATTERS }), this.layers[layer]);
+    mesh.castShadow = layer !== 'pave';
+    mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
+    return mesh;
   }
   /** Makes the mesh of one square anew. */
   build(key) {
@@ -430,15 +457,10 @@ export class Yard {
       .filter((one) => !this.loose.has(one.key) && one.key !== this.held)
       .flatMap((one) => this.parts(one));
     if (!list.length) return;
-    const meshes = [];
-    for (const [layer, material, shadow] of [
-      ['pave', SHARED, false],
-      ['solid', OPEN, true],
-      ['green', LEAVES, true],
-    ]) {
+    const meshes = Object.keys(this.layers).flatMap((layer) => {
       const some = list.filter((part) => part.layer === layer);
-      if (some.length) meshes.push(meshOf(pour(some, this.ground), material, shadow));
-    }
+      return some.length ? [this.poured(layer, some, this.ground)] : [];
+    });
     this.root.add(...meshes);
     const [i, k] = placeOf(key);
     this.chunks.set(key, { meshes, x: (i + 0.5) * SIDE, z: (k + 0.5) * SIDE });
@@ -448,8 +470,7 @@ export class Yard {
   single(one) {
     const at = [one.x, LINKS.has(one.what) ? this.ground(one.x, one.z) : this.level(one), one.z];
     const group = new THREE.Group();
-    for (const { layer, ...part } of this.parts(one))
-      group.add(meshOf(pour([part], this.ground, at), layer === 'green' ? LEAVES : OPEN));
+    for (const part of this.parts(one)) group.add(this.poured(part.layer, [part], this.ground, at));
     group.position.set(...at);
     return group;
   }
@@ -485,17 +506,15 @@ export class Yard {
       const [dx, dz] = turned(one.turn, u, v);
       return this.ground(one.x + dx, one.z + dz) - level;
     };
-    const fitted = (geometry) => pour([{ geometry, x: 0, z: 0, y: 0, high }], under);
     const parts = names.map((part) => {
-      const { solid, green } = shapeOf('piece', one.what, part ? { ...this.lookOf(one), part } : this.lookOf(one));
       const pivot = new THREE.Group();
-      if (solid) pivot.add(meshOf(fitted(solid), OPEN));
-      if (green) pivot.add(meshOf(fitted(green), LEAVES));
+      for (const [layer, geometry] of shapeOf('piece', one.what, { ...this.lookOf(one), ...(part && { part }) }))
+        pivot.add(this.poured(layer, [{ geometry, x: 0, z: 0, y: 0, high }], under));
       group.add(pivot);
       return pivot;
     });
     group.position.set(one.x, level, one.z);
-    group.rotation.y = (one.turn * Math.PI) / 2;
+    group.rotation.y = one.turn * QUARTER;
     drop(this.loose.get(one.key)?.group);
     this.root.add(group);
     this.loose.set(one.key, { group, k: 1, one, kept: true });
@@ -519,19 +538,26 @@ export class Yard {
 
   /* ---------------------------------------------------------------- what moves and what shines */
 
+  /** What of a piece moves by itself, as { group, move }, in its own frame. Most of them just stand there. */
+  lively(one) {
+    return isPlanted(one.what) ? liveOf(one.what, this.lookOf(one), this.climate) : LIVE[one.what]?.(one.tone);
+  }
   enliven(one) {
-    const make = LIVE[one.what];
-    if (!make) return;
-    const sign = `${one.tone} ${one.turn}`;
+    const sign = `${one.tone} ${one.turn} ${one.off}`;
     if (this.live.get(one.key)?.sign === sign) return;
     this.unlive(one.key);
-    const live = make(one.tone);
+    const live = this.lively(one);
+    if (!live) return;
     live.group.position.set(one.x, this.level(one), one.z);
-    live.group.rotation.y = (one.turn * Math.PI) / 2;
+    live.group.rotation.y = one.turn * QUARTER;
     this.root.add(live.group);
-    this.live.set(one.key, { ...live, one, sign, move: (...args) => live.move(...args), group: live.group });
+    const seats = isPlanted(one.what) ? this.seatsOn(one, live) : [];
+    this.live.set(one.key, { ...live, one, sign, seats, move: (...args) => live.move(...args), group: live.group });
   }
   unlive(key) {
+    // Whoever swings there right now gets off, see swinging.js.
+    for (const seat of this.live.get(key)?.seats ?? [])
+      Object.assign(seat, { gone: true, move: null, holds: null, ...seat.rest });
     drop(this.live.get(key)?.group);
     this.live.delete(key);
   }
@@ -570,19 +596,12 @@ export class Yard {
   shine() {
     this.places = null;
     this.lights = [...this.ones.values()].flatMap((one) => {
-      const light = LIGHTS[one.what];
-      if (!light || one.off) return [];
-      const [dx, dz] = turned(one.turn, light.at[0], light.at[2]);
-      return [
-        {
-          key: one.key,
-          x: one.x + dx,
-          y: this.level(one) + light.at[1],
-          z: one.z + dz,
-          reach: light.reach,
-          burns: light.burns ?? false,
-        },
-      ];
+      if (one.kind !== 'piece' || one.off) return [];
+      const all = isPlanted(one.what) ? lightsOf(one.what) : LIGHTS[one.what] ? [LIGHTS[one.what]] : [];
+      return all.map(({ at, reach, burns = false }) => {
+        const [dx, dz] = turned(one.turn, at[0], at[2]);
+        return { key: one.key, x: one.x + dx, y: this.level(one) + at[1], z: one.z + dz, reach, burns };
+      });
     });
     const sign = this.lights.map(({ key, x, z }) => `${key} ${x} ${z}`).join('|');
     if (sign === this.shone) return;
@@ -621,8 +640,7 @@ export class Yard {
   /* ---------------------------------------------------------------- what one bumps into, and where one sits */
 
   settle() {
-    const circles = [];
-    const boxes = [];
+    const [circles, boxes, bars] = [[], [], []];
     const [ox, oz] = this.at;
     for (const one of this.ones.values()) {
       if (one.kind !== 'piece' || one.key === this.held) continue;
@@ -642,15 +660,21 @@ export class Yard {
         }
         continue;
       }
+      if (isPlanted(one.what)) {
+        const solid = solidAt(one.what, { ...place, y: this.level(one), turn: one.turn * QUARTER });
+        circles.push(...solid.circles);
+        boxes.push(...solid.boxes);
+        bars.push(...solid.bars);
+        continue;
+      }
       const { round = [], square = [] } = SOLID[one.what];
       for (const [x, z, r] of round) {
         const [dx, dz] = turned(one.turn, x, z);
         circles.push({ x: place.x + dx, z: place.z + dz, r });
       }
-      for (const [x, z, w, d] of square)
-        boxes.push({ place: { ...place, turn: (one.turn * Math.PI) / 2 }, x, z, w, d });
+      for (const [x, z, w, d] of square) boxes.push({ place: { ...place, turn: one.turn * QUARTER }, x, z, w, d });
     }
-    this.solid = { circles, boxes };
+    this.solid = { circles, boxes, bars };
     this.terrain.put('yard', this.solid);
     this.game.shore?.plants?.part?.((x, z, r) => this.covers(x, z, r));
   }
@@ -661,8 +685,8 @@ export class Yard {
       solid.circles.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + r) ||
       solid.boxes.some((b) => {
         const [lx, lz] = [x - b.place.x, z - b.place.z];
-        const [u, v] = turned((4 - Math.round((b.place.turn / Math.PI) * 2)) % 4, lx, lz);
-        return Math.abs(u - b.x) < b.w + r && Math.abs(v - b.z) < b.d + r;
+        const [s, c] = [Math.sin(b.place.turn), Math.cos(b.place.turn)];
+        return Math.abs(lx * c - lz * s - b.x) < b.w + r && Math.abs(lx * s + lz * c - b.z) < b.d + r;
       });
     if (!inYard(place.x, place.z)) return place;
     for (let far = 0.3; far < 4; far += 0.3)
@@ -673,24 +697,36 @@ export class Yard {
       }
     return place;
   }
+  /** The seats of a piece that has come with a pack. live: what of it moves, if anything does. */
+  seatsOn(one, live = null) {
+    const [ox, oz] = this.at;
+    const level = this.level(one);
+    const on = ([u, v, w]) => {
+      const [dx, dz] = turned(one.turn, u, w);
+      return { x: one.x + dx + ox, y: level + v, z: one.z + dz + oz };
+    };
+    return seatsAt(one.what, { name: one.place, on, turn: one.turn * QUARTER, live });
+  }
   /** Everything one can sit on: { key, what, x, z, face }, in the coordinates of the world. */
   get seats() {
     const [ox, oz] = this.at;
-    this.places ??= [...this.ones.values()].flatMap((one) =>
-      (SEATS[one.what] ?? []).map(([x, z, turn = 0], n) => {
+    this.places ??= [...this.ones.values()].flatMap((one) => {
+      if (one.kind !== 'piece') return [];
+      // Whoever swings keeps their swing, whatever else is put up around it.
+      if (isPlanted(one.what)) return this.live.get(one.key)?.seats ?? this.seatsOn(one);
+      return (SEATS[one.what] ?? []).map(([x, z, turn = 0], n) => {
         const [dx, dz] = turned(one.turn, x, z);
-        const face = (one.turn * Math.PI) / 2 + turn;
         return {
           key: `${one.place}/${n}`,
           what: one.what,
           x: one.x + dx + ox,
           z: one.z + dz + oz,
-          face,
+          face: one.turn * QUARTER + turn,
           y: this.level(one) + HIGH[one.what],
           middle: { x: one.x + ox, z: one.z + oz },
         };
-      }),
-    );
+      });
+    });
     return this.places;
   }
   /** A fire that burns near this place, or null. */
@@ -743,9 +779,12 @@ export class Yard {
     this.power += Math.max(-dt * 0.5, Math.min(dt * 0.5, (dusk > 0.42 && !wet ? 1 : 0) - this.power));
     uFire.value = this.power * (0.86 + 0.09 * Math.sin(t * 7.3) + 0.05 * Math.sin(t * 13.1));
     if (this.pools) this.pools.visible = world.uLampOn.value > 0.01 || this.power > 0.01;
-    for (const [key, { one, group, move }] of this.live) {
+    for (const [key, { one, group, move, seats = [] }] of this.live) {
       const near = inSight(one.x, one.z, 1) && Math.hypot(one.x - x, one.z - z) < 60;
       group.visible = near && key !== this.held;
+      // It grows together with what it hangs from.
+      group.scale.copy(this.loose.get(key)?.group.scale ?? FULL);
+      for (const { swing } of seats) swing?.rests(dt);
       if (group.visible)
         move(t, dt, {
           wind,
@@ -753,6 +792,7 @@ export class Yard {
           wet,
           frozen: this.frozen,
           near: you ? Math.hypot(you.at.x - one.x - this.at[0], you.at.z - one.z - this.at[1]) : 99,
+          eyes: you?.at ?? null,
         });
     }
     this.flap = Math.max(0, this.flap - dt * 0.4);

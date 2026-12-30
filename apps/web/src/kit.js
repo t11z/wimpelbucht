@@ -4,6 +4,7 @@
  * In Plauderkiste every surface is drawn in pairs, a tone for the light and one for the shade.
  * The shader keeps that: light never computes a colour, it only chooses between the two drawn ones.
  */
+import { through } from '@wimpelbucht/packs/rock';
 import * as THREE from 'three';
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 
@@ -93,6 +94,10 @@ const SNOW = /* glsl */ `
 `;
 
 const veils = new Set();
+/** Does what is drawn with this turn to glass right before the camera? See Walk.glass for how far. */
+export const dissolves = (material) => veils.has(material);
+/** Something long and thin that comes closer to the camera than so many metres grows no thicker any more. */
+const SLIMS = 6;
 let glass = false;
 /**
  * Lets near things dissolve like glass instead of in dots: every pixel has several samples, and a share of
@@ -152,6 +157,7 @@ export const BEND_GLSL = /* glsl */ `
  * surface shines and how much it glows by itself. "tones" adds code of a material that draws more:
  * vertex and move for the vertices, head, first (may discard) and body (may change both tones) for the pixels.
  * snow: snow lies on it in winter. leaf: it turns with the seasons. fruit: it is a blossom first and an apple later.
+ * rooted: many things in one shape, and the attribute "foot" says for each of them how high the ground is on which it sways.
  */
 export function toon({
   map = null,
@@ -160,10 +166,12 @@ export function toon({
   decal = 0,
   cut = 0,
   wave = 0,
+  rooted = false,
   veil = false,
   snow = false,
   leaf = false,
   fruit = false,
+  thin = 0,
   tones = '',
   aloof = tones ? (tones.aloof ?? '') : '',
   uniforms = {},
@@ -182,7 +190,7 @@ export function toon({
     material.alphaToCoverage = glass;
   }
   material.customProgramCacheKey = () =>
-    `toon${wave ? `w${wave}` : ''}${veil ? 'v' : ''}${map ? 'm' : ''}${snow ? 's' : ''}${leaf ? 'l' : ''}${fruit ? 'f' : ''}${tones ? tones.key : aloof ? 'a' : ''}`;
+    `toon${wave ? `w${wave}` : ''}${rooted ? 'r' : ''}${veil ? 'v' : ''}${map ? 'm' : ''}${snow ? 's' : ''}${leaf ? 'l' : ''}${fruit ? 'f' : ''}${thin ? `t${thin}` : ''}${tones ? tones.key : aloof ? 'a' : ''}`;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, world, uniforms);
     shader.vertexShader = shader.vertexShader
@@ -193,6 +201,7 @@ export function toon({
         uniform float uTime; uniform float uWind; uniform float uFall; uniform float uFrost; uniform float uYoung;
         uniform vec3 uFruit; uniform vec3 uFruitDark; uniform float uFruitSize;
         attribute vec3 tone; attribute vec3 shade; attribute vec2 fx;
+        ${rooted ? 'attribute float foot;' : ''}
         varying vec3 vTone; varying vec3 vShade; varying vec2 vFx; varying vec3 vWorld;
         ${tones ? (tones.vertex ?? '') : ''}`,
       )
@@ -202,6 +211,7 @@ export function toon({
         vTone = tone; vShade = shade; vFx = fx;
         ${leaf ? LEAVES : ''}
         ${fruit ? 'vTone = uFruit; vShade = uFruitDark; transformed += normal * 0.115 * (uFruitSize - 1.0);' : ''}
+        ${thin ? `transformed -= normal * ${thin.toFixed(4)} * (1.0 - min(1.0, distance((modelMatrix * vec4(transformed, 1.0)).xyz, cameraPosition) / ${SLIMS.toFixed(1)}));` : ''}
         ${tones ? (tones.move ?? '') : ''}`,
       )
       .replace(
@@ -211,12 +221,13 @@ export function toon({
           wPos = instanceMatrix * wPos;
         #endif
         wPos = modelMatrix * wPos;
-        ${wave ? 'wPos.xz += sin(uTime * 1.7 + wPos.x * 0.9 + wPos.z * 0.7) * 0.05 * uWind * max(0.0, transformed.y) * float(WAVE);' : ''}
+        ${wave ? 'wPos.xz += sin(uTime * 1.7 + wPos.x * 0.9 + wPos.z * 0.7) * 0.05 * uWind * max(0.0, transformed.y - FOOT) * float(WAVE);' : ''}
         vWorld = wPos.xyz;
         vec4 mvPosition = viewMatrix * vec4(bend(wPos.xyz), 1.0);
         gl_Position = projectionMatrix * mvPosition;`,
       );
-    if (wave) shader.vertexShader = `#define WAVE ${wave.toFixed(2)}\n${shader.vertexShader}`;
+    if (wave)
+      shader.vertexShader = `#define WAVE ${wave.toFixed(2)}\n#define FOOT ${rooted ? 'foot' : '0.0'}\n${shader.vertexShader}`;
     if (aloof) {
       // A head takes no shadow from what is as near to it as its own hat, or faces look stained.
       shader.fragmentShader = shader.fragmentShader
@@ -339,6 +350,92 @@ export function paint(geometry, tone) {
   return geometry;
 }
 
+/**
+ * Cuts all faces that lie on both sides of a border along an axis. A face is a list of corners, as many as it needs, so it
+ * is not cut up any more than that. at, out: the places and the normals of all corners, which grow with it.
+ */
+function cut(at, out, faces, axis, border) {
+  const sides = Array.from({ length: at.length / 3 }, (_, i) => {
+    const far = at[i * 3 + axis] - border;
+    return Math.abs(far) < 1e-6 ? 0 : Math.sign(far);
+  });
+  const made = new Map();
+  /** The corner where the edge from a to b crosses the border. Both faces beside it share it. */
+  const between = (a, b) => {
+    const key = a < b ? `${a} ${b}` : `${b} ${a}`;
+    if (!made.has(key)) {
+      const [p, q] = [at[a * 3 + axis], at[b * 3 + axis]];
+      const t = (border - p) / (q - p);
+      const mix = (list, k) => list[a * 3 + k] + (list[b * 3 + k] - list[a * 3 + k]) * t;
+      const normal = [0, 1, 2].map((k) => mix(out, k));
+      const long = Math.hypot(...normal) || 1;
+      made.set(key, at.length / 3);
+      at.push(...[0, 1, 2].map((k) => (k === axis ? border : mix(at, k))));
+      out.push(...normal.map((v) => v / long));
+    }
+    return made.get(key);
+  };
+  return faces.flatMap((face) => {
+    if (!face.some((i) => sides[i] > 0) || !face.some((i) => sides[i] < 0)) return [face];
+    return [1, -1].map((half) =>
+      face.flatMap((i, k) => {
+        const next = face[(k + 1) % face.length];
+        return [...(sides[i] === -half ? [] : [i]), ...(sides[i] * sides[next] < 0 ? [between(i, next)] : [])];
+      }),
+    );
+  });
+}
+
+/**
+ * Paints a shape in several tones, each of which begins exactly where another one ends, whatever corners it has: it is cut
+ * there first. borders: where that is along an axis, between two places on it. tone: a function of the place, which gives
+ * the same list for the same tone.
+ */
+export function tile(geometry, borders, tone) {
+  const at = [...geometry.attributes.position.array];
+  const out = [...geometry.attributes.normal.array];
+  const given = geometry.index?.array ?? Array.from({ length: at.length / 3 }, (_, i) => i);
+  let faces = Array.from({ length: given.length / 3 }, (_, n) => [...given.slice(n * 3, n * 3 + 3)]);
+  geometry.computeBoundingBox();
+  const { min, max } = geometry.boundingBox;
+  for (const axis of [0, 1, 2])
+    for (const border of borders(axis, min.getComponent(axis), max.getComponent(axis)))
+      faces = cut(at, out, faces, axis, border);
+
+  // A corner on a border belongs to the tones on both of its sides, so there is one of it for each.
+  const [index, corners, inks, known] = [[], [], [], new Map()];
+  for (const face of faces) {
+    // Asked a hair below the surface. Otherwise a side that lies on a border would not know what it belongs to.
+    const middle = [0, 1, 2].map(
+      (k) => face.reduce((sum, i) => sum + at[i * 3 + k] - out[i * 3 + k] * 1e-4, 0) / face.length,
+    );
+    const ink = tone(...middle);
+    if (!known.has(ink)) known.set(ink, new Map());
+    const mine = known.get(ink);
+    const own = face.map((i) => {
+      if (!mine.has(i)) {
+        mine.set(i, corners.length);
+        corners.push(i);
+        inks.push(ink);
+      }
+      return mine.get(i);
+    });
+    for (let k = 2; k < own.length; k += 1) index.push(own[0], own[k - 1], own[k]);
+  }
+  const tiled = new THREE.BufferGeometry();
+  const listed = (list) =>
+    new THREE.Float32BufferAttribute(
+      corners.flatMap((i) => list.slice(i * 3, i * 3 + 3)),
+      3,
+    );
+  tiled.setAttribute('position', listed(at));
+  tiled.setAttribute('normal', listed(out));
+  tiled.setIndex(index);
+  // One corner after the other gets its tone.
+  const next = inks.values();
+  return paint(tiled, () => next.next().value);
+}
+
 export const blend = (a, b, t) => ink(a).clone().lerp(ink(b), t);
 
 /** Moves, turns (degrees) and scales a geometry. */
@@ -441,32 +538,7 @@ export class Kit {
 
 /* ------------------------------------------------------------------ curves */
 
-/** A smooth line through points that never swings beyond them (monotone cubic). */
-export function through(ts, vs) {
-  const n = ts.length;
-  const d = [];
-  const m = new Array(n).fill(0);
-  for (let i = 0; i < n - 1; i += 1) d.push((vs[i + 1] - vs[i]) / (ts[i + 1] - ts[i] || 1e-6));
-  m[0] = d[0] ?? 0;
-  m[n - 1] = d[n - 2] ?? 0;
-  for (let i = 1; i < n - 1; i += 1) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (2 * d[i - 1] * d[i]) / (d[i - 1] + d[i]);
-  return (t) => {
-    if (t <= ts[0]) return vs[0];
-    if (t >= ts[n - 1]) return vs[n - 1];
-    let i = 0;
-    while (t > ts[i + 1]) i += 1;
-    const h = ts[i + 1] - ts[i];
-    const s = (t - ts[i]) / h;
-    const s2 = s * s;
-    const s3 = s2 * s;
-    return (
-      (2 * s3 - 3 * s2 + 1) * vs[i] +
-      (s3 - 2 * s2 + s) * h * m[i] +
-      (-2 * s3 + 3 * s2) * vs[i + 1] +
-      (s3 - s2) * h * m[i + 1]
-    );
-  };
-}
+export { through };
 
 const EPS = 1e-3;
 
@@ -878,15 +950,20 @@ export function mend(geometry) {
   return out;
 }
 
-/** A slab with rounded corners and rounded edges, such as a television, a book or a plank. */
+/**
+ * A slab with rounded corners and rounded edges, such as a television, a book or a plank. On a thin one they are as round
+ * as it has room for: beyond that its sides would cross each other.
+ */
 export function slab(w, h, d, r = 6, edge = 3, seg = 6, bevel = 4) {
-  const outline = roundRect(w, h, Math.max(r, edge + 0.01), seg);
+  const half = Math.min(w, h) / 2;
+  const soft = Math.min(edge, d / 2, half);
+  const outline = roundRect(w, h, Math.min(Math.max(r, soft + 0.01), half), seg);
   const rows = [];
   for (let i = 0; i <= bevel; i += 1) {
     const a = (1 - i / bevel) * (Math.PI / 2);
     rows.push({
-      z: -d / 2 + edge - Math.sin(a) * edge,
-      inset: edge - Math.cos(a) * edge,
+      z: -d / 2 + soft - Math.sin(a) * soft,
+      inset: soft - Math.cos(a) * soft,
       nz: -Math.sin(a),
       nr: Math.cos(a),
     });
@@ -894,8 +971,8 @@ export function slab(w, h, d, r = 6, edge = 3, seg = 6, bevel = 4) {
   for (let i = 0; i <= bevel; i += 1) {
     const a = (i / bevel) * (Math.PI / 2);
     rows.push({
-      z: d / 2 - edge + Math.sin(a) * edge,
-      inset: edge - Math.cos(a) * edge,
+      z: d / 2 - soft + Math.sin(a) * soft,
+      inset: soft - Math.cos(a) * soft,
       nz: Math.sin(a),
       nr: Math.cos(a),
     });
@@ -979,13 +1056,16 @@ export const ring = (radius, tube, seg = 36, sides = 12, arc = Math.PI * 2) => {
   return geometry;
 };
 
-/** A flat shape from the path of a drawing (y grows downwards there), made thick. */
-export function plate(d, depth = 4, edge = 1, seg = 10) {
+/**
+ * A flat shape from the path of a drawing (y grows downwards there), made thick. Between its edges it is never thinner
+ * than "least".
+ */
+export function plate(d, depth = 4, edge = 1, seg = 10, least = 0.01) {
   const loader = new SVGLoader();
   const { paths } = loader.parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${d}"/></svg>`);
   const shapes = paths.flatMap((path) => path.toShapes());
   const geometry = new THREE.ExtrudeGeometry(shapes, {
-    depth: Math.max(0.01, depth - edge * 2),
+    depth: Math.max(least, depth - edge * 2),
     bevelEnabled: edge > 0,
     bevelThickness: edge,
     bevelSize: edge,

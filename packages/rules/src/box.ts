@@ -19,7 +19,7 @@ import { PHASES } from './year.ts';
 
 const word = z
   .string()
-  .regex(/^[^<>&]{1,80}$/)
+  .regex(/^[^<>&]{1,120}$/)
   .refine((text) => !(text in {}), 'is a reserved word');
 const words = z.array(word).max(5000);
 const whole = z.int().min(0).max(9_999_999);
@@ -90,6 +90,7 @@ const playerSchema = z.strictObject({
   quests: table(z.strictObject({ step: whole, since: whole, met: words, notes: words })),
   presents: table(words),
   slides: table(z.strictObject({ time: whole, bells: whole })),
+  cases: table(z.strictObject({ solved: whole, day: whole })),
   visited: words,
   caught: whole,
   met: z.boolean(),
@@ -207,6 +208,7 @@ function strangers(content: Catalogue, { islands, players, shelves }: World): st
     look([...player.sitters, ...player.portraits], (id) => creatureOf(content, id));
     look(Object.keys(player.quests), within(content.quests));
     look(Object.keys(player.slides), (id) => slideOf(content, id));
+    look(Object.keys(player.cases), within(content.islands));
   }
   look(
     Object.values(shelves).flatMap((shelf) => shelf.map(({ good }) => good)),

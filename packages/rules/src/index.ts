@@ -5,6 +5,7 @@ export { apply, type Outcome, why } from './apply.ts';
 export { addressOf, contentsOf, movedAlong, roomIn } from './belongings.ts';
 export { type Brought, packsOf, unboxed, worldSchema } from './box.ts';
 export { inSeason, morning, phaseOf, type Sky, skyOver } from './calendar.ts';
+export { type Case, caseAt, hasSolved, PICTURES, plotsFor, rankOf, TRACES } from './cases.ts';
 export type { Catalogue } from './catalogue.ts';
 export { chance, pick, seedOf } from './chance.ts';
 export { type Edges, far, near } from './chart.ts';
@@ -67,7 +68,7 @@ export {
   whyNotThere,
   wishesOn,
 } from './outdoors.ts';
-export { homeTalk, SHELF, type Whereabouts, whereabouts } from './people.ts';
+export { homeNow, homeOf, homeTalk, movedOf, SHELF, visitorsOf, type Whereabouts, whereabouts } from './people.ts';
 export { received, renew } from './renew.ts';
 export * from './schemas.ts';
 export { hostOf, partyOf, seaTalk } from './sea.ts';

@@ -1,0 +1,68 @@
+{
+  "id": "suri",
+  "voice": {
+    "pitch": 415,
+    "pace": 1.1,
+    "timbre": "reedy"
+  },
+  "lives": "treehouse",
+  "texts": {
+    "de": {
+      "name": "Suri",
+      "aboard": {
+        "why": "Folgt einer Spur. Die Spur ist nass, also braucht sie ein Boot.",
+        "off": "Leinen los. Wer hatte das Boot eigentlich festgemacht? … Du? Gut. Fall gelöst.",
+        "find": [
+          "Ein Fundstück ohne Besitzer. Ich befrage es. … Es schweigt. Das tun sie am Anfang alle.",
+          "Nass, salzig, weit gereist. Und keine Fahrkarte.",
+          "Beweisstück A. Wofür, das klären wir später."
+        ],
+        "see": "Ein Klavier, mitten auf dem Meer. Jemand muss es getragen haben. Wer trägt ein Klavier so weit?",
+        "after": "Sie hat alles zugegeben. Jede einzelne falsche Note. Eine sehr ehrliche Möwe.",
+        "passed": "Von hinten sieht man einem Klavier nichts an. Das ist ja das Verdächtige.",
+        "around": "Immer geradeaus, und wir sind wieder am Anfang. Da ist jemand im Kreis gefahren. Wir.",
+        "round": "Einmal ganz um die Bucht. Kein Hintereingang. Sie ist sauber.",
+        "stop": "Psst. Jetzt hört man, was das Meer die ganze Zeit sagt. Es sagt: Platsch.",
+        "shore": "Es hat geknirscht. Zeugen: wir beide. Ich halte dicht. Das Boot hoffentlich auch.",
+        "there": "Hier ist die Markierung. Und hier ist nichts. Einer von beiden irrt sich.",
+        "lost": "Kein Ziel, lauter Kurven. Falls uns jemand verfolgt: Der Arme.",
+        "whale": "Groß, nass, gut gelaunt. Taucht auf, taucht ab. Mehr war nicht herauszufinden.",
+        "haven": "Rauch, Dächer, ein Leuchtturm. Alles deutet auf eine Bucht hin.",
+        "home": "Ich sehe mich mal um. Ganz unauffällig. Falls jemand fragt: Ich bin ein Pfosten.",
+        "yields": "Verdächtig. Also gut. Ich verfolge euch. Unauffällig.",
+        "gone": "Suri ist mit der ersten Möwe heim. Die Möwe sagt aus, sie sei gar nicht geflogen.",
+        "sight": "Eine Insel, die ich nicht kenne. Sie tut so, als wäre nichts.",
+        "ashore": "Ich stehe hier Wache. Worauf ich aufpasse, finde ich noch heraus.",
+        "leaving": "Alle Spuren führen zum Boot. Meine auch. Das erklärt einiges.",
+        "islands": {
+          "treehouse": {
+            "sight": "Mein Baum. Auf den ersten Blick unverändert. Den zweiten Blick mache ich aus der Nähe.",
+            "leaving": "Ich lasse den Baum allein. Er hat versprochen, nichts anzustellen."
+          },
+          "norway": {
+            "sight": "Ein Eisberg mit Klingel. Wer dort geklingelt hat, hat kalte Finger. So findet man jeden.",
+            "ashore": "Alles weiß. Für Spuren ideal, für Verstecke ungünstig. Ich stehe hier ganz offen.",
+            "leaving": "Nationaltier, Feuerwehr und Post: immer derselbe Hering. Ein Alibi nach dem anderen."
+          },
+          "bay": {
+            "ashore": "Ich bleibe bis morgen früh. Bis dahin ist der Fall gelöst. Ich brauche nur noch einen.",
+            "at": {
+              "jetty": "Hier legt ein Boot ab, und später kommt eins an. Ich habe den Verdacht, es ist dasselbe.",
+              "sign": "Der Pfeil zeigt zum Leuchtturm. Der Leuchtturm zeigt überallhin. Wem soll ich glauben?",
+              "fire": "Asche. Hier saßen mehrere. Eng beieinander. Sie hatten es schön.",
+              "oven": "Krümel. Eine ganze Spur. Sie führt zu … mir. Gut. Akte geschlossen.",
+              "stall": "Kleine Tüten, großer Inhalt. Man sieht es ihnen nur nicht an. Sehr gute Tarnung.",
+              "board": "Wer hat das geschrieben? Man müsste nach weißen Fingern suchen. … Meine zählen nicht.",
+              "tower": "Er leuchtet nachts aufs Meer, ich leuchte nachts auf den Boden. Wir ergänzen uns.",
+              "house": "Das ist also dein Haus. Völlig unverdächtig. Das schaffen nur wenige.",
+              "lime": "Das Gras ist platt getreten, im Kreis. Hier wurde getanzt. Ich tippe auf Musik.",
+              "gallery": "Lauter Zeugen, alle gemalt. Und jeder schaut weg, wenn ich etwas frage.",
+              "beach": "Fußspuren! Groß, klein, klein. Und dann hat das Meer sie eingesammelt. Es räumt gern auf."
+            }
+          }
+        }
+      }
+    }
+  },
+  "sails": true
+}

@@ -65,6 +65,5 @@
     }
   ],
   "hold": { "how": "hang", "size": 0.36 },
-  "use": "cool",
-  "stain": "melt-stain"
+  "use": "cool"
 }

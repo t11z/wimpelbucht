@@ -8,13 +8,14 @@ import { BENCH, beachAt, fromShore, HOMES, heightAt, PLACES, PLOTS } from '../la
 import { MOORING } from '../voyage/harbour.js';
 import { DECK } from '../voyage/sewing.js';
 import { atOkto } from './curating.js';
+import { seen } from './drawn.js';
 import { PAINTER } from './gallery.js';
 import { atStand } from './gardening.js';
 import { RING } from './greenery.js';
-import { bayHabits } from './habits.js';
+import { bayHabits, visitsBay } from './habits.js';
 import { FIRE } from './hearth.js';
 import { HOME } from './mine.js';
-import { atOven } from './offers.js';
+import { atOldHome, atOven, hasMoved } from './offers.js';
 import { SAND } from './spots.js';
 import { SEAT } from './stall.js';
 import { Terrain } from './terrain.js';
@@ -105,6 +106,16 @@ const EXTRAS = [
     look: true,
     body: { ...PLACES.board, r: 1, tall: 2.3 },
     offer: go('board', 'Schwarzes Brett lesen', 'board'),
+  },
+  {
+    id: 'tent',
+    ...beside(PLACES.tent, 0, 2.1),
+    r: 1.9,
+    stop: 0.4,
+    look: true,
+    body: { ...PLACES.tent, r: 1.4, tall: 1.9 },
+    when: () => hasMoved('flora'),
+    offer: () => atOldHome('flora'),
   },
   {
     id: 'deck',
@@ -203,7 +214,8 @@ export const BAY = {
   height: heightAt,
   outside: OUTSIDE,
   habits: bayHabits,
-  extras: EXTRAS,
+  visits: visitsBay,
+  extras: EXTRAS.map(seen),
   /** Where the sea puts what it brings, and where it had better not. */
   wash: washedUp,
   keep: [{ ...FIRE, r: 3.7 }, ...SAND.map((at) => ({ ...at, r: 1.1 }))],

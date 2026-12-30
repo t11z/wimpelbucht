@@ -1,0 +1,67 @@
+{
+  "id": "zipp",
+  "voice": {
+    "pitch": 440,
+    "pace": 1.3,
+    "timbre": "bright"
+  },
+  "lives": "treehouse",
+  "texts": {
+    "de": {
+      "name": "Zipp",
+      "aboard": {
+        "why": "Will rudern, obwohl das Boot Segel hat.",
+        "off": "Leinen los! Ich stoppe mit. Das Meer hat noch keine Bestzeit von uns!",
+        "find": [
+          "Gefangen! Mit einer Hand! Hast du das gesehen?",
+          "Nass, schwer, rutschig. Das wäre ein prima Staffelstab!",
+          "Eins zu null für uns! Das Meer spielt aber auch stark."
+        ],
+        "see": "Musik! Da vorn! Das klingt nach Siegerehrung. Für wen denn?",
+        "after": "Klavierspielen mit zwei Füßen! Das ist ja Hüpfen mit Musik! Das will ich auch!",
+        "passed": "Kein Zwischenstopp? Verstehe! Wir liegen gut in der Zeit.",
+        "around": "Eine Runde um die ganze Welt! Eine! Wer fährt die zweite mit?",
+        "round": "Eine ganze Runde um die Bucht! Ohne hinzufallen! An Land schaffe ich das nie.",
+        "stop": "Stehen bleiben? Auf Wasser? Das ist Stillsitzen für Fortgeschrittene!",
+        "shore": "Berührt! In vielen Sportarten gibt das einen Punkt!",
+        "there": "Ziel erreicht! Und jetzt? Umdrehen und noch mal, nur schneller?",
+        "lost": "Wir haben kein Ziel! Also kann auch keiner Zweiter werden. Klasse!",
+        "whale": "Der Wal! Luft anhalten, auftauchen, pusten! Dafür gibt es glatte zehn Punkte!",
+        "haven": "Da ist die Bucht! Endspurt! Ich lehne mich schon mal nach vorn!",
+        "home": "Angekommen! Ich bin Erster! Du auch! Wir saßen ja im selben Boot.",
+        "yields": "Kein Platz? Kein Problem! Dann renne ich heim. Außen rum! Wetten, ich bin Erster?",
+        "gone": "Zipp ist im Morgengrauen heimgerudert. In einem Kochtopf. Er sagt, er war Erster.",
+        "sight": "Land! Und keiner war vor uns da! … Doch? Egal! Zweiter ist auch gut!",
+        "ashore": "Einmal den Steg rauf, einmal runter. Der hat Potenzial!",
+        "leaving": "Tschüss, Insel! Revanche beim nächsten Mal!",
+        "islands": {
+          "treehouse": {
+            "sight": "Da oben wohne ich! Ich winke mal! … Keiner zu Hause. Ach ja! Ich bin ja hier!",
+            "leaving": "Tschüss, Baum! Bleib schön stehen! Das kannst du besser als ich!"
+          },
+          "norway": {
+            "sight": "Ein Eisberg mit Rodelbahn! Warum sagt mir das keiner? Schneller!",
+            "ashore": "Auf Eis stillstehen! Das ist die Königsklasse! Ich schaffe das! Ich schaff… hui!",
+            "leaving": "Den ganzen Tag draußen und kein Tropfen Schweiß! Norwegen ist echt fit!"
+          },
+          "bay": {
+            "ashore": "Ich bleibe bis morgen früh! Das reicht für die ganze Bucht. Zweimal!",
+            "at": {
+              "jetty": "Erst Bretter, dann Wasser! Wer bremst, bleibt trocken. Ich habe gebremst. Meistens!",
+              "sign": "So viele Pfeile! Ich renne einfach alle ab. Dann war bestimmt einer richtig!",
+              "fire": "Um ein Feuer kann man super rennen! Nur nicht mittendurch. Steht so im Regelheft.",
+              "oven": "Fünf Minuten backen! Da schaffe ich neun Runden um den Ofen. Zehn, wenn es gut riecht!",
+              "stall": "Säen und dann warten? Tagelang? Das ist der längste Sport der Welt!",
+              "board": "Eine Tafel! Stehen da Ergebnisse? Nein? Soll ich welche holen?",
+              "tower": "Treppen rauf, Treppen runter! Da oben wohnt das Licht. Hier unten wohnt der Muskelkater!",
+              "house": "Das ist dein Haus? Stark! Einmal drumherum ist genau eine Runde!",
+              "lime": "Der Baum hier ist kleiner als meiner. Macht nichts! Los, Baum! Du schaffst das!",
+              "beach": "Im Sand rennt man doppelt so schwer. Also zählt es doppelt!"
+            }
+          }
+        }
+      }
+    }
+  },
+  "sails": true
+}

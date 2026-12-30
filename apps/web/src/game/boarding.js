@@ -5,6 +5,7 @@
 
 import * as rules from '@wimpelbucht/rules/play';
 import { towards } from '../actors.js';
+import { seen } from './drawn.js';
 import { seatOf } from './party.js';
 import { ME, store } from './store.js';
 import { nameOf, whose } from './words.js';
@@ -97,7 +98,7 @@ export function boarding(game, { island, chapter, edge, over }) {
         const at = fleet().where(id);
         if (!at || !present || asleep || lead === ME) continue;
         const { x, z } = edge(n);
-        yield {
+        yield seen({
           id: `boat ${id}`,
           x,
           z,
@@ -108,7 +109,7 @@ export function boarding(game, { island, chapter, edge, over }) {
             title: `${whose(id)} Boot`,
             buttons: [{ act: `aboard:${id}`, label: `Bei ${nameOf(lead)} mitfahren`, icon: 'sail', main: true }],
           }),
-        };
+        });
       }
     },
     DO: {

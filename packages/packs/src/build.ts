@@ -1,4 +1,5 @@
 import type { Drawing, Matter, Painted, Part, Shape, Tone, Tones } from './art.ts';
+import type { Pair } from './cast.ts';
 
 /*
  * Turns a drawing into what the game can show. The shapes themselves belong to the game, so it hands in its
@@ -31,8 +32,15 @@ export interface Kit<G, V> {
   crag(rock: object): G;
   grid(surface: (u: number, v: number) => V, columns: number, rows: number, more: object): G;
   put(shape: G, place: Place): G;
-  paint(shape: G, tone: Ink | ((x: number, y: number, z: number) => Ink)): G;
+  paint(shape: G, tone: Ink): G;
+  /**
+   * Paints a shape in several tones, each of which begins exactly where another one ends, whatever corners the shape has.
+   * borders: where that is along an axis (0 to 2), between two places on it.
+   */
+  tile(shape: G, borders: (axis: number, low: number, high: number) => number[], tone: ToneAt): G;
 }
+/** The tone of a place. */
+type ToneAt = (x: number, y: number, z: number) => Ink;
 type Way = number | ((t: number) => number);
 type Solid = Exclude<Shape, { shape: 'words' | 'model' | 'lid' }>;
 type Lid = Extract<Shape, { shape: 'lid' }>;
@@ -79,12 +87,13 @@ function placeOf({ at, turn, scale }: Pick<Part, 'at' | 'turn' | 'scale'>): Plac
 const wavy = (waves: readonly (readonly [number, number, number])[]) => (angle: number) =>
   waves.reduce((sum, [much, times, shift]) => sum + much * Math.sin(angle * times + radians(shift)), 0);
 
-/** A cloth that covers a round window from its top to its bottom, in small folds. */
+/** A cloth that covers a round window from its top to its bottom, in small folds. Before a small one it is a lid, and smooth. */
 function clothOf<G, V>(kit: Kit<G, V>, { r, fine, rows }: Lid): G {
+  const deep = r < 0.2 ? 0 : 0.014;
   const surface = (u: number, v: number) => {
     const y = r * (1 - 2 * v);
     const half = Math.sqrt(Math.max(0, r ** 2 - y * y));
-    return kit.vector((u * 2 - 1) * half, y, 0.014 * Math.sin(u * 34));
+    return kit.vector((u * 2 - 1) * half, y, deep * Math.sin(u * 34));
   };
   return kit.grid(surface, fine, rows, { inside: true, exact: true });
 }
@@ -143,6 +152,12 @@ export function shapeOf<G, V>(kit: Kit<G, V>, part: Solid): G {
   }
 }
 
+/** Both of a pair, first the left one: it is the mirror image of the right one, and then there is what only it has. */
+export const pairOf = ({ parts, left = [], right = [] }: Pair): [left: Part[], right: Part[]] => [
+  [{ shape: 'group', scale: [-1, 1, 1], parts }, ...left],
+  [...parts, ...right],
+];
+
 /** Builds a drawing. A tone that is not there has been found by the check long before. */
 export function draw<G, V>(kit: Kit<G, V>, { parts }: Pick<Drawing, 'parts'>, tones: Tones): Drawn<G> {
   const ink = (name: string): Ink => {
@@ -150,19 +165,26 @@ export function draw<G, V>(kit: Kit<G, V>, { parts }: Pick<Drawing, 'parts'>, to
     if (!tone) throw new Error(`There is no tone "${name}".`);
     return inkOf(tone);
   };
-  const painting = (tone: Painted): Ink | ((x: number, y: number, z: number) => Ink) => {
-    if (typeof tone === 'string') return ink(tone);
+  const painted = (shape: G, tone: Painted): G => {
+    if (typeof tone === 'string') return kit.paint(shape, ink(tone));
     if ('checks' in tone) {
       const [one, two] = tone.checks.map(ink) as [Ink, Ink];
       const cell = (v: number) => Math.round(v / tone.size);
-      return (x, y) => ((cell(x) + cell(y)) % 2 ? two : one);
+      const borders = (_: number, low: number, high: number) => {
+        const first = Math.ceil(low / tone.size - 0.5);
+        const count = Math.max(0, Math.floor(high / tone.size - 0.5) - first + 1);
+        return Array.from({ length: count }, (_, n) => (first + n + 0.5) * tone.size);
+      };
+      return kit.tile(shape, borders, (x, y, z) => ((cell(x) + cell(y) + cell(z)) % 2 ? two : one));
     }
     const inks = tone.tones.map(ink);
-    const axis = { x: 0, y: 1, z: 2 }[tone.along];
-    return (...place) => {
-      const n = tone.at.findIndex((border) => (place[axis] ?? 0) <= border);
+    const along = { x: 0, y: 1, z: 2 }[tone.along];
+    const borders = (axis: number, low: number, high: number) =>
+      axis === along ? tone.at.filter((border) => border > low && border < high) : [];
+    return kit.tile(shape, borders, (...place) => {
+      const n = tone.at.findIndex((border) => (place[along] ?? 0) <= border);
       return (n < 0 ? inks.at(-1) : inks[n]) as Ink;
-    };
+    });
   };
   const node = (id: string | null, list: readonly Part[], places: Place[]): Drawn<G> => {
     const out: Drawn<G> = { id, places, shapes: new Map(), words: [], lids: [], models: [], joints: [] };
@@ -183,10 +205,10 @@ export function draw<G, V>(kit: Kit<G, V>, { parts }: Pick<Drawing, 'parts'>, to
           out.models.push({ model: part, places: where });
           return;
         case 'lid':
-          out.lids.push({ lid: part, shape: kit.paint(clothOf(kit, part), painting(part.tone)), places: where });
+          out.lids.push({ lid: part, shape: painted(clothOf(kit, part), part.tone), places: where });
           return;
       }
-      const shape = kit.paint(shapeOf(kit, part), painting(part.tone));
+      const shape = painted(shapeOf(kit, part), part.tone);
       for (const place of where) kit.put(shape, place);
       const matter = part.matter ?? 'plain';
       out.shapes.set(matter, [...(out.shapes.get(matter) ?? []), shape]);

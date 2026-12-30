@@ -10,12 +10,15 @@ import { towards } from '../actors.js';
 import { art } from '../packs/art.js';
 import { roomOf } from '../packs/room.js';
 import { ballot } from './ballot.js';
+import { chairs } from './chairs.js';
+import { seen } from './drawn.js';
 import { gaze } from './gaze.js';
 import { Marvels } from './marvels.js';
 import { atPerson } from './offers.js';
 import { onFoot } from './onfoot.js';
 import { museumPanel } from './panels.js';
 import { portrait, standing } from './residents.js';
+import { KINDS } from './slide.js';
 import { content, store } from './store.js';
 import { tell } from './tales.js';
 import { strides, Walk } from './walk.js';
@@ -47,6 +50,12 @@ export function hall(game, island) {
   /** Every room that somebody has been to, by its id: { room, about, texts, slides, people, wares, marvels, ballot }. */
   const rooms = new Map();
   let here = null;
+  /** One can sit down in there, but whoever wants to wait for the evening does that where there is an evening. */
+  const sitting = chairs(game, {
+    chapter: () => chapter,
+    seats: () => here.room.seats,
+    offer: () => ({ rests: false }),
+  });
   /** How somebody is known to the talks as long as one is outside. */
   let outside = [];
 
@@ -64,7 +73,7 @@ export function hall(game, island) {
       /** The slides that begin in there. */
       slides: content.islands[isle].slides
         .filter(({ id: slide }) => art.slides[slide].start.room === id)
-        .map((slide) => ({ id: slide.id, texts: text(slide), start: art.slides[slide.id].start })),
+        .map((slide) => ({ id: slide.id, texts: text(slide), ...art.slides[slide.id] })),
       people: peopleOf(room),
       wares: museum ? new Wares(room.group, { spots: museum.spots, room: museum.room, turn: museum.turn * DEG }) : null,
       marvels: new Marvels(game),
@@ -162,7 +171,7 @@ export function hall(game, island) {
       const { door, windows, museum } = room.places;
       yield {
         id: 'door',
-        ...room.place(door),
+        ...seen(room.place(door)),
         stop: 0.35,
         large: true,
         offer: () => button('out', texts.leave, 'out'),
@@ -192,26 +201,27 @@ export function hall(game, island) {
       if (museum)
         yield {
           id: 'museum',
-          ...room.place(museum),
+          ...seen(room.place(museum)),
           stop: 0.4,
           large: true,
           offer: () => button('museum', texts.museum.name, 'book'),
         };
-      for (const { id, texts: its, start } of here.slides)
+      for (const { id, texts: its, kind, start } of here.slides)
         yield {
           id: `slide ${id}`,
-          ...room.place(start),
+          ...seen(room.place(start)),
           stop: 0.35,
-          offer: () => button(`slide:${id}`, its.go, 'sledge'),
+          offer: () => button(`slide:${id}`, its.go, KINDS[kind].icon),
         };
       for (const [id, one] of Object.entries(room.curios))
         yield {
           id: `curio ${id}`,
-          ...room.place(one),
+          ...seen(room.place(one)),
           stop: 0.35,
           offer: () => marvels.offer(id),
         };
       if (here.ballot) yield here.ballot.thing;
+      yield* sitting.things();
     },
     refresh() {
       const { room, wares, about } = here;
@@ -249,6 +259,7 @@ export function hall(game, island) {
       walk.led = null;
     },
     DO: {
+      ...sitting.DO,
       gaze: glance.look,
       museum: () => chapter.open(() => museumPanel(here.texts.museum, giftsFor(here.about.museum))),
       /** Whoever touches the same thing again hears the next thing about it, and in the end the first one again. */
@@ -359,8 +370,11 @@ export function hall(game, island) {
   });
   const { leave } = chapter;
   return Object.assign(chapter, {
-    /** isle: the island one comes from. room: which of its rooms. slide: one comes back from the start of this one. */
-    enter({ isle, room: id, slide = null }) {
+    /**
+     * isle: the island one comes from. room: which of its rooms. slide: one comes back from the start of this one. to: one is
+     * on the way to the start of this one, and has not been there before.
+     */
+    enter({ isle, room: id, slide = null, to: goal = null }) {
       here = open(isle, id);
       here.marvels.hush();
       const { room, people, about } = here;
@@ -398,20 +412,26 @@ export function hall(game, island) {
       walk.angle.yaw = room.turn + door.camera * DEG;
       inside(true);
       chapter.begin();
-      chapter.scene(viewOf(room.entry.mouth) ?? (() => walk.look(0)), async () => {
-        eye.jump();
-        mouth()?.gape(WIDE);
-        game.dim(false);
-        const { seconds, at } = strides(inner ? [from, to, near] : [from, to]);
-        // Whoever only waited would stand on what is above the way in.
-        await walk.guide(0.25, () => ({ ...at(0), speed: 0 }));
-        await walk.guide(seconds, at);
-        mouth()?.gape(0);
-        // Whoever still holds the key that has brought them in would walk right out again.
-        game.keys.clear();
-        if (about.hello && !store.knows(`${isle}.${id}`)) await hello();
-        walk.slow = 1;
-      });
+      chapter
+        .scene(viewOf(room.entry.mouth) ?? (() => walk.look(0)), async () => {
+          eye.jump();
+          mouth()?.gape(WIDE);
+          game.dim(false);
+          const { seconds, at } = strides(inner ? [from, to, near] : [from, to]);
+          // Whoever only waited would stand on what is above the way in.
+          await walk.guide(0.25, () => ({ ...at(0), speed: 0 }));
+          await walk.guide(seconds, at);
+          mouth()?.gape(0);
+          // Whoever still holds the key that has brought them in would walk right out again.
+          game.keys.clear();
+          if (about.hello && !store.knows(`${isle}.${id}`)) await hello();
+          walk.slow = 1;
+        })
+        .then(async () => {
+          if (!goal) return;
+          const { x, z } = room.place(here.slides.find((one) => one.id === goal).start);
+          if (await walk.to(x, z, 0.35)) place.DO.slide(goal);
+        });
     },
     leave(id) {
       leave(id);

@@ -143,13 +143,13 @@ function bitten(hand, id) {
           const n = Math.min(2, Math.floor(s / ONE));
           const u = (s - n * ONE) / ONE;
           const near = smooth(clamp(u / 0.3)) * (1 - smooth(clamp((u - 0.66) / 0.3)));
-          hand.arms = [null, near > 0.3 ? TO_MOUTH : WAYS[hand.model.how][1]];
+          hand.arms = near > 0.3 ? [null, TO_MOUTH] : WAYS[hand.model.how];
           // A stalk is eaten from below. Nobody eats the leaf.
           if (sour) hand.tilt.x = 1.25 * near;
           if (near > 0.3)
             hand.lift.at = sour
               ? () => hand.from(0, you.figure.height * 0.7, 0.36 + hand.model.high * hand.size * 0.24)
-              : () => hand.mouth.add(V(0, -hand.model.high * hand.size * 0.5, 0));
+              : () => hand.mouth.add(V(0, -hand.model.middle * hand.size, 0));
           else hand.lift.at = null;
           hand.look = hand.from(0, 0.8, 1);
           if (u < 0.45 || bites > n) return;
@@ -212,7 +212,7 @@ function spooned(hand, id) {
             near > 0.4 ? TO_MOUTH : { x: -1.62 + 0.12 * Math.sin(s * 16), z: -0.1, out: [-6, 6, 16] },
           ];
           hand.lift.at = () => hand.from(-0.03, low, 0.2 + hand.model.deep * 0.5);
-          const over = hand.root.position.clone().add(V(0, hand.model.high * 0.92 + 0.02, 0));
+          const over = hand.root.position.clone().add(V(0, hand.model.high * 0.92 - hand.model.foot + 0.02, 0));
           tool.position.lerpVectors(over, hand.mouth.add(V(0, -0.04, 0)), near);
           tool.position.y += 0.08 * bump(near);
           tool.rotation.set(0.25 * (1 - near), hand.you.turn + Math.PI, 0);
@@ -261,7 +261,7 @@ function sipped(hand) {
           const u = (s - n * ONE) / ONE;
           const near = smooth(clamp(u / 0.3)) * (1 - smooth(clamp((u - 0.68) / 0.3)));
           hand.arms = [null, near > 0.3 ? TO_MOUTH : WAYS.palm[1]];
-          hand.lift.at = near > 0.3 ? () => hand.mouth.add(V(0, -hand.model.high * 0.8, 0)) : null;
+          hand.lift.at = near > 0.3 ? () => hand.mouth.add(V(0, hand.model.foot - hand.model.high * 0.8, 0)) : null;
           hand.tilt.x = -0.6 * near;
           if (u < 0.4 || sips > n) return;
           sips = n + 1;
@@ -292,7 +292,7 @@ function licked(hand) {
           const n = Math.min(4, Math.floor(s / ONE));
           const u = (s - n * ONE) / ONE;
           hand.arms = [null, TO_MOUTH];
-          hand.lift.at = () => hand.mouth.add(V(0, -hand.model.high * (0.75 - 0.4 * smooth(u)), 0));
+          hand.lift.at = () => hand.mouth.add(V(0, hand.model.foot - hand.model.high * (0.93 - 0.4 * smooth(u)), 0));
           hand.squash = 1 - 0.13 * (n + u);
           if (u < 0.4 || licks > n) return;
           licks = n + 1;
@@ -541,16 +541,40 @@ const glowing = (hand, on, reach, up = 0.2) => {
   const { x, y, z } = hand.root.position;
   shore.spare(on ? { x, y: y + up, z, reach } : null);
 };
-function lampionUse(hand) {
+const lampionUse = (hand) => {
+  const { group, swing, light } = lantern();
+  return burns(hand, { group, how: 'fist', high: 0.65, wide: 0.3, deep: 0.4 }, { swing, light, reach: 4.6, up: 0.3 });
+};
+/** A lantern out of a pack. Its flame is where its drawing has a lamp, and is to be seen only while it burns. */
+function shines(hand, id) {
+  const model = held(id);
+  const [inner] = model.group.children;
+  const { lamps: [{ at, r }] = [{ at: [0, 0.2, 0], r: 4.5 }] } = art.goods[id];
+  const kit = new Kit();
+  kit.add(ball(0.03, 0.05, 0.03, 10), ['#FFF6D0', '#FFE08A', 0, 1], { p: [0, 0.012, 0] });
+  kit.add(ball(0.05, 0.07, 0.05, 10), ['#FFC95C', '#FFB23A', 0, 1], { p: [0, 0.01, -0.02] });
+  const flame = kit.mesh();
+  flame.position.set(...at);
+  inner.children[0].add(flame);
+  // It hangs from the hand, so it swings around the place where that is.
+  const swing = new THREE.Group();
+  swing.add(inner);
+  model.group.add(swing);
+  const light = (on) => {
+    flame.visible = on;
+  };
+  return burns(hand, model, { swing, light, reach: r, up: -model.high * 0.5 });
+}
+/** Something with a flame in it that swings with every step. light(on): how it looks then. */
+function burns(hand, model, { swing, light, reach, up }) {
   const { game } = hand;
   const { noise } = game;
-  const model = lantern();
   let on = rules.phaseOf(content, store.world) !== 'day';
   let lent = false;
   const [sway, fast] = [new THREE.Vector2(), new THREE.Vector2()];
-  model.light(on);
+  light(on);
   return {
-    model: { group: model.group, how: 'fist', high: 0.65, wide: 0.3, deep: 0.4 },
+    model,
     stops: true,
     get on() {
       return on;
@@ -561,11 +585,11 @@ function lampionUse(hand) {
     label: () => (on ? 'Auspusten' : 'Anzünden'),
     use() {
       on = !on;
-      model.light(on);
+      light(on);
       if (on) noise.lid();
       else {
         noise.puff();
-        hand.flurry.burst('ash', hand.root.position.clone().add(V(0, 0.3, 0)), {
+        hand.flurry.burst('ash', hand.root.position.clone().add(V(0, up, 0)), {
           many: 5,
           up: 0.5,
           out: 0.2,
@@ -574,7 +598,7 @@ function lampionUse(hand) {
       }
     },
     move(dt) {
-      if (on || lent) glowing(hand, on, 4.6, 0.3);
+      if (on || lent) glowing(hand, on, reach, up);
       lent = on;
       // It swings with every step, and a little in the wind.
       const { you } = hand;
@@ -587,7 +611,7 @@ function lampionUse(hand) {
         fast[axis] += ((pull[n] - sway[axis]) * 46 - fast[axis] * 3.4) * dt;
         sway[axis] += fast[axis] * dt;
       }
-      model.swing.rotation.set(sway.x, 0, sway.y);
+      swing.rotation.set(sway.x, 0, sway.y);
     },
     clear() {
       if (lent) glowing(hand, false);
@@ -734,7 +758,7 @@ function tickle(hand) {
       hand.play(0.95 + SNEEZE + 0.6, (s) => {
         const near = s < 0.95 + SNEEZE * 0.7;
         hand.arms = [null, near ? TO_MOUTH : WAYS.fist[1]];
-        hand.lift.at = near ? () => hand.mouth.add(V(0, 0.08 - hand.model.high * 0.8, 0)) : null;
+        hand.lift.at = near ? () => hand.mouth.add(V(0, hand.model.foot - hand.model.high, 0)) : null;
         hand.tilt.z = near ? 0.24 * Math.sin(s * 17) : 0;
         if (s > 0.95 && !breath) {
           breath = true;
@@ -908,7 +932,7 @@ function balance(hand) {
                   { x: 0, z: 0.9 - sway },
                   { x: -0.85 + 0.2 * hand.tilt.x, z: 1.1 - sway * 0.7, out: [4, 4, 6] },
                 ];
-            hand.lift.at = onHead ? () => hand.head : () => hand.you.palm().add(V(0, hand.model.high * 0.31, 0));
+            hand.lift.at = () => (onHead ? hand.head : hand.you.palm()).add(V(0, hand.model.foot, 0));
             hand.look = hand.from(0.1, 2.2, 0.9);
             hand.you.twist = sway * 0.35;
             return;
@@ -1001,7 +1025,7 @@ function top(hand) {
             { x: -0.2, z: 0.6 },
             { x: -1, z: 0.95, out: [3, 3, 8] },
           ];
-          hand.lift.at = () => hand.you.palm().add(V(0, hand.model.high * 0.45, 0));
+          hand.lift.at = () => hand.you.palm().add(V(0, hand.model.foot, 0));
           hand.look = hand.root.position.clone();
           if (s - ticked > 0.07 + 0.3 * (1 - left)) {
             ticked = s;
@@ -1153,8 +1177,24 @@ function roof(hand) {
     },
   };
 }
+/** The pane in the middle of something that one holds up before the mouth, and which way it looks. */
+function paneOf(id) {
+  const { group, middle } = held(id);
+  group.updateMatrixWorld(true);
+  const ray = new THREE.Raycaster();
+  const front = (x, y) => {
+    ray.set(V(x, middle + y, 1), V(0, 0, -1));
+    return ray.intersectObject(group)[0]?.point ?? V(x, middle + y);
+  };
+  const FAR = 0.13;
+  const way = front(FAR, 0)
+    .sub(front(-FAR, 0))
+    .cross(front(0, FAR).sub(front(0, -FAR)))
+    .normalize();
+  return { at: front(0, 0).addScaledVector(way, 0.003), way };
+}
 /** Fog on the pane, and a finger that draws a face into it. */
-function breathe(hand) {
+function breathe(hand, id) {
   const { noise } = hand.game;
   const inner = hand.model?.group;
   let pane = null;
@@ -1186,8 +1226,10 @@ function breathe(hand) {
         pane.add(mist, ...both);
         pane.userData.faces = both;
         (inner ?? hand.model.group).add(pane);
-        pane.position.set(0, hand.model.middle, 0.024);
-        pane.rotation.z = hand.model.lean;
+        const { at, way } = paneOf(id);
+        pane.position.copy(at);
+        pane.quaternion.setFromUnitVectors(V(0, 0, 1), way);
+        pane.rotateZ(hand.model.lean);
       }
       let drawn = false;
       for (const one of pane.userData.faces) one.visible = false;
@@ -1197,7 +1239,7 @@ function breathe(hand) {
           s > 1.05 && s < 2 ? { x: -1.75, z: -0.25 + 0.12 * Math.sin(s * 9), out: [-10, 14, 26] } : null,
           near ? TO_MOUTH : { x: -1.45, z: 0.1, out: [-14, 8, 16] },
         ];
-        hand.lift.at = near ? () => hand.mouth.add(V(0, -hand.model.high * 0.55, 0)) : null;
+        hand.lift.at = near ? () => hand.mouth.add(V(0, -hand.model.middle - hand.model.high * 0.29, 0)) : null;
         if (s > 0.35 && !fog) {
           fog = 8;
           noise.puff();
@@ -1488,7 +1530,7 @@ function cold(hand) {
         (s) => {
           const up = smooth(clamp(s / 0.4)) * (1 - smooth(clamp((s - 2.6) / 0.4)));
           hand.arms = up > 0.3 ? WAYS.head : null;
-          hand.lift.at = up > 0.3 ? () => hand.head.add(V(0, hand.model.high * 0.98 + 0.02, 0)) : null;
+          hand.lift.at = up > 0.3 ? () => hand.head.add(V(0, hand.model.foot + 0.02, 0)) : null;
           // Once a little, once a little more.
           hand.tilt.x = 0.3 * bump((s - 0.6) / 0.45) + 0.5 * bump((s - 1.2) / 0.6);
           if (s < 1.55 || fell) return;
@@ -1601,7 +1643,9 @@ const USES = {
   rosehip: smells,
 };
 /** And with what comes out of a pack, which names one of these. */
-const NAMED = { balance, juggle, spin: top, breathe, cool: cold, step: prints, drum: drums, tickle };
+const NAMED = { balance, juggle, spin: top, breathe, cool: cold, step: prints, drum: drums, tickle, shine: shines };
+/** Does this one give light? */
+export const isLight = (id) => [lampionUse, startreeUse].includes(USES[id]) || art.goods[id]?.use === 'shine';
 /** What one can do with this one. */
 export function usesOf(id, hand) {
   const { eaten } = content.goods[id] ?? {};

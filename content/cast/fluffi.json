@@ -9,7 +9,32 @@
   "sails": true,
   "texts": {
     "de": {
-      "name": "Fluffi"
+      "name": "Fluffi",
+      "aboard": {
+        "why": "Kommt mit, aber nur im Zuber.",
+        "off": "Vorsicht mit dem Zuber. In Kurven schwappt er.",
+        "find": [
+          "Das ist noch gut. Das ist sogar noch sehr gut.",
+          "Ein paar Stiche, dann ist das wie neu. Was ist es denn?",
+          "Kommt in den Korb. Alles kommt in den Korb."
+        ],
+        "see": "Da vorn klimpert etwas. Und meine Nadeldose ist es nicht.",
+        "after": "Schwarzes Kleid, weiße Knöpfe. So ein Klavier hat Geschmack.",
+        "passed": "Auch gut. Der Zuber mag keine Umwege.",
+        "around": "Einmal um die ganze Welt, und wir passen wieder genau an den Anfang. Das nenne ich Maßarbeit.",
+        "round": "Einmal Umfang gemessen. Für einen Gürtel brauche ich viel mehr Stoff.",
+        "stop": "Endlich schwappt nichts mehr. Können wir hier wohnen bleiben?",
+        "shore": "Vorsicht! Löcher in Hosen flicke ich. Löcher in Booten sind mir zu nass.",
+        "there": "Hübsches Fleckchen. Ein bisschen feucht vielleicht.",
+        "lost": "Wir fahren Schlangenlinien. Beim Nähen wäre das schlecht, für heute ist es schön.",
+        "whale": "So ein großes Tier, und kein einziger Knopf dran.",
+        "haven": "Da hinten ist unsere Bucht. Von hier aus passt sie in eine Hosentasche.",
+        "home": "Fester Boden! Na ja. Fester Zuber.",
+        "yields": "Dann fahre ich mit dem Zuber heim. Da bin ich selbst Kapitänin.",
+        "sight": "Da vorn ist etwas mit Rand. Entweder eine Insel oder ein sehr großer Knopf.",
+        "ashore": "Ich bleibe im Zuber und halte dir das Boot warm. Also nass.",
+        "leaving": "Den Saum von dieser Insel merke ich mir. Saubere Arbeit vom Meer."
+      }
     }
   }
 }

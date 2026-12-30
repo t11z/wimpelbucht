@@ -37,6 +37,9 @@ export class Link {
       hear: (message) => this.#hear(message),
       turn: (state) => this.#tell({ what: 'line', state }),
     });
+    // Whoever shuts the page right after something does not lose it.
+    addEventListener('pagehide', () => this.#hasten());
+    document.addEventListener('visibilitychange', () => document.hidden && this.#hasten());
   }
 
   get world() {
@@ -68,6 +71,9 @@ export class Link {
     Object.assign(this, { notes });
     this.#about = about;
     this.#waits ||= setTimeout(() => this.#send(), SOON);
+  }
+  #hasten() {
+    if (this.#waits) this.#send();
   }
   #send() {
     clearTimeout(this.#waits);

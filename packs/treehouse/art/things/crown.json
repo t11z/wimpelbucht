@@ -1,0 +1,988 @@
+{
+  "parts": [
+    {
+      "shape": "ball",
+      "r": [5.003, 4.303, 5.003],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [-0.1, 26.17, 0.9]
+    },
+    {
+      "shape": "ball",
+      "r": [4.71, 4.05, 4.71],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [2.18, 24.81, 5.2]
+    },
+    {
+      "shape": "ball",
+      "r": [4.608, 3.963, 4.608],
+      "fine": 22,
+      "tone": "leaf-deep",
+      "matter": "leaf",
+      "at": [5.61, 25.2, 0.68]
+    },
+    {
+      "shape": "ball",
+      "r": [4.671, 4.017, 4.671],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [3.12, 24.86, -4.27]
+    },
+    {
+      "shape": "ball",
+      "r": [4.46, 3.835, 4.46],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [-1.93, 25.2, -4.68]
+    },
+    {
+      "shape": "ball",
+      "r": [4.499, 3.87, 4.499],
+      "fine": 22,
+      "tone": "leaf-deep",
+      "matter": "leaf",
+      "at": [-5.95, 24.59, -0.51]
+    },
+    {
+      "shape": "ball",
+      "r": [4.556, 3.918, 4.556],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [-3.33, 25.16, 4.78]
+    },
+    {
+      "shape": "ball",
+      "r": [4.244, 3.65, 4.244],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [0.87, 22.46, 10.05]
+    },
+    {
+      "shape": "ball",
+      "r": [4.212, 3.622, 4.212],
+      "fine": 22,
+      "tone": "leaf-deep",
+      "matter": "leaf",
+      "at": [6.53, 22.22, 6.76]
+    },
+    {
+      "shape": "ball",
+      "r": [4.435, 3.814, 4.435],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [9.19, 23.08, 1.76]
+    },
+    {
+      "shape": "ball",
+      "r": [4.191, 3.604, 4.191],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [8.46, 22.11, -5.44]
+    },
+    {
+      "shape": "ball",
+      "r": [4.122, 3.545, 4.122],
+      "fine": 22,
+      "tone": "leaf-deep",
+      "matter": "leaf",
+      "at": [3.17, 22.51, -9.07]
+    },
+    {
+      "shape": "ball",
+      "r": [4.252, 3.657, 4.252],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [-3.82, 22.45, -8.22]
+    },
+    {
+      "shape": "ball",
+      "r": [4.098, 3.525, 4.098],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [-8.92, 22.62, -4.75]
+    },
+    {
+      "shape": "ball",
+      "r": [4.321, 3.716, 4.321],
+      "fine": 22,
+      "tone": "leaf-deep",
+      "matter": "leaf",
+      "at": [-9.23, 22.45, 1.44]
+    },
+    {
+      "shape": "ball",
+      "r": [4.157, 3.575, 4.157],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [-6.45, 22.73, 7.16]
+    },
+    {
+      "shape": "ball",
+      "r": [4.083, 3.512, 4.083],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [4.06, 20, 11.87]
+    },
+    {
+      "shape": "ball",
+      "r": [4.125, 3.548, 4.125],
+      "fine": 22,
+      "tone": "leaf-deep",
+      "matter": "leaf",
+      "at": [9.02, 19.61, 8.83]
+    },
+    {
+      "shape": "ball",
+      "r": [3.784, 3.254, 3.784],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [12.26, 19.83, 2.32]
+    },
+    {
+      "shape": "ball",
+      "r": [3.893, 3.348, 3.893],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [11.99, 19.41, -3.22]
+    },
+    {
+      "shape": "ball",
+      "r": [4.227, 3.635, 4.227],
+      "fine": 22,
+      "tone": "leaf-deep",
+      "matter": "leaf",
+      "at": [8.81, 19.17, -9.63]
+    },
+    {
+      "shape": "ball",
+      "r": [3.649, 3.138, 3.649],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [4.49, 19.22, -11.65]
+    },
+    {
+      "shape": "ball",
+      "r": [3.701, 3.182, 3.701],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [-4.18, 19.75, -11.53]
+    },
+    {
+      "shape": "ball",
+      "r": [4.307, 3.704, 4.307],
+      "fine": 22,
+      "tone": "leaf-deep",
+      "matter": "leaf",
+      "at": [-8.75, 19.2, -9.22]
+    },
+    {
+      "shape": "ball",
+      "r": [4.296, 3.695, 4.296],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [-12.81, 20.02, -2.58]
+    },
+    {
+      "shape": "ball",
+      "r": [3.782, 3.252, 3.782],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [-11.78, 19.06, 3.63]
+    },
+    {
+      "shape": "ball",
+      "r": [3.768, 3.241, 3.768],
+      "fine": 22,
+      "tone": "leaf-deep",
+      "matter": "leaf",
+      "at": [-9.34, 19.73, 7.54]
+    },
+    {
+      "shape": "ball",
+      "r": [3.774, 3.245, 3.774],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [-2.85, 19.81, 12.26]
+    },
+    {
+      "shape": "ball",
+      "r": [3.187, 2.741, 3.187],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [2.07, 16.86, 13.73]
+    },
+    {
+      "shape": "ball",
+      "r": [3.198, 2.75, 3.198],
+      "fine": 22,
+      "tone": "leaf-deep",
+      "matter": "leaf",
+      "at": [6.47, 16.45, 12.63]
+    },
+    {
+      "shape": "ball",
+      "r": [3.19, 2.743, 3.19],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [12.87, 16.47, 7.12]
+    },
+    {
+      "shape": "ball",
+      "r": [3.062, 2.633, 3.062],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [14.66, 17.07, 1.71]
+    },
+    {
+      "shape": "ball",
+      "r": [2.995, 2.576, 2.995],
+      "fine": 22,
+      "tone": "leaf-deep",
+      "matter": "leaf",
+      "at": [12.86, 16.68, -5.19]
+    },
+    {
+      "shape": "ball",
+      "r": [3.082, 2.651, 3.082],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [9.89, 17.22, -10.64]
+    },
+    {
+      "shape": "ball",
+      "r": [3.201, 2.753, 3.201],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [2.34, 16.57, -13.44]
+    },
+    {
+      "shape": "ball",
+      "r": [2.689, 2.313, 2.689],
+      "fine": 22,
+      "tone": "leaf-deep",
+      "matter": "leaf",
+      "at": [-3.35, 17.43, -14.03]
+    },
+    {
+      "shape": "ball",
+      "r": [3.221, 2.77, 3.221],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [-11.23, 17.54, -9.38]
+    },
+    {
+      "shape": "ball",
+      "r": [3.09, 2.657, 3.09],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [-13.71, 16.72, -3.31]
+    },
+    {
+      "shape": "ball",
+      "r": [2.903, 2.496, 2.903],
+      "fine": 22,
+      "tone": "leaf-deep",
+      "matter": "leaf",
+      "at": [-13.56, 16.71, 3.76]
+    },
+    {
+      "shape": "ball",
+      "r": [3.028, 2.604, 3.028],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [-10.39, 16.84, 9.78]
+    },
+    {
+      "shape": "ball",
+      "r": [2.913, 2.505, 2.913],
+      "fine": 22,
+      "tone": "leaf",
+      "matter": "leaf",
+      "at": [-4.99, 17.25, 13.08]
+    },
+    {
+      "shape": "ball",
+      "r": [1.07, 0.921, 1.07],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [3.32, 27.79, 2.04]
+    },
+    {
+      "shape": "ball",
+      "r": [1.07, 0.921, 1.07],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-0.29, 29.3, 3.02]
+    },
+    {
+      "shape": "ball",
+      "r": [1.032, 0.888, 1.032],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [0.42, 27.51, 3.59]
+    },
+    {
+      "shape": "ball",
+      "r": [1.032, 0.888, 1.032],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [0.46, 26.1, 8.25]
+    },
+    {
+      "shape": "ball",
+      "r": [1.019, 0.876, 1.019],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [2.86, 26.33, -1.45]
+    },
+    {
+      "shape": "ball",
+      "r": [1.019, 0.876, 1.019],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [5.66, 27.2, -2.31]
+    },
+    {
+      "shape": "ball",
+      "r": [1.027, 0.883, 1.027],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [0.99, 27.69, -3.98]
+    },
+    {
+      "shape": "ball",
+      "r": [1.027, 0.883, 1.027],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [3.52, 26.11, -7.73]
+    },
+    {
+      "shape": "ball",
+      "r": [1, 0.86, 1],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-0.83, 26.36, -7.84]
+    },
+    {
+      "shape": "ball",
+      "r": [1, 0.86, 1],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-4.44, 27.06, -6.22]
+    },
+    {
+      "shape": "ball",
+      "r": [1.005, 0.864, 1.005],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-7.08, 26.43, -3.29]
+    },
+    {
+      "shape": "ball",
+      "r": [1.005, 0.864, 1.005],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-9.13, 26.14, -0.37]
+    },
+    {
+      "shape": "ball",
+      "r": [1.012, 0.871, 1.012],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-6.85, 26.05, 4.8]
+    },
+    {
+      "shape": "ball",
+      "r": [1.012, 0.871, 1.012],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-0.49, 27.1, 3.88]
+    },
+    {
+      "shape": "ball",
+      "r": [0.972, 0.836, 0.972],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [3.24, 24.61, 10.78]
+    },
+    {
+      "shape": "ball",
+      "r": [0.972, 0.836, 0.972],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [3.89, 23.69, 9.26]
+    },
+    {
+      "shape": "ball",
+      "r": [0.968, 0.832, 0.968],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [4.09, 23.8, 5.19]
+    },
+    {
+      "shape": "ball",
+      "r": [0.968, 0.832, 0.968],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [7.61, 24.44, 8.86]
+    },
+    {
+      "shape": "ball",
+      "r": [0.997, 0.857, 0.997],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [7.27, 25.7, 2.71]
+    },
+    {
+      "shape": "ball",
+      "r": [0.997, 0.857, 0.997],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [7.75, 25.24, 4.02]
+    },
+    {
+      "shape": "ball",
+      "r": [0.965, 0.83, 0.965],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [7.63, 22.94, -2.31]
+    },
+    {
+      "shape": "ball",
+      "r": [0.965, 0.83, 0.965],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [5.81, 24.01, -5.24]
+    },
+    {
+      "shape": "ball",
+      "r": [0.956, 0.822, 0.956],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [1.17, 24.92, -9.4]
+    },
+    {
+      "shape": "ball",
+      "r": [0.956, 0.822, 0.956],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [3.89, 23.52, -6.04]
+    },
+    {
+      "shape": "ball",
+      "r": [0.973, 0.837, 0.973],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-2.26, 23.44, -5.4]
+    },
+    {
+      "shape": "ball",
+      "r": [0.973, 0.837, 0.973],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-2.15, 23.26, -5.39]
+    },
+    {
+      "shape": "ball",
+      "r": [0.953, 0.819, 0.953],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-10.08, 25.1, -6.24]
+    },
+    {
+      "shape": "ball",
+      "r": [0.953, 0.819, 0.953],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-6.03, 23.62, -3.65]
+    },
+    {
+      "shape": "ball",
+      "r": [0.982, 0.844, 0.982],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-6.73, 24.54, 2.21]
+    },
+    {
+      "shape": "ball",
+      "r": [0.982, 0.844, 0.982],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-6.29, 24.13, 1.56]
+    },
+    {
+      "shape": "ball",
+      "r": [0.96, 0.826, 0.96],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-6.56, 24.27, 10.03]
+    },
+    {
+      "shape": "ball",
+      "r": [0.96, 0.826, 0.96],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-8.51, 24.92, 6.09]
+    },
+    {
+      "shape": "ball",
+      "r": [0.951, 0.818, 0.951],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [5.77, 21.51, 9.62]
+    },
+    {
+      "shape": "ball",
+      "r": [0.951, 0.818, 0.951],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [5.19, 21.17, 14.67]
+    },
+    {
+      "shape": "ball",
+      "r": [0.956, 0.822, 0.956],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [7.32, 22.15, 9.47]
+    },
+    {
+      "shape": "ball",
+      "r": [0.956, 0.822, 0.956],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [10.62, 22.06, 9.95]
+    },
+    {
+      "shape": "ball",
+      "r": [0.912, 0.784, 0.912],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [12.1, 20.73, -0.54]
+    },
+    {
+      "shape": "ball",
+      "r": [0.912, 0.784, 0.912],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [14.58, 21.54, 2.92]
+    },
+    {
+      "shape": "ball",
+      "r": [0.926, 0.796, 0.926],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [14.61, 20.27, -1.8]
+    },
+    {
+      "shape": "ball",
+      "r": [0.926, 0.796, 0.926],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [14.37, 21.25, -3.57]
+    },
+    {
+      "shape": "ball",
+      "r": [0.97, 0.834, 0.97],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [7.83, 20.86, -12.3]
+    },
+    {
+      "shape": "ball",
+      "r": [0.97, 0.834, 0.97],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [8.69, 20.1, -6.4]
+    },
+    {
+      "shape": "ball",
+      "r": [0.894, 0.769, 0.894],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [5.85, 20.4, -13.9]
+    },
+    {
+      "shape": "ball",
+      "r": [0.894, 0.769, 0.894],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [4.56, 19.9, -8.83]
+    },
+    {
+      "shape": "ball",
+      "r": [0.901, 0.775, 0.901],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-2.73, 20.58, -13.94]
+    },
+    {
+      "shape": "ball",
+      "r": [0.901, 0.775, 0.901],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-2.43, 21.95, -11.35]
+    },
+    {
+      "shape": "ball",
+      "r": [0.98, 0.843, 0.98],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-11.14, 21.46, -8.81]
+    },
+    {
+      "shape": "ball",
+      "r": [0.98, 0.843, 0.98],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-7.89, 21.63, -11.28]
+    },
+    {
+      "shape": "ball",
+      "r": [0.978, 0.841, 0.978],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-13.36, 22.35, -0.3]
+    },
+    {
+      "shape": "ball",
+      "r": [0.978, 0.841, 0.978],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-15.16, 21.91, -4.04]
+    },
+    {
+      "shape": "ball",
+      "r": [0.912, 0.784, 0.912],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-9.64, 20.44, 2.11]
+    },
+    {
+      "shape": "ball",
+      "r": [0.912, 0.784, 0.912],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-11.73, 20.59, 1.1]
+    },
+    {
+      "shape": "ball",
+      "r": [0.91, 0.783, 0.91],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-10.24, 21.63, 5.53]
+    },
+    {
+      "shape": "ball",
+      "r": [0.91, 0.783, 0.91],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-11.36, 21.48, 6.35]
+    },
+    {
+      "shape": "ball",
+      "r": [0.911, 0.783, 0.911],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-4.72, 21.99, 12.01]
+    },
+    {
+      "shape": "ball",
+      "r": [0.911, 0.783, 0.911],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-4.2, 22.16, 13.17]
+    },
+    {
+      "shape": "ball",
+      "r": [0.834, 0.717, 0.834],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [2.88, 18.14, 11.75]
+    },
+    {
+      "shape": "ball",
+      "r": [0.834, 0.717, 0.834],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [1.7, 18.83, 15.08]
+    },
+    {
+      "shape": "ball",
+      "r": [0.836, 0.719, 0.836],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [8.37, 17.16, 11.1]
+    },
+    {
+      "shape": "ball",
+      "r": [0.836, 0.719, 0.836],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [7.8, 18.3, 11.75]
+    },
+    {
+      "shape": "ball",
+      "r": [0.835, 0.718, 0.835],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [11.09, 18.11, 6.65]
+    },
+    {
+      "shape": "ball",
+      "r": [0.835, 0.718, 0.835],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [12.38, 18.18, 8.82]
+    },
+    {
+      "shape": "ball",
+      "r": [0.818, 0.704, 0.818],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [16.83, 17.96, 2.31]
+    },
+    {
+      "shape": "ball",
+      "r": [0.818, 0.704, 0.818],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [12.44, 17.78, 2.41]
+    },
+    {
+      "shape": "ball",
+      "r": [0.809, 0.696, 0.809],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [12.03, 18.3, -3.78]
+    },
+    {
+      "shape": "ball",
+      "r": [0.809, 0.696, 0.809],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [11.54, 18.18, -6.35]
+    },
+    {
+      "shape": "ball",
+      "r": [0.821, 0.706, 0.821],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [9.42, 18.4, -12.7]
+    },
+    {
+      "shape": "ball",
+      "r": [0.821, 0.706, 0.821],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [8.45, 18.56, -9.25]
+    },
+    {
+      "shape": "ball",
+      "r": [0.836, 0.719, 0.836],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [0.67, 17.55, -11.8]
+    },
+    {
+      "shape": "ball",
+      "r": [0.836, 0.719, 0.836],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [0.31, 17.78, -14.29]
+    },
+    {
+      "shape": "ball",
+      "r": [0.77, 0.662, 0.77],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-2.12, 18.15, -15.62]
+    },
+    {
+      "shape": "ball",
+      "r": [0.77, 0.662, 0.77],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-4.4, 18.21, -15.71]
+    },
+    {
+      "shape": "ball",
+      "r": [0.839, 0.721, 0.839],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-12.26, 19.31, -7.99]
+    },
+    {
+      "shape": "ball",
+      "r": [0.839, 0.721, 0.839],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-9.58, 19.11, -10.4]
+    },
+    {
+      "shape": "ball",
+      "r": [0.822, 0.707, 0.822],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-15.34, 17.45, -1.63]
+    },
+    {
+      "shape": "ball",
+      "r": [0.822, 0.707, 0.822],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-12.33, 18.56, -3.84]
+    },
+    {
+      "shape": "ball",
+      "r": [0.797, 0.686, 0.797],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-13.55, 17.42, 5.96]
+    },
+    {
+      "shape": "ball",
+      "r": [0.797, 0.686, 0.797],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-12.22, 17.27, 1.97]
+    },
+    {
+      "shape": "ball",
+      "r": [0.814, 0.7, 0.814],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-11.79, 18.6, 9.26]
+    },
+    {
+      "shape": "ball",
+      "r": [0.814, 0.7, 0.814],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-8.41, 17.68, 10.82]
+    },
+    {
+      "shape": "ball",
+      "r": [0.799, 0.687, 0.799],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-5.55, 18.69, 14.72]
+    },
+    {
+      "shape": "ball",
+      "r": [0.799, 0.687, 0.799],
+      "fine": 12,
+      "tone": "leaf-light",
+      "matter": "leaf",
+      "at": [-3.02, 17.94, 14.08]
+    }
+  ]
+}

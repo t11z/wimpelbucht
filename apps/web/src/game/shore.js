@@ -1,16 +1,15 @@
 /* The bay as one lives in it: the same beach, bakery and lighthouse as before, with room for everybody's house. */
 import * as THREE from 'three';
 import * as bay from '../bay.js';
+import { content } from '../content.js';
 import { Kit, limb, OPEN, plate, SHARED, slab, sweep, turned, VEIL, world } from '../kit.js';
 import { BENCH, drape, gardenAt, ground, HOMES, heaven, heightAt, ISLAND, PLACES, PLOTS, sea, YARDS } from '../land.js';
 import { fronts, vacancies } from './fronts.js';
 import { Gallery, STUDIO } from './gallery.js';
 import { greenery } from './greenery.js';
-import { HOME } from './mine.js';
 import { stall } from './stall.js';
-import { content } from './store.js';
 
-const [CANVAS, STRIPE, POLE, ROPE, SHEET, BLANKET, STONE, WOOD, FIRE] = [
+const [CANVAS, STRIPE, POLE, ROPE, SHEET, BLANKET, STONE, WOOD, CUT, RINGS, FIRE, PAPER, INK] = [
   ['#E98A3A', '#C96F25'],
   ['#FFF3DC', '#E3CFA6'],
   ['#A56B42', '#7E4C2A'],
@@ -19,7 +18,11 @@ const [CANVAS, STRIPE, POLE, ROPE, SHEET, BLANKET, STONE, WOOD, FIRE] = [
   ['#5DBB78', '#3D9467'],
   ['#A9ADD0', '#868AB8'],
   ['#8A5633', '#64391C'],
+  ['#EBD6B8', '#CDB592'],
+  ['#CDA878', '#AE8A5C'],
   ['#FFB52E', '#F08A24', 0, 1],
+  ['#FFF8EC', '#E4D9C4'],
+  ['#4A4870', '#35335A'],
 ];
 /** Where Flora sleeps for the time being: a tent, a rolled blanket, and a place for a small fire. */
 function tent() {
@@ -80,7 +83,40 @@ function tent() {
     );
   for (const a of [0, 60, 120])
     kit.add(limb([-0.34, 0.06, 0], [0.34, 0.13, 0], 0.055, 0.045, 7), WOOD, { p: fire, r: [0, a, 0] });
-  kit.add(
+  // A log to sit on, sawn off at both ends. It is drawn standing up and then laid down.
+  const [lies, tall] = [{ p: [0.9, 0.162, 3.3], r: [0, -28.6, -90] }, 1.26];
+  const bark = [
+    [0.146, 0],
+    [0.17, 0.03],
+    [0.164, 0.4],
+    [0.174, 0.84],
+    [0.166, tall - 0.03],
+    [0.142, tall],
+  ];
+  kit.add(turned(bark, 12), WOOD, lies);
+  for (const [r, y] of [bark[0], bark.at(-1)])
+    for (const [out, within, tone] of [
+      [r, 0.1, CUT],
+      [0.1, 0.084, RINGS],
+      [0.084, 0.044, CUT],
+      [0.044, 0.028, RINGS],
+      [0.028, 0, CUT],
+    ]) {
+      const [from, to] = y ? [out, within] : [within, out];
+      kit.add(
+        turned(
+          [
+            [from, y],
+            [to, y],
+          ],
+          12,
+        ),
+        tone,
+        lies,
+      );
+    }
+  const flame = new Kit();
+  flame.add(
     turned(
       [
         [0.001, 0],
@@ -94,12 +130,20 @@ function tent() {
     FIRE,
     { p: [fire[0], 0.08, fire[2]] },
   );
-  kit.add(limb([0.9, 0.17, 3.3], [2, 0.17, 3.9], 0.17, 0.16, 10), WOOD);
+  // Whoever moves out leaves a note between the poles.
+  const note = new Kit();
+  const [low, near] = [1.18, long / 2 - 0.02];
+  note.add(slab(0.56, 0.4, 0.014, 0.02, 0.005, 2), PAPER, { p: [0, low, near] });
+  for (const [n, wide] of [0.4, 0.34, 0.38, 0.2].entries())
+    note.add(slab(wide, 0.024, 0.006, 0.01, 0.002, 2), INK, {
+      p: [(wide - 0.4) / 2, low + 0.11 - n * 0.074, near + 0.01],
+    });
+  for (const s of [-1, 1]) note.add(limb([s * 0.2, low + 0.19, near], [s * 0.05, high, near], 0.009, 0.009, 5), ROPE);
   const { x, z, turn } = PLACES.tent;
   const group = new THREE.Group();
-  const mesh = kit.mesh([0, 0, 0], VEIL);
-  drape(mesh.geometry, PLACES.tent);
-  group.add(mesh);
+  const [mesh, burning, hung] = [kit, flame, note].map((one) => one.mesh([0, 0, 0], VEIL));
+  for (const one of [mesh, burning]) drape(one.geometry, PLACES.tent);
+  group.add(mesh, burning, hung);
   group.position.set(x, heightAt(x, z), z);
   group.rotation.y = turn;
   const at = (u, v) => ({
@@ -108,6 +152,11 @@ function tent() {
   });
   return {
     group,
+    /** Nobody lives there any more: the fire is out, and a note says where they are. */
+    leave(gone) {
+      burning.visible = !gone;
+      hung.visible = gone;
+    },
     solid: {
       boxes: [{ place: PLACES.tent, x: 0, z: 0, w: wide, d: long / 2, high: heightAt(x, z) + high }],
       circles: [
@@ -258,12 +307,17 @@ export async function shore(scene, step) {
     [bakery.group.localToWorld(bakery.lamps[0].clone()), 4.4],
     [bakery.group.localToWorld(bakery.lamps[1].clone()), 4],
     [new THREE.Vector3(PLACES.gate.x, 3.4, PLACES.gate.z), 6.5],
-    [new THREE.Vector3(HOME.x, 2, HOME.z + 5), 5],
+    [new THREE.Vector3(YARDS[0].x, 2, YARDS[0].z + 5), 5],
     [new THREE.Vector3(PLACES.tower.x + 1.4, heightAt(PLACES.tower.x, PLACES.tower.z) + 1.4, PLACES.tower.z + 2), 6],
   ];
   const lamp = (i, at, reach) => world.uLamps.value[i].set(at.x, at.y, at.z, reach);
   const lampsHome = () => lamps.forEach(([at, reach], i) => lamp(i, at, reach));
   lampsHome();
+  /** Says where the own house stands. Its lamp burns in front of it. */
+  const lives = ({ x, z }) => {
+    lamps[4][0].set(x, 2, z + 5);
+    lamp(4, ...lamps[4]);
+  };
   const [, , second] = lamps;
   /** Lends the second lamp of the bakery to the fire on the beach, or takes it back with null. */
   const lend = (at) => {
@@ -310,14 +364,20 @@ export async function shore(scene, step) {
     homes: [],
     lamp,
     lampsHome,
+    lives,
     lend,
     spare,
+    /** What burns in somebody's hand and has got one of the lamps, for whoever hands out the lamps on another island. */
+    get spared() {
+      return lamps[5] === own ? null : { at: lamps[5][0], r: lamps[5][1] };
+    },
     bakery,
     jetty,
     tower,
     plants,
     stand,
     gallery,
+    camp,
     vacant,
     /** What one bumps into, as terrain.js wants it. */
     solid: {

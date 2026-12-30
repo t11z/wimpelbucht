@@ -2,15 +2,35 @@
   "pieces": [
     {
       "id": "sample.swing",
-      "size": [2, 1],
+      "size": [2, 3],
       "cost": {
         "plank": 2,
         "sample.rope": 2
       },
       "on": "meadow",
+      "tones": true,
       "texts": {
         "de": {
           "name": "Schaukel"
+        }
+      }
+    },
+    {
+      "id": "sample.mosskin",
+      "size": [1, 1],
+      "cost": {
+        "stone": 1,
+        "sample.moss": 3
+      },
+      "lights": true,
+      "texts": {
+        "de": {
+          "name": "Moosmännchen",
+          "curio": [
+            "Es stand schon immer hier. Behauptet es.",
+            "Es wächst noch. Frag in hundert Jahren wieder.",
+            "Die Laterne hält es selbst. Wie lange schon, will die Laterne nicht sagen."
+          ]
         }
       }
     }

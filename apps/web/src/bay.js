@@ -2,6 +2,7 @@
  * What stands in the bay. Shapes and colours follow the backdrops of Plauderkiste: the box room,
  * the bakery, the garden and the cutter in the harbour. Metres; every builder returns a group.
  */
+import { dice } from '@wimpelbucht/packs/ground';
 import * as THREE from 'three';
 import {
   BEND_GLSL,
@@ -44,13 +45,7 @@ const ROCK = ['#A9AED0', '#8E93B8'];
 export const FLAGS = [SUN, BERRY, CREAM, TEAL, LAVENDER];
 
 /** Pseudo-random numbers that are the same on every visit. */
-export function dice(seed) {
-  let s = seed;
-  return () => {
-    s = (s * 16807) % 2147483647;
-    return (s - 1) / 2147483646;
-  };
-}
+export { dice };
 
 const board = (w, h, d, edge = 0.02) => slab(w, h, d, edge * 1.5, edge, 1, 1);
 function group(place, ...meshes) {

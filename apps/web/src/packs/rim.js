@@ -1,14 +1,5 @@
 import { clamp } from '../actors.js';
 
-/** The same corners, one after the other against the clock as one sees them on a map. A pack may count them either way. */
-export function inOrder(corners) {
-  const twice = corners.reduce((sum, [ax, az], n) => {
-    const [bx, bz] = corners[(n + 1) % corners.length];
-    return sum + ax * bz - bx * az;
-  }, 0);
-  return twice > 0 ? corners.toReversed() : corners;
-}
-
 /** Metres from a place to a rim made of corners, positive within it. */
 export function toRim(corners) {
   const sides = corners.map((a, n) => [a, corners[(n + 1) % corners.length]]);

@@ -1,6 +1,7 @@
 /*
- * Every text of the second draft. A bubble holds 110 characters at most. No line makes fun of a
- * body, and none takes for granted what the player looks like. {name} is the player's name.
+ * What is said in the sewing room and at the jetty while a boat is put together. A bubble holds 110 characters at most. No
+ * line makes fun of a body, and none takes for granted what the player looks like. {name} is the player's name. What
+ * somebody says on the way stands in the content, with whoever says it.
  */
 
 /* ------------------------------------------------------------------ in the sewing room */
@@ -267,118 +268,4 @@ export const BOAT_LINES = {
   ],
   alone: 'Der Platz vorn ist leer. Ich will mich nicht aufdrängen. Piep.',
   crew: 'Prüfung bestanden. Es sind 2 Plätze. Auf einem sitzt du. Wer sitzt auf dem anderen?',
-};
-
-/** Who may come along, and why. */
-export const CREW = [
-  { id: 'bolle', name: 'Bolle', why: 'Hat etwas auf dem Herzen. Und Brötchen dabei.' },
-  { id: 'pixel', name: 'Pixel', why: 'Will unterwegs die Wellen zählen. Alle.' },
-  { id: 'flora', name: 'Flora', why: 'Sucht eine Insel, die sie schon entdeckt hat.' },
-  { id: 'fluffi', name: 'Fluffi', why: 'Kommt mit, aber nur im Zuber.' },
-];
-
-/* ------------------------------------------------------------------ on the way */
-
-/**
- * The talks. "ask" holds the answers and what follows each of them, "go" the next line. Whatever
- * the child answers is said aloud, in the voice that was picked.
- */
-export const TALKS = {
-  bolle: {
-    off: 'Leinen los! Ich habe Brötchen dabei. Für unterwegs und für danach.',
-    see: 'Hörst du das? Da spielt jemand Klavier. Also, jemand versucht es.',
-    after: 'Ich hätte ihr ein Brötchen dalassen sollen. Eins ohne Rosinen.',
-    passed: 'Macht nichts. Üben muss man allein. Backen übrigens auch.',
-    find: [
-      'Das nehme ich als Türstopper.',
-      'Riecht nach Salz. Und ein bisschen nach Abenteuer.',
-      'Meine Oma hatte genau so eins. Nur trocken.',
-    ],
-  },
-  pixel: {
-    off: 'Piep. Abfahrt pünktlich. Schade, ich hatte eine Durchsage für Verspätungen vorbereitet.',
-    see: 'Piep. Geräusch voraus. Es ist ein Klavier. Auf dem Meer. Das prüfe ich zweimal.',
-    after: 'Das Klavier kommt in den Ordner. Ganz nach vorn, vor die Pfützen.',
-    passed: 'Vorbeifahren ist auch eine Entscheidung. Ich habe sie notiert.',
-    find: [
-      'Fund registriert. Besitzer unbekannt. Das Meer behauptet, es war immer schon da.',
-      'Piep! Es ist nass. Das überrascht mich weniger, als ich dachte.',
-      'Gewicht: 1. Einheit: Ding.',
-    ],
-  },
-  flora: {
-    off: 'Los geht’s! Immer der Nase nach. Wir nehmen meine, die zeigt weiter nach vorn.',
-    see: 'Aha! Da vorn schwimmt ein Klavier. Das hatte ich noch nie. Fahren wir hin?',
-    after: 'Ich notiere: Klaviere schwimmen. Und die Flügel gehören hier der Möwe.',
-    passed: 'Ich schreibe auf: „Klavier, von hinten.“ Den Rest entdecken wir beim nächsten Mal.',
-    find: [
-      'Aha! Das ist hier nicht heimisch. Das Meer sammelt offenbar auch.',
-      'Moment, das zeichne ich ab. Bitte einmal drehen.',
-      'Wusstest du, dass Strandgut nur so heißt, wenn es ankommt? Das hier ist noch unterwegs.',
-    ],
-  },
-  fluffi: {
-    off: 'Vorsicht mit dem Zuber. In Kurven schwappt er.',
-    see: 'Da vorn klimpert etwas. Und meine Nadeldose ist es nicht.',
-    after: 'Schwarzes Kleid, weiße Knöpfe. So ein Klavier hat Geschmack.',
-    passed: 'Auch gut. Der Zuber mag keine Umwege.',
-    find: [
-      'Das ist noch gut. Das ist sogar noch sehr gut.',
-      'Ein paar Stiche, dann ist das wie neu. Was ist es denn?',
-      'Kommt in den Korb. Alles kommt in den Korb.',
-    ],
-  },
-};
-
-/**
- * Small remarks for whatever somebody does with a free sea. Nobody has to hear them all.
- * around: once around the world. stop: the sails are down. shore: something was in the way. round: once around the own
- * island. there: at the pennant, with nothing around. lost: a long time without a goal. whale: it came up.
- * haven: the bay comes in sight again. home: made fast at the jetty.
- */
-export const ASIDES = {
-  bolle: {
-    around: 'Immer geradeaus und trotzdem wieder zu Hause. So einen Arbeitsweg wünsche ich mir.',
-    stop: 'Pause? Gut. Brötchen schmecken sowieso besser, wenn man nirgends hinmuss.',
-    shore: 'Hoppla. Ich glaube, der war zuerst da.',
-    round: 'Einmal ganz herum! Von hinten sieht unser Zuhause aus, als wollte es gleich aufstehen.',
-    there: 'Da steckt unser Wimpel, und sonst ist nichts. Genau so habe ich mir Urlaub vorgestellt.',
-    lost: 'Fahren wir eigentlich irgendwohin? Ich frage nur. Irgendwo ist auch schön.',
-    whale: 'Der Wal hat gepustet! So klingt mein Ofen, wenn er fertig ist.',
-    haven: 'Da ist die Bucht. Ich rieche bis hierher, dass jemand den Ofen angelassen hat.',
-    home: 'Festmachen, reingehen, Teig wecken. Das Meer läuft uns ja nicht weg.',
-  },
-  pixel: {
-    around: 'Kurs: geradeaus. Ergebnis: Ausgangspunkt. Ich prüfe das lieber noch 99-mal.',
-    stop: 'Geschwindigkeit: 0. Die Wellen kommen jetzt zu uns. Sehr praktisch.',
-    shore: 'Kontakt mit 1 Hindernis. Es hat nicht nachgegeben. Respekt.',
-    round: 'Umrundung vollständig. Ergebnis: Unser Zuhause hat eine Rückseite.',
-    there: 'Wegpunkt erreicht. Hier gibt es: Wasser, 1 Stück.',
-    lost: 'Ziel: keins. Stimmung: gut. Das hätte ich andersherum erwartet.',
-    whale: 'Piep! 1 Wal. Er hat 1 Fontäne gemacht und 0 Erklärungen abgegeben.',
-    haven: 'Zuhause voraus. Es sieht noch genauso aus. Das ist die beste Meldung des Tages.',
-    home: 'Angelegt. Abstand zum Steg: genau richtig. Ich würde das gern noch einmal sehen.',
-  },
-  flora: {
-    around: 'Moment. Das ist ja unsere Insel! Wer hat die hinter uns hergetragen?',
-    stop: 'Psst. Wenn man anhält, hört man erst, wie groß das hier ist.',
-    shore: 'Entdeckt! Mit der Bordwand zwar, aber entdeckt ist entdeckt.',
-    round: 'Aha! Wir wohnen auf einer Insel! Das steht nirgends. Also, ab jetzt schon.',
-    there: 'Angekommen! Wo auch immer. Ich schreibe es auf, bevor es jemand anders tut.',
-    lost: 'Falls du dich verfahren hast: So fangen die besten Karten an.',
-    whale: 'Ein Wal! Er taucht auf, guckt und geht wieder. Genau wie Theo im Backhaus.',
-    haven: 'Aha, unbekanntes Land! … Ach nein. Das sind wir.',
-    home: 'Zu Hause! Das entdecke ich jedes Mal wieder, und es wird nie langweilig.',
-  },
-  fluffi: {
-    around: 'Einmal um die ganze Welt, und wir passen wieder genau an den Anfang. Das nenne ich Maßarbeit.',
-    stop: 'Endlich schwappt nichts mehr. Können wir hier wohnen bleiben?',
-    shore: 'Vorsicht! Löcher in Hosen flicke ich. Löcher in Booten sind mir zu nass.',
-    round: 'Einmal Umfang gemessen. Für einen Gürtel brauche ich viel mehr Stoff.',
-    there: 'Hübsches Fleckchen. Ein bisschen feucht vielleicht.',
-    lost: 'Wir fahren Schlangenlinien. Beim Nähen wäre das schlecht, für heute ist es schön.',
-    whale: 'So ein großes Tier, und kein einziger Knopf dran.',
-    haven: 'Da hinten ist unsere Bucht. Von hier aus passt sie in eine Hosentasche.',
-    home: 'Fester Boden! Na ja. Fester Zuber.',
-  },
 };

@@ -5,6 +5,7 @@
  */
 import * as rules from '@wimpelbucht/rules/play';
 import { Kit, slab } from '../kit.js';
+import { seen } from './drawn.js';
 import { votesPanel } from './panels.js';
 import { content, store } from './store.js';
 import { text } from './words.js';
@@ -58,7 +59,7 @@ export function ballot(game, { isle, votes, ground, chapter, counts, thanks }) {
   return {
     thing: {
       id: 'votes',
-      ...place,
+      ...seen(place),
       stop: 0.35,
       large: true,
       offer: () => ({ buttons: [{ act: 'votes', label: words.box, icon: 'ballot', main: true }] }),

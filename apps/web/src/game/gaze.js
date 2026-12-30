@@ -88,12 +88,17 @@ export function gaze(game, { here, chapter, island, inside }) {
     get on() {
       return on;
     },
-    /** Does whoever points there mean one of the panes? */
-    hit: (p) =>
-      here().room.places.windows.panes.some(({ at, r }) => {
-        const { x, y, z } = here().room.point(at);
-        return Math.hypot(p.x - x, p.y - y, p.z - z) < r + 0.3;
-      }),
+    /** Does somebody point at a window there? From behind it, where the camera may be, one looks through it into the room. */
+    hit(p) {
+      const { room } = here();
+      const { position } = stage.camera;
+      return room.places.windows.panes.some(({ at, r, turn: to }) => {
+        const { x, y, z } = room.point(at);
+        const facing = room.turn + (to * Math.PI) / 180;
+        const before = (position.x - x) * Math.sin(facing) + (position.z - z) * Math.cos(facing) > 0;
+        return before && Math.hypot(p.x - x, p.y - y, p.z - z) < r + 0.3;
+      });
+    },
     /** Whatever goes on outside goes on, and one looks around. */
     move(t, dt) {
       const { room } = here();

@@ -2,6 +2,7 @@
  * On foot on an island: walking, looking around, picking up what lies there, and whatever one can do
  * at the place where one stands. The island itself comes from isle.js, the people from folk.js.
  */
+import { goalOver, isBehind, leapFrom, leapt, stoppedBy } from '@wimpelbucht/packs/leap';
 import * as THREE from 'three';
 import { clamp, ease, towards, wrap } from '../actors.js';
 import { world } from '../kit.js';
@@ -12,6 +13,13 @@ import { local } from './terrain.js';
 const PACE = 5.2;
 /** How far below the trunk the feet are while one sits, with the legs stretched out. A little more, so that nobody hovers. */
 export const SITS = 0.12;
+/** Nobody leaps over anything who is slower than this, and nobody is over it sooner. */
+const [RUNS, FLIES] = [1.6, 0.3];
+/** Leaps that are no farther apart than so many seconds count as one after the other. */
+const ROW = 4;
+/** How high one hops onto a seat, and how much higher for every metre up to what one stands on. So fast one is there. */
+const [HOP, HIGHER] = [0.34, 0.35];
+const [SITTING, CLIMBING] = [2.8, 2.1];
 /** How fast one goes through a door. */
 const DOORWAY = 3.5;
 /** Where the camera starts: as one turns it, or close behind the child. */
@@ -19,6 +27,14 @@ const VIEWS = { free: { pitch: 0.36, dist: 10.6 }, behind: { pitch: 0.29, dist: 
 /** While it stays behind: how fast one turns with the keys, and how fast it comes after, in radians a second. */
 const TURN = 2.5;
 const SWING = 2.8;
+/**
+ * Around a trunk the camera stays on the outside, by so much on the side from which one has come up: on the stairs, and on
+ * a deck beside them, where it looks at the front of whatever stands there. One is on a deck so far away from the stairs.
+ */
+const LEANS = [0.5, 1.4];
+const DECK = 3.2;
+/** On the stairs it may be turned away from there by so much. */
+const PAST = 0.6;
 const FAR = [5, 19];
 export const STEEP = [0.12, 1.15];
 /**
@@ -29,6 +45,21 @@ const ASIDE = 0.42;
 const [ENDS, LIFT] = [3.4, 0.8];
 const MOVES = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
 const ray = new THREE.Raycaster();
+
+/**
+ * How much of a crowd stands right in front of one of these, for whoever looks at the middle from that side and so far away.
+ * Each of them: { at }, and in a crowd r, how wide they are, and much, how bad that would be.
+ */
+export function inFront(them, middle, yaw, far, crowd) {
+  const [x, z] = [middle.x + far * Math.sin(yaw), middle.z + far * Math.cos(yaw)];
+  const hides = ({ at, r = 0.6 }) =>
+    them.some((one) => {
+      const [u, v] = [one.at.x - x, one.at.z - z];
+      const k = ((at.x - x) * u + (at.z - z) * v) / (u * u + v * v);
+      return k > 0 && k < 0.94 && Math.hypot(x + k * u - at.x, z + k * v - at.z) < r;
+    });
+  return crowd.reduce((sum, one) => sum + (!them.includes(one) && hides(one) ? (one.much ?? 1.3) : 0), 0);
+}
 
 /** Along these places, each { x, y, z }, as Walk.guide() wants it: how long that takes, and where one is meanwhile. */
 export function strides(way, pace = 2.7) {
@@ -70,6 +101,12 @@ export class Walk {
   spin = 0;
   back = false;
   free = 0;
+  /** On which side of a trunk one was a moment ago, and by how much the camera leant to its side there. */
+  side = null;
+  leant = 0;
+  /** The keys one walks with, and how far the camera has swung by itself since one holds them. */
+  pressed = '';
+  swung = 0;
   /** How fast one gets along with what one is doing on the way: 1 is as fast as ever. */
   gait = 1;
   /** What one sits on: { seat, from, k: 0…1, up: about to rise }. */
@@ -78,6 +115,10 @@ export class Walk {
   passage = null;
   /** While something else says where one is, over a fence for instance: { seconds, k, at, done }. */
   led = null;
+  /** Over something low: { leap, k: 0…1, seconds, up: how high the feet are }. */
+  flight = null;
+  /** How often one has leapt without a pause, and when the last time was. A new one with every leap. */
+  leaps = { many: 0, since: -9 };
   /** In the boat of somebody else: { at(): { x, y, z, turn }, from: where one gets out, up(): gets out }. */
   ride = null;
   /** In front of something that is seen from one side only: { front, yaw: how one has looked before }. */
@@ -95,6 +136,7 @@ export class Walk {
     this.chair = null;
     this.ride = null;
     this.passage = null;
+    this.flight = null;
     this.led?.done(false);
     this.led = null;
     Object.assign(this.child, { seat: 0, lie: 0, leap: 0 });
@@ -106,15 +148,25 @@ export class Walk {
     Object.assign(this, { goal: null, way: [], speed: 0, stuck: 0, turnTo: null });
   }
 
-  /** Where one stands, or will stand as soon as one has got up. */
+  /** Where one stands, or will stand as soon as one has got up or has come down. */
   get feet() {
-    return this.ride?.from ?? this.chair?.from ?? this.at;
+    return this.ride?.from ?? this.chair?.from ?? this.flight?.leap.to ?? this.at;
+  }
+  /** Whoever begins something else in the middle of a leap has come down already. */
+  touch() {
+    if (!this.flight) return;
+    const { x, z } = this.flight.leap.to;
+    this.flight = null;
+    this.child.leap = 0;
+    this.at.set(x, this.terrain.floorAt(x, z), z);
   }
   /** Walks somewhere, around everything that stands in between. Says whether it got there. */
   to(x, z, stop = 0.15) {
     this.goal?.done(false);
-    const end = this.terrain.settle({ x, z });
     const { terrain, feet } = this;
+    const { bars } = terrain;
+    if (bars.length) ({ x, z } = goalOver(bars, feet, { x, z }));
+    const end = terrain.settle({ x, z });
     const ends = (list) => (list ? Math.hypot(list.at(-1).x - end.x, list.at(-1).z - end.z) : 1e9);
     let way = terrain.way(feet, end);
     // Where it is narrow, between cushions around a fire for instance, one has to look more closely.
@@ -130,12 +182,14 @@ export class Walk {
     });
   }
   /**
-   * Sits down: { key, x, z, y, face }. Whoever walks on gets up by doing so, and stands where one stood before.
-   * lie: one lies down there instead, on the back, with the feet at this place.
+   * Sits down. Whoever walks on gets up by doing so, and stands where one stood before.
+   * seat: { key, x, z, y: how high the thing is on which one sits, face, lie: one lies instead, and y is where the feet are,
+   * podium: one stands on it }. One that moves has move(dt), which brings it to where it is now, and holds(child, k), which
+   * turns the child with it.
    */
-  /** seat: { key, x, z, y: how high the thing is on which one sits, face, lie: one lies instead, and y is where the feet are }. */
   sit(seat) {
     this.stop();
+    this.touch();
     this.chair = { seat, from: this.at.clone(), k: 0, up: false };
   }
   /** Does one walk against this door? sill: the middle of its threshold. leads: the way through it. wide: how far to either side it reaches. */
@@ -151,6 +205,7 @@ export class Walk {
    */
   through(home, way, { goal, on = false, done = null }) {
     this.stop();
+    this.touch();
     const [mx, mz] = way.mid;
     const sill = home.inHouse(this.at);
     const far = (sill.x - mx) * Math.sin(way.turn) + (sill.z - mz) * Math.cos(way.turn);
@@ -217,6 +272,7 @@ export class Walk {
   /** Takes the child along for so many seconds. at(k), with k from 0 to 1, says where it is: { x, y, z, turn, leap, speed }. */
   guide(seconds, at) {
     this.stop();
+    this.touch();
     this.led?.done(false);
     return new Promise((done) => {
       this.led = { seconds, k: 0, at, done };
@@ -248,37 +304,94 @@ export class Walk {
   sway(dt) {
     const { chair } = this;
     const { seat, from } = chair;
-    const y = seat.y - (seat.lie ? 0 : SITS);
+    seat.move?.(dt);
+    const y = seat.y - (seat.lie || seat.podium ? 0 : SITS);
     if (!this.held && (this.goal || [...this.game.keys].some((key) => MOVES[key]))) chair.up = true;
-    chair.k = clamp(chair.k + (chair.up ? -dt : dt) * 2.8, 0, 1);
+    chair.k = clamp(chair.k + (chair.up ? -dt : dt) * (seat.podium ? CLIMBING : SITTING), 0, 1);
     const k = chair.k * chair.k * (3 - 2 * chair.k);
-    this.at.set(
-      from.x + (seat.x - from.x) * k,
-      from.y + (y - from.y) * k + 0.34 * Math.sin(k * Math.PI),
-      from.z + (seat.z - from.z) * k,
-    );
+    // Whoever leaps up has to get the feet over the edge.
+    const high = HOP + (seat.podium ? HIGHER * Math.abs(y - from.y) : 0);
+    const air = Math.sin(k * Math.PI);
+    this.at.set(from.x + (seat.x - from.x) * k, from.y + (y - from.y) * k + high * air, from.z + (seat.z - from.z) * k);
     this.child.at.copy(this.at);
-    this.child[seat.lie ? 'lie' : 'seat'] = k;
+    this.child[seat.podium ? 'leap' : seat.lie ? 'lie' : 'seat'] = seat.podium ? 0.6 * air : k;
     seat.settles?.(k);
     this.speed = 0;
     this.turnTo = seat.face;
     if (chair.up && !chair.k) Object.assign(this, { chair: null, turnTo: null });
   }
-  /** The place one points at, on the bent ground. hit(p): something that stands there. */
-  point(x, y, hit = () => null) {
+  /**
+   * Whoever runs towards something low leaps over it by themselves, unless they want to stop in front of it, or somebody
+   * stands where they would come down. True if one does.
+   */
+  takeOff() {
+    const { terrain, at, game } = this;
+    if (!terrain.bars.length || this.back || this.speed < RUNS) return false;
+    const leap = leapFrom(terrain.bars, at, this.heading);
+    const next = this.way[0] ?? this.goal;
+    if (!leap || (this.goal && !isBehind(leap, next)) || !terrain.free(leap.to.x, leap.to.z, this.girth)) return false;
+    const { from, to } = leap;
+    const seconds = Math.max(FLIES, Math.hypot(to.x - from.x, to.z - from.z) / PACE);
+    this.flight = { leap: { ...leap, from: { x: from.x, z: from.z } }, k: 0, seconds, up: 0 };
+    game.noise.jump();
+    return true;
+  }
+  /** In the air. One comes down running, and whatever was on the way there lies behind one. */
+  fly(dt) {
+    const { flight, child, leaps, game } = this;
+    flight.k = Math.min(1, flight.k + dt / flight.seconds);
+    const { x, z, up } = leapt(flight.leap, flight.k);
+    this.steps += Math.hypot(x - this.at.x, z - this.at.z);
+    this.at.set(x, this.terrain.floorAt(x, z) + up, z);
+    child.at.copy(this.at);
+    child.leap = Math.min(1, 2.4 * Math.sin(flight.k * Math.PI));
+    flight.up = up;
+    if (flight.k < 1) return;
+    child.leap = 0;
+    while (this.way.length > 1 && !isBehind({ bar: flight.leap.bar, to: this.at }, this.way[0])) this.way.shift();
+    game.noise.under(0.4);
+    const many = game.clock - leaps.since < ROW ? leaps.many + 1 : 1;
+    game.hud.word(many > 1 ? `Hopp! ${many}` : 'Hopp!', { x, y: this.at.y + 1.95, z });
+    Object.assign(this, { flight: null, leaps: { many, since: game.clock } });
+  }
+  /**
+   * What lies behind this place in the picture. Returns (s, p), which puts p so many metres along that line of sight, there
+   * where things would be if the world were not bent.
+   */
+  sight(x, y) {
     const { stage } = this.game.eye;
     const [w, h] = stage.size;
     ray.setFromCamera(new THREE.Vector2((x / w) * 2 - 1, 1 - (y / h) * 2), stage.camera);
-    const { origin, direction } = ray.ray;
+    const [origin, direction] = [ray.ray.origin.clone(), ray.ray.direction.clone()];
     const { x: fx, z: fz } = world.uFocus.value;
+    const bend = world.uBend.value;
+    return (s, p) => {
+      p.copy(direction).multiplyScalar(s).add(origin);
+      p.y += bend * ((p.x - fx) ** 2 + (p.z - fz) ** 2);
+      return p;
+    };
+  }
+  /** For how many metres along that line of sight one looks through whatever turns to glass before the camera. */
+  glass(x, y) {
+    const { stage } = this.game.eye;
+    const [w, h] = stage.size;
+    ray.setFromCamera(new THREE.Vector2((x / w) * 2 - 1, 1 - (y / h) * 2), stage.camera);
+    const { x: aside, y: above, z } = ray.ray.direction.transformDirection(stage.camera.matrixWorldInverse);
+    const { uNear, uVeil } = world;
+    // The middle of the soft border that the shader draws, see toon({ veil }).
+    return Math.min((uNear.value - 0.75) / -z, (uVeil.value.x + uVeil.value.y) / 2 / Math.hypot(aside, above));
+  }
+  /** The place one points at, on the bent ground. hit(p, s): something that stands there, so many metres away. */
+  point(x, y, hit = () => null) {
+    const sight = this.sight(x, y);
     const p = new THREE.Vector3();
     for (let s = 1; s < 70; s += 0.12) {
-      p.copy(direction).multiplyScalar(s).add(origin);
-      p.y += world.uBend.value * ((p.x - fx) ** 2 + (p.z - fz) ** 2);
-      const thing = hit(p);
+      sight(s, p);
+      const thing = hit(p, s);
       if (thing) return { thing };
       const ground = this.terrain.meets(p, ray.ray, s);
       if (ground) return { x: ground.x, y: ground.y, z: ground.z };
+      if (ground === false) return null;
     }
     return null;
   }
@@ -300,16 +413,23 @@ export class Walk {
       this.sway(dt);
       return;
     }
+    if (this.flight) {
+      this.fly(dt);
+      return;
+    }
     const { keys, eye } = this.game;
     let [mx, mz] = [0, 0];
     let want = 0;
     if (!this.held) {
+      let pressed = '';
       for (const key of keys) {
         const move = MOVES[key];
         if (!move) continue;
         mx += move[0];
         mz += move[1];
+        pressed += key;
       }
+      if (pressed !== this.pressed) Object.assign(this, { pressed, swung: 0 });
       if (mx || mz) {
         this.goal?.done(false);
         Object.assign(this, { goal: null, way: [] });
@@ -317,7 +437,8 @@ export class Walk {
         else {
           const l = Math.hypot(mx, mz);
           if (this.glance) this.ahead ??= eye.now.yaw;
-          const yaw = this.ahead ?? eye.now.yaw;
+          // Whoever holds a key goes on in the same direction while the camera swings to the side.
+          const yaw = this.ahead ?? eye.now.yaw - this.swung;
           const [c, s] = [Math.cos(yaw), Math.sin(yaw)];
           [mx, mz, want] = [(mx * c + mz * s) / l, (-mx * s + mz * c) / l, 1];
           this.back = false;
@@ -348,10 +469,12 @@ export class Walk {
       this.heading = Math.atan2(mx, mz);
       this.turnTo = null;
     }
+    if (want && this.takeOff()) return;
     if (this.speed > 0.05) {
       const s = this.speed * dt * (this.back ? -1 : 1);
-      const p = { x: this.at.x + Math.sin(this.heading) * s, z: this.at.z + Math.cos(this.heading) * s };
+      let p = { x: this.at.x + Math.sin(this.heading) * s, z: this.at.z + Math.cos(this.heading) * s };
       this.terrain.settle(p);
+      if (this.terrain.bars.length) p = stoppedBy(this.terrain.bars, this.at, p);
       const went = Math.hypot(p.x - this.at.x, p.z - this.at.z);
       this.stuck = this.goal && went < this.speed * dt * 0.25 ? this.stuck + dt : 0;
       this.at.x = p.x;
@@ -383,6 +506,7 @@ export class Walk {
       face: this.turnTo ?? (this.speed > 0.3 ? this.heading : null),
       wind: this.game.wind,
     });
+    this.chair?.seat.holds?.(this.child, this.child.seat);
   }
 
   /* ---------------------------------------------------------------- the camera behind the child */
@@ -391,6 +515,7 @@ export class Walk {
     const { angle } = this;
     Object.assign(this, { glance: null, ahead: null });
     this.free = 1.4;
+    this.game.lessons.turned(dx * 0.0062);
     angle.yaw = wrap(angle.yaw - dx * 0.0062);
     angle.pitch = clamp(angle.pitch + dy * 0.004, ...STEEP);
     this.game.eye.now.yaw = angle.yaw;
@@ -449,12 +574,17 @@ export class Walk {
       return Math.abs(lx - b.x) < b.wide[0] + 0.3 && Math.abs(lz - b.z) < b.wide[1] + 0.3;
     });
   }
-  /** Would a house stand between the camera and the child? */
-  hidden(at, yaw, pitch, dist) {
+  /**
+   * Would a house stand between the camera and the child? trunk: a tree counts as well, with its roots and its branches. It
+   * dissolves in front of the child, which will do for walking around it, but not for a look at whoever sits on its bark.
+   */
+  hidden(at, yaw, pitch, dist, { trunk = false } = {}) {
+    const { pivot } = this.terrain;
     const [sx, sy, sz] = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
     for (let s = 1; s <= dist; s += 0.6) {
       const [x, y, z] = [at.x + sx * s, at.y + sy * s, at.z + sz * s];
-      if (y < this.terrain.floorAt(x, z) + 0.3) return true;
+      if (this.terrain.fills({ x, y, z }, 0.3)) return true;
+      if (trunk && pivot?.wood(x - pivot.x, y, z - pivot.z)) return true;
       for (const b of this.terrain.boxes) {
         if (!b.high || y > b.high + 0.35 || y < (b.low ?? -1e3) - 0.1) continue;
         const [lx, lz] = local(b.place, x, z);
@@ -467,11 +597,39 @@ export class Walk {
   /** The camera comes after the child until it is at its back again. Whoever looks around has a moment for it. */
   trail(dt, now) {
     const { angle, child } = this;
-    this.free = Math.max(0, this.free - dt);
     if (now) angle.yaw = wrap(child.turn + Math.PI);
     if (now || this.free || this.glance || this.back || this.speed < 0.5) return;
     const off = wrap(this.heading + Math.PI - angle.yaw);
     angle.yaw = wrap(angle.yaw + clamp(off * ease(3.6, dt), -SWING * dt, SWING * dt));
+  }
+  /**
+   * Whoever climbs around a trunk takes the camera along, or there would soon be nothing to be seen but bark. On a deck one
+   * may look around as one likes, and on the stairs one has a moment for it. now: one appears there.
+   */
+  circle(dt, now) {
+    const { angle, at } = this;
+    const { x, z, r, low, far, up } = this.terrain.pivot;
+    const away = Math.hypot(at.x - x, at.z - z);
+    const out = clamp((away - far) / DECK, 0, 1);
+    const deck = out * out * (3 - 2 * out);
+    const [side, leans] = [towards({ x, z }, at), -up * (LEANS[0] + (LEANS[1] - LEANS[0]) * deck)];
+    const fresh = now || this.side === null;
+    const [gone, swing] = fresh ? [0, 0] : [wrap(side - this.side), leans - this.leant];
+    Object.assign(this, { side, leant: leans });
+    if (at.y < low || away < r) return;
+    const turn = (by) => {
+      angle.yaw = wrap(angle.yaw + by);
+      if (this.glance) this.glance.yaw += by;
+    };
+    turn(gone + swing);
+    this.swung += swing;
+    const off = wrap(angle.yaw - side - leans);
+    const over = Math.max(0, Math.abs(off) - PAST - Math.PI * deck) * Math.sign(off);
+    if (now) turn(-over);
+    if (now || this.free || this.glance || this.speed < 0.5) return;
+    const back = clamp(over * ease(2.4, dt), -SWING * dt, SWING * dt);
+    turn(-back);
+    this.swung -= back;
   }
   /**
    * Around a room there is nothing to be seen. So the camera looks past a child at its side to the middle of the room, and
@@ -495,9 +653,12 @@ export class Walk {
     const { eye, stage, covered } = this.game;
     const [right, bottom] = covered();
     const upright = stage.size[0] < stage.size[1];
-    const at = new THREE.Vector3(this.at.x, this.at.y + 1.35, this.at.z - 0.4);
+    // The picture does not hop along with whoever leaps.
+    const at = new THREE.Vector3(this.at.x, this.at.y - (this.flight?.up ?? 0) + 1.35, this.at.z - 0.4);
     const { angle } = this;
+    this.free = Math.max(0, this.free - dt);
     if (settings.camera === 'behind') this.trail(dt, now);
+    else if (this.terrain.pivot) this.circle(dt, now);
     if (this.glance) {
       const left = wrap(this.glance.yaw - angle.yaw);
       angle.yaw = wrap(angle.yaw + left * ease(2.6, dt));
@@ -554,18 +715,7 @@ export class Walk {
     const middle = new THREE.Vector3().lerpVectors(a.at, b.at, 0.5);
     middle.y += 1.05;
     const across = towards(b.at, a.at);
-    /** How much of that stands right in front of one of the two. */
-    const backs = (yaw) => {
-      const [x, z] = [middle.x + 6.4 * Math.sin(yaw), middle.z + 6.4 * Math.cos(yaw)];
-      const hides = ({ at, r = 0.6 }) =>
-        [a, b].some((one) => {
-          const [u, v] = [one.at.x - x, one.at.z - z];
-          const k = ((at.x - x) * u + (at.z - z) * v) / (u * u + v * v);
-          return k > 0 && k < 0.94 && Math.hypot(x + k * u - at.x, z + k * v - at.z) < r;
-        });
-      const inFront = crowd.filter((one) => one !== a && one !== b && hides(one));
-      return inFront.reduce((sum, { much = 1.3 }) => sum + much, 0);
-    };
+    const backs = (yaw) => inFront([a, b], middle, yaw, 6.4, crowd);
     const [best] = [1.15, 0.85, 1.45, -1.15, -0.85, -1.45]
       .map((side) => {
         const yaw = across + side;

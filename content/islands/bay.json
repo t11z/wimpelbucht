@@ -272,6 +272,7 @@
     "garden": 2,
     "lamp": 1
   },
+  "stops": ["jetty", "sign", "fire", "stall", "oven", "board", "tent", "tower", "house", "lime", "gallery", "beach"],
   "trades": [
     {
       "id": "oven",

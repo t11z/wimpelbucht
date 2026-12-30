@@ -14,6 +14,9 @@ const USAGE = `Usage: wimpelbucht <command>
   serve                        Start the server (default).
   code [household]             Print a code for a device that may invite others. Valid for 15 minutes.
                                Use it when no such device is left.
+  passkeys [household]         List the passkeys of the host.
+  forget-passkeys [household]  Remove all of them. Use it when nobody has one any more: from then on every device that
+                               may invite others does so without one, until there is a new passkey.
   households                   List all households of this server with their players, devices and days.
   household <name>             Make room for another household, with a world of its own, and print its first code.
   nights [household]           List the mornings one can go back to.
@@ -184,6 +187,18 @@ export async function runCommand(command: string, args: string[], out: Out = con
         const { id } = householdCalled(db, args[0]);
         out(`Code:  ${store.createCode(db, id, true, store.CODE_TTL, Date.now())}`);
         out(`Valid for 15 minutes. Open ${address} on the new device and enter it there.`);
+      });
+    case 'passkeys':
+      return withDb((db) => {
+        const all = store.listPasskeys(db, householdCalled(db, args[0]).id);
+        for (const { label, made, used } of all)
+          out(`${label}: made ${made}, ${used ? `last used ${used}` : 'never used'}`);
+        if (!all.length) out('There is no passkey. Every device that may invite others does so without one.');
+      });
+    case 'forget-passkeys':
+      return withDb((db) => {
+        const { id, name } = householdCalled(db, args[0]);
+        out(`"${name}" has lost ${store.removePasskeys(db, id, null)} passkeys.`);
       });
     case 'households':
       return withDb((db) => {

@@ -7,10 +7,11 @@ import * as rules from '@wimpelbucht/rules/play';
 import { unpack } from '../house/share.js';
 import { escaped, STAR } from '../voyage/bench.js';
 import { cargoBody } from './cargo.js';
+import { calledBy, caseOn, notesOn, readsAs, solvedOn } from './cases.js';
 import { fromAbroad } from './goals.js';
 import { swaps } from './offers.js';
 import { rowOf } from './party.js';
-import { house, portrait, row, SEASON_TONES, sign, ware } from './pictures.js';
+import { clue, house, portrait, row, SEASON_TONES, sign, ware, craft as workshop } from './pictures.js';
 import { content, ME, store } from './store.js';
 import { bySelf, toBuild } from './where.js';
 import {
@@ -58,7 +59,7 @@ export function plotPanel(n, seeks = null) {
     },
     ...crafts.map((craft) => ({
       act: `install:${n}:${craft.id}`,
-      picture: ware(craft.id),
+      picture: workshop(craft.id),
       name: text(craft).name,
       words: text(craft).about,
       cost: craft.cost,
@@ -292,6 +293,49 @@ export function votesPanel(id) {
   return { view: 'votes', body: `${head(ask, words)}<ul class="notices">${cards.join('')}</ul>` };
 }
 
+/* ------------------------------------------------------------------ the case of the day */
+
+/** What one is called by now because of all the cases one has solved, and what it takes to be called something else. */
+function passOf(today, id) {
+  const { about, texts } = today;
+  const done = solvedOn(id);
+  const next = about.ranks.findIndex(({ cases }) => cases > done);
+  const left = next < 0 ? 0 : about.ranks[next].cases - done;
+  const far = left ? `${left === 1 ? 'Noch ein Fall' : `Noch ${left} Fälle`} bis: ${texts.ranks[next]}.` : '';
+  const many = `${done === 1 ? '1 Fall' : `${done} Fälle`} gelöst.`;
+  return `<p class="pass"><em>${texts.pass}</em><b>${calledBy(today, done) ?? 'Hier steht noch nichts'}</b><span>${done ? `${many} ` : ''}${far}</span></p>`;
+}
+/**
+ * What has gone from an island, what the traces say, and those who may have it. It is one's own notebook as well: one
+ * crosses out whoever cannot have been it, and nobody says whether that is right.
+ */
+export function casePanel(id) {
+  const today = caseOn(id);
+  if (!today) return { view: 'case', body: head('Kein Fall') };
+  const { about, texts, thing, pictures, traces, solved, who } = today;
+  const { found, asked, out } = notesOn(id);
+  const { peeps } = text(content.islands[id]);
+  const { name, text: says } = texts.things[thing];
+  const gone = `<div class="notice is-lost">${clue('gone', id, thing)}<span><b>${solved ? 'Wieder da' : 'Verschwunden'}: ${name}</b><span>${solved ? texts.closed : says}</span></span></div>`;
+  const rows = traces.map(({ spot }, n) =>
+    found.includes(n)
+      ? `<li><i>${n + 1}</i><span>${readsAs(today, n)}</span></li>`
+      : `<li class="is-open"><i>${n + 1}</i><span>Die liegt ${texts.spots[spot]}.</span><button type="button" class="act-button" data-do="trail:${n}">Zeig mir, wo</button></li>`,
+  );
+  const cards = pictures.map((hole) => {
+    const facts = about.suspects[hole].is.map((trait) => `<span>${texts.traits[trait].is}</span>`).join('');
+    const free = solved || !(asked.includes(hole) || out.includes(hole));
+    const state = solved ? (hole === who ? ' has-it' : '') : free ? '' : ' is-out';
+    // Whoever has been asked and has said no stays crossed out.
+    const off = solved || asked.includes(hole) ? ' aria-disabled="true"' : '';
+    return `<button type="button" class="suspect${state}" data-do="cross:${hole}" aria-pressed="${!free}"${off}>${clue('suspect', id, hole)}<b>${peeps[hole].name}</b><span class="facts">${facts}</span><span>${texts.suspects[hole].about}</span></button>`;
+  });
+  return {
+    view: 'case',
+    body: `${head(texts.board)}${gone}${solved ? '' : `<h3>Spuren</h3><ol class="traces">${rows.join('')}</ol>`}<h3>Steckbriefe</h3>${solved ? '' : '<p class="lead">Wer passt zu allen Spuren? Tipp an, wer es nicht gewesen sein kann.</p>'}<div class="suspects">${cards.join('')}</div>${passOf(today, id)}`,
+  };
+}
+
 /* ------------------------------------------------------------------ on another island */
 
 /** What an island is still missing. What is there already moves to the end. */
@@ -364,15 +408,16 @@ export function swapPanel({ title = 'Tauschen', verb = 'Tauschen', by = null, le
   };
 }
 
-/** The own boat, as it lies at a foreign shore: the hold, and the way back. */
-export function boatPanel() {
+/** The own boat, as it lies at a foreign shore: the hold, and the way back. mates: who could come along, if one can choose. */
+export function boatPanel(mates = '') {
   const party = rowOf(ME).slice(1).map(nameOf);
   const aboard = party.length
     ? `<p class="lead">${escaped(join(party))} ${party.length > 1 ? 'fahren' : 'fährt'} bei dir mit.</p>`
     : '';
+  const how = 'Ein Tipp auf etwas am Steg packt eine Kiste voll. Ein Tipp auf die Kiste packt sie wieder aus.';
   return {
     view: 'boat',
-    body: `${head('Dein Boot', 'Ein Tipp auf etwas am Steg packt eine Kiste voll. Ein Tipp auf die Kiste packt sie wieder aus.')}
+    body: `${mates ? `${head('Wer fährt mit zurück?')}${mates}<h3>Ladung</h3><p class="lead">${how}</p>` : head('Dein Boot', how)}
       ${aboard}${cargoBody()}
       <div class="acts"><button type="button" class="act-button" data-do="sleep">${sign('moon')}An Bord schlafen</button><button type="button" class="main-button" data-do="cast">Leinen los</button></div>`,
   };

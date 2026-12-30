@@ -44,6 +44,8 @@ export type News =
   | { what: 'gift'; who: string; island: string; goods: Stock }
   /** Somebody has come to stay there for good. */
   | { what: 'stays'; who: string; island: string }
+  /** Somebody had come along to see that island, and has gone home before anybody was up. */
+  | { what: 'gone'; who: string; island: string }
   | { what: 'garden'; who: string; blooms: number; sprouts: number }
   | { what: 'creature'; who: string; id: string; fresh: boolean }
   | { what: 'portraits'; who: string; ids: string[] }
@@ -67,6 +69,8 @@ export type News =
    * full: all bells on one ride, for the first time.
    */
   | { what: 'slid'; who: string; id: string; first: boolean; best: boolean; lead: boolean; full: boolean }
+  /** Somebody has found what had gone. solved: how many cases that makes. rank: which title they have now, if it is a new one. */
+  | { what: 'solved'; who: string; island: string; thing: string; solved: number; rank: number | null }
   /** A new law holds. won: how many were for it and how many against, null if it is the first one there. */
   | { what: 'law'; island: string; id: string; won: [number, number] | null }
   | { what: 'night'; day: number }

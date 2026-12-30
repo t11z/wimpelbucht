@@ -17,7 +17,7 @@
     "formatter": {
       "quoteStyle": "single"
     },
-    "globals": ["__BUILD__"]
+    "globals": ["__BUILD__", "__VERSION__"]
   },
   "css": {
     "formatter": {

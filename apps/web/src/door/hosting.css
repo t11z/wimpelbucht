@@ -81,6 +81,21 @@
 .home-manage {
   margin-top: 12px;
 }
+.home-gate {
+  margin-bottom: 14px;
+  padding: 14px 16px 16px;
+  border-radius: 18px;
+  background: #fff;
+}
+.home-invite .home-gate {
+  grid-column: 1 / -1;
+}
+.home-manage .home-trouble {
+  padding: 10px 16px;
+  border-radius: 18px;
+  background: #fff;
+  font-weight: 700;
+}
 .home-list {
   margin: 0 0 6px;
   padding: 0;

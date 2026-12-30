@@ -6,7 +6,7 @@ import * as rules from '@wimpelbucht/rules/play';
 import { THINGS } from '../house/things.js';
 import { head } from './panels.js';
 import { sign, ware } from './pictures.js';
-import { content, store } from './store.js';
+import { homeNow, store } from './store.js';
 import { count, nameOf, text } from './words.js';
 
 /** The names of the furniture in the rules. */
@@ -79,14 +79,14 @@ export function keepPanel(thing, { pile = true } = {}) {
     view: `keep ${thing.id}`,
     body: `${head(THINGS[what].name, lead)}
       <div class="places${single ? ' is-single' : ''}" style="--n:${Math.min(4, places)}">${Array.from({ length: places }, (_, n) => placed(n, holds[n], single)).join('')}</div>
-      ${read.length ? `<h3>Gelesen</h3><div class="turns">${read.map((who) => `<button type="button" class="turn" data-do="use:read:${who}">${sign('book')}<span>${text(content.homes[who]).book.title}</span></button>`).join('')}</div>` : ''}
+      ${read.length ? `<h3>Gelesen</h3><div class="turns">${read.map((who) => `<button type="button" class="turn" data-do="use:read:${who}">${sign('book')}<span>${text(homeNow(who)).book.title}</span></button>`).join('')}</div>` : ''}
       ${mine.length ? `<h3>In deinen Kisten</h3>${chips}<div class="stock">${mine.map(tile).join('')}</div>` : '<p class="lead">In deinen Kisten liegt gerade nichts.</p>'}`,
   };
 }
 
 /** One page of a book that somebody has written. */
 export function bookPanel(who, page) {
-  const { title, pages } = text(content.homes[who]).book;
+  const { title, pages } = text(homeNow(who)).book;
   const last = page === pages.length - 1;
   return {
     view: `book ${who} ${page}`,

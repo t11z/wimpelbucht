@@ -13,7 +13,7 @@ import { board as plank, WOOD } from './goods.js';
 import { FIRE, seatOf } from './hearth.js';
 import { head, tiles } from './panels.js';
 import { Steam } from './steam.js';
-import { content, store } from './store.js';
+import { content, homeNow, store } from './store.js';
 import { text } from './words.js';
 
 /** In the west, where nobody sits because of the view, and at one of its ends whoever puts something there. */
@@ -111,14 +111,15 @@ export function suppers(game, hearth, chapter) {
         );
       one.add(limb([0.03, 0.06, 0], [0.17, 0.125, 0.03], 0.012, 0.009, 6), WOOD[2]);
       const mesh = one.mesh([0, 0, 0], OPEN);
-      const { x, z, face, seat } = seatOf(who);
-      // On the knees, where a warm bowl belongs.
-      mesh.position.copy(at(x + 0.33 * Math.sin(face), z + 0.33 * Math.cos(face)));
-      mesh.position.y = heightAt(x, z) + seat + 0.17;
-      mesh.rotation.y = face;
       game.shore.land.add(mesh);
       bowls.set(who, { mesh, k: 0 });
     }
+    const { mesh } = bowls.get(who);
+    const { x, z, face, seat } = seatOf(who);
+    // On the knees, where a warm bowl belongs.
+    mesh.position.copy(at(x + 0.33 * Math.sin(face), z + 0.33 * Math.cos(face)));
+    mesh.position.y = heightAt(x, z) + seat + 0.17;
+    mesh.rotation.y = face;
     return bowls.get(who);
   }
   /** Who sits at the fire right now, with a place of one's own. */
@@ -187,7 +188,7 @@ export function suppers(game, hearth, chapter) {
       chapter().gained(outcome, { x: table.position.x, y: table.position.y + 0.9, z: table.position.z });
       for (const who of glad.slice(0, 2)) {
         chapter().face(who);
-        await talk.say(who, text(content.homes[who]).loved[good], { mood: 'amazed', feel: 3 });
+        await talk.say(who, text(homeNow(who)).loved[good], { mood: 'amazed', feel: 3 });
       }
       if (id || !glad.length) {
         chapter().face(teller);

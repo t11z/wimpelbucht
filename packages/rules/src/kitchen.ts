@@ -6,7 +6,7 @@ import type { ActionOf } from './actions.ts';
 import type { Catalogue } from './catalogue.ts';
 import { chance, pick, seedOf } from './chance.ts';
 import { unpack } from './house/share.ts';
-import { firstTime, whereabouts } from './people.ts';
+import { firstTime, homeNow, whereabouts } from './people.ts';
 import type { Dish } from './schemas.ts';
 import { sum } from './stock.ts';
 import { atHome, bring, demand, earnStars, pay, type Turn } from './turn.ts';
@@ -50,7 +50,7 @@ export function cook(turn: Turn, { of }: ActionOf<'cook'>): void {
 export const guestsAtFire = (content: Catalogue, world: World): string[] =>
   Object.keys(content.homes).filter((who) => {
     const { island, place, habit } = whereabouts(content, world, who) ?? {};
-    return island === content.start.home && place === 'outside' && habit === content.kitchen.fire;
+    return island === content.start.home && place !== 'away' && habit === content.kitchen.fire;
   });
 
 /**
@@ -66,7 +66,7 @@ export function serve(turn: Turn, { good }: ActionOf<'serve'>): void {
   demand(island.pot === null, 'enough');
   pay(turn, { [good]: 1 });
   island.pot = good;
-  const glad = guests.filter((who) => content.homes[who]?.loves.includes(good));
+  const glad = guests.filter((who) => homeNow(content, world, who)?.loves.includes(good));
   const roll = chance(seedOf(world.seed, 'recipe', by, world.day));
   const secret = content.kitchen.dishes.filter(({ id }) => ![...player.cooked, ...player.recipes].includes(id));
   const recipe = secret.length ? pick(roll, secret).id : null;

@@ -1,0 +1,285 @@
+{
+  "parts": [
+    {
+      "shape": "turned",
+      "profile": [[0.062, 0], [0.062, 0.52]],
+      "fine": 8,
+      "tone": "white",
+      "at": [-0.95, 0, 0]
+    },
+    {
+      "shape": "turned",
+      "profile": [[0.062, 0], [0.062, 0.52]],
+      "fine": 8,
+      "tone": "berry",
+      "at": [-0.95, 0.52, 0]
+    },
+    {
+      "shape": "turned",
+      "profile": [[0.062, 0], [0.062, 0.52]],
+      "fine": 8,
+      "tone": "white",
+      "at": [-0.95, 1.04, 0]
+    },
+    {
+      "shape": "turned",
+      "profile": [[0.062, 0], [0.062, 0.52]],
+      "fine": 8,
+      "tone": "berry",
+      "at": [-0.95, 1.56, 0]
+    },
+    {
+      "shape": "turned",
+      "profile": [[0.062, 0], [0.062, 0.49], [0, 0.52]],
+      "fine": 8,
+      "tone": "white",
+      "at": [-0.95, 2.08, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.16, 0.04, 0.5],
+      "round": 0.02,
+      "edge": 0.012,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "teal",
+      "at": [-0.95, 0.021, 0]
+    },
+    {
+      "shape": "ball",
+      "r": 0.095,
+      "fine": 9,
+      "tone": "brass",
+      "at": [-0.95, 2.66, 0]
+    },
+    {
+      "shape": "turned",
+      "profile": [[0.062, 0], [0.062, 0.52]],
+      "fine": 8,
+      "tone": "white",
+      "at": [0.95, 0, 0]
+    },
+    {
+      "shape": "turned",
+      "profile": [[0.062, 0], [0.062, 0.52]],
+      "fine": 8,
+      "tone": "berry",
+      "at": [0.95, 0.52, 0]
+    },
+    {
+      "shape": "turned",
+      "profile": [[0.062, 0], [0.062, 0.52]],
+      "fine": 8,
+      "tone": "white",
+      "at": [0.95, 1.04, 0]
+    },
+    {
+      "shape": "turned",
+      "profile": [[0.062, 0], [0.062, 0.52]],
+      "fine": 8,
+      "tone": "berry",
+      "at": [0.95, 1.56, 0]
+    },
+    {
+      "shape": "turned",
+      "profile": [[0.062, 0], [0.062, 0.49], [0, 0.52]],
+      "fine": 8,
+      "tone": "white",
+      "at": [0.95, 2.08, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.16, 0.04, 0.5],
+      "round": 0.02,
+      "edge": 0.012,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "teal",
+      "at": [0.95, 0.021, 0]
+    },
+    {
+      "shape": "ball",
+      "r": 0.095,
+      "fine": 9,
+      "tone": "brass",
+      "at": [0.95, 2.66, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [1.92, 0.44, 0.05],
+      "round": 0.02,
+      "edge": 0.012,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "white",
+      "at": [0, 2.24, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [1.93, 0.05, 0.075],
+      "round": 0.02,
+      "edge": 0.012,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "teal",
+      "at": [0, 2.475, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [1.93, 0.05, 0.075],
+      "round": 0.02,
+      "edge": 0.012,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "teal",
+      "at": [0, 2.005, 0]
+    },
+    {
+      "shape": "words",
+      "size": [1.5, 0.4],
+      "text": {
+        "de": "ZIEL"
+      },
+      "high": 0.34,
+      "tone": "berry",
+      "at": [0, 2.24, 0.0265]
+    },
+    {
+      "shape": "words",
+      "size": [1.5, 0.4],
+      "text": {
+        "de": "START"
+      },
+      "high": 0.34,
+      "tone": "ink",
+      "at": [0, 2.24, -0.0265],
+      "turn": [0, 180, 0]
+    },
+    {
+      "shape": "plate",
+      "path": "M-0.13,0 L0.13,0 L0,0.24 Z",
+      "thick": 0.012,
+      "fine": 1,
+      "tone": "berry",
+      "at": [-0.75, 1.985, 0]
+    },
+    {
+      "shape": "plate",
+      "path": "M-0.13,0 L0.13,0 L0,0.24 Z",
+      "thick": 0.012,
+      "fine": 1,
+      "tone": "sign",
+      "at": [-0.45, 1.985, 0]
+    },
+    {
+      "shape": "plate",
+      "path": "M-0.13,0 L0.13,0 L0,0.24 Z",
+      "thick": 0.012,
+      "fine": 1,
+      "tone": "teal",
+      "at": [-0.15, 1.985, 0]
+    },
+    {
+      "shape": "plate",
+      "path": "M-0.13,0 L0.13,0 L0,0.24 Z",
+      "thick": 0.012,
+      "fine": 1,
+      "tone": "berry",
+      "at": [0.15, 1.985, 0]
+    },
+    {
+      "shape": "plate",
+      "path": "M-0.13,0 L0.13,0 L0,0.24 Z",
+      "thick": 0.012,
+      "fine": 1,
+      "tone": "sign",
+      "at": [0.45, 1.985, 0]
+    },
+    {
+      "shape": "plate",
+      "path": "M-0.13,0 L0.13,0 L0,0.24 Z",
+      "thick": 0.012,
+      "fine": 1,
+      "tone": "teal",
+      "at": [0.75, 1.985, 0]
+    },
+    {
+      "shape": "joint",
+      "id": "left",
+      "at": [-0.95, 0.88, 0],
+      "parts": [
+        {
+          "shape": "band",
+          "path": [[0, 0, 0.02], [0.475, -0.03, 0.045], [0.95, -0.045, 0]],
+          "wide": 0.1,
+          "thick": 0.012,
+          "across": [0, 1, 0],
+          "fine": 4,
+          "rows": 6,
+          "tone": "berry"
+        },
+        {
+          "shape": "ball",
+          "r": [0.075, 0.075, 0.075],
+          "fine": 7,
+          "tone": "berry",
+          "at": [0, 0, 0]
+        }
+      ]
+    },
+    {
+      "shape": "joint",
+      "id": "right",
+      "at": [0.95, 0.88, 0],
+      "parts": [
+        {
+          "shape": "band",
+          "path": [[0, 0, 0.02], [-0.475, -0.03, 0.045], [-0.95, -0.045, 0]],
+          "wide": 0.1,
+          "thick": 0.012,
+          "across": [0, 1, 0],
+          "fine": 4,
+          "rows": 6,
+          "tone": "berry"
+        },
+        {
+          "shape": "ball",
+          "r": [0.075, 0.075, 0.075],
+          "fine": 7,
+          "tone": "berry",
+          "at": [0, 0, 0]
+        }
+      ]
+    }
+  ],
+  "moves": [
+    {
+      "joint": "left",
+      "does": "part",
+      "turn": [0, -24, -78]
+    },
+    {
+      "joint": "right",
+      "does": "part",
+      "turn": [0, 24, 78]
+    }
+  ],
+  "tape": {
+    "wide": 1.9,
+    "high": 0.88
+  },
+  "solid": {
+    "round": [
+      {
+        "x": -0.95,
+        "z": 0,
+        "r": 0.08
+      },
+      {
+        "x": 0.95,
+        "z": 0,
+        "r": 0.08
+      }
+    ]
+  }
+}

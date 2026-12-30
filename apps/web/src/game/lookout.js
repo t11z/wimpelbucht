@@ -13,7 +13,7 @@ import { card } from './offers.js';
 import { clamp } from './plays/beats.js';
 import { OUT } from './plays/props.js';
 import { logbook, note, programme, Theatre } from './scenes.js';
-import { content, store } from './store.js';
+import { content, homeNow, store } from './store.js';
 import { nameOf, text } from './words.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -95,7 +95,7 @@ export function lookout(game, doings, chapterOf) {
       .filter(({ leaves, who }) => !leaves && content.homes[who])
       .map((one) => {
         const { who, actor } = one;
-        const { habits = {} } = text(content.homes[who]);
+        const { habits = {} } = text(homeNow(who));
         return {
           title: nameOf(who),
           words: habits[rules.whereabouts(content, store.world, who)?.habit],

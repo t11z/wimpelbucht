@@ -9,12 +9,14 @@ import { wrap } from '../actors.js';
 import { pack, unpack } from '../house/share.js';
 import { Bag } from './bag.js';
 import { Can } from './can.js';
+import { chairs } from './chairs.js';
+import { seen } from './drawn.js';
 import { doorOf, standing } from './dwelling.js';
 import { Folk } from './folk.js';
 import { roofed } from './goals.js';
 import { burning } from './hearth.js';
 import { Jobs } from './jobs.js';
-import { atDoor, atHome, atPerson, atPlot, atSeat, hasTools } from './offers.js';
+import { atDoor, atHome, atPerson, atPlot, atSleeper, hasTools } from './offers.js';
 import { onFoot } from './onfoot.js';
 import { boardPanel, housesPanel, plotPanel, readNotice, swapPanel } from './panels.js';
 import { Reaper } from './reaping.js';
@@ -29,6 +31,8 @@ const EARTH = ['#A2703F', '#83562F'];
 /** How high the ridges of a field are. Metres. */
 const RIDGE = 0.16;
 const DUST = ['#F1E2C6', '#D8C3A0'];
+/** From the middle of a house to its farthest corner. */
+const WIDEST = 8;
 /** What flies when somebody moves in. */
 const PETALS = [
   ['#F7A6C4', '#E07FA6'],
@@ -62,6 +66,13 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
       : rules.phaseOf(content, store.world) === 'day'
         ? null
         : (isle.yard?.fireBy(seat) ?? null);
+  const sitting = chairs(game, {
+    chapter: () => chapter,
+    seats,
+    folk: () => folk.here.values(),
+    offer: (seat) => ({ fire: Boolean(fireAt(seat)) }),
+    cheers: isle.site.cheers,
+  });
   /** Looks at a seat from the front, from whichever side has the clearest view. */
   function before(seat) {
     const { eye, stage, covered } = game;
@@ -343,39 +354,17 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
             lead: 0.2,
             top: game.actors[who].at.y - terrain.floorAt(x, z) + game.actors[who].figure.height + 0.1,
             call: () => folk.call(who),
-            offer:
-              isle.site.hosts?.[who] ??
-              (() => atPerson(who, { fresh: along || Boolean(folk.fresh(who)), guest: along })),
+            offer: own.asleep?.(who)
+              ? () => atSleeper(who, { guest: along })
+              : (isle.site.hosts?.[who] ??
+                (() => atPerson(who, { fresh: along || Boolean(folk.fresh(who)), guest: along }))),
           };
       for (const one of isle.site.extras ?? []) if (!one.when || one.when()) yield one;
-      const mine = walk.chair?.up ? null : walk.chair?.seat;
-      if (mine)
-        yield {
-          id: `seated ${mine.key}`,
-          x: walk.at.x,
-          z: walk.at.z,
-          r: 2,
-          lead: 9,
-          flat: true,
-          top: walk.at.y - terrain.floorAt(walk.at.x, walk.at.z) + you.figure.height + 0.1,
-          offer: () => atSeat(mine, { sits: true, fire: Boolean(fireAt(mine)) }),
-        };
-      for (const seat of seats())
-        if (!mine || seat.middle.x !== mine.middle.x || seat.middle.z !== mine.middle.z)
-          yield {
-            id: `seat ${seat.key}`,
-            x: seat.x,
-            z: seat.z,
-            r: 1.5,
-            stop: 0.85,
-            idle: true,
-            body: { ...seat.middle, r: 0.95, tall: 1.25 },
-            offer: () => atSeat(seat),
-          };
+      yield* sitting.things();
       // One goes to the open side of a workshop.
       for (const { n, kind, lot } of isle.plots)
         if (kind === 'workshop')
-          yield {
+          yield seen({
             id: `plot ${n}`,
             x: lot.x + 1.6 * Math.sin(lot.turn ?? 0),
             z: lot.z + 1.6 * Math.cos(lot.turn ?? 0),
@@ -385,7 +374,7 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
             look: { x: lot.x, y: terrain.floorAt(lot.x, lot.z) + 1, z: lot.z },
             body: { x: lot.x, z: lot.z, r: 2.3, tall: 3 },
             offer: () => atPlot(n),
-          };
+          });
       if (own.things) yield* own.things();
     },
     under(x, z) {
@@ -427,24 +416,33 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
       for (const { n, lot } of isle.plots) {
         const [u, v] = local(lot, p.x, p.z);
         const inside = Math.abs(u) < BED.wide / 2 && Math.abs(v) < BED.deep / 2;
-        if (inside && p.y < isle.site.height(lot.x, lot.z) + 1 && isle.state.plots[n].use?.crop && fieldAt(n))
+        if (inside && p.y < isle.site.height(lot.x, lot.z) + 1 && isle.state.plots[n]?.use?.crop && fieldAt(n))
           return { ...place.under(lot.x, lot.z), r: 3.4, top: 1.2, large: true };
       }
       for (const [who, home] of [...isle.doors, ...isle.friends, ...(isle.home ? [[ME, isle.home]] : [])]) {
-        const [lx, lz] = [p.x - home.at.x, p.z - home.at.z];
+        // Below a house that stands in a tree there is a meadow, and whoever points at that does not mean the house.
         if (
-          p.y > home.at.y + home.top ||
-          !home.rooms.some(([u, v]) => Math.abs(lx - u) < 1.9 && Math.abs(lz - v) < 1.9)
+          Math.hypot(p.x - home.at.x, p.z - home.at.z) > WIDEST ||
+          p.y < home.at.y - 1.2 ||
+          p.y > home.at.y + home.top
         )
           continue;
+        const at = home.inHouse(p);
+        if (!home.rooms.some(([u, v]) => Math.abs(at.x - u) < 1.9 && Math.abs(at.z - v) < 1.9)) continue;
         const [way] = [...home.ways].sort(
           (a, b) => Math.hypot(a.at.x - p.x, a.at.z - p.z) - Math.hypot(b.at.x - p.x, b.at.z - p.z),
         );
-        return way ? wayIn(who === ME ? null : who, way) : { x: home.door.at.x, z: home.door.at.z, stop: 0.4 };
+        const { x, y, z } = home.at;
+        const body = { x, z, y: y - 1.2, r: WIDEST, tall: home.top + 1.2, root: home.group };
+        return {
+          ...(way ? wayIn(who === ME ? null : who, way) : { x: home.door.at.x, z: home.door.at.z, stop: 0.4 }),
+          shell: { id: `house ${who}`, body },
+        };
       }
       return own.hit?.(p) ?? null;
     },
     guest: own.guest,
+    asleep: own.asleep,
     person: own.person,
     view: own.view,
     keeps: own.keeps,
@@ -465,10 +463,10 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
     },
     refresh() {
       isle.refresh();
+      sitting.check();
       folk.refresh();
       own.refresh?.();
     },
-    /** Is there something close by that waits to be picked? */
     /** The tool for something close by that is ripe or thirsty, or null. */
     waits: () => ['basket', 'can'].find((tool) => [...needs[tool]()].some(({ far }) => far < 3)) ?? null,
     /** Picks up whatever lies or grows wild within reach. Nobody has planted it, so nobody has to be asked. */
@@ -599,15 +597,7 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
         );
       },
       bake: () => chapter.open(() => swapPanel({ title: 'Bolles Backliste', verb: 'Backen lassen', by: 'bolle' })),
-      sit(key) {
-        const seat = seats().find((one) => one.key === key);
-        if (!seat) return;
-        noise.pick();
-        walk.sit(seat);
-      },
-      rise() {
-        if (walk.chair) walk.chair.up = true;
-      },
+      ...sitting.DO,
       /** Stays seated and watches the day go by. */
       async rest(until) {
         const { seat } = walk.chair;
@@ -690,9 +680,10 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
     /**
      * from: where one comes from, as { x, z, turn }, with the yaw of the camera if it matters. glide: the camera goes
      * along instead of jumping there. through: { home, way, at, goal } the door one comes out of, where one stands
-     * inside, and where one goes on to, if one has said so.
+     * inside, and where one goes on to, if one has said so. mate: { who, x, z } who has come ashore together with one.
      */
-    enter({ from = null, fresh = false, glide = false, through = null } = {}) {
+    enter({ from = null, fresh = false, glide = false, through = null, mate = null } = {}) {
+      folk.landed = mate;
       // The house may be another one by now, and its door is where one begins.
       if (fresh) place.refresh();
       const at = from ?? (fresh || !placed ? start() : null);
