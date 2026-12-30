@@ -2,6 +2,7 @@
 import type { ActionOf } from './actions.ts';
 import { inSeason, skyOver } from './calendar.ts';
 import { fulfils, type HouseWish } from './house/facts.ts';
+import { offersAt } from './law.ts';
 import type { DeliveryList, IslandContent, Need, Order, Quest, Step, Trade } from './schemas.ts';
 import { times as multiply } from './stock.ts';
 import { hear } from './talk.ts';
@@ -9,8 +10,8 @@ import { ashore, bring, demand, earnStars, houseOf, pay, remember, type Turn } f
 import { handsOf, type Island, type Player, type Run, type World } from './world.ts';
 
 export function trade(turn: Turn, { trade: id, times }: ActionOf<'trade'>): void {
-  const { id: at, island, about } = ashore(turn);
-  const offer = about.trades.find((t) => t.id === id);
+  const { id: at, island } = ashore(turn);
+  const offer = offersAt(turn.content, turn.world, at).find((t) => t.id === id);
   demand(offer, 'unknown');
   demand(inSeason(offer.seasons, skyOver(turn.content, turn.world, at).season), 'season');
   demand(times <= tradesLeft(turn.world, island, offer, turn.by), 'enough');

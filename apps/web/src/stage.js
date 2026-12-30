@@ -130,6 +130,10 @@ export class Stage {
     this.camera.updateProjectionMatrix();
   }
 
+  /** What white looks like outside right now, wherever one is. */
+  out = new THREE.Color();
+  /** The room one is in, if it has a light of its own, else null. See packs/room.js. */
+  room = null;
   /** What the weather makes of the light: clouds before the sun, and fog. season: whose sky it is. */
   weather = { grey: 0, fog: 0, rain: 0, season: 'summer' };
   /** -1 is the early morning, 0 day, 1 dusk, 2 night. */
@@ -170,8 +174,26 @@ export class Stage {
     sky.uFog.value = fog;
     sky.uRain.value = rain;
     sky.uSunAt.value.set(...three('disc')).normalize();
+    this.out.copy(world.uLit.value);
+    if (this.room) this.close();
     this.sunFrom.set(...(this.from ?? three('from')));
     this.shade();
+  }
+  /** Between walls that have a light of their own there are no clouds, and nothing is far away. */
+  close() {
+    const { lit, dark, lamps } = this.room.light(this.time);
+    world.uLit.value.copy(lit);
+    world.uDark.value.copy(dark);
+    world.uLampOn.value = lamps;
+    world.uGrey.value = 0;
+    world.uAirFrom.value = 300;
+    world.uAirTo.value = 400;
+  }
+  /** Goes into a room that has a light of its own, or comes out again with null. */
+  enter(room = null) {
+    this.room = room;
+    this.scene.background = room?.around ?? null;
+    this.shineFrom(room?.from ?? null);
   }
   /** Lets the sun shine from another side, or from its own again. */
   shineFrom(from = null) {

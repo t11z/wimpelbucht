@@ -16,7 +16,8 @@
   "javascript": {
     "formatter": {
       "quoteStyle": "single"
-    }
+    },
+    "globals": ["__BUILD__"]
   },
   "css": {
     "formatter": {
@@ -52,6 +53,7 @@
             "noCommaOperator": "off"
           },
           "correctness": {
+            "noUndeclaredVariables": "error",
             "noUnusedFunctionParameters": "off"
           }
         }

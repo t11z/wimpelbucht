@@ -8,7 +8,7 @@ import { colourOf, flowerOf } from './garden.ts';
 import type { Talk } from './schemas.ts';
 import { freshest, hear } from './talk.ts';
 import { ashore, demand, earnStars, pay, type Turn, told } from './turn.ts';
-import type { Player, World } from './world.ts';
+import type { Island, Player, World } from './world.ts';
 import type { Phase } from './year.ts';
 
 /** Presents that fit on one shelf. The oldest makes room for the newest. */
@@ -59,8 +59,25 @@ function homeOf({ cast }: Catalogue, { islands }: World, who: string): Pick<Wher
     const plot = plots.findIndex(({ use }) => use?.kind === 'home' && use.who === who);
     if (plot >= 0) return { island, plot };
   }
-  const lives = cast[who]?.lives;
-  return lives === undefined ? null : { island: lives, plot: null };
+  const { lives, stays } = cast[who] ?? {};
+  if (lives !== undefined) return { island: lives, plot: null };
+  return stays && islands[stays.island]?.traces.includes(who) ? { island: stays.island, plot: null } : null;
+}
+
+/**
+ * Whoever has waited for a list to be worked off comes to stay during the night. That leaves a trace on the island, as a
+ * quest does, so that everybody can talk about it.
+ */
+export function moveIn({ content, news }: Turn, id: string, island: Island): void {
+  const lists = content.islands[id]?.lists ?? [];
+  for (const { id: who, stays } of Object.values(content.cast)) {
+    if (stays?.island !== id || island.traces.includes(who)) continue;
+    const list = lists.findIndex((one) => one.id === stays.list);
+    if (list < 0 || island.list <= list) continue;
+    if (stays.after !== undefined && !island.traces.includes(content.quests[stays.after]?.leaves ?? '')) continue;
+    island.traces.push(who);
+    news.push({ what: 'stays', who, island: id });
+  }
 }
 
 /**

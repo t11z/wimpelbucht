@@ -10,16 +10,18 @@ import { unpack } from '../house/share.js';
 import { Kit, OPEN, VEIL } from '../kit.js';
 import { lean } from '../land.js';
 import { Dwelling } from './dwelling.js';
-import { SOURCES } from './goods.js';
+import { sourceOf } from './goods.js';
 import { lotOf } from './mine.js';
 import { withShelf } from './presents.js';
 import { TONES } from './sites.js';
 import { content, ME, store } from './store.js';
 import { Terrain } from './terrain.js';
-import { BED, bed, fed, moving, pegs, plants, SOLID, wetRow, workshop } from './works.js';
+import { BED, bed, fed, pegs, plants, wetRow, workshop } from './works.js';
 import { Yard } from './yard.js';
 
 const back = (t) => 1 + 2.6 * (t - 1) ** 3 + 1.6 * (t - 1) ** 2;
+/** What a law puts there twice stands beside itself: so far away, and so large. Metres. */
+const TWIN = { far: 0.62, size: 0.84, turn: 0.7 };
 /** Everything of the scene may stand in front of the child, so all of it can turn to glass. */
 const mesh = (kit, material = VEIL) => kit.mesh([0, 0, 0], material);
 
@@ -32,7 +34,7 @@ function shapeOf(id, look, part = 'make') {
   const key = `${id} ${look} ${part}`;
   if (!shapes.has(key)) {
     const kit = new Kit();
-    SOURCES[id][part](kit, look);
+    sourceOf(id)[part](kit, look);
     shapes.set(key, kit.geometry());
   }
   return shapes.get(key);
@@ -81,7 +83,7 @@ export class Isle {
 
   /** One thing to pick up. What grows has a place of its own, what the sea brings has none. */
   sprout(id, n) {
-    const { looks, reach, sways, stay } = SOURCES[id];
+    const { looks, reach, sways, stay } = sourceOf(id);
     const put = (part) => {
       const one = new THREE.Mesh(shapeOf(id, n % looks, part), stay ? OPEN : VEIL);
       one.castShadow = true;
@@ -91,7 +93,13 @@ export class Isle {
     };
     // The bush stays where it is, only what hangs on it is picked.
     const bush = stay ? put('stay') : null;
-    const s = { source: id, n, spot: n, reach, sways, one: put('make'), bush, gone: 1, rest: 0 };
+    const s = { source: id, n, spot: n, reach, sways, one: put('make'), bush, twin: null, gone: 1, rest: 0 };
+    if (this.about.laws.some(({ doubles }) => doubles === id)) {
+      s.twin = s.one.clone();
+      s.twin.scale.setScalar(TWIN.size);
+      s.twin.rotation.y = TWIN.turn;
+      s.one.add(s.twin);
+    }
     const place = this.site.spots[id]?.[n];
     this.spots.push(
       place ? this.lay(s, { ...place, turn: ((n * 2.4) % 6.28) + 0.4 }) : Object.assign(s, { sea: true }),
@@ -106,12 +114,14 @@ export class Isle {
       if (s.sways || s.bush) one.rotation.y = turn;
       else lean(one, this.site.height, { x, z, turn });
     }
+    s.twin?.position.set(TWIN.far, 0, 0);
     return s;
   }
   /** What lies there today. For more hands there is more of it: the sea brings more, and the bushes bear more. */
   scatter(still) {
     const { season } = rules.skyOver(content, store.world, this.id);
     const hands = rules.handsOf(store.world, store.by);
+    const { doubles } = rules.lawAt(content, store.world, this.id) ?? {};
     for (const source of this.about.sources) {
       const { id, spots } = source;
       if (!this.site.spots[id])
@@ -119,6 +129,7 @@ export class Isle {
       const open = rules.inSeason(source.seasons, season);
       for (const s of this.spots) {
         if (s.source !== id) continue;
+        if (s.twin) s.twin.visible = doubles === id;
         const all = s.sea
           ? [s.n].filter((n) => n < spots * hands)
           : Array.from({ length: hands }, (_, more) => s.n + more * spots);
@@ -144,7 +155,7 @@ export class Isle {
       rules.groundAt(this.about.map, Math.floor(x), Math.floor(z)) !== 'way' &&
       this.bare.free(x, z, 0.5) &&
       !site.keep.some((p) => Math.hypot(p.x - x, p.z - z) < p.r);
-    const { looks } = SOURCES[source.id];
+    const { looks } = sourceOf(source.id);
     const at = site.wash(store.world.seed, source, s.spot, last === undefined ? 0 : last + source.every, free);
     s.one.geometry = shapeOf(source.id, Math.floor(at.look * looks));
     this.lay(s, at);
@@ -271,7 +282,7 @@ export class Isle {
       kind: use?.kind ?? null,
       craft: use?.craft ?? null,
       soaked: [],
-      tool: null,
+      shop: null,
       green: null,
     });
     if (sign === 'none') return other;
@@ -281,8 +292,8 @@ export class Isle {
     group.rotation.y = turn;
     if (!use) group.add(mesh(pegs(new Kit(), Math.min(4.6, plot.lot.r - 1.2)), OPEN));
     else if (use.kind === 'workshop') {
-      plot.tool = mesh(moving(new Kit(), use.craft), OPEN);
-      group.add(mesh(workshop(new Kit(), use.craft), OPEN), plot.tool);
+      plot.shop = workshop(use.craft, OPEN);
+      group.add(plot.shop.group);
     } else {
       group.add(mesh(bed(new Kit())));
       if (use.crop) {
@@ -332,19 +343,9 @@ export class Isle {
     };
     for (const home of [...this.homes.values(), ...this.friends.values()]) take(home.solid);
     if (this.home) take(this.home.solid);
-    for (const { home, kind, lot } of this.plots) {
+    for (const { home, shop, lot } of this.plots) {
       if (home) take(home.solid);
-      if (kind !== 'workshop') continue;
-      const [s, c] = [Math.sin(lot.turn ?? 0), Math.cos(lot.turn ?? 0)];
-      circles.push(...SOLID.workshop.map(([x, z, r]) => ({ x: lot.x + x * c + z * s, z: lot.z - x * s + z * c, r })));
-      // Nothing to bump into, but the camera must not look through the wall at the back, nor through the roof that rises to the front.
-      const y = this.site.height(lot.x, lot.z);
-      for (const [mid, deep, low, high] of [
-        [-1.36, 0, 0, 1.9],
-        [-0.95, 0.7, 2.3, 2.8],
-        [0.95, 0.7, 2.65, 3.1],
-      ])
-        boxes.push({ place: lot, x: 0, z: mid, w: -9, d: -9, low: y + low, high: y + high, wide: [2.1, deep] });
+      if (shop) take(shop.solidAt({ ...lot, y: this.site.height(lot.x, lot.z) }));
     }
     this.terrain.put('isle', { boxes, circles });
   }

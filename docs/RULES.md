@@ -197,6 +197,16 @@ Norwegen trades glass, meltwater and paint for blankets. At its jetty hangs a de
 
 Everybody who brought a part of an order gets all of its stars, and everybody who helped with a list may hoist a pennant. Sharing never makes anything smaller. Stars buy crates for the boat and, later, things to wear. No plot, no island and no quest can be bought with them.
 
+Norwegen can also be entered, through its mouth. Inside is a hall that is much larger than the iceberg. One looks out through its eyes, and in a corner stands everything it has ever been given, by anybody in the household, with a card each. Nothing in there costs anything or takes any time.
+
+A sledge run leads from a hatch in its roof all around the berg. The page takes the time, because it is the one who rides, and the rules only refuse what nobody can do. Each player keeps their best time and the most bells they have rung on one ride. The first ride earns a star and so do all eight bells. A record earns nothing but its place on the board, where everybody in the household stands, and the herring.
+
+Norwegen has a law for every day, and fourteen of them so far. A new one begins as soon as somebody is there on another day, and holds until the same happens again. In the hall stands a ballot box with the next two. Everybody has one vote and may change their mind until the morning, and if nobody votes or both have as many, the lot decides (`vote`, `law.ts`). The two are dealt out like cards, so each law is asked about once before any comes again.
+
+Most laws only change how one lives there: everybody walks backwards, or wears a bucket. A few are good for trade: something on top of every swap, more swaps a day, or twice as many icicles. None of them ever takes anything away, so nobody has to be there on a certain day.
+
+One more moves in. The aunt of the whale comes on a state visit in the quest there, and writes into the guest book that she will be back. The last delivery list builds an annex on the southern tip of the floe and calls it Denmark. In the night after its last beam she comes to stay (`moveIn`, `people.ts`), but only if somebody has had her there as a visitor before. From then on one can talk to her every day and bring her something, like anybody else.
+
 ## Four at one table
 
 One household shares one world, and there is room in it for four players. The day, the clock and the weather are the same for everybody, and the more hands there are the more gets done until the evening. The store, the plots and the lists belong to everybody. The figure, the boat, the house and what lies in its furniture, the garden, the stars, the pennants and the progress in a quest belong to each player.

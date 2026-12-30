@@ -3,11 +3,14 @@
  * moment late, so that they go smoothly from one place to the next. What they do with their hands is played here again
  * as soon as it begins there.
  */
+import { bellsOn, nearOn, restOn } from '@wimpelbucht/packs/ride';
 import * as THREE from 'three';
 import { Actor, clamp, ROLL, towards, wrap } from '../actors.js';
 import { Avatar } from '../avatar.js';
 import { H } from '../house/shape.js';
+import { seated as rides } from '../packs/slide.js';
 import { dressed } from '../voyage/choices.js';
+import { pennantOf } from '../voyage/emblems.js';
 import { recipeOf, voiceOf } from './about.js';
 import { Wicker } from './basket.js';
 import { canMade } from './can.js';
@@ -16,6 +19,7 @@ import { Flurry } from './flurry.js';
 import { Jobs } from './jobs.js';
 import { seated, seatOf } from './party.js';
 import { lookOf, pieces, wareOf } from './reaping.js';
+import { ROPE } from './slide.js';
 import { ME, store } from './store.js';
 import { SILENT, TheirHand } from './theirs.js';
 import { nameOf } from './words.js';
@@ -66,6 +70,8 @@ class Friend {
   gathers = 0;
   /** Near enough to hear a word they say. */
   close = false;
+  /** On which slide they ride: { track, seat, worn, far }. */
+  ride = null;
 
   constructor(others, id) {
     Object.assign(this, { others, id, game: others.game });
@@ -206,6 +212,8 @@ class Friend {
     this.dance(spot, dt);
     const { you } = game.actors;
     const { does = null, speed } = spot;
+    if (does === 'slide' && this.slides(t, dt, spot)) return;
+    this.stops();
     if (place) actor.place(place.x, place.y, place.z, place.turn);
     else actor.place(spot.x, spot.y ?? 0, spot.z, spot.face);
     actor.seat += ((does === 'sit' ? 1 : 0) - actor.seat) * Math.min(1, dt * 9);
@@ -213,6 +221,7 @@ class Friend {
     actor.lie += ((does === 'lie' ? 1 : 0) - actor.lie) * Math.min(1, dt * 9);
     if (actor.lie < 0.01) actor.lie = 0;
     actor.leap = does === 'leap' || place?.leaps ? 1 : 0;
+    actor.free = spot.where === 'sea';
     // Whoever has not touched the page for a while nods off where they stand.
     const nods = this.player && !this.player.present;
     actor.doze += ((nods ? 1 : 0) - actor.doze) * Math.min(1, dt * 3);
@@ -233,6 +242,60 @@ class Friend {
     this.hand.follow(dt, spot.used);
     if (does === 'door') others.usher(actor.at);
     this.call(near, dt);
+  }
+  /**
+   * They ride down a slide, on something of their own that has their pennant on it. They only say where they are. How one
+   * sits there, and which bell rings, is found out here. False if there is no slide.
+   */
+  slides(t, dt, spot) {
+    const { actor, game, others } = this;
+    const land = others.chapters[spot.where]?.land;
+    const at = land?.own(spot);
+    if (!this.ride) {
+      const off = ({ course }) => {
+        const p = course.at(nearOn(course, at).far);
+        return Math.hypot(p.x - at.x, p.y - at.y, p.z - at.z);
+      };
+      const [track] = [...(land?.slides.values() ?? [])].sort((a, b) => off(a) - off(b));
+      if (!track) return false;
+      this.ride = { track, seat: track.another(), worn: null, far: 0 };
+      this.jobs.clear();
+      actor.arms = [ROPE, ROPE];
+    }
+    const { ride, about } = this;
+    const { track, seat } = ride;
+    const { far, right } = nearOn(track.course, at);
+    const { you } = game.actors;
+    const near = Math.hypot(spot.x - you.at.x, spot.z - you.at.z);
+    for (const n of bellsOn(track.one, ride.far, far, right)) {
+      track.ring(n);
+      game.noise.slideBell(track.one.bells[n].tone, 0.4 * Math.max(0, 1 - near / SEEN));
+    }
+    ride.far = far;
+    const flag = JSON.stringify(about.flag);
+    if (flag !== ride.worn) {
+      ride.worn = flag;
+      seat.wear(pennantOf(about.flag));
+    }
+    const rest = { ...restOn(track.one, track.course, { far, right, speed: spot.speed, aside: 0 }), turn: spot.face };
+    seat.put(rest);
+    seat.move(t, 0.5 + spot.speed * 0.35);
+    Object.assign(actor, { seat: 1, lie: 0, leap: 0 });
+    const ahead = track.course.at(far + 7);
+    rides(actor, track.one, rest, { ...land.spot([rest.x, rest.z]), y: rest.y }, () =>
+      actor.update(dt, { look: { ...land.spot([ahead.x, ahead.z]), y: ahead.y + 1 }, wind: game.wind }),
+    );
+    Object.assign(this, { did: 'slide', speed: spot.speed, where: spot.where, close: near < HEARD });
+    this.call(near, dt);
+    return true;
+  }
+  /** They have got up from it. */
+  stops() {
+    if (!this.ride) return;
+    this.ride.seat.leave();
+    this.ride = null;
+    this.actor.arms = [null, null];
+    this.actor.figure.root.rotation.set(0, this.actor.turn, 0);
   }
   /** Something new begins. */
   begins(does) {
@@ -309,6 +372,7 @@ class Friend {
   }
   /** Not to be seen any more. */
   gone() {
+    this.stops();
     this.can.visible = false;
     this.wicker.clear();
     Object.assign(this, { there: 0, basket: 0, gathers: 0 });
@@ -457,15 +521,19 @@ export class Others {
 
   /** Who of them is on this island right now, for the maps. */
   *ashore(island) {
-    for (const { id, here, player } of this.all.values())
-      if (here && here.where !== 'sea' && here.does !== 'sleep' && player?.at === island)
-        yield { who: id, x: here.x, z: here.z, plays: true };
+    for (const { id, here, player } of this.all.values()) {
+      if (!here || here.where === 'sea' || here.does === 'sleep' || player?.at !== island) continue;
+      // A room lies somewhere else. For the map whoever is in there stands at its door.
+      const { x, z } = here.where.startsWith('room:') ? this.chapters[island].porch(here.where.slice(5)) : here;
+      yield { who: id, x, z, plays: true };
+    }
   }
 
-  /** The house one is in, as the pages name it to each other, or null outside. */
+  /** The house or the room one is in, as the pages name it to each other, or null outside. */
   get within() {
-    const { house } = this.game.chapter ?? {};
-    return this.game.within && house ? `home:${house.who ?? ME}` : null;
+    const { house, room } = this.game.chapter ?? {};
+    if (!this.game.within) return null;
+    return room ? `room:${room.id}` : house ? `home:${house.who ?? ME}` : null;
   }
   /** Could one see somebody there? */
   sees({ where, x, y, z }) {
@@ -474,6 +542,7 @@ export class Others {
       const { home, level } = this.game.chapter.house;
       return (y - home.at.y) / H < level + 0.6;
     }
+    if (where.startsWith('room:')) return where === this.within;
     const { at } = this.game.eye.now;
     const p = this.near({ x, z });
     return Math.hypot(p.x - at.x, p.z - at.z) < (where === 'sea' ? SAILS : SEEN);
@@ -517,12 +586,13 @@ export class Others {
         sees,
       };
     }
-    const { walk, house, isle, jobs, round, busy } = chapter;
+    if (chapter.rides) return chapter.rides;
+    const { walk, house, room, isle, jobs, round, busy } = chapter;
     // Whoever builds, sews or looks after the boat stands where they stood.
     if (!walk) return last && { ...last, pace: 0, does: chapter === chapters.boat ? 'moor' : undefined };
     const through = Boolean(walk.passage) && !walk.passage.crossed;
-    const home = house ? `home:${house.who ?? ME}` : last?.where.startsWith('home:') ? last.where : null;
-    const out = (house?.isle ?? isle).id;
+    const home = house ? `home:${house.who ?? ME}` : last?.where.startsWith('home:') && !room ? last.where : null;
+    const out = room ? `room:${room.id}` : (house?.isle ?? isle).id;
     const does =
       busy === 'night'
         ? 'sleep'
@@ -656,7 +726,7 @@ export class Others {
     }
     for (const id of this.#crew) {
       if (now.has(id) || chapter === chapters.boat || (chapter === chapters.sail && chapter.carries(id))) continue;
-      if (![chapters.bay, chapters.norway].some(({ folk }) => folk.here.has(id)))
+      if (!Object.keys(store.world.islands).some((isle) => chapters[isle]?.folk.here.has(id)))
         actors[id].figure.root.visible = false;
       if (id === 'fluffi') tub.visible = false;
     }

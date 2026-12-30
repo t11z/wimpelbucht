@@ -2,9 +2,9 @@ Copyright (c) 2026 Thomas Sprock
 
 This repository comes under two licenses:
 
-* The folder "content/" and every other file or folder that says so hold the
-  figures, dialogues and stories of Wimpelbucht. They are subject to the terms
-  in "content/LICENSE.md".
+* The folders "content/" and "packs/" and every other file or folder that says
+  so hold the figures, dialogues and stories of Wimpelbucht. They are subject
+  to the terms in "content/LICENSE.md".
 * Everything else is available under the MIT License as set out below.
 
 MIT License

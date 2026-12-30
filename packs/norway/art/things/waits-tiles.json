@@ -1,0 +1,181 @@
+{
+  "parts": [
+    {
+      "shape": "slab",
+      "size": [0.44, 0.05, 0.3],
+      "round": 0.03,
+      "edge": 0.02,
+      "fine": 2,
+      "bevel": 1,
+      "tone": "dark-tile",
+      "at": [-0.25, 0.03, 0.015],
+      "turn": [0, 0, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.44, 0.05, 0.3],
+      "round": 0.03,
+      "edge": 0.02,
+      "fine": 2,
+      "bevel": 1,
+      "tone": "tile",
+      "at": [0.267, 0.03, -0.002],
+      "turn": [0, -1, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.44, 0.05, 0.3],
+      "round": 0.03,
+      "edge": 0.02,
+      "fine": 2,
+      "bevel": 1,
+      "tone": "dark-tile",
+      "at": [-0.267, 0.085, -0.015],
+      "turn": [0, 2, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.44, 0.05, 0.3],
+      "round": 0.03,
+      "edge": 0.02,
+      "fine": 2,
+      "bevel": 1,
+      "tone": "tile",
+      "at": [0.25, 0.085, 0.006],
+      "turn": [0, -2, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.44, 0.05, 0.3],
+      "round": 0.03,
+      "edge": 0.02,
+      "fine": 2,
+      "bevel": 1,
+      "tone": "dark-tile",
+      "at": [-0.233, 0.14, 0.013],
+      "turn": [0, 3, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.44, 0.05, 0.3],
+      "round": 0.03,
+      "edge": 0.02,
+      "fine": 2,
+      "bevel": 1,
+      "tone": "tile",
+      "at": [0.232, 0.14, -0.009],
+      "turn": [0, -4, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.44, 0.05, 0.3],
+      "round": 0.03,
+      "edge": 0.02,
+      "fine": 2,
+      "bevel": 1,
+      "tone": "dark-tile",
+      "at": [-0.249, 0.195, -0.011],
+      "turn": [0, 4, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.44, 0.05, 0.3],
+      "round": 0.03,
+      "edge": 0.02,
+      "fine": 2,
+      "bevel": 1,
+      "tone": "tile",
+      "at": [0.267, 0.195, 0.012],
+      "turn": [0, -4, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.44, 0.05, 0.3],
+      "round": 0.03,
+      "edge": 0.02,
+      "fine": 2,
+      "bevel": 1,
+      "tone": "dark-tile",
+      "at": [-0.268, 0.25, 0.008],
+      "turn": [0, 5, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.44, 0.05, 0.3],
+      "round": 0.03,
+      "edge": 0.02,
+      "fine": 2,
+      "bevel": 1,
+      "tone": "tile",
+      "at": [0.251, 0.25, -0.014],
+      "turn": [0, -5, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.44, 0.05, 0.3],
+      "round": 0.03,
+      "edge": 0.02,
+      "fine": 2,
+      "bevel": 1,
+      "tone": "dark-tile",
+      "at": [-0.233, 0.305, -0.004],
+      "turn": [0, 5, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.44, 0.05, 0.3],
+      "round": 0.03,
+      "edge": 0.02,
+      "fine": 2,
+      "bevel": 1,
+      "tone": "tile",
+      "at": [0.232, 0.305, 0.015],
+      "turn": [0, -5, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.44, 0.05, 0.3],
+      "round": 0.03,
+      "edge": 0.02,
+      "fine": 2,
+      "bevel": 1,
+      "tone": "dark-tile",
+      "at": [-0.249, 0.36, 0],
+      "turn": [0, 5, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.44, 0.05, 0.3],
+      "round": 0.03,
+      "edge": 0.02,
+      "fine": 2,
+      "bevel": 1,
+      "tone": "tile",
+      "at": [0.267, 0.36, -0.015],
+      "turn": [0, -4, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.44, 0.05, 0.3],
+      "round": 0.03,
+      "edge": 0.02,
+      "fine": 2,
+      "bevel": 1,
+      "tone": "dark-tile",
+      "at": [-0.268, 0.415, 0.004],
+      "turn": [0, 4, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.44, 0.05, 0.3],
+      "round": 0.03,
+      "edge": 0.02,
+      "fine": 2,
+      "bevel": 1,
+      "tone": "tile",
+      "at": [0.252, 0.415, 0.014],
+      "turn": [0, -3, 0]
+    }
+  ],
+  "solid": { "boxes": [{ "x": 0, "z": 0, "w": 0.5, "d": 0.2 }] }
+}

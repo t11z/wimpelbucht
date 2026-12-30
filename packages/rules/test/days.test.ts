@@ -204,7 +204,7 @@ describe('somebody who presses everything', () => {
 
 describe('two at one table', () => {
   it('share a world that stays sound, whoever comes, goes or falls asleep first', { timeout: 30_000 }, () => {
-    const roll = chance(21);
+    const roll = chance(23);
     const mia = new Game(content, 'mia', newWorld(content, 21));
     const ben = new Game(content, 'ben', mia.world);
     let world = ben.world;

@@ -1,0 +1,19 @@
+[
+  {
+    "id": "icesaw",
+    "only": ["norway"],
+    "cost": { "plank": 6, "stone": 4 },
+    "takes": { "driftwood": 1 },
+    "gives": { "glass": 3 },
+    "perDay": 4,
+    "texts": {
+      "de": {
+        "name": "Eissäge",
+        "about": "Aus einem Stück Treibholz und viel Eis werden drei Scheiben Glas. Das Holz ist der Griff.",
+        "verb": "Eis sägen",
+        "all": "Alles sägen",
+        "calls": { "is": "Die Eissäge", "to": "Zur Eissäge", "the": "Die Eissäge", "a": "eine Eissäge" }
+      }
+    }
+  }
+]

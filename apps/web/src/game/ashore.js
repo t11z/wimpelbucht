@@ -23,7 +23,7 @@ import { Round } from './tending.js';
 import { local, outward } from './terrain.js';
 import { Walk } from './walk.js';
 import { because, count, text } from './words.js';
-import { AT_WORK, BED, rowAt } from './works.js';
+import { BED, rowAt, seedOf, workAt } from './works.js';
 
 const EARTH = ['#A2703F', '#83562F'];
 /** How high the ridges of a field are. Metres. */
@@ -297,7 +297,7 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
       done(chapter.attempt(action).ok);
       return;
     }
-    const tone = { flax: ['#D9A95C', '#B07F38'], frostflower: ['#DDF3FF', '#9CCBEA'] }[crop];
+    const tone = seedOf(crop);
     chapter.work(action, ['sow', { ...onField(plot), tone, spots: () => allOver(plot, 20) }], ({ ok }) => {
       if (ok) noise.sow();
       done(ok);
@@ -327,6 +327,7 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
       for (const [who, { ways }] of [...isle.doors, ...isle.friends, [null, isle.home ?? { ways: [] }]])
         for (const { key, sill, leads, wide } of ways)
           yield { id: doorId(who, key), sill, leads: leads + Math.PI, wide };
+      yield* own.doors?.() ?? [];
     },
     *things() {
       for (const [who, { ways }] of [...isle.doors, ...isle.friends]) for (const way of ways) yield wayIn(who, way);
@@ -444,6 +445,9 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
       return own.hit?.(p) ?? null;
     },
     guest: own.guest,
+    person: own.person,
+    view: own.view,
+    keeps: own.keeps,
     leave() {
       // Nobody takes a bench along.
       const { from } = walk.chair ?? walk.ride ?? {};
@@ -485,7 +489,7 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
       can.move(dt);
       bag.move(dt);
       reaper.move(dt);
-      own.move?.(t, dt, { here: busy ? null : here });
+      own.move?.(t, dt, { here: busy ? null : here, busy });
       return nearest;
     },
     DO: {
@@ -573,14 +577,14 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
       /** One goes to the bench, and what one makes there goes into the pocket. */
       make(n, times) {
         const plot = isle.plots[Number(n)];
-        const { stand, at, way } = AT_WORK[plot.craft];
+        const { work, stand, at } = workAt(plot.craft);
         const [x, y, z] = at;
         const chips = onPlot(plot, x, z, y);
-        const slide = (k) => plot.tool?.position.set(...way.map((far) => far * k));
+        const slide = (k) => plot.shop?.slide(k);
         chapter.work(
           { do: 'make', plot: plot.n, times: Number(times) },
           [
-            plot.craft,
+            work,
             {
               at: chips,
               stand: onPlot(plot, ...stand),
@@ -618,7 +622,7 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
       },
       trade(id, times) {
         const before = { ...store.isle.store };
-        const to = counter(store.about.trades.find((deal) => deal.id === id)?.by);
+        const to = counter(store.trades.find((deal) => deal.id === id)?.by);
         const outcome = chapter.hand({ do: 'trade', trade: id, times: Number(times) }, to, {
           first() {
             // What one gets for it is handed back over the counter.
@@ -674,6 +678,8 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
     can,
     round,
     jobs,
+    /** Everything that goes on there while one looks at it from somewhere else. */
+    life: (t, dt) => place.move(t, dt, { partner: null, here: null, busy: 'play' }),
     /** Where a seed in the hand would go, and how it gets there. */
     bed: (seed) => own.bed?.(seed) ?? null,
     sow(n, seed) {

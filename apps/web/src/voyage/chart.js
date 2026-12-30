@@ -7,14 +7,16 @@
  * way around the back gets longer.
  */
 import { dice } from '../bay.js';
+import { content } from '../content.js';
 import { fromShore, ISLAND, PLACES } from '../land.js';
+import { art } from '../packs/art.js';
 
 /** Metres in a second under full sail. All times on the chart come from this. */
 export const CRUISE = 5.2;
 export const [WEST, EAST] = [-Math.PI / 2, Math.PI / 2];
 
-/** The edges of the sheet. Home lies at 0/0. */
-export const WORLD = { left: -600, right: 600, top: -600, bottom: 360 };
+/** The edges of the sheet, which has grown wherever a pack needed room. Home lies at 0/0. */
+export const WORLD = content.sea.world;
 /** The small islands are strewn square by square. The oldest squares come first and keep what they have. */
 const SQUARE = 240;
 const OLDEST = [
@@ -28,8 +30,25 @@ const OLDEST = [
 /** The same place on this side of an edge at "end", size being once around. */
 const inWorld = (v, end, size) => v - size * Math.ceil((v - end) / size);
 
-const NORWAY = { x: -455, z: -215, turn: 0.62 };
 const PIANO = { x: -232, z: -84, turn: 0.34 };
+/** An island out of a pack, as it lies in the sea. A pack counts from the middle of its island, and in degrees. */
+function sited(id) {
+  const { place, texts } = content.islands[id];
+  const { r, solid, berth, roads } = art.islands[id].sea;
+  const at = ([x, z]) => ({ x: place.x + x, z: place.z + z });
+  return {
+    name: texts.de.name,
+    ...place,
+    r,
+    charted: content.start.charted.includes(id),
+    land: true,
+    berth: { ...at(berth.at), turn: (berth.turn * Math.PI) / 180 },
+    roads: at(roads),
+    solid: solid.map(([x, z, wide]) => ({ ...at([x, z]), r: wide })),
+  };
+}
+/** The islands out there, by their id. */
+export const ABROAD = Object.keys(art.islands).filter((id) => id in content.islands);
 /**
  * Everything that has a name. solid: circles that no boat gets through. berth: where it is made fast and
  * which way it looks there. roads: open water in front of the berth. r: how big it is on the chart.
@@ -62,31 +81,26 @@ export const SITES = {
       [-8, 36, 18],
     ].map(([x, z, r]) => ({ x, z, r })),
   },
-  norway: {
-    name: 'Norwegen',
-    ...NORWAY,
-    r: 13,
-    charted: true,
-    land: true,
-    berth: { x: NORWAY.x + 10.04, z: NORWAY.z + 2.54, turn: WEST },
-    roads: { x: NORWAY.x + 38, z: NORWAY.z + 7 },
-    // The iceberg and the floe that is frozen to it (north.js), counted from the middle of the iceberg.
-    solid: [
-      [0, 0, 5.4],
-      [3, -3.4, 2.9],
-      [-3.9, 1.6, 3.4],
-      [-11, 14.5, 9.4],
-      [4.5, 20.5, 9.1],
-      [-10, 5.5, 5.6],
-      [-14.6, 8, 4.4],
-      [9.4, 9.6, 5],
-      [0, 9, 6],
-    ].map(([x, z, r]) => ({ x: NORWAY.x + x, z: NORWAY.z + z, r })),
-  },
+  ...Object.fromEntries(ABROAD.map((id) => [id, sited(id)])),
   piano: { name: 'Klavier', ...PIANO, r: 5, solid: [{ x: PIANO.x, z: PIANO.z, r: 2 }] },
 };
 /** Small islands without a name: a palm, an arch, a nest, three stones. How far the foam reaches around each. */
 export const ROCKS = [4.7, 4.4, 3.0, 4.2];
+/**
+ * They were strewn when there was nothing else out there but these, x, z and how big, with a straight way that stays
+ * clear between two of them. Nobody wants to find the sea changed one morning. So every new island only takes away what
+ * would be in its way, and all the others stay where they are.
+ */
+const [FIRST, WAY] = [
+  [
+    [ISLAND.x, ISLAND.z, 76],
+    [-455, -215, 13],
+    [PIANO.x, PIANO.z, 5],
+  ],
+  [-33, -7, -417, -208, 0],
+];
+/** So much water is between a small island and anything that has a name. */
+const APART = 42;
 
 /* What lies in the harbour besides the shore: the jetty and the cutter, as lines with a thickness. */
 const { jetty } = PLACES;
@@ -115,6 +129,9 @@ export class Chart {
       for (let i = Math.round(left / SQUARE + 0.5); i < right / SQUARE; i += 1) squares.push([i, k]);
     const old = ([i, k]) => OLDEST.some(([a, b]) => a === i && b === k);
     for (const square of [...OLDEST, ...squares.filter((square) => !old(square))]) this.#strew(...square);
+    this.rocks = this.rocks.filter((rock) =>
+      Object.values(SITES).every((site) => this.far(rock, site) > site.r + APART),
+    );
   }
 
   /* ---------------------------------------------------------------- round and round */
@@ -140,14 +157,12 @@ export class Chart {
   #strew(i, k) {
     const [mx, mz] = [i * SQUARE, k * SQUARE];
     const roll = dice(((i * 73 + k * 179 + 4000) % 997) + 5);
-    const way = [SITES.home.roads, SITES.norway.roads];
     for (let n = 0, tries = 0; n < 3 && tries < 60; tries += 1) {
       const [x, z] = [mx + (roll() - 0.5) * (SQUARE - 50), mz + (roll() - 0.5) * (SQUARE - 50)];
       const kind = (n + i * 2 + k + 40) % 4;
-      const free = Object.values(SITES).every((site) => Math.hypot(site.x - x, site.z - z) > site.r + 42);
-      // The straight way to Norwegen stays clear, a few of them stand beside it.
-      const aside = toLine(x, z, [way[0].x, way[0].z, way[1].x, way[1].z, 0]);
-      if (!free || aside < 20 || this.rocks.some((r) => this.far(r, { x, z }) < 62)) continue;
+      const free = FIRST.every(([px, pz, r]) => Math.hypot(px - x, pz - z) > r + APART);
+      // The straight way stays clear, a few of them stand beside it.
+      if (!free || toLine(x, z, WAY) < 20 || this.rocks.some((r) => this.far(r, { x, z }) < 62)) continue;
       n += 1;
       this.rocks.push({ x, z, kind, r: ROCKS[kind], turn: roll() * Math.PI * 2 });
     }

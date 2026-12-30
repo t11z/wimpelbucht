@@ -1,7 +1,7 @@
 /*
  * The ground under the feet: how high it is, what one bumps into, and how far one may go. A solid is a
  * circle { x, z, r } or a box { place: { x, z, turn }, x, z, w, d } in the frame of its place, with half
- * its width and depth.
+ * its width and depth. With "high" it is only as high as that, and whoever is above it is not stopped by it.
  */
 const local = ({ x: px, z: pz, turn = 0 }, x, z) => {
   const [dx, dz, c, s] = [x - px, z - pz, Math.cos(turn), Math.sin(turn)];
@@ -50,6 +50,10 @@ export class Terrain {
     for (const deck of this.decks) if (deck.on(x, z)) h = Math.max(h, deck.high(x, z));
     return h;
   }
+  /** Whether one stands above a thing, on the landing of some stairs over it. */
+  over({ high }, x, z) {
+    return high !== undefined && this.floorAt(x, z) >= high;
+  }
   /** Where a ray that has come so far meets the ground, or null. p: where it is by now. */
   meets(p) {
     return p.y < this.floorAt(p.x, p.z) ? { x: p.x, y: p.y, z: p.z } : null;
@@ -77,7 +81,7 @@ export class Terrain {
       const min = c.r + r;
       if (Math.abs(dx) > min || Math.abs(dz) > min) continue;
       const far = Math.hypot(dx, dz);
-      if (far >= min || far < 1e-4) continue;
+      if (far >= min || far < 1e-4 || this.over(c, p.x, p.z)) continue;
       p.x = c.x + (dx / far) * min;
       p.z = c.z + (dz / far) * min;
     }
@@ -85,7 +89,7 @@ export class Terrain {
       const [lx, lz] = local(b.place, p.x, p.z);
       const [dx, dz] = [lx - b.x, lz - b.z];
       const [ox, oz] = [b.w + r - Math.abs(dx), b.d + r - Math.abs(dz)];
-      if (ox <= 0 || oz <= 0) continue;
+      if (ox <= 0 || oz <= 0 || this.over(b, p.x, p.z)) continue;
       const [px, pz] = ox < oz ? outward(b.place, Math.sign(dx) * ox, 0) : outward(b.place, 0, Math.sign(dz) * oz);
       p.x += px;
       p.z += pz;
@@ -108,10 +112,10 @@ export class Terrain {
   /** Is something solid at this place? For everybody who looks for a spot to stand on. */
   free(x, z, r = 0.4) {
     if (this.inside(x, z) < this.rim && !this.decks.some((deck) => deck.on(x, z))) return false;
-    if (this.circles.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + r)) return false;
+    if (this.circles.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + r && !this.over(c, x, z))) return false;
     return !this.boxes.some((b) => {
       const [lx, lz] = local(b.place, x, z);
-      return Math.abs(lx - b.x) < b.w + r && Math.abs(lz - b.z) < b.d + r;
+      return Math.abs(lx - b.x) < b.w + r && Math.abs(lz - b.z) < b.d + r && !this.over(b, x, z);
     });
   }
   /** Can one walk from a to b in a straight line? */

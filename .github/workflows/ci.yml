@@ -67,3 +67,10 @@ jobs:
           docker compose run --rm wimpelbucht restore "$copy"
           docker compose up -d --wait
           tell households | grep Nebenan
+      - name: Bring an island to a server that is running
+        run: |
+          tell() { docker compose exec -T wimpelbucht wimpelbucht "$@"; }
+          docker compose cp packages/packs/sample wimpelbucht:/data/packs/
+          tell packs | grep 'sample 1 has come'
+          tell give sample home
+          tell packs | grep 'in 1 of 2 households'

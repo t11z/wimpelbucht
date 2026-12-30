@@ -1,0 +1,134 @@
+{
+  "id": "herring",
+  "loves": ["boot", "reed", "berrytart"],
+  "flower": "blue",
+  "talks": {
+    "outside": {
+      "blub": {
+        "begin": {
+          "who": "herring",
+          "ask": ["hello", "what"]
+        },
+        "hello": {
+          "who": "norway",
+          "go": "job"
+        },
+        "what": {
+          "who": "norway",
+          "mood": "thinking",
+          "go": "job"
+        },
+        "job": {
+          "who": "norway",
+          "ask": ["free", "blub"]
+        },
+        "free": {
+          "who": "norway",
+          "go": "end"
+        },
+        "blub": {
+          "who": "norway",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "end": {
+          "who": "herring",
+          "mood": "happy"
+        }
+      },
+      "post": {
+        "begin": {
+          "who": "herring",
+          "ask": ["agree", "busy"]
+        },
+        "agree": {
+          "who": "norway",
+          "mood": "amazed",
+          "go": "job"
+        },
+        "busy": {
+          "who": "norway",
+          "mood": "thinking",
+          "go": "job"
+        },
+        "job": {
+          "who": "norway",
+          "noted": { "aunt": "abroad" },
+          "go": "home"
+        },
+        "home": {
+          "who": "norway",
+          "ask": ["neat", "reads"]
+        },
+        "neat": {
+          "who": "norway",
+          "go": "end"
+        },
+        "reads": {
+          "who": "norway",
+          "go": "end"
+        },
+        "abroad": {
+          "who": "norway",
+          "ask": ["answers", "says"]
+        },
+        "answers": {
+          "who": "norway",
+          "mood": "happy",
+          "go": "end"
+        },
+        "says": {
+          "who": "norway",
+          "mood": "caring",
+          "go": "end"
+        },
+        "end": {
+          "who": "herring",
+          "mood": "happy"
+        }
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "loved": {
+        "boot": "Blubb! Blubb blubb blubb! (Er zieht heute noch ein.)",
+        "reed": "Blubb. (Das kam schon von dahinter.)",
+        "berrytart": "Blubb. (Er hat jetzt einen blauen Bart. Er trägt ihn mit Würde.)",
+        "flower": "Blubb! (Er sagt, sie hat die Farbe von zu Hause.)"
+      },
+      "thanks": ["Blubb. (Er hat sich verbeugt. Bei Heringen sieht man das kaum.)"],
+      "later": "Blubb. (Das heißt: Feierabend.)",
+      "lines": {
+        "blub.begin": "Blubb.",
+        "blub.begin.1": "Guten Tag, Hering.",
+        "blub.begin.2": "Was hat er gesagt?",
+        "blub.hello": "Er sagt „Blubb“ zu dir! Zu mir sagt er immer nur „Blubb“.",
+        "blub.what": "Das lässt sich schwer übersetzen. Ungefähr: „Blubb“.",
+        "blub.job": "Heute ist er die Feuerwehr. Es brennt zwar nie, aber er ist sehr gut darin.",
+        "blub.job.1": "Wann hat er mal frei?",
+        "blub.job.2": "Blubb.",
+        "blub.free": "Samstags. Da ist er Nationaltier. Er muss dann nur schwimmen und bedeutend aussehen.",
+        "blub.blub": "Das war fließend! Er ist ganz gerührt. Und er sagt, das nimmst du bitte zurück.",
+        "blub.end": "Blubb blubb.",
+        "post.begin": "Blubb blubb blubb.",
+        "post.begin.1": "Ganz meine Meinung.",
+        "post.begin.2": "Du hast aber viel zu tun.",
+        "post.agree": "Oh. Das hätte ich ihm an deiner Stelle nicht versprochen.",
+        "post.busy": "Er hat vierzehn Berufe. Am schwersten fällt ihm der Feierabend.",
+        "post.job": "Dienstags ist er ja die Post.",
+        "post.home": "Kommt keine, klingelt er trotzdem und sagt Bescheid.",
+        "post.home.1": "Das ist sehr ordentlich.",
+        "post.home.2": "Und wenn doch welche kommt?",
+        "post.neat": "Ordentlich ist sein zweiter Vorname. Der erste ist Blubb.",
+        "post.reads": "Dann liest er sie vor. Blubb, blubb, und zum Schluss die Unterschrift.",
+        "post.abroad": "Und seit die Tante da ist, auch noch die Auslandspost. Er schwimmt einmal hinten herum.",
+        "post.abroad.1": "Was schreibst du ihr denn?",
+        "post.abroad.2": "Schreibt sie auch zurück?",
+        "post.answers": "„Guten Morgen.“ Und sie schreibt zurück: „Ebenfalls.“ So etwas nennt man Diplomatie.",
+        "post.says": "Sie ruft lieber. Dann ist es schon da, bevor er losschwimmt. Er nimmt das sehr persönlich.",
+        "post.end": "Blubb!"
+      }
+    }
+  }
+}

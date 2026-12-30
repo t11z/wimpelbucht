@@ -1,6 +1,8 @@
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { FORMAT, LIMITS, open } from '../src/index.ts';
-import { changed, files, packOf } from './sample.ts';
+import { filesOf, readPack, readShipped } from '../src/files.ts';
+import { check, FORMAT, LIMITS, open } from '../src/index.ts';
+import { base, changed, files, packOf, plain } from './sample.ts';
 
 const problemsOf = (...args: Parameters<typeof changed>) => open(changed(...args)).problems;
 
@@ -58,5 +60,31 @@ describe('a pack', () => {
     expect(open({ ...files, 'goods.json': ' '.repeat(LIMITS.file + 1) }).problems).toContain('goods.json is too large');
     const many = Object.fromEntries(Array.from({ length: LIMITS.files }, (_, n) => [`art/things/t${n}.json`, '{}']));
     expect(open({ ...files, ...many }).problems).toEqual(['The pack is too large.']);
+  });
+});
+
+describe('the packs that ship with the game', () => {
+  const folder = fileURLToPath(new URL('../../../packs', import.meta.url));
+
+  it('are opened from their folders, and what is in them is a part of the game', () => {
+    const packs = readShipped(folder);
+    expect(packs.map(({ about, ships }) => [about.id, ships])).toContainEqual(['norway', true]);
+    for (const { content } of packs)
+      for (const id of Object.keys(content.islands)) expect(base.start.charted).toContain(id);
+  });
+
+  it('cost nothing', () => {
+    const bought = changed('pack.json', (about) => Object.assign(about, { chart: { stars: 1 } }), plain);
+    expect(open(bought, { ships: true }).problems).toEqual([
+      'pack.json: it ships with the game, so nobody needs to buy a chart for it',
+    ]);
+    expect(open(bought).problems).toEqual([]);
+  });
+
+  it('only count as such if whoever opens them says so', () => {
+    const norway = `${folder}/norway`;
+    expect(readPack(norway).ships).toBe(false);
+    expect(check(base, readPack(norway)).join()).toContain('has to be called "norway.');
+    expect(filesOf(norway)['pack.json']).not.toContain('ships');
   });
 });

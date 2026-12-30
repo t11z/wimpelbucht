@@ -4,7 +4,9 @@
  */
 import { HOME } from '../game/mine.js';
 import { fromShore, HOMES, ISLAND, PATHS, PLACES, PLOTS } from '../land.js';
-import { SITES } from './chart.js';
+import { art } from '../packs/art.js';
+import { sketch } from '../packs/sketch.js';
+import { SITES, WORLD } from './chart.js';
 import { layersOf } from './signs.js';
 
 /** Pixels for a metre of the painted picture, and metres on one side of a tile. The world is as many tiles wide as it is. */
@@ -19,6 +21,21 @@ export const hash = (a, b, c = 0) => {
   const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453;
   return v - Math.floor(v);
 };
+
+/* ------------------------------------------------------------------ what comes with a pack */
+
+/** What the pens of a pack look like on this chart. */
+const PENS = { ink: INK, pennant: '#E2574C' };
+/** What people have written around an island, in the way NOTES has it. */
+export const notesAt = ({ x, z }, notes) =>
+  notes.map(({ at, turn = 0, lines, ...note }) => ({
+    ...note,
+    x: x + at[0],
+    z: z + at[1],
+    turn: (turn * Math.PI) / 180,
+    lines: lines.de,
+  }));
+const charted = Object.entries(art.islands).filter(([id]) => SITES[id]);
 
 /* ------------------------------------------------------------------ small drawings, in metres around 0,0 */
 
@@ -309,85 +326,6 @@ const DRAWN = [
     );
   },
 ];
-/** Norwegen from the front. w: how thick its lines are, floe: with the ice it stands on. */
-export function iceberg(ctx, s = 1, { w = 1, floe = true } = {}) {
-  ctx.save();
-  ctx.scale(s, s);
-  if (floe) disc(ctx, 0, 10, 17, 3.6, '#F4FBFF', INK, 0.8 * w);
-  shape(
-    ctx,
-    [
-      [-14, 9.4],
-      [-10.6, -3.4],
-      [-6.8, 0.4],
-      [-0.6, -17],
-      [5.4, -2.6],
-      [8.8, -6],
-      [14, 9.4],
-    ],
-    '#DDF2FC',
-    INK,
-    0.9 * w,
-  );
-  shape(
-    ctx,
-    [
-      [-0.6, -16.4],
-      [5.2, -2.2],
-      [6.6, 9],
-      [2.8, 9],
-      [1.4, -5],
-    ],
-    '#A9D5EE',
-  );
-  shape(
-    ctx,
-    [
-      [8.8, -5.2],
-      [13.4, 9],
-      [9.8, 9],
-    ],
-    '#A9D5EE',
-  );
-  shape(
-    ctx,
-    [
-      [-10.6, -2.6],
-      [-7.6, 0.6],
-      [-7.4, 9],
-      [-9.6, 9],
-    ],
-    '#BFE2F4',
-  );
-  shape(
-    ctx,
-    [
-      [-3.1, -9.8],
-      [-0.6, -16.6],
-      [1.9, -10.4],
-      [0.2, -8.6],
-      [-1.4, -10],
-    ],
-    '#FFFFFF',
-  );
-  for (const x of [-3, 3]) {
-    disc(ctx, x, -2.2, 1.7, 1.9, '#FFF1B8', INK, 0.6 * w);
-    disc(ctx, x + 0.2, -1.9, 0.75, 0.95, INK);
-  }
-  ctx.beginPath();
-  ctx.moveTo(-2.4, 9.6);
-  ctx.lineTo(-2.4, 4.6);
-  ctx.arc(0, 4.6, 2.4, Math.PI, 0);
-  ctx.lineTo(2.4, 9.6);
-  ctx.closePath();
-  ctx.fillStyle = '#E2574C';
-  ctx.fill();
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 0.7 * w;
-  ctx.stroke();
-  disc(ctx, 1.3, 6.9, 0.42, 0.42, '#FFD66B');
-  ctx.restore();
-}
 function grandPiano(ctx, s = 1) {
   ctx.save();
   ctx.scale(s, s);
@@ -530,37 +468,13 @@ export const SIGNS = {
       INK,
     );
   },
-  norway(ctx) {
-    shape(
-      ctx,
-      [
-        [-0.42, 0.32],
-        [-0.22, -0.1],
-        [-0.1, 0.02],
-        [0.06, -0.42],
-        [0.42, 0.32],
-      ],
-      '#DDF2FC',
-      INK,
-      0.07,
-    );
-    shape(
-      ctx,
-      [
-        [-0.08, 0.3],
-        [-0.08, 0.08],
-        [0.1, 0.08],
-        [0.1, 0.3],
-      ],
-      '#E2574C',
-    );
-  },
   piano(ctx) {
     ctx.save();
     ctx.translate(0.06, 0);
     grandPiano(ctx, 0.056);
     ctx.restore();
   },
+  ...Object.fromEntries(charted.map(([id, { paper }]) => [id, (ctx) => sketch(ctx, paper.sign, PENS)])),
 };
 
 /* ------------------------------------------------------------------ the land of the bay */
@@ -760,23 +674,23 @@ export const NOTES = [
   { by: 'flora', x: -196, z: 84, size: 9.5, turn: -0.05, lines: ['Links abbiegen,', 'dann staunen!'] },
   { by: 'pixel', x: -80, z: -118, size: 8, turn: 0, lines: ['Welle 28 = Welle 9.', 'Zweimal geprüft.'] },
   { by: 'bolle', x: -462, z: 88, size: 8.5, turn: 0.06, lines: ['Das ist keine Insel.', 'Das ist Butter.'] },
-  { by: 'norway', x: -455, z: -160, size: 7.5, turn: 0, lines: ['(bitte klingeln)'] },
-  { by: 'pixel', x: 523, z: -64, size: 8, turn: 0, lines: ['Kartenende = Kartenanfang.', 'Kein Fehler.'] },
+  { by: 'pixel', x: WORLD.right - 77, z: -64, size: 8, turn: 0, lines: ['Kartenende = Kartenanfang.', 'Kein Fehler.'] },
   { by: 'bolle', x: 246, z: 88, size: 8.5, turn: 0.05, lines: ['Hinten herum', 'ist auch ein Weg.'] },
   { by: 'flora', x: 66, z: -462, size: 9, turn: -0.06, lines: ['Immer nach oben,', 'dann kommt unten!'] },
   { by: 'whale', x: 372, z: -432, size: 9, turn: 0.03, lines: ['War schon da.', 'Zweimal.'] },
   { by: 'fluffi', x: 128, z: 322, size: 8, turn: 0.03, lines: ['Alles Suppe.'] },
+  ...charted.flatMap(([id, { paper }]) => notesAt(SITES[id], paper.notes ?? [])),
 ];
 export const HANDS = {
   flora: '#B14A0B',
   pixel: '#0B6F67',
   bolle: '#7E4615',
   fluffi: '#A92E6C',
-  norway: '#1F6A8C',
   whale: '#3F4E8C',
   hugo: '#7A5230',
   funki: '#2F6FB0',
   okto: '#6A3FA0',
+  ...Object.fromEntries(Object.entries(art.cast).map(([who, { pen = INK }]) => [who, pen])),
 };
 
 /* ------------------------------------------------------------------ the picture */
@@ -863,12 +777,14 @@ export class Paper {
       const { x, z } = SITES[id];
       if (id === 'home') bay(ctx);
       else {
-        disc(ctx, x, z + 5, id === 'norway' ? 34 : 17, id === 'norway' ? 25 : 11.5, '#B9E5F0');
-        disc(ctx, x, z + 5, id === 'norway' ? 28 : 13.5, id === 'norway' ? 18 : 8.4, '#CFEFF4');
         ctx.save();
         ctx.translate(x, z);
-        if (id === 'norway') iceberg(ctx, 1.35);
-        else grandPiano(ctx, 1.35);
+        if (art.islands[id]) sketch(ctx, art.islands[id].paper.chart, PENS);
+        else {
+          disc(ctx, 0, 5, 17, 11.5, '#B9E5F0');
+          disc(ctx, 0, 5, 13.5, 8.4, '#CFEFF4');
+          grandPiano(ctx, 1.35);
+        }
         ctx.restore();
       }
     }

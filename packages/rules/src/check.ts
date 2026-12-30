@@ -11,6 +11,7 @@ import { dishOf } from './kitchen.ts';
 import { groundAt, NEAR } from './outdoors.ts';
 import {
   ANSWER_MAX,
+  BUBBLE_MAX,
   type Character,
   type HomeContent,
   type IslandContent,
@@ -18,8 +19,11 @@ import {
   LANGUAGES,
   type Lines,
   type Quest,
+  type RoomContent,
+  type SlideContent,
   type Talk,
 } from './schemas.ts';
+import { sum } from './stock.ts';
 import { nextOf } from './talk.ts';
 import { SEASONS } from './year.ts';
 
@@ -83,12 +87,38 @@ export function check(content: Catalogue): string[] {
     const ways = island.lists.length + Object.values(quests).filter((quest) => quest.island === island.id).length;
     if (island.id !== start.home && island.earned && !ways) say(where)('nothing earns a pennant here');
     if (island.id !== start.home && !island.talks) say(where)('says nothing on the first landing');
-    for (const language of LANGUAGES) checkTalks(island.talks ?? {}, island.texts[language].lines, cast, say(where));
+    if (island.talks && !island.host) say(where)('nobody answers the bell');
+    if (island.host) known(say(where), cast, 'character')(island.host);
+    for (const language of LANGUAGES) {
+      const { lines, haunts, crew } = island.texts[language];
+      checkTalks(island.talks ?? {}, lines, cast, say(where));
+      for (const haunt of new Set([...Object.keys(haunts), ...Object.keys(island.haunts)]))
+        if (!haunts[haunt] || !island.haunts[haunt])
+          say(where)(`${haunts[haunt] ? 'has no haunt' : 'does not say where to find the haunt'} "${haunt}"`);
+      for (const who of Object.keys(crew)) if (!cast[who]?.sails) say(where)(`"${who}" does not come along in a boat`);
+      for (const { id, more, texts } of island.sources)
+        if (Boolean(more) !== Boolean(texts?.[language].more))
+          say(where)(
+            `"${id}" ${more ? 'has more on some days and does not say so' : 'promises more and never has it'}`,
+          );
+    }
+    for (const room of island.rooms) checkRoom(room, island, content, say(`room ${room.id}`));
+    for (const slide of island.slides) checkSlide(slide, island, content, say(`slide ${slide.id}`));
+    checkLaws(island, say(`${where}, laws`));
+    priced(`${where}, laws`, ...island.laws.map(({ adds }) => adds));
     const { climate } = island;
     if (climate)
       for (const { id, seasons } of [...island.sources, ...island.trades])
         if (!inSeason(seasons, climate)) say(where)(`"${id}" waits for a season that never comes`);
   }
+  twice(
+    say('rooms'),
+    Object.values(islands).flatMap(({ rooms }) => rooms),
+  );
+  twice(
+    say('slides'),
+    Object.values(islands).flatMap(({ slides }) => slides),
+  );
   for (const deed of Object.keys(content.calendar.takes))
     if (!(DEEDS as readonly string[]).includes(deed)) say('calendar')(`nobody can do "${deed}"`);
 
@@ -131,6 +161,7 @@ export function check(content: Catalogue): string[] {
 
   priced('start', start.store, start.field, start.feed);
   [start.home, ...start.charted].forEach(known(say('start'), islands, 'island'));
+  if (!start.charted.length) say('start')('there is nowhere to sail to');
   for (const [where, house] of [
     ['start', start.house],
     ...Object.values(houses).map((m) => [`house ${m.id}`, m.house]),
@@ -187,10 +218,10 @@ function obtainable(content: Catalogue): Set<string> {
       if (has(...quest.steps.map(({ takes }) => takes))) add(quest.reward.goods);
     for (const { orders, gift } of content.feasts)
       if (orders.every((order) => [...got].some((good) => countsFor(content, order, good)))) add(gift);
-    for (const { sources, haunts, trades, lists, full } of near) {
+    for (const { sources, haunts, trades, lists, full, laws } of near) {
       for (const { gives } of sources) add(gives);
       for (const { at, gives } of gallery.creatures) if (at.some((haunt) => haunts[haunt])) add(gives);
-      for (const { takes, gives } of trades) if (has(takes)) add(gives);
+      for (const { takes, gives } of trades) if (has(takes)) add(sum(gives, ...laws.map(({ adds }) => adds ?? {})));
       if (lists.some(({ orders }) => orders.every(({ good }) => got.has(good)))) add(full);
     }
   }
@@ -344,6 +375,85 @@ function checkMap(island: IslandContent, content: Catalogue, tell: (problem: str
   }
 }
 
+/** Whatever is there in a room has something to say, and nothing is talked about that is not there. */
+function checkRoom(
+  { hello, sights, museum, curios, texts }: RoomContent,
+  { id: island, host, lists }: IslandContent,
+  { cast, homes }: Catalogue,
+  tell: (problem: string) => void,
+): void {
+  if (!host) tell('nobody is there who could say anything');
+  twice(tell, sights);
+  twice(
+    tell,
+    curios.map((id) => ({ id })),
+  );
+  for (const { id, after } of sights) {
+    if (!after) continue;
+    if ('who' in after) {
+      if (cast[after.who]?.stays?.island !== island)
+        tell(`"${id}" waits for "${after.who}", who never comes to stay there`);
+    } else if (!lists.find((one) => one.id === after.list)?.orders.some((order) => order.id === after.order))
+      tell(`"${id}" waits for "${after.order}" on "${after.list}", and nobody asks for that`);
+  }
+  if (museum !== undefined && !homes[museum]) tell(`nobody can give anything to "${museum}"`);
+  for (const language of LANGUAGES) {
+    const { lines, sights: seen, curios: said, museum: shown, view } = texts[language];
+    checkTalks(hello ? { hello } : {}, lines, cast, tell);
+    const both = (what: string, wanted: readonly string[], there: readonly string[]) => {
+      for (const id of wanted) if (!there.includes(id)) tell(`says nothing about ${what} "${id}"`);
+      for (const id of there)
+        if (!wanted.includes(id)) tell(`says something about ${what} "${id}", which is not there`);
+    };
+    both(
+      'sight',
+      sights.map(({ id }) => id),
+      Object.keys(seen),
+    );
+    both('curio', curios, Object.keys(said));
+    if (Boolean(sights.length) !== Boolean(view)) tell('has a view and no word for it, or the other way round');
+    if (Boolean(museum) !== Boolean(shown)) tell('has a museum and says nothing about it, or the other way round');
+    for (const card of shown?.cards ?? [])
+      if (!card.includes('{good}')) tell(`a card in the museum does not say what it is about: "${card}"`);
+  }
+}
+
+/** Somebody is there who tells one how it was, and their time can be true. */
+function checkSlide(
+  { least, bells, stars, times }: SlideContent,
+  { host }: IslandContent,
+  { cast }: Catalogue,
+  tell: (problem: string) => void,
+): void {
+  if (!host) tell('nobody is there who could say anything');
+  if (!bells && stars.bells) tell('gives stars for bells and has none');
+  for (const { by, seconds } of times) {
+    if (!cast[by]) tell(`there is no character "${by}"`);
+    if (seconds < least) tell(`"${by}" was down there in ${seconds} seconds, and nobody can be faster than ${least}`);
+  }
+}
+
+/** Somebody reads the laws out, what a law is about is there, and it is short enough to be said. */
+function checkLaws({ laws, host, sources, trades, texts }: IslandContent, tell: (problem: string) => void): void {
+  if (laws.length && !host) tell('nobody is there who could say anything');
+  twice(tell, laws);
+  for (const { id, adds, goes, doubles } of laws) {
+    if ((adds || goes) && !trades.length) tell(`"${id}" is about trades, and nobody trades there`);
+    if (doubles !== undefined && !sources.some((source) => source.id === doubles))
+      tell(`"${id}" doubles "${doubles}", and there is no such source`);
+  }
+  for (const language of LANGUAGES) {
+    const { laws: said } = texts[language];
+    if (Boolean(laws.length) !== Boolean(said)) tell('are there and nobody talks about them, or the other way round');
+    if (said && !['{one}', '{other}'].every((law) => said.next.includes(law)))
+      tell(`it is not said which two may come next: "${said.next}"`);
+    const longest = Math.max(0, ...laws.map((law) => law.texts[language].title.length));
+    for (const line of said ? [said.first, ...said.won, ...said.tied] : [])
+      if (!line.includes('{law}')) tell(`it is not said which one holds: "${line}"`);
+      else if (line.length - '{law}'.length + longest > BUBBLE_MAX) tell(`too long with the longest title: "${line}"`);
+  }
+}
+
 function twice(tell: (problem: string) => void, list: readonly { id: string }[]): void {
   const seen = new Set<string>();
   for (const { id } of list) {
@@ -365,12 +475,17 @@ function checkWish(wish: Wish, tell: (problem: string) => void): void {
 }
 
 function checkCharacter(
-  { id, lives, moves, texts }: Character,
+  { id, lives, moves, stays, texts }: Character,
   content: Catalogue,
   tell: (problem: string) => void,
 ): void {
   if (lives !== undefined && !content.islands[lives]) tell(`there is no island "${lives}"`);
-  if ((lives !== undefined || moves) && !content.homes[id]) tell('has no home where one could go to see them');
+  if ((lives !== undefined || moves || stays) && !content.homes[id]) tell('has no home where one could go to see them');
+  if (stays) checkStay(id, stays, content, tell);
+  if (stays && (lives !== undefined || moves)) tell('comes to stay somewhere and has a home already, or looks for one');
+  for (const language of LANGUAGES)
+    if (Boolean(texts[language].came) !== Boolean(stays))
+      tell(`comes to stay without anybody saying so, or the other way round (${language})`);
   if (!moves) return;
   checkWish(moves.wish, tell);
   for (const language of LANGUAGES)
@@ -386,11 +501,30 @@ function checkCharacter(
   if ('picks' in gift && !sources.includes(gift.picks)) tell(`there is no source "${gift.picks}"`);
 }
 
+/** Whatever somebody waits for can be done, on the island where they want to stay. */
+function checkStay(
+  who: string,
+  { island, list, after }: NonNullable<Character['stays']>,
+  { islands, quests }: Catalogue,
+  tell: (problem: string) => void,
+): void {
+  if (!islands[island]) tell(`there is no island "${island}"`);
+  else if (!islands[island].lists.some(({ id }) => id === list)) tell(`"${island}" has no list "${list}"`);
+  if (after !== undefined && quests[after]?.island !== island) tell(`"${island}" has no quest "${after}"`);
+  if (Object.values(quests).some(({ leaves }) => leaves === who)) tell('is called like something that a quest leaves');
+}
+
+/** What talks can refer to: whatever quests have left behind, and whoever has come to stay. */
+const traces = ({ quests, cast }: Catalogue): string[] => [
+  ...Object.values(quests).map(({ leaves }) => leaves),
+  ...Object.values(cast).flatMap(({ id, stays }) => (stays ? [id] : [])),
+];
+
 /** Whoever lives somewhere can be visited there, has something to tell and something to say to a present. */
 function checkHome(home: HomeContent, content: Catalogue, tell: (problem: string) => void): void {
-  const { goods, cast, quests } = content;
-  const { lives, moves } = cast[home.id] ?? {};
-  if (lives === undefined && !moves) tell(`nobody called "${home.id}" lives anywhere`);
+  const { goods, cast } = content;
+  const { lives, moves, stays } = cast[home.id] ?? {};
+  if (lives === undefined && !moves && !stays) tell(`nobody called "${home.id}" lives anywhere`);
   if (home.house !== undefined) {
     const plan = unpack(home.house);
     if (moves) tell('moves into a house that is built for them and has one already');
@@ -417,8 +551,9 @@ function checkHome(home: HomeContent, content: Catalogue, tell: (problem: string
   if (home.nocturnal && !habits.some(({ when }) => when.includes('night'))) tell('has nothing to do at night');
   for (const [n, { id }] of habits.entries())
     if (habits.findIndex((habit) => habit.id === id) < n) tell(`habit "${id}" is there twice`);
-  const talks = { ...inside, ...outside };
-  const news = Object.values(quests).map(({ leaves }) => leaves);
+  if (inside.hello || outside.hello) tell('says "hello" more than once');
+  const talks = { ...inside, ...outside, ...(home.hello && { hello: home.hello }) };
+  const news = traces(content);
   for (const [id, talk] of Object.entries(talks)) {
     const notes = new Set([...news, ...Object.values(talk).map(({ note }) => note)]);
     for (const node of Object.values(talk))
@@ -494,7 +629,7 @@ function checkQuest(quest: Quest, content: Catalogue, tell: (problem: string) =>
     }
   }
   const notes = Object.values(quest.talks).flatMap((talk) => Object.values(talk).flatMap(({ note }) => note ?? []));
-  const taken = new Set([...notes, ...Object.values(content.quests).map(({ leaves }) => leaves)]);
+  const taken = new Set([...notes, ...traces(content)]);
   for (const [id, talk] of Object.entries(quest.talks)) {
     if (!used.has(id)) tell(`talk "${id}" is never heard`);
     for (const node of Object.values(talk))

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Game, whim } from '../scripts/bots.ts';
-import { chance, newWorld, unboxed, type World } from '../src/index.ts';
+import { chance, newWorld, packsOf, unboxed, type World } from '../src/index.ts';
 import { content } from './world.ts';
 
 /** What somebody has played on their own for a while, with full stores. */
@@ -15,6 +15,24 @@ function lived(seed: number, deeds = 1500): World {
 }
 /** As it arrives at the server. */
 const sent = (world: World): World => JSON.parse(JSON.stringify(world));
+
+describe('the packs a bay needs', () => {
+  it('are known before anything else in the box is looked at', () => {
+    expect(packsOf({ packs: ['treehouse', 'night'], whatever: 1 })).toEqual(['treehouse', 'night']);
+  });
+  it('are none in a bay from before there were any', () => {
+    expect(packsOf({ day: 7 })).toEqual([]);
+  });
+  it.each([
+    ['nothing', null],
+    ['a list of something else', { packs: [7] }],
+    ['no list', { packs: 'treehouse' }],
+    ['a folder', { packs: ['../treehouse'] }],
+    ['far too many', { packs: Array.from({ length: 101 }, (_, n) => `pack${n}`) }],
+  ])('are not known if there is %s', (_, saved) => {
+    expect(packsOf(saved)).toBe(null);
+  });
+});
 
 describe('a bay that moves in with a household', () => {
   const world = lived(5);

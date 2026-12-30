@@ -7,6 +7,8 @@ import { plantOf } from './garden.ts';
 import { unpack } from './house/share.ts';
 import { pieceOf } from './outdoors.ts';
 import { renew } from './renew.ts';
+import { wordSchema } from './schemas.ts';
+import { slideOf } from './slide.ts';
 import type { World } from './world.ts';
 import { PHASES } from './year.ts';
 
@@ -87,6 +89,7 @@ const playerSchema = z.strictObject({
   read: words,
   quests: table(z.strictObject({ step: whole, since: whole, met: words, notes: words })),
   presents: table(words),
+  slides: table(z.strictObject({ time: whole, bells: whole })),
   visited: words,
   caught: whole,
   met: z.boolean(),
@@ -131,13 +134,27 @@ const islandSchema = z.strictObject({
   given: table(stock),
   pot: word.nullable(),
   traces: words,
+  law: z
+    .strictObject({
+      id: word,
+      since: whole,
+      won: z.tuple([whole, whole]).exactOptional(),
+      next: z.tuple([word, word]),
+      votes: table(word),
+      asked: words,
+    })
+    .exactOptional(),
 });
+
+/** More packs than this no world has got. */
+const PACKS = 100;
 
 export const worldSchema: z.ZodType<World> = z.strictObject({
   format: z.literal(1),
   seed: z.int(),
   day: whole.min(1),
   time: whole,
+  packs: z.array(wordSchema).max(PACKS),
   today: words,
   players: table(playerSchema),
   islands: table(islandSchema),
@@ -189,6 +206,7 @@ function strangers(content: Catalogue, { islands, players, shelves }: World): st
     );
     look([...player.sitters, ...player.portraits], (id) => creatureOf(content, id));
     look(Object.keys(player.quests), within(content.quests));
+    look(Object.keys(player.slides), (id) => slideOf(content, id));
   }
   look(
     Object.values(shelves).flatMap((shelf) => shelf.map(({ good }) => good)),
@@ -217,11 +235,22 @@ function isTogether({ players }: World): boolean {
   );
 }
 
+/**
+ * The packs that a world needs which somebody has brought along. Whoever opens the box has to know them before anything
+ * else, because without them half of what is in there means nothing. Null if this is no world.
+ */
+export function packsOf(saved: unknown): string[] | null {
+  // Before there were any, no world said so.
+  const parsed = z.object({ packs: z.array(wordSchema).max(PACKS).default([]) }).safeParse(saved);
+  return parsed.success ? parsed.data.packs : null;
+}
+
 export type Brought = { ok: true; world: World } | { ok: false; why: 'broken' | 'strange' };
 
 /**
- * The world somebody has brought along, ready to go on: brought up to date, and with nobody in it yet. broken: these
- * rules have never made such a world. strange: something in it is not known here, so it may come from a later version.
+ * The world somebody has brought along, ready to go on: brought up to date, and with nobody in it yet. content: that of
+ * the game with the packs of this world. broken: these rules have never made such a world. strange: something in it is
+ * not known here, so it may come from a later version.
  */
 export function unboxed(content: Catalogue, saved: unknown): Brought {
   try {

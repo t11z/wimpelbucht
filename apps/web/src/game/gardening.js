@@ -273,7 +273,7 @@ export function gardening(game, garden, chapter) {
         ? [
             choice({
               act: `tint:${n}`,
-              picture: ware('meltwater'),
+              picture: ware(Object.keys(tint.takes)[0]),
               name: 'Mit Schmelzwasser gießen',
               words: 'Weiße Blumen trinken es sehr langsam und bekommen davon eine andere Farbe. Sie bleibt.',
               cost: tint.takes,

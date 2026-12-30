@@ -34,7 +34,8 @@ export interface Kit<G, V> {
   paint(shape: G, tone: Ink | ((x: number, y: number, z: number) => Ink)): G;
 }
 type Way = number | ((t: number) => number);
-type Solid = Exclude<Shape, { shape: 'words' | 'model' }>;
+type Solid = Exclude<Shape, { shape: 'words' | 'model' | 'lid' }>;
+type Lid = Extract<Shape, { shape: 'lid' }>;
 type Lettering = Extract<Shape, { shape: 'words' }>;
 type Model = Extract<Shape, { shape: 'model' }>;
 
@@ -47,6 +48,8 @@ export interface Drawn<G> {
   /** The shapes, painted and in their place, by what they are made of. */
   shapes: Map<Matter | 'plain', G[]>;
   words: { words: Lettering; ink: Ink; back: Ink | null; places: Place[] }[];
+  /** Cloths before round windows, painted and all the way down. Whoever shows them draws them up. */
+  lids: { lid: Lid; shape: G; places: Place[] }[];
   models: { model: Model; places: Place[] }[];
   joints: Drawn<G>[];
 }
@@ -75,6 +78,16 @@ function placeOf({ at, turn, scale }: Pick<Part, 'at' | 'turn' | 'scale'>): Plac
 /** How far an uneven edge goes in and out at this angle. */
 const wavy = (waves: readonly (readonly [number, number, number])[]) => (angle: number) =>
   waves.reduce((sum, [much, times, shift]) => sum + much * Math.sin(angle * times + radians(shift)), 0);
+
+/** A cloth that covers a round window from its top to its bottom, in small folds. */
+function clothOf<G, V>(kit: Kit<G, V>, { r, fine, rows }: Lid): G {
+  const surface = (u: number, v: number) => {
+    const y = r * (1 - 2 * v);
+    const half = Math.sqrt(Math.max(0, r ** 2 - y * y));
+    return kit.vector((u * 2 - 1) * half, y, 0.014 * Math.sin(u * 34));
+  };
+  return kit.grid(surface, fine, rows, { inside: true, exact: true });
+}
 
 /** One shape of the kit, before it is painted and put into its place. */
 export function shapeOf<G, V>(kit: Kit<G, V>, part: Solid): G {
@@ -139,6 +152,11 @@ export function draw<G, V>(kit: Kit<G, V>, { parts }: Pick<Drawing, 'parts'>, to
   };
   const painting = (tone: Painted): Ink | ((x: number, y: number, z: number) => Ink) => {
     if (typeof tone === 'string') return ink(tone);
+    if ('checks' in tone) {
+      const [one, two] = tone.checks.map(ink) as [Ink, Ink];
+      const cell = (v: number) => Math.round(v / tone.size);
+      return (x, y) => ((cell(x) + cell(y)) % 2 ? two : one);
+    }
     const inks = tone.tones.map(ink);
     const axis = { x: 0, y: 1, z: 2 }[tone.along];
     return (...place) => {
@@ -147,7 +165,7 @@ export function draw<G, V>(kit: Kit<G, V>, { parts }: Pick<Drawing, 'parts'>, to
     };
   };
   const node = (id: string | null, list: readonly Part[], places: Place[]): Drawn<G> => {
-    const out: Drawn<G> = { id, places, shapes: new Map(), words: [], models: [], joints: [] };
+    const out: Drawn<G> = { id, places, shapes: new Map(), words: [], lids: [], models: [], joints: [] };
     const add = (part: Part, outer: Place[]): void => {
       const own = placeOf(part);
       const where = own ? [own, ...outer] : outer;
@@ -163,6 +181,9 @@ export function draw<G, V>(kit: Kit<G, V>, { parts }: Pick<Drawing, 'parts'>, to
           return;
         case 'model':
           out.models.push({ model: part, places: where });
+          return;
+        case 'lid':
+          out.lids.push({ lid: part, shape: kit.paint(clothOf(kit, part), painting(part.tone)), places: where });
           return;
       }
       const shape = kit.paint(shapeOf(kit, part), painting(part.tone));

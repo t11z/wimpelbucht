@@ -1,0 +1,424 @@
+{
+  "parts": [
+    {
+      "shape": "slab",
+      "size": [0.67, 0.02, 0.05],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [0, 0.012, 1.69]
+    },
+    {
+      "shape": "slab",
+      "size": [0.67, 0.02, 0.05],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [0, 0.012, 2.31]
+    },
+    {
+      "shape": "slab",
+      "size": [0.05, 0.02, 0.62],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [-0.31, 0.012, 2]
+    },
+    {
+      "shape": "slab",
+      "size": [0.05, 0.02, 0.62],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [0.31, 0.012, 2]
+    },
+    {
+      "shape": "words",
+      "size": [0.44, 0.44],
+      "text": { "de": "1" },
+      "high": 0.36,
+      "tone": "law-ink",
+      "at": [0, 0.02, 2],
+      "turn": [-90, 0, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.67, 0.02, 0.05],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [0, 0.012, 1.07]
+    },
+    {
+      "shape": "slab",
+      "size": [0.67, 0.02, 0.05],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [0, 0.012, 1.69]
+    },
+    {
+      "shape": "slab",
+      "size": [0.05, 0.02, 0.62],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [-0.31, 0.012, 1.38]
+    },
+    {
+      "shape": "slab",
+      "size": [0.05, 0.02, 0.62],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [0.31, 0.012, 1.38]
+    },
+    {
+      "shape": "words",
+      "size": [0.44, 0.44],
+      "text": { "de": "2" },
+      "high": 0.36,
+      "tone": "law-ink",
+      "at": [0, 0.02, 1.38],
+      "turn": [-90, 0, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.67, 0.02, 0.05],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [-0.31, 0.012, 0.45]
+    },
+    {
+      "shape": "slab",
+      "size": [0.67, 0.02, 0.05],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [-0.31, 0.012, 1.07]
+    },
+    {
+      "shape": "slab",
+      "size": [0.05, 0.02, 0.62],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [-0.62, 0.012, 0.76]
+    },
+    {
+      "shape": "slab",
+      "size": [0.05, 0.02, 0.62],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [0, 0.012, 0.76]
+    },
+    {
+      "shape": "words",
+      "size": [0.44, 0.44],
+      "text": { "de": "3" },
+      "high": 0.36,
+      "tone": "law-ink",
+      "at": [-0.31, 0.02, 0.76],
+      "turn": [-90, 0, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.67, 0.02, 0.05],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [0.31, 0.012, 0.45]
+    },
+    {
+      "shape": "slab",
+      "size": [0.67, 0.02, 0.05],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [0.31, 0.012, 1.07]
+    },
+    {
+      "shape": "slab",
+      "size": [0.05, 0.02, 0.62],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [0, 0.012, 0.76]
+    },
+    {
+      "shape": "slab",
+      "size": [0.05, 0.02, 0.62],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [0.62, 0.012, 0.76]
+    },
+    {
+      "shape": "words",
+      "size": [0.44, 0.44],
+      "text": { "de": "4" },
+      "high": 0.36,
+      "tone": "law-ink",
+      "at": [0.31, 0.02, 0.76],
+      "turn": [-90, 0, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.67, 0.02, 0.05],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [0, 0.012, -0.17]
+    },
+    {
+      "shape": "slab",
+      "size": [0.67, 0.02, 0.05],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [0, 0.012, 0.45]
+    },
+    {
+      "shape": "slab",
+      "size": [0.05, 0.02, 0.62],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [-0.31, 0.012, 0.14]
+    },
+    {
+      "shape": "slab",
+      "size": [0.05, 0.02, 0.62],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [0.31, 0.012, 0.14]
+    },
+    {
+      "shape": "words",
+      "size": [0.44, 0.44],
+      "text": { "de": "5" },
+      "high": 0.36,
+      "tone": "law-ink",
+      "at": [0, 0.02, 0.14],
+      "turn": [-90, 0, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.67, 0.02, 0.05],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [-0.31, 0.012, -0.79]
+    },
+    {
+      "shape": "slab",
+      "size": [0.67, 0.02, 0.05],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [-0.31, 0.012, -0.17]
+    },
+    {
+      "shape": "slab",
+      "size": [0.05, 0.02, 0.62],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [-0.62, 0.012, -0.48]
+    },
+    {
+      "shape": "slab",
+      "size": [0.05, 0.02, 0.62],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [0, 0.012, -0.48]
+    },
+    {
+      "shape": "words",
+      "size": [0.44, 0.44],
+      "text": { "de": "6" },
+      "high": 0.36,
+      "tone": "law-ink",
+      "at": [-0.31, 0.02, -0.48],
+      "turn": [-90, 0, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.67, 0.02, 0.05],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [0.31, 0.012, -0.79]
+    },
+    {
+      "shape": "slab",
+      "size": [0.67, 0.02, 0.05],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [0.31, 0.012, -0.17]
+    },
+    {
+      "shape": "slab",
+      "size": [0.05, 0.02, 0.62],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [0, 0.012, -0.48]
+    },
+    {
+      "shape": "slab",
+      "size": [0.05, 0.02, 0.62],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [0.62, 0.012, -0.48]
+    },
+    {
+      "shape": "words",
+      "size": [0.44, 0.44],
+      "text": { "de": "7" },
+      "high": 0.36,
+      "tone": "law-ink",
+      "at": [0.31, 0.02, -0.48],
+      "turn": [-90, 0, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.67, 0.02, 0.05],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [0, 0.012, -1.41]
+    },
+    {
+      "shape": "slab",
+      "size": [0.67, 0.02, 0.05],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [0, 0.012, -0.79]
+    },
+    {
+      "shape": "slab",
+      "size": [0.05, 0.02, 0.62],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [-0.31, 0.012, -1.1]
+    },
+    {
+      "shape": "slab",
+      "size": [0.05, 0.02, 0.62],
+      "round": 0.006,
+      "edge": 0.006,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "law-ink",
+      "at": [0.31, 0.012, -1.1]
+    },
+    {
+      "shape": "words",
+      "size": [0.44, 0.44],
+      "text": { "de": "8" },
+      "high": 0.36,
+      "tone": "law-ink",
+      "at": [0, 0.02, -1.1],
+      "turn": [-90, 0, 0]
+    },
+    {
+      "shape": "ring",
+      "r": 0.62,
+      "thick": 0.03,
+      "fine": 28,
+      "sides": 5,
+      "arc": 180,
+      "tone": "law-ink",
+      "at": [0, 0.01, -1.42],
+      "turn": [-90, 0, 0]
+    },
+    {
+      "shape": "words",
+      "size": [0.9, 0.3],
+      "text": { "de": "HERING" },
+      "high": 0.2,
+      "tone": "law-ink",
+      "at": [0, 0.02, -1.64],
+      "turn": [-90, 0, 0]
+    },
+    {
+      "shape": "ball",
+      "r": [0.1, 0.045, 0.08],
+      "fine": 12,
+      "tone": "stone",
+      "at": [0.12, 0.03, 0.05],
+      "turn": 30
+    }
+  ]
+}

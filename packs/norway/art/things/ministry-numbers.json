@@ -1,0 +1,76 @@
+{
+  "parts": [
+    {
+      "shape": "turned",
+      "profile": [[0.2, 0], [0.2, 0.03], [0.05, 0.06], [0, 0.06]],
+      "fine": 18,
+      "tone": "steel",
+      "at": [0, 0, 0]
+    },
+    {
+      "shape": "limb",
+      "a": [0, 0.04, 0],
+      "b": [0, 0.95, 0],
+      "r": 0.035,
+      "fine": 9,
+      "tone": "steel"
+    },
+    {
+      "shape": "slab",
+      "size": [0.38, 0.5, 0.24],
+      "round": 0.05,
+      "edge": 0.035,
+      "fine": 3,
+      "bevel": 3,
+      "tone": "red",
+      "at": [0, 1.14, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.26, 0.16, 0.012],
+      "round": 0.018,
+      "edge": 0.012,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "pupil",
+      "at": [0, 1.2, 0.122]
+    },
+    {
+      "shape": "words",
+      "size": [0.24, 0.14],
+      "text": { "de": "1" },
+      "high": 0.13,
+      "tone": "warm-lamp",
+      "at": [0, 1.2, 0.131]
+    },
+    {
+      "shape": "slab",
+      "size": [0.13, 0.02, 0.02],
+      "round": 0.005,
+      "edge": 0.007,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "dark-red",
+      "at": [0, 1.04, 0.122]
+    },
+    {
+      "shape": "band",
+      "path": [[0, 1.035, 0.12], [0, 1, 0.17], [0, 0.93, 0.18], [0, 0.86, 0.155]],
+      "wide": 0.045,
+      "thick": 0.002,
+      "across": [1, 0, 0],
+      "fine": 4,
+      "rows": 8,
+      "tone": "cream"
+    },
+    {
+      "shape": "words",
+      "size": [0.34, 0.09],
+      "text": { "de": "BITTE ZIEHEN" },
+      "high": 0.052,
+      "tone": "sign-letters",
+      "at": [0, 1.325, 0.122]
+    }
+  ],
+  "solid": { "round": [{ "x": 0, "z": 0, "r": 0.22 }] }
+}

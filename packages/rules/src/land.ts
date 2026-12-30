@@ -5,6 +5,7 @@ import { inSeason, skyOver } from './calendar.ts';
 import type { Catalogue } from './catalogue.ts';
 import { bill } from './house/bill.ts';
 import { fulfils, type HouseWish } from './house/facts.ts';
+import { lawAt } from './law.ts';
 import { makeWay } from './outdoors.ts';
 import type { Crop, Source } from './schemas.ts';
 import { change, times as multiply, type Stock, sum } from './stock.ts';
@@ -32,9 +33,12 @@ export function isThere(content: Catalogue, world: World, at: string, source: So
   return last === undefined || world.day - last >= source.every;
 }
 
-/** What one spot gives today. The wind brings more driftwood, for example. */
-export const yieldOf = (content: Catalogue, world: World, at: string, { gives, more }: Source): Stock =>
-  more === skyOver(content, world, at).weather ? multiply(gives, 2) : gives;
+/** What one spot gives today. The wind brings more driftwood, for example, and a law may ask for more of something. */
+export const yieldOf = (content: Catalogue, world: World, at: string, { id, gives, more }: Source): Stock =>
+  multiply(
+    gives,
+    (more === skyOver(content, world, at).weather ? 2 : 1) * (lawAt(content, world, at)?.doubles === id ? 2 : 1),
+  );
 
 /* ------------------------------------------------------------------ plots */
 

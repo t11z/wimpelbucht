@@ -1,0 +1,77 @@
+{
+  "parts": [
+    {
+      "shape": "slab",
+      "size": [0.72, 0.88, 0.05],
+      "round": 0.02,
+      "edge": 0.015,
+      "fine": 2,
+      "bevel": 1,
+      "tone": "icicle",
+      "at": [0, 0.47, 0],
+      "turn": [-9, 0, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.8, 0.07, 0.09],
+      "round": 0.021,
+      "edge": 0.014,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "wood",
+      "at": [0, 0.04, 0.0681],
+      "turn": [-9, 0, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.8, 0.07, 0.09],
+      "round": 0.021,
+      "edge": 0.014,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "wood",
+      "at": [0, 0.9, -0.0681],
+      "turn": [-9, 0, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.07, 0.86, 0.09],
+      "round": 0.021,
+      "edge": 0.014,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "pale-wood",
+      "at": [-0.37, 0.47, 0],
+      "turn": [-9, 0, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.07, 0.86, 0.09],
+      "round": 0.021,
+      "edge": 0.014,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "pale-wood",
+      "at": [0.37, 0.47, 0],
+      "turn": [-9, 0, 0]
+    },
+    {
+      "shape": "limb",
+      "a": [-0.2376, 0.23, 0.0696],
+      "b": [-0.0024, 0.65, 0.0024],
+      "r": 0.016,
+      "fine": 6,
+      "tone": "glass-line"
+    },
+    {
+      "shape": "limb",
+      "a": [-0.0528, 0.31, 0.0568],
+      "b": [0.0928, 0.57, 0.0152],
+      "r": 0.016,
+      "fine": 6,
+      "tone": "glass-line"
+    }
+  ],
+  "hold": { "how": "fist", "size": 0.46, "turn": [0, 0, -9], "grip": 0.24 },
+  "use": "breathe"
+}

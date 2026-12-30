@@ -45,52 +45,9 @@
     "texts": { "de": { "one": "Decke", "many": "Decken", "from": "webst du aus Flachs" } }
   },
   {
-    "id": "glass",
-    "crate": 6,
-    "texts": {
-      "de": { "name": "Glas", "one": "Scheibe Glas", "many": "Scheiben Glas", "from": "tauscht Norwegen gegen Decken" }
-    }
-  },
-  {
     "id": "tile",
     "crate": 8,
     "texts": { "de": { "one": "Ziegel", "many": "Ziegel", "from": "backt Bolle nach dem Brot" } }
-  },
-  {
-    "id": "meltwater",
-    "crate": 4,
-    "texts": {
-      "de": {
-        "name": "Schmelzwasser",
-        "one": "Eimer Schmelzwasser",
-        "many": "Eimer Schmelzwasser",
-        "from": "tropft aus Norwegen"
-      }
-    }
-  },
-  {
-    "id": "paint",
-    "crate": 4,
-    "texts": {
-      "de": {
-        "name": "Farbe",
-        "one": "Eimer Farbe",
-        "many": "Eimer Farbe",
-        "from": "hat Norwegen von seiner Flagge übrig"
-      }
-    }
-  },
-  {
-    "id": "frostseed",
-    "crate": 12,
-    "texts": {
-      "de": {
-        "name": "Eisblumensamen",
-        "one": "Tüte Eisblumensamen",
-        "many": "Tüten Eisblumensamen",
-        "from": "gibt es nirgends zu kaufen"
-      }
-    }
   },
   {
     "id": "bottle",

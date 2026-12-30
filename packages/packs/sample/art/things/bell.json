@@ -20,26 +20,7 @@
       ]
     }
   ],
-  "moves": [
-    {
-      "joint": "bell",
-      "does": "swing",
-      "turn": [0, 0, 25]
-    }
-  ],
-  "lamps": [
-    {
-      "at": [0, 1.5, 0.2],
-      "r": 4
-    }
-  ],
-  "solid": {
-    "round": [
-      {
-        "x": 0,
-        "z": 0,
-        "r": 0.15
-      }
-    ]
-  }
+  "moves": [{ "joint": "bell", "does": "swing", "turn": [0, 0, 25] }],
+  "lamps": [{ "at": [0, 1.5, 0.2], "r": 4 }],
+  "solid": { "round": [{ "x": 0, "z": 0, "r": 0.15 }] }
 }

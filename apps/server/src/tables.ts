@@ -30,11 +30,9 @@ export class Tables {
   of(household: string): Table {
     const there = this.#tables.get(household);
     if (there) return there;
-    const { library, ...ctx } = this.#ctx;
     const table = new Table({
-      ...ctx,
+      ...this.#ctx,
       household,
-      volume: library.volumeFor(household),
       onEmpty: () => void (this.#tables.get(household) === table && this.#tables.delete(household)),
     });
     this.#tables.set(household, table);
@@ -66,7 +64,10 @@ export class Tables {
   }
   #look(): void {
     const version = this.#read();
-    if (version !== this.#version) for (const table of this.#tables.values()) table.refresh();
+    if (version !== this.#version) {
+      this.#ctx.library.look();
+      for (const table of this.#tables.values()) table.refresh();
+    }
     this.#version = version;
     this.#looking = this.#ctx.timers.set(() => this.#look(), LOOK);
   }

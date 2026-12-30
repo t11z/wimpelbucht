@@ -42,6 +42,8 @@ export type News =
   | { what: 'lived'; who: string; island: string; id: string }
   | { what: 'plot'; island: string; plot: number }
   | { what: 'gift'; who: string; island: string; goods: Stock }
+  /** Somebody has come to stay there for good. */
+  | { what: 'stays'; who: string; island: string }
   | { what: 'garden'; who: string; blooms: number; sprouts: number }
   | { what: 'creature'; who: string; id: string; fresh: boolean }
   | { what: 'portraits'; who: string; ids: string[] }
@@ -60,6 +62,13 @@ export type News =
   /** All that was missing for a feast is there, and in so many days there is a dry evening. */
   | { what: 'ready'; id: string; nights: number }
   | { what: 'feast'; who: string; id: string }
+  /**
+   * Somebody is down again. first: they have never been down before. best: they have never been faster. lead: nobody has.
+   * full: all bells on one ride, for the first time.
+   */
+  | { what: 'slid'; who: string; id: string; first: boolean; best: boolean; lead: boolean; full: boolean }
+  /** A new law holds. won: how many were for it and how many against, null if it is the first one there. */
+  | { what: 'law'; island: string; id: string; won: [number, number] | null }
   | { what: 'night'; day: number }
   | { what: 'time'; phase: Phase };
 

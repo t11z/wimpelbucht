@@ -1,6 +1,6 @@
-import { apply, dishOf, check as fits, newWorld, renew, type World } from '@wimpelbucht/rules';
+import { apply, dishOf, check as fits, grown, newWorld, renew, type World } from '@wimpelbucht/rules';
 import { describe, expect, it } from 'vitest';
-import { check, grown, join } from '../src/index.ts';
+import { check, join } from '../src/index.ts';
 import { base, changed, packOf, twin } from './sample.ts';
 
 const pack = packOf();

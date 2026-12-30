@@ -69,7 +69,7 @@ const SECONDS: Partial<Record<Action['do'], number>> = {
   gather: 3, water: 1.5, feed: 3, harvest: 1, sow: 4, dig: 8, install: 10, settle: 60, clear: 8, make: 5, load: 6, unload: 4,
   sail: 100, land: 20, catch: 4, meet: 30, trade: 6, deliver: 8, build: 45, invite: 20, hoist: 20, buy: 10, sleep: 6,
   greet: 12, give: 6, carry: 1, eat: 3,
-  plant: 4, sprinkle: 1.5, pluck: 2, shift: 4, tint: 4, uproot: 4, show: 6, portray: 15,
+  plant: 4, sprinkle: 1.5, pluck: 2, shift: 4, tint: 4, uproot: 4, show: 6, portray: 15, slide: 35,
 };
 /** Meeting somebody takes longer or shorter, by the way it is done. */
 const SECONDS_TO_MEET = { lure: 14, still: 10, knock: 8 };
@@ -426,6 +426,18 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     return { do: 'stash', at, good, count: roll() < 0.5 ? 1 : count };
   };
   const water = (): Action => ({ do: 'water', plot, row: Math.floor(roll() * ROWS) });
+  const slide = (): Action => {
+    const one = about.slides.length ? pick(roll, about.slides) : undefined;
+    // Now and then somebody says that they were faster than anybody can be.
+    const seconds = (one?.least ?? 20) * (0.95 + roll());
+    return {
+      do: 'slide',
+      slide: one?.id ?? '-',
+      time: Math.round(seconds * 100),
+      bells: Math.floor(roll() * ((one?.bells ?? 0) + 1.2)),
+    };
+  };
+  const vote = (): Action => ({ do: 'vote', law: pick(roll, [...(island.law?.next ?? []), '-']) });
   const hand = (): Action => {
     if (me.hand !== null) return roll() < 0.7 ? { do: 'eat' } : { do: 'carry', good: null };
     return { do: 'carry', good: Object.keys(some(roll() < 0.8 ? island.store : me.hold))[0] ?? '-' };
@@ -479,6 +491,8 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     prepare,
     prepare,
     () => ({ do: 'celebrate' }),
+    slide,
+    vote,
     furniture,
     furniture,
     hand,

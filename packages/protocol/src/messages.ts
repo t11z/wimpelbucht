@@ -17,7 +17,7 @@ export interface About {
 
 /** Where somebody is right now and what they are doing. It is passed on and forgotten. */
 export interface Here {
-  /** An island, "sea", or a house as "home:" and whose it is. */
+  /** An island, "sea", a house as "home:" and whose it is, or a room on an island as "room:" and what it is called. */
   where: string;
   /** Metres to the east and to the south, and upwards if that is not the ground. */
   x: number;
@@ -57,7 +57,7 @@ export interface Whole {
   notes: string | null;
   /** The page that belongs to this server. Another one loads itself again. */
   build: string | null;
-  /** The content that belongs to this world. A page that has another one loads itself again as well. */
+  /** Everything this world is played with. A page that has loaded something else loads itself again as well. */
   content: string;
 }
 
@@ -126,11 +126,20 @@ export interface AppState {
 export interface Household {
   /** Whoever set the household up may invite devices and send them away. */
   host: boolean;
-  /** The goods, islands and stories this household plays with, by the sum of them. */
+  /** Everything this household plays with, by the sum of it. The goods, islands and stories go by this name. */
   content: string;
+  /** What the packs look like that have come to it by themselves, in the order in which they came. */
+  looks: LooksCard[];
   /** How many there can be. Everybody needs a lot for their house. */
   room: number;
   players: PlayerCard[];
+}
+
+export interface LooksCard {
+  /** The pack. */
+  id: string;
+  /** Whatever looks different has another one. */
+  sum: string;
 }
 
 export interface PlayerCard {

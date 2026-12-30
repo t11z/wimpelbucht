@@ -1,0 +1,490 @@
+{
+  "format": 0,
+  "id": "aunt",
+  "island": "norway",
+  "steps": [
+    {
+      "id": "letter",
+      "talk": "letter"
+    },
+    {
+      "id": "carpet",
+      "takes": {
+        "blanket": 3,
+        "plank": 8
+      },
+      "talk": "carpet",
+      "wait": "waiting"
+    },
+    {
+      "id": "anthem",
+      "needs": [
+        {
+          "met": "gull",
+          "talk": "gull"
+        }
+      ],
+      "talk": "report",
+      "wait": "songless"
+    },
+    {
+      "id": "visit",
+      "needs": [
+        {
+          "nights": 1
+        }
+      ],
+      "talk": "visit",
+      "wait": "tomorrow"
+    }
+  ],
+  "reward": {
+    "stars": 3,
+    "goods": {
+      "frostseed": 1
+    }
+  },
+  "leaves": "guestbook",
+  "talks": {
+    "letter": {
+      "begin": {
+        "who": "norway",
+        "mood": "amazed",
+        "ask": ["news", "allowed"],
+        "cue": "letter"
+      },
+      "allowed": {
+        "who": "norway",
+        "go": "news"
+      },
+      "news": {
+        "who": "norway",
+        "mood": "amazed",
+        "noted": {
+          "aunt": "front"
+        },
+        "go": "day"
+      },
+      "front": {
+        "who": "norway",
+        "mood": "thinking",
+        "go": "day"
+      },
+      "day": {
+        "who": "norway",
+        "mood": "thinking",
+        "ask": ["bring", "list", "later"]
+      },
+      "bring": {
+        "who": "norway",
+        "mood": "happy",
+        "go": "list",
+        "note": "thursday"
+      },
+      "later": {
+        "who": "norway",
+        "stop": true
+      },
+      "list": {
+        "who": "norway",
+        "ask": ["have", "need"]
+      },
+      "have": {
+        "who": "norway",
+        "mood": "thinking",
+        "go": "need"
+      },
+      "need": {
+        "who": "norway",
+        "go": "red"
+      },
+      "red": {
+        "who": "norway",
+        "mood": "happy"
+      }
+    },
+    "waiting": {
+      "begin": {
+        "who": "norway"
+      }
+    },
+    "carpet": {
+      "begin": {
+        "who": "norway",
+        "mood": "happy",
+        "go": "blub",
+        "cue": "carpet"
+      },
+      "blub": {
+        "who": "herring",
+        "go": "said"
+      },
+      "said": {
+        "who": "norway",
+        "ask": ["red", "jetty"]
+      },
+      "red": {
+        "who": "norway",
+        "go": "song",
+        "cue": "blush"
+      },
+      "jetty": {
+        "who": "norway",
+        "mood": "thinking",
+        "go": "song",
+        "cue": "blush"
+      },
+      "song": {
+        "who": "norway",
+        "ask": ["length", "public"]
+      },
+      "length": {
+        "who": "norway"
+      },
+      "public": {
+        "who": "norway",
+        "mood": "happy"
+      }
+    },
+    "songless": {
+      "begin": {
+        "who": "norway",
+        "mood": "thinking"
+      }
+    },
+    "gull": {
+      "begin": {
+        "who": "gull",
+        "mood": "amazed",
+        "ask": ["whole", "spare"],
+        "cue": "plink"
+      },
+      "whole": {
+        "who": "gull",
+        "mood": "happy",
+        "go": "middle"
+      },
+      "spare": {
+        "who": "gull",
+        "go": "middle"
+      },
+      "middle": {
+        "who": "gull",
+        "ask": ["deep", "high", "all"],
+        "cue": "plink"
+      },
+      "deep": {
+        "who": "gull",
+        "mood": "amazed",
+        "go": "done",
+        "note": "deep",
+        "cue": "low"
+      },
+      "high": {
+        "who": "gull",
+        "mood": "happy",
+        "go": "done",
+        "note": "high",
+        "cue": "high"
+      },
+      "all": {
+        "who": "gull",
+        "mood": "amazed",
+        "go": "done",
+        "note": "all",
+        "cue": "cluster"
+      },
+      "done": {
+        "who": "gull",
+        "cue": "stars"
+      }
+    },
+    "report": {
+      "begin": {
+        "who": "norway",
+        "mood": "thinking",
+        "ask": ["self", "ding"]
+      },
+      "self": {
+        "who": "norway",
+        "mood": "happy",
+        "noted": {
+          "thursday": "thursday"
+        },
+        "go": "decide"
+      },
+      "ding": {
+        "who": "norway",
+        "mood": "amazed",
+        "noted": {
+          "thursday": "thursday"
+        },
+        "go": "decide",
+        "cue": "bell"
+      },
+      "thursday": {
+        "who": "norway",
+        "mood": "caring",
+        "noted": {
+          "aunt": "promise"
+        },
+        "go": "wave"
+      },
+      "decide": {
+        "who": "norway",
+        "noted": {
+          "aunt": "promise"
+        },
+        "go": "wave"
+      },
+      "promise": {
+        "who": "norway",
+        "mood": "thinking",
+        "go": "wave"
+      },
+      "wave": {
+        "who": "norway",
+        "mood": "happy"
+      }
+    },
+    "tomorrow": {
+      "begin": {
+        "who": "norway"
+      }
+    },
+    "visit": {
+      "begin": {
+        "who": "norway",
+        "mood": "amazed",
+        "noted": {
+          "aunt": "near"
+        },
+        "go": "aunt",
+        "cue": "arrive"
+      },
+      "near": {
+        "who": "aunt",
+        "mood": "happy",
+        "go": "carpet"
+      },
+      "aunt": {
+        "who": "aunt",
+        "mood": "thinking",
+        "ask": ["door", "pocket"]
+      },
+      "door": {
+        "who": "aunt",
+        "mood": "amazed",
+        "go": "open"
+      },
+      "open": {
+        "who": "norway",
+        "mood": "caring",
+        "go": "carpet"
+      },
+      "pocket": {
+        "who": "aunt",
+        "mood": "happy",
+        "go": "carpet"
+      },
+      "carpet": {
+        "who": "herring",
+        "go": "said"
+      },
+      "said": {
+        "who": "norway",
+        "go": "play",
+        "cue": "blush"
+      },
+      "play": {
+        "who": "gull",
+        "mood": "happy",
+        "noted": {
+          "deep": "deep",
+          "high": "high"
+        },
+        "go": "all",
+        "cue": "anthem"
+      },
+      "deep": {
+        "who": "aunt",
+        "mood": "caring",
+        "go": "proud"
+      },
+      "high": {
+        "who": "aunt",
+        "mood": "happy",
+        "go": "proud"
+      },
+      "all": {
+        "who": "aunt",
+        "mood": "amazed",
+        "go": "proud"
+      },
+      "proud": {
+        "who": "norway",
+        "mood": "caring",
+        "ask": ["bell", "sofa"]
+      },
+      "bell": {
+        "who": "aunt",
+        "mood": "happy",
+        "go": "sofa",
+        "cue": "bell"
+      },
+      "sofa": {
+        "who": "aunt",
+        "mood": "thinking",
+        "ask": ["none", "here"]
+      },
+      "none": {
+        "who": "aunt",
+        "mood": "happy",
+        "go": "book"
+      },
+      "here": {
+        "who": "aunt",
+        "mood": "caring",
+        "go": "book"
+      },
+      "book": {
+        "who": "norway",
+        "mood": "amazed",
+        "noted": {
+          "guestbook": "again"
+        },
+        "go": "empty",
+        "cue": "book"
+      },
+      "empty": {
+        "who": "norway",
+        "go": "entry"
+      },
+      "again": {
+        "who": "norway",
+        "mood": "happy",
+        "noted": {
+          "aunt": "short"
+        },
+        "go": "entry"
+      },
+      "short": {
+        "who": "aunt",
+        "mood": "happy",
+        "go": "gift"
+      },
+      "entry": {
+        "who": "aunt",
+        "mood": "happy",
+        "go": "moved"
+      },
+      "moved": {
+        "who": "norway",
+        "mood": "caring",
+        "go": "gift"
+      },
+      "gift": {
+        "who": "norway",
+        "mood": "happy",
+        "go": "mast",
+        "cue": "gift"
+      },
+      "mast": {
+        "who": "norway"
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "title": "Die Tante kommt",
+      "lines": {
+        "letter.begin": "Gut, dass du kommst. Der Hering hat Post gebracht. Gelesen hat er sie auch schon.",
+        "letter.begin.1": "Was steht drin?",
+        "letter.begin.2": "Darf die Post das?",
+        "letter.allowed": "Dienstags ist er die Post. Da muss er wissen, was er trägt.",
+        "letter.news": "Ein Staatsbesuch! Die Tante des Wals kommt. Am Donnerstag!",
+        "letter.front": "Sie wohnt zwar hinten in Dänemark. Aber Staatsbesuch kommt von vorn.",
+        "letter.day": "Ich habe gar keinen Donnerstag. Ich habe Eis und einen Hering.",
+        "letter.day.1": "Ich bringe dir einen mit.",
+        "letter.day.2": "Was braucht man denn für so was?",
+        "letter.day.3": "Ein andermal gern.",
+        "letter.bring": "Das würdest du tun? Aber bitte einen frischen. Alte Donnerstage riechen schon nach Freitag.",
+        "letter.later": "Natürlich. Länder warten. Das ist fast alles, was wir tun.",
+        "letter.list": "Zum Staatsbesuch gehören ein roter Teppich, ein Steg für große Gäste und eine Hymne.",
+        "letter.list.1": "Was davon hast du schon?",
+        "letter.list.2": "Das kriegen wir hin.",
+        "letter.have": "Den Hering. Er ist sehr flach. Als Teppich würde er reichen, aber er will nicht.",
+        "letter.need": "Also: drei Decken für den Teppich, acht Bretter für den Steg. Die Hymne kommt danach.",
+        "letter.red": "Rot wird der Teppich von allein. Er ist schüchtern.",
+        "waiting.begin": "Drei Decken, acht Bretter. Der Hering übt so lange, ein Teppich zu sein.",
+        "carpet.begin": "Drei Decken, eine hinter der anderen. Nein, nicht auf den Hering.",
+        "carpet.blub": "Blubb.",
+        "carpet.said": "Er sagt, er wollte sowieso gerade aufstehen.",
+        "carpet.said.1": "Der Teppich ist aber gar nicht rot.",
+        "carpet.said.2": "Und der Steg?",
+        "carpet.red": "Warte, bis ihn jemand ansieht. … Da! An den Ecken fängt es an.",
+        "carpet.jetty": "Acht Bretter lang. Den Rest schafft sie mit Anlauf.",
+        "carpet.song": "Fehlt noch die Hymne. Draußen übt eine Möwe Klavier. Frag sie, ob sie etwas übrig hat.",
+        "carpet.song.1": "Wie lang muss die sein?",
+        "carpet.song.2": "Ich frage sie.",
+        "carpet.length": "Vierzehn Meter. Dann passt sie genau auf mich drauf.",
+        "carpet.public": "Sag ihr, es gibt Publikum. Einen Wal, einen Hering und dich.",
+        "songless.begin": "Noch keine Hymne? Der Hering hat eine vorgeschlagen. Sie geht Blubb.",
+        "gull.begin": "Pst! Ich übe. … Oh. Publikum.",
+        "gull.begin.1": "Norwegen braucht eine Hymne.",
+        "gull.begin.2": "Hast du ein Lied übrig?",
+        "gull.whole": "Eine Hymne! Für ein ganzes Land! Mit Aufstehen und Flosse aufs Herz!",
+        "gull.spare": "Drei halbe. Ach, für Norwegen? Für das mit der Klingel? Dann nehme ich die beste Hälfte.",
+        "gull.middle": "Der Anfang steht. Der Schluss auch. Nur die Mitte fehlt mir, wie immer.",
+        "gull.middle.1": "Nimm etwas ganz Tiefes.",
+        "gull.middle.2": "Nimm etwas ganz Hohes.",
+        "gull.middle.3": "Setz dich einfach drauf.",
+        "gull.deep": "Huh. Das klingt nach Fjord. Oder nach Hunger. Das nehmen wir.",
+        "gull.high": "Hihi. Das klingt, als ob Eis kichert. Das nehmen wir.",
+        "gull.all": "DAS klingt nach Regierung! Das nehmen wir!",
+        "gull.done": "Ich komme damit hin, sobald der Besuch da ist. Ohne Noten. Die sind nass.",
+        "report.begin": "Und? Hast du die Hymne dabei?",
+        "report.begin.1": "Sie reist selbst an. Mit Klavier.",
+        "report.begin.2": "Sie fängt mit Ding an.",
+        "report.self": "Eine Hymne, die von allein kommt! So etwas hat das große Norwegen nicht.",
+        "report.ding": "Ding? Aber das bin ja ich! Das ist meine Klingel!",
+        "report.thursday": "Und der Donnerstag? … Ah. Ein bisschen zerknittert. Den hänge ich über Nacht auf.",
+        "report.decide": "Dann ist morgen Donnerstag. Ich habe es gerade beschlossen. Als Land darf man das.",
+        "report.promise": "Der Tante habe ich zwar versprochen, dass hier nie wieder einer wird. Aber der ist ja für sie.",
+        "report.wave": "Schlaf eine Nacht und komm wieder. Und bring etwas zum Winken mit. Alles, was wackelt, gilt.",
+        "tomorrow.begin": "Donnerstag wird es erst, wenn du geschlafen hast. So sind Donnerstage.",
+        "visit.begin": "Sie ist da. Ich bin so aufgeregt, ich tropfe schon auf der Nordseite.",
+        "visit.near": "Guten Tag. Heute bin ich nicht von hier. Heute bin ich Besuch.",
+        "visit.aunt": "Guten Tag. Ich suche Norwegen. Groß, grün, mit Bergen.",
+        "visit.aunt.1": "Das hier ist Norwegen.",
+        "visit.aunt.2": "Das hier ist das zum Mitnehmen.",
+        "visit.door": "Das hier? Das hat ja nur eine Tür.",
+        "visit.open": "Dafür ist sie offen.",
+        "visit.pocket": "Wie praktisch. Das andere passt in keine Tasche.",
+        "visit.carpet": "Blubb! Blubb blubb.",
+        "visit.said": "Das Protokoll bittet auf den Teppich. Guck, jetzt wird er richtig rot.",
+        "visit.play": "Und eins, und zwei, und … jetzt kommt die Mitte!",
+        "visit.deep": "Das Tiefe kenne ich. Das hat meine Mutter immer beim Tauchen gesummt.",
+        "visit.high": "Das Hohe kitzelt bis in die Schwanzflosse. Bitte gleich noch mal.",
+        "visit.all": "Alle Töne auf einmal. Endlich ein Land, das sich nicht entscheiden muss.",
+        "visit.proud": "Das große Norwegen hat bestimmt eine längere.",
+        "visit.proud.1": "Aber keine Klingel.",
+        "visit.proud.2": "Warst du schon mal im großen?",
+        "visit.bell": "Eine Klingel? Darf ich? … Herrlich! Beim großen weiß man nie, wo man klopfen soll.",
+        "visit.sofa": "Im großen war ich schon. Da war kein Platz auf dem Sofa.",
+        "visit.sofa.1": "Hier gibt es gar kein Sofa.",
+        "visit.sofa.2": "Und wie ist es hier?",
+        "visit.none": "Eben. Dann kann auch keiner draufsitzen.",
+        "visit.here": "Hier hat mich die ganze Bevölkerung begrüßt. Einzeln.",
+        "visit.book": "Oh! Das Gästebuch!",
+        "visit.empty": "Es ist noch leer. Wir wollten es nicht abnutzen.",
+        "visit.again": "Auf Seite eins steht sie schon. Seite zwei ist auch für sie.",
+        "visit.entry": "Ich schreibe: „Kleines Land, großer Empfang. Ich komme wieder.“",
+        "visit.short": "Ich schreibe: „Schon wieder ein großer Empfang. Ich hatte es nicht weit.“",
+        "visit.moved": "Sie will wiederkommen! Das tut sonst keiner. … Außer dir.",
+        "visit.gift": "Hier, Eisblumensamen. Die wachsen nur bei mir und nur für Leute, die wiederkommen.",
+        "visit.mast": "Und dein Wimpel gehört an meinen Mast. Der steht seit zweihundert Jahren da, nur für den Fall."
+      }
+    }
+  }
+}

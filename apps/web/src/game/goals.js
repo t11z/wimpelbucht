@@ -7,7 +7,7 @@ import { unpack } from '../house/share.js';
 import { noticeOf } from './panels.js';
 import { content, store } from './store.js';
 import { toBuild } from './where.js';
-import { nameOf, text } from './words.js';
+import { callsOf, join, lacksIt, nameOf, text } from './words.js';
 
 /** Is the own house still the crate that everybody starts with? Whoever takes a roof off later wants a courtyard. */
 export const roofless = (house = store.me.house) =>
@@ -43,6 +43,17 @@ export function fromAbroad(brought = true) {
   return Object.fromEntries(Object.entries(missing).filter(([good]) => !isHad(content.start.home, good)));
 }
 
+/** Out of the bay, towards an island: where that is, as one would say it. */
+const POINTS = ['Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten', 'Norden', 'Nordosten'];
+const direction = ({ place: { x, z } }) => {
+  const from = content.islands[content.start.home].place;
+  return POINTS[(Math.round((Math.atan2(z - from.z, x - from.x) / Math.PI) * 4) + 8) % 8];
+};
+/** The islands that have what one is missing. For each good the first that comes to mind will do. */
+const havers = (goods) => [
+  ...new Set(goods.flatMap((good) => content.start.charted.find((island) => isHad(island, good)) ?? [])),
+];
+
 /** What an island is still missing, all in one. */
 const wants = (island) =>
   rules.sum(
@@ -62,18 +73,39 @@ function away(id) {
     const step = quest.island === id && rules.stepOf(quest, run);
     if (step) return { text: text(quest).title, goods: step.takes, at: 'bell' };
   }
-  if (!store.self.seen.hello) return { text: 'Hier gibt es eine Klingel.', at: 'bell' };
+  if (!store.knows(id)) return { text: 'Hier gibt es eine Klingel.', at: 'bell' };
   // Whoever is on the way for the own house gets that done first, if there is something to pay with.
   const lacking = fromAbroad();
   const isPaid = ({ gives, takes, ...deal }) =>
     Object.keys(gives).some((good) => lacking[good]) &&
     !rules.lacking(store.reach, takes) &&
     rules.tradesLeft(store.world, store.isle, deal, store.by) > 0;
-  if (store.about.trades.some(isPaid))
+  if (store.trades.some(isPaid))
     return { text: 'Das fehlt deinem Bauplan, und hier gibt es das.', goods: fromAbroad(false), at: 'swap' };
   const goods = wants(id);
+  return Object.keys(goods).length ? { text: `Was ${lacksIt(id)} noch fehlt:`, goods, at: 'list' } : null;
+}
+
+/** What there is to be done on an island over there, for somebody who is at home. */
+function across(id) {
+  const { me } = store;
+  const island = content.islands[id];
+  if (!me.routes.includes(id))
+    return {
+      text: `Im ${direction(island)} liegt ${callsOf(id).is}. Am Steg wartet dein Boot.`,
+      at: 'jetty',
+    };
+  for (const [key, run] of Object.entries(me.quests)) {
+    const quest = content.quests[key];
+    const step = quest.island === id && rules.stepOf(quest, run);
+    if (step) return { text: text(quest).title, goods: step.takes, at: 'jetty' };
+  }
+  if (me.pennants.includes(id)) return null;
+  if (me.lived[id])
+    return { text: `Du hast ${callsOf(id).in} etwas erlebt. Dein Wimpel darf dort jetzt wehen.`, at: 'jetty' };
+  const goods = wants(id);
   return Object.keys(goods).length
-    ? { text: `Was ${text(content.islands[id]).name} noch fehlt:`, goods, at: 'list' }
+    ? { text: text(island).wants ?? `Was ${callsOf(id).in} noch fehlt:`, goods, at: 'jetty' }
     : null;
 }
 
@@ -97,7 +129,11 @@ export function goal() {
         at: 'plot',
       };
     if (lacking.length && lacking.every((good) => far.includes(good)))
-      return { text: 'Deinem Bauplan fehlt nur noch etwas aus Norwegen.', goods: fromAbroad(false), at: 'jetty' };
+      return {
+        text: `Deinem Bauplan fehlt nur noch etwas ${join(havers(lacking).map((island) => callsOf(island).from))}.`,
+        goods: fromAbroad(false),
+        at: 'jetty',
+      };
     if (Object.keys(missing).length) return { text: 'Das fehlt deinem Bauplan noch.', goods: missing, at: 'home' };
     return { text: 'Für deinen Bauplan ist alles da.', at: 'home' };
   }
@@ -146,18 +182,9 @@ export function goal() {
       goods: content.crafts.loom.cost,
       at: 'plot',
     };
-  if (!me.routes.includes('norway'))
-    return { text: 'Im Nordwesten liegt Norwegen. Am Steg wartet dein Boot.', at: 'jetty' };
-  for (const [id, run] of Object.entries(me.quests)) {
-    const quest = content.quests[id];
-    const step = rules.stepOf(quest, run);
-    if (step) return { text: text(quest).title, goods: step.takes, at: 'jetty' };
-  }
-  if (!me.pennants.includes('norway')) {
-    if (me.lived.norway)
-      return { text: 'Du hast in Norwegen etwas erlebt. Dein Wimpel darf dort jetzt wehen.', at: 'jetty' };
-    const goods = wants('norway');
-    if (Object.keys(goods).length) return { text: 'Norwegen fehlt einiges für seine Grenze.', goods, at: 'jetty' };
+  for (const id of content.start.charted) {
+    const idea = across(id);
+    if (idea) return idea;
   }
   const waiting = Object.values(content.cast)
     .filter(({ moves }) => moves)

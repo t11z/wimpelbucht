@@ -66,6 +66,134 @@
       ]
     }
   ],
+  "host": "gull",
+  "rooms": [
+    {
+      "id": "sample.den",
+      "hello": {
+        "begin": {
+          "who": "gull"
+        }
+      },
+      "sights": [
+        {
+          "id": "sea"
+        },
+        {
+          "id": "seat",
+          "after": {
+            "list": "first",
+            "order": "floor"
+          }
+        }
+      ],
+      "curios": ["ropes"],
+      "texts": {
+        "de": {
+          "name": "Höhle",
+          "enter": "Reinkriechen",
+          "leave": "Rauskriechen",
+          "view": "Rausgucken",
+          "lines": {
+            "hello.begin": "Drinnen ist sie größer als draußen. Sag es ihr nicht, sonst merkt sie es."
+          },
+          "sights": {
+            "sea": "Wasser. Es war schon vor der Insel da.",
+            "seat": "Die Bank. Von hier aus sitzt noch niemand darauf."
+          },
+          "curios": {
+            "ropes": ["Drei Rollen Seil. Eine davon tut nur so.", "Immer noch drei."]
+          }
+        }
+      }
+    }
+  ],
+  "slides": [
+    {
+      "id": "sample.ropeway",
+      "least": 3,
+      "bells": 2,
+      "stars": {
+        "down": 1,
+        "bells": 1
+      },
+      "times": [
+        {
+          "by": "gull",
+          "seconds": 5.2
+        }
+      ],
+      "texts": {
+        "de": {
+          "name": "Seilrutsche",
+          "go": "Rutschen",
+          "board": "Tafel lesen",
+          "seat": {
+            "name": "Seilrolle",
+            "words": "Sie rollt nicht. Sie rutscht. Rauf geht es am Hügel."
+          },
+          "start": [
+            "Setz dich auf die Seilrolle. Der Rest geht von allein.",
+            "Noch immer bergab.",
+            "Halt dich an ihr fest. Sie hält sich an dir fest."
+          ],
+          "end": {
+            "first": "Unten! Wie alle, die oben waren.",
+            "lead": "Schneller als ich. Ich habe unterwegs allerdings auch geguckt.",
+            "bells": "Beide Glocken! Mehr haben wir nicht.",
+            "best": "Schneller als du. Also als du vorhin.",
+            "again": ["Wieder unten.", "Der Hügel ist noch da. Ich habe nachgesehen."]
+          }
+        }
+      }
+    }
+  ],
+  "laws": [
+    {
+      "id": "knots",
+      "texts": {
+        "de": {
+          "title": "Knotentag",
+          "text": "Heute trägt jeder einen Knoten auf dem Kopf. Damit man nichts vergisst.",
+          "curio": [
+            "Der Vorrat. Aus jeder Rolle werden elf Knoten und ein halber.",
+            "Wofür die Knoten sind, hat sich leider niemand gemerkt."
+          ]
+        }
+      }
+    },
+    {
+      "id": "stones",
+      "adds": {
+        "stone": 1
+      },
+      "texts": {
+        "de": {
+          "title": "Steinzugabe",
+          "text": "Zu jedem Tausch gibt es einen Stein dazu. Er sucht schon lange ein Zuhause."
+        }
+      }
+    },
+    {
+      "id": "pairs",
+      "doubles": "sample.coil",
+      "texts": {
+        "de": {
+          "title": "Doppelrolle",
+          "text": "Jede Seilrolle liegt heute zweimal da. Die zweite ist zur Probe."
+        }
+      }
+    },
+    {
+      "id": "hops",
+      "texts": {
+        "de": {
+          "title": "Hüpfprobe",
+          "text": "Heute wird gehüpft. Die Insel hält das aus. Vermutlich."
+        }
+      }
+    }
+  ],
   "talks": {
     "hello": {
       "begin": {
@@ -96,6 +224,46 @@
   "texts": {
     "de": {
       "name": "Probierinsel",
+      "calls": {
+        "is": "die Probierinsel",
+        "in": "auf der Probierinsel",
+        "to": "zur Probierinsel",
+        "from": "von der Probierinsel"
+      },
+      "wants": "Der Probierinsel fehlen noch Seile und Bretter.",
+      "laws": {
+        "today": "Heute gilt",
+        "next": "Am Kasten steht zur Wahl, was als Nächstes gilt: {one} oder {other}.",
+        "box": "Wählen gehen",
+        "ask": "Was gilt als Nächstes?",
+        "about": "Das nächste Gesetz gilt, sobald an einem anderen Tag jemand hier ist.",
+        "first": "Hier gilt jeden Tag etwas anderes. Heute zur Probe: {law}.",
+        "won": ["{for} zu {against}. Heute gilt zur Probe: {law}."],
+        "tied": ["Unentschieden, {for} zu {against}. Dann entscheide ich. Es gilt: {law}."],
+        "thanks": ["Eine Stimme mehr. Auf so einer kleinen Insel ist das viel."]
+      },
+      "crew": {
+        "bolle": {
+          "sight": "Klein. Aber das sagt man bei Brötchen auch, und dann nimmt man zwei.",
+          "ashore": "Hier passt alles auf eine Hand. Das mag ich an Inseln.",
+          "leaving": "Ein paar Seile mehr, und sie hält."
+        },
+        "pixel": {
+          "sight": "Voraus: 1 Insel. Größe: probeweise.",
+          "ashore": "Alle Teile vorhanden. Es sind nicht viele.",
+          "leaving": "Probe bestanden. Von uns oder von der Insel, das ist nicht vermerkt."
+        },
+        "flora": {
+          "sight": "Die steht auf keiner Karte! Also, ab gleich schon.",
+          "ashore": "Entdeckt bis zum anderen Ufer. Das ging schnell.",
+          "leaving": "Ich habe sie zweimal aufgeschrieben. Zur Probe."
+        },
+        "fluffi": {
+          "sight": "Eine Insel, einmal gefaltet. Sehr handlich.",
+          "ashore": "Seile! Damit kann man sogar eine Insel festnähen.",
+          "leaving": "Der Saum sitzt noch ein bisschen locker."
+        }
+      },
       "lines": {
         "hello.begin": "Hier ist nicht viel. Aber alles davon ist echt.",
         "still.begin": "Noch immer nicht viel.",

@@ -6,6 +6,8 @@ export const LAST = 'wimpelbucht.spielt';
 export const opened = {
   /** The goods, islands and stories the household plays with. */
   content: null,
+  /** What the packs look like that have come to the household by themselves: { id, art } each, the first one first. */
+  looks: [],
   /** The household, once somebody plays (link.js). */
   link: null,
 };

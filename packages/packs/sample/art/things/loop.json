@@ -6,21 +6,7 @@
       "fine": 12,
       "tone": "dark"
     },
-    {
-      "shape": "ring",
-      "r": 0.2,
-      "thick": 0.05,
-      "tone": "rope",
-      "at": [0, 1.1, 0.12]
-    }
+    { "shape": "ring", "r": 0.2, "thick": 0.05, "tone": "rope", "at": [0, 1.1, 0.12] }
   ],
-  "solid": {
-    "round": [
-      {
-        "x": 0,
-        "z": 0,
-        "r": 0.15
-      }
-    ]
-  }
+  "solid": { "round": [{ "x": 0, "z": 0, "r": 0.15 }] }
 }

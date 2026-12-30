@@ -1,0 +1,325 @@
+/*
+ * An island out of a pack, as something one sees from the boat and walks about on: its ground, what stands there, who
+ * lives there and what people have brought. A pack counts everything from the middle of its island and in degrees.
+ * Whatever comes out of here is in the world, and in radians.
+ */
+import * as rules from '@wimpelbucht/rules/play';
+import * as THREE from 'three';
+import { clamp } from '../actors.js';
+import { smoke } from '../bay.js';
+import { content } from '../content.js';
+import { Terrain } from '../game/terrain.js';
+import { Kit, VEIL } from '../kit.js';
+import { alive } from './alive.js';
+import { art } from './art.js';
+import { body, into, isStill, solidOf, toneOf } from './draw.js';
+import { groundOf } from './ground.js';
+import { decreed, listed, pinned, proposed } from './papers.js';
+import { slideOf } from './slide.js';
+import { dressed } from './worn.js';
+
+const DEG = Math.PI / 180;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+/** So many seconds a pennant takes to the top. */
+const HOIST = 3;
+
+/** Has this order been filled, now or on an earlier list? */
+function filled(state, about, list, order) {
+  const n = about.lists.indexOf(list);
+  return state.list > n || (state.list === n && rules.missingOf(state, order) <= 0);
+}
+
+/** Puts an island there. id: which one of those that came with a pack. */
+export function landOf(scene, id) {
+  const one = art.islands[id];
+  const about = content.islands[id];
+  const { x: X, z: Z } = about.place;
+  const ground = groundOf(one);
+  const group = new THREE.Group();
+  group.position.set(X, 0, Z);
+  group.add(ground.mesh);
+
+  /* ---------------------------------------------------------------- from the pack into the world */
+
+  /** A spot on the island, and a point above one, as places in the world. */
+  const spot = ([x, z]) => ({ x: X + x, z: Z + z });
+  const own = ({ x, y, z }) => ({ x: x - X, y, z: z - Z });
+  const point = ([x, y, z]) => ({ x: X + x, y: ground.level(x, z) + y, z: Z + z });
+  const array = (at) => Object.values(point(at));
+  /** Where a stand stands, seen from the middle of the island. */
+  const placed = ({ at: [x, z], turn = 0, above = 0 }) => ({ x, y: ground.level(x, z) + above, z, turn: turn * DEG });
+
+  /* ---------------------------------------------------------------- what stands there */
+
+  /** Everything that moves by itself, and among it everybody one can talk to, by who it is. */
+  const actors = [];
+  const people = new Map();
+  const [lamps, steam] = [[], []];
+  /** Whatever may have to wear something: { made, wears }. */
+  const bearers = [];
+  const terrain = new Terrain({
+    height: (x, z) => ground.height(x - X, z - Z),
+    inside: (x, z) => ground.inside(x - X, z - Z),
+    rim: 0.7,
+  });
+  const who = new Map(
+    Object.entries(art.cast).flatMap(([name, { thing, head, face }]) => (thing ? [[thing, { name, head, face }]] : [])),
+  );
+
+  /** A thing with a frame of its own, for whatever moves, grows or goes away again. */
+  function put(stand) {
+    const thing = one.things[stand.thing];
+    const { x, y, z, turn } = placed(stand);
+    const made = body({ ...one, ...thing });
+    made.group.position.set(x, y, z);
+    made.group.rotation.y = turn;
+    group.add(made.group);
+    return made;
+  }
+  /** Somebody is there now, and one can talk to them. */
+  function moves({ name, head, face }, made, actor) {
+    const at = (place) => () => made.group.localToWorld(V(...place));
+    people.set(name, { actor, head: at(head), face: at(face) });
+  }
+  /** The lamps of a thing and its smoke, as places in the world. */
+  function glows(stand) {
+    const { lamps: lit = [], smoke: steams = [] } = one.things[stand.thing];
+    const { x, y, z, turn } = placed(stand);
+    const [s, c] = [Math.sin(turn), Math.cos(turn)];
+    const at = ([u, v, w]) => ({ x: X + x + u * c + w * s, y: y + v, z: Z + z - u * s + w * c });
+    return {
+      lamps: lit.map((lamp) => ({ ...at(lamp.at), r: lamp.r })),
+      steam: steams.map(({ at: place, size }) => {
+        const cloud = smoke(V(...Object.values(at(place))));
+        cloud.group.scale.setScalar(size);
+        return cloud;
+      }),
+    };
+  }
+  /** Solids of all these stands, for the ground under the feet. */
+  const solids = (stands) => {
+    const all = stands.map((stand) => {
+      const { x, y, z, turn } = placed(stand);
+      return solidOf(one.things[stand.thing], { x: X + x, y, z: Z + z, turn });
+    });
+    return { circles: all.flatMap(({ circles }) => circles), boxes: all.flatMap(({ boxes }) => boxes) };
+  };
+
+  // Whatever never moves becomes one piece, because a thousand small ones would take the device longer to draw.
+  const kit = new Kit();
+  for (const stand of one.stands) {
+    const thing = one.things[stand.thing];
+    const person = who.get(stand.thing);
+    const { x, y, z, turn } = placed(stand);
+    if (!person && isStill(thing)) {
+      const own = into(new Kit(), { ...one, ...thing }).geometry();
+      own.rotateY(turn);
+      own.translate(x, y, z);
+      kit.parts.push(own);
+    } else {
+      const made = put(stand);
+      const actor = alive(made, thing.moves);
+      actors.push(actor);
+      bearers.push({ made, wears: thing.wears });
+      if (person) moves(person, made, actor);
+    }
+    const glow = glows(stand);
+    lamps.push(...glow.lamps);
+    steam.push(...glow.steam);
+  }
+  if (kit.parts.length) group.add(kit.mesh([0, 0, 0], VEIL));
+  scene.add(group, ...steam.map((cloud) => cloud.group));
+  group.updateMatrixWorld(true);
+  terrain.put('stands', solids(one.stands));
+
+  /** What one can go down on there, by its name. */
+  const slides = new Map(
+    about.slides.map(({ id: name }) => [name, slideOf(art.slides[name], (tone) => toneOf(one, tone), ground.height)]),
+  );
+  for (const { group: gutter } of slides.values()) group.add(gutter);
+  terrain.put('slides', {
+    circles: [...slides.values()].flatMap(({ walls }) => walls.map(([x, z, r]) => ({ ...spot([x, z]), r }))),
+    boxes: [],
+  });
+
+  /* ---------------------------------------------------------------- what changes */
+
+  /** What hangs on the boards, and the pennant at the mast. */
+  const { list: board, law: post, votes, mast } = one.places;
+  /** A sheet that hangs so high above the ground, as pinned() wants it. */
+  const sheetAt = ({ at: [x, y, z], ...sheet }, draw) =>
+    pinned(group, { at: [x, ground.level(x, z) + y, z], ...sheet }, draw);
+  const fill = board && sheetAt(board.sheet, listed);
+  const hang = post && sheetAt(post.sheet, decreed);
+  const sheets = votes?.sheets.map((sheet) => sheetAt(sheet, proposed)) ?? [];
+  const line = new THREE.Group();
+  const foot = mast ? point(mast.pennant.at) : null;
+  if (mast) {
+    line.position.set(foot.x - X, foot.y, foot.z - Z);
+    line.rotation.y = (mast.pennant.turn ?? 0) * DEG;
+    group.add(line);
+  }
+  /**
+   * What people have brought, what a story has left behind and what the law of the day puts there, by its name:
+   * { actor, made, stand, lamps, steam, grow }.
+   */
+  const brought = new Map();
+  let shown = null;
+  /** Whatever stands there by now and shows its front only from one side: { x, z, reach, yaw }. */
+  let fronts = [];
+  /** Takes off what everybody wears because of a law. */
+  let bare = () => {};
+  const now = { t: 0, hoist: null };
+  /** All that smokes there by now. */
+  const clouds = () => [...steam, ...[...brought.values()].flatMap((thing) => thing.steam)];
+
+  /** What there is to be seen by now, by a name that is there only once. */
+  function due(state) {
+    const all = about.lists.flatMap((list) =>
+      list.orders.flatMap((order) => {
+        const stand = one.brought[list.id]?.[order.id];
+        if (!stand || !filled(state, about, list, order)) return [];
+        const name = `${list.id} ${order.id}`;
+        const under = stand.on && list.orders.find(({ id: other }) => other === stand.on.order);
+        return under && !filled(state, about, list, under) ? [[`${name}, waits`, stand.on.until]] : [[name, stand]];
+      }),
+    );
+    for (const quest of Object.values(content.quests)) {
+      const { leaves } = art.quests[quest.id] ?? {};
+      if (quest.island === id && leaves && state.traces.includes(quest.leaves)) all.push([quest.id, leaves]);
+    }
+    for (const [name, { stand }] of Object.entries(one.people)) {
+      const { thing } = art.cast[name];
+      if (thing && stand && state.traces.includes(name)) all.push([`stays ${name}`, { ...stand, thing }]);
+    }
+    const law = one.laws[state.law?.id];
+    for (const [n, stand] of (law?.stands ?? []).entries()) all.push([`law ${state.law.id} ${n}`, stand]);
+    return new Map(all);
+  }
+
+  return {
+    id,
+    group,
+    ground,
+    terrain,
+    people,
+    slides,
+    /** All lamps that burn there by now. */
+    get lamps() {
+      return [...lamps, ...[...brought.values()].flatMap((thing) => thing.lamps)];
+    },
+    get fronts() {
+      return fronts;
+    },
+    spot,
+    point,
+    /** A place in the world, as the pack counts it. */
+    own,
+    /** How high it is, tall things and all. */
+    tall: new THREE.Box3().setFromObject(group).max.y,
+    /** The sea foams around these: x, z and radius. */
+    foam: one.sea.foam.map(([x, z, r]) => ({ ...spot([x, z]), r })),
+    /** Where one stands for something, how far that reaches, and what one touches for it. */
+    place({ at, reach, body: { at: middle, ...size } }) {
+      return { ...spot(at), r: reach, body: { ...spot(middle), ...size } };
+    },
+    /** What the camera shows there, as Eye.show() wants it. upright: the picture is higher than it is wide. */
+    view({ shows, look, turn, tilt, nearest, upright: other = {} }, upright) {
+      const own = upright ? other : {};
+      return {
+        points: shows.map(array),
+        look: V(...array(own.look ?? look)),
+        yaw: (own.turn ?? turn) * DEG,
+        pitch: tilt * DEG,
+        nearest,
+      };
+    },
+    /** Looks at the world again. mail: something waits in the mailbox. */
+    refresh(state, { mail = false } = {}) {
+      const ticks = rules.listAt(state, about)?.orders.map((order) => rules.missingOf(state, order) <= 0) ?? [];
+      fill?.({ title: board.sheet.title.de, ticks });
+      const law = about.laws.find((one) => one.id === state.law?.id)?.texts.de;
+      hang?.(law ? { above: about.texts.de.laws.today, title: law.title, text: law.text } : null);
+      for (const actor of actors) actor.raise(mail);
+      const all = due(state);
+      const sign = [...all.keys()].join();
+      if (sign === shown) return;
+      for (const [name, stand] of all) {
+        if (brought.has(name)) continue;
+        const made = put(stand);
+        const actor = alive(made, one.things[stand.thing].moves);
+        const glow = glows(stand);
+        for (const cloud of glow.steam) {
+          cloud.group.visible = group.visible;
+          scene.add(cloud.group);
+        }
+        const person = who.get(stand.thing);
+        if (person) moves(person, made, actor);
+        // What has been there before one came needs no fuss.
+        brought.set(name, { actor, made, stand, ...glow, grow: shown === null ? 1 : 0 });
+      }
+      for (const [name, { actor, steam: clouds }] of brought) {
+        if (all.has(name)) continue;
+        for (const gone of [actor.group, ...clouds.map((cloud) => cloud.group)]) {
+          gone.removeFromParent();
+          gone.traverse((o) => o.geometry?.dispose());
+        }
+        brought.delete(name);
+      }
+      shown = sign;
+      fronts = [...one.stands, ...[...brought.values()].map(({ stand }) => stand)].flatMap(({ front }) =>
+        front ? [{ ...spot(front.at), reach: front.reach, yaw: front.turn * DEG }] : [],
+      );
+      terrain.put('brought', solids([...brought.values()].map(({ stand }) => stand)));
+      bare();
+      const { wears } = one.laws[state.law?.id] ?? {};
+      const guests = [...brought.values()].map(({ made, stand }) => ({ made, wears: one.things[stand.thing].wears }));
+      bare = wears ? dressed(id, wears, [...bearers, ...guests]) : () => {};
+    },
+    /** Somebody else there has a place for what a law makes everybody wear: { made, wears }. */
+    bear: (one) => bearers.push(one),
+    /** What one votes on, and how many are for it: { title, votes } for each of the two sheets. */
+    poll: (all) => all.forEach((one, n) => sheets[n](one)),
+    /** A pennant goes up at the mast, or has been up there for a long time. */
+    hoist(pennant, { still = false } = {}) {
+      line.clear();
+      pennant.rotation.set(0, 0, Math.PI / 2);
+      pennant.scale.setScalar(mast.pennant.size);
+      line.add(pennant);
+      now.hoist = still ? now.t - HOIST : now.t;
+    },
+    lower() {
+      line.clear();
+      now.hoist = null;
+    },
+    get flies() {
+      return now.hoist !== null;
+    },
+    /** look: whom everybody looks at who has eyes. */
+    move(t, dt, look, wind) {
+      now.t += dt;
+      for (const actor of actors) actor.move(dt, look);
+      for (const slide of slides.values()) slide.move(dt, wind);
+      for (const cloud of clouds()) cloud.move(t, wind);
+      if (now.hoist !== null) {
+        const up = clamp((now.t - now.hoist) / HOIST, 0, 1);
+        line.position.y = foot.y + mast.pennant.high * (1 - (1 - up) ** 2);
+        line.children[0]?.userData.flutter(now.t * 1.4, wind);
+      }
+      for (const thing of brought.values()) {
+        thing.actor.move(dt, look);
+        if (thing.grow >= 1) continue;
+        thing.grow = Math.min(1, thing.grow + dt * 2.2);
+        const k = thing.grow - 1;
+        thing.actor.group.scale.setScalar(Math.max(0.01, 1 + 2.6 * k ** 3 + 1.6 * k ** 2));
+      }
+    },
+    set visible(on) {
+      group.visible = on;
+      for (const cloud of clouds()) cloud.group.visible = on;
+    },
+    get visible() {
+      return group.visible;
+    },
+  };
+}

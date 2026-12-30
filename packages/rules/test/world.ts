@@ -12,7 +12,8 @@ import {
   type World,
 } from '../src/index.ts';
 
-export const content: Catalogue = readContent(fileURLToPath(new URL('../../../content', import.meta.url)));
+const folder = (name: string) => fileURLToPath(new URL(`../../../${name}`, import.meta.url));
+export const content: Catalogue = readContent(folder('content'), folder('packs'));
 
 /** The same content under a clear sky, so that a test about a field is not about the weather. */
 export const weather = (kind: 'sun' | 'rain' | 'wind' | 'fog'): Catalogue => ({

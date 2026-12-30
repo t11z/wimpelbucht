@@ -1,0 +1,15 @@
+{
+  "id": "herring",
+  "voice": {
+    "pitch": 880,
+    "pace": 1.1,
+    "timbre": "reedy"
+  },
+  "lives": "norway",
+  "texts": {
+    "de": {
+      "name": "Hering",
+      "calls": { "is": "der Hering", "to": "dem Hering" }
+    }
+  }
+}

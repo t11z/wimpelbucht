@@ -3,6 +3,7 @@ import type { ActionOf } from './actions.ts';
 import type { Catalogue } from './catalogue.ts';
 import { chance, pick, seedOf } from './chance.ts';
 import { stepOf } from './jetty.ts';
+import { enact } from './law.ts';
 import { whereabouts } from './people.ts';
 import type { Talk } from './schemas.ts';
 import { isEmpty, lacking, minus, plus } from './stock.ts';
@@ -230,4 +231,5 @@ export function land(turn: Turn, { at }: ActionOf<'land'>): void {
     plus(island.store, tow);
     news.push({ what: 'got', goods: tow, where: 'jetty', ...(who === by ? {} : { who }) });
   }
+  enact(turn, at);
 }

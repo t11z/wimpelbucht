@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { answersFor } from '../scripts/bots.ts';
-import { homeTalk, SHELF, skyOver, whereabouts } from '../src/index.ts';
+import { after, homeTalk, SHELF, skyOver, type Talk, whereabouts } from '../src/index.ts';
 import { content, Table } from './world.ts';
 
 const RESIDENTS = Object.values(content.cast).filter(({ lives }) => lives === 'bay');
@@ -181,6 +181,89 @@ describe('a visit', () => {
     expect(table.why({ do: 'greet', who: 'flora', answers: [0] })).toBe('unknown');
     table.norway.traces.push('guestbook');
     expect(table.why({ do: 'greet', who: 'flora', answers: [0] })).toBeNull();
+  });
+});
+
+describe('somebody who comes to stay', () => {
+  const { stays } = content.cast.aunt ?? {};
+  const about = content.islands.norway;
+  if (!stays || !about) throw new Error('The aunt stays away.');
+  const last = about.lists.findIndex(({ id }) => id === stays.list);
+  /** The visit is over, and nearly everything has been brought that she waits for. */
+  const nearly = () => {
+    const table = new Table(['mia', 'ben']);
+    for (const who of ['mia', 'ben']) table.sail('norway', who);
+    table.norway.traces.push(content.quests.aunt?.leaves ?? '');
+    const [first, ...rest] = about.lists[last]?.orders ?? [];
+    if (!first) throw new Error('Nothing is missing.');
+    Object.assign(table.norway, {
+      list: last,
+      given: Object.fromEntries(rest.map(({ id, count }) => [id, { ben: count }])),
+    });
+    table.give({ [first.good]: first.count }, 'norway');
+    return { table, finish: () => table.do({ do: 'deliver', order: first.id, count: first.count }) };
+  };
+
+  it('moves in over night as soon as the last thing has been brought, and once', () => {
+    const { table, finish } = nearly();
+    expect(table.sleep('mia', 'ben').some(({ what }) => what === 'stays')).toBe(false);
+    expect(whereabouts(content, table.world, 'aunt')).toBeNull();
+    expect(table.why({ do: 'greet', who: 'aunt', answers: [] })).toBe('unknown');
+    expect(table.why({ do: 'give', who: 'aunt', good: 'blanket' })).toBe('unknown');
+    finish();
+    expect(whereabouts(content, table.world, 'aunt')).toBeNull();
+    expect(table.sleep('mia', 'ben')).toContainEqual({ what: 'stays', who: 'aunt', island: 'norway' });
+    expect(whereabouts(content, table.world, 'aunt')).toEqual(
+      expect.objectContaining({ island: 'norway', plot: null, place: 'outside', asleep: false }),
+    );
+    // The first list comes round again, and she is still there.
+    table.norway.list += about.lists.length;
+    expect(table.sleep('mia', 'ben').some(({ what }) => what === 'stays')).toBe(false);
+    expect(table.norway.traces.filter((trace) => trace === 'aunt')).toHaveLength(1);
+  });
+
+  it('waits until somebody has shown her around there, however much has been brought', () => {
+    const { table, finish } = nearly();
+    table.norway.traces = [];
+    finish();
+    table.sleep('mia', 'ben');
+    table.sleep('mia', 'ben');
+    expect(whereabouts(content, table.world, 'aunt')).toBeNull();
+    table.norway.traces.push(content.quests.aunt?.leaves ?? '');
+    expect(table.sleep('mia', 'ben')).toContainEqual({ what: 'stays', who: 'aunt', island: 'norway' });
+  });
+
+  it('can be visited, is given presents and is talked about from then on', () => {
+    const { table, finish } = nearly();
+    const says = (who: string) => {
+      const all = new Set<string>();
+      const { neighbours = {}, post = {} } = content.homes[who]?.talks.outside ?? {};
+      const talk = who === 'norway' ? neighbours : post;
+      for (let at: string | undefined = 'begin'; at && !all.has(at); ) {
+        all.add(at);
+        const node: Talk[string] | undefined = talk[at];
+        at = node?.ask?.[0] ?? (node && after(node, table.norway.traces));
+      }
+      return [...all];
+    };
+    expect(says('norway')).toContain('soon');
+    expect(says('herring')).toContain('home');
+    finish();
+    table.sleep('mia', 'ben');
+    expect(says('norway')).toContain('has');
+    expect(says('herring')).toContain('abroad');
+    table.do(greeting(table, 'aunt'));
+    expect(table.why(greeting(table, 'aunt'))).toBe('enough');
+    table.give({ redgrits: 1 }, 'norway');
+    expect(table.do({ do: 'give', who: 'aunt', good: 'redgrits' })).toContainEqual({
+      what: 'stars',
+      who: 'mia',
+      count: 1,
+    });
+    expect(table.world.shelves.aunt).toEqual([expect.objectContaining({ good: 'redgrits', by: 'mia' })]);
+    // Whoever is somewhere else cannot do either.
+    table.sail('bay', 'ben');
+    expect(table.why({ do: 'greet', who: 'aunt', answers: [] }, 'ben')).toBe('elsewhere');
   });
 });
 

@@ -1,6 +1,8 @@
 /* The small pictures of goods, crafts and signs, and the rows of costs that are made of them. */
 import { SHEETS } from '../house/sheets.js';
-import { flagIcon } from '../voyage/paper.js';
+import { art } from '../packs/art.js';
+import { sketch } from '../packs/sketch.js';
+import { flagIcon, INK } from '../voyage/paper.js';
 import * as portraits from './portraits.js';
 import { content, store } from './store.js';
 import { COLUMNS, KEYS } from './tray.js';
@@ -18,27 +20,34 @@ export function animal(id, { sketch = false } = {}) {
   const n = all.indexOf(id);
   return `<i class="pic is-tier${sketch ? ' is-sketch' : ''}" style="background-position:${((n % wide) / (wide - 1)) * 100}% ${(Math.floor(n / wide) / (Math.ceil(all.length / wide) - 1)) * 100}%"></i>`;
 }
-/** Pennants, each drawn once. */
-const pennants = new Map();
+/** Whoever is not on the sheet, drawn once: by whom, and with what. */
+const drawn = new Map();
 const SIDE = 168;
-/** Whoever belongs to the household is known by their pennant. */
-function pennant(flag) {
-  const key = JSON.stringify(flag);
-  if (!pennants.has(key)) {
+/** Whoever has come with a pack has brought their picture along, and whoever belongs to the household is known by their pennant. */
+function picture(who) {
+  const shapes = art.cast[who]?.sign;
+  const { flag } = store.link?.members[who]?.about ?? {};
+  if (!shapes && !flag) return null;
+  const key = JSON.stringify([who, flag]);
+  if (!drawn.has(key)) {
     const canvas = Object.assign(document.createElement('canvas'), { width: SIDE, height: SIDE });
     const ctx = canvas.getContext('2d');
     ctx.scale(SIDE, SIDE);
-    ctx.translate(0.26, 0.88);
-    flagIcon(ctx, flag, 0.78);
-    pennants.set(key, canvas.toDataURL());
+    ctx.translate(0.5, 0.5);
+    if (shapes) sketch(ctx, shapes, { ink: INK });
+    else {
+      ctx.translate(-0.24, 0.38);
+      flagIcon(ctx, flag, 0.78);
+    }
+    drawn.set(key, canvas.toDataURL());
   }
-  return pennants.get(key);
+  return drawn.get(key);
 }
 /** The face of somebody, as they are drawn. */
 export function portrait(who) {
-  const { flag } = store.link?.members[who]?.about ?? {};
-  if (flag)
-    return `<i class="pic is-bewohner" style="background-image:url(${pennant(flag)});background-size:contain;background-position:center"></i>`;
+  const own = picture(who);
+  if (own)
+    return `<i class="pic is-bewohner" style="background-image:url(${own});background-size:contain;background-position:center"></i>`;
   const { keys, cols } = SHEETS.bewohner;
   const n = keys.indexOf(who);
   return `<i class="pic is-bewohner" style="background-position:${((n % cols) / (cols - 1)) * 100}% ${Math.floor(n / cols) * 100}%"></i>`;
@@ -136,6 +145,8 @@ Object.assign(SIGNS, {
   skip: `<path d="M2.500 19.500h19" stroke="#58B8E0" stroke-width="2.400" stroke-linecap="round"/><path d="M3 9c3-3.500 5.500-1 6.500 7.500C10.500 11 14 11 15 16.500c.6-3 3-3.500 4.500-1.500" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-dasharray="2.600 2.600"/><ellipse cx="19" cy="12.500" rx="2.900" ry="1.800" fill="#B4BBD2" stroke="currentColor" stroke-width="1.700" transform="rotate(18 19 12.500)"/>`,
   scope: `<path d="m3 14.500 11.500-7 2.500 4.200-11.500 7Z" fill="#C98A52" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/><path d="m14 6.500 4.500-2.700 3 5.200-4.500 2.700Z" fill="#FFD24A" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/><path d="M11 15.500 8.500 21.500M11.500 15.500l3.500 6" ${line}/>`,
   cloth: `<path d="M4 5h16v14H4Z" fill="#D6EEFA" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/><path d="m8 15 8-8m-3.500 8.500 4-4" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/><path d="M3 21c2-2.500 4.500-2.500 6-1.200" ${line}/>`,
+  sledge: `<path d="M3 9.500h13.500v3H3Z" fill="#DDA56A" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/><path d="M5.500 12.500v4.500m8-4.500v4.500" ${line}/><path d="M2.500 17.500H17c3 0 4.500-2 4.500-4.300 0-2-1.300-3.200-2.700-3.200" fill="none" stroke="#E0527B" stroke-width="2.600" stroke-linecap="round"/><path d="M2.500 21.500h7m3 0h3" ${line}/><path d="M16.500 9.500 19 5.500" ${line}/>`,
+  ballot: `<path d="M7.500 3h9v9h-9Z" fill="#fff" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/><path d="m10 6 4 4m0-4-4 4" stroke="#E0527B" stroke-width="2.200" stroke-linecap="round"/><path d="M3.500 11.500h17v9h-17Z" fill="#8C9BF2" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/><path d="M7.500 11.500h9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>`,
   next: `<path d="M5 12h13m-5-5 5 5-5 5" ${line}/>`,
   again: `<path d="M5.200 14.500a7 7 0 1 0 1.200-6.300" ${line}/><path d="M5.500 4v4.800h4.800" ${line}/>`,
   lamp: `<path d="M8 3.500h8l3 8.500H5Z" fill="#FFD24A" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 12v8.500M8 20.500h8M16 12v3.500" ${line}/>`,

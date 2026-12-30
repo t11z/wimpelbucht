@@ -93,6 +93,15 @@ export const actionSchema = z.discriminatedUnion('do', [
   z.strictObject({ do: z.literal('greet'), who: id, answers }),
   z.strictObject({ do: z.literal('give'), who: id, good: id }),
   z.strictObject({ do: z.literal('read'), who: id }),
+  // down a slide: the time in hundredths of a second, and how many bells have rung
+  z.strictObject({
+    do: z.literal('slide'),
+    slide: id,
+    time: z.int().min(1).max(99_999),
+    bells: z.int().min(0).max(99),
+  }),
+  // for one of the two laws that may come next
+  z.strictObject({ do: z.literal('vote'), law: id }),
   // at sea
   z.strictObject({ do: z.literal('load'), goods }),
   z.strictObject({ do: z.literal('unload'), goods }),

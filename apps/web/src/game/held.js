@@ -4,6 +4,7 @@
  */
 import * as THREE from 'three';
 import { ball, grid, Kit, limb, slab, sweep, turned } from '../kit.js';
+import { art } from '../packs/art.js';
 import { kite, paper, petal, streamer } from './festive.js';
 import { picked } from './flowers.js';
 import { pod, tomato, tuber } from './food.js';
@@ -247,10 +248,7 @@ const HELD = {
   beam: ['hug', 1.02],
   screw: ['fist', 0.4, { grip: 0.45 }],
   blanket: ['palm', 0.38],
-  glass: ['fist', 0.46, { r: [0, 0, -9], grip: 0.24 }],
   tile: ['palm', 0.34],
-  meltwater: ['hang', 0.36],
-  paint: ['hang', 0.36],
   bottle: ['fist', 0.36, { grip: 0.3 }],
   boot: ['hang', 0.42],
   box: ['hug', 0.44],
@@ -276,6 +274,8 @@ const ROOTS = ['rhubarbroot', 'brambleroot', 'hazelrod', 'rosestock'];
 /** What is carried in which way, and how large it is. */
 export function wayOf(id) {
   if (HELD[id]) return HELD[id];
+  const { hold } = art.goods[id] ?? {};
+  if (hold) return [hold.how, hold.size, { r: hold.turn, grip: hold.grip }];
   if (POTS.includes(id)) return ['hug', 0.34];
   if (ROOTS.includes(id)) return ['palm', 0.4];
   if (id.includes('-')) return ['fist', 0.42, { grip: 0.2 }];

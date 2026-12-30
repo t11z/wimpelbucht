@@ -11,6 +11,8 @@ import * as rules from '@wimpelbucht/rules/play';
 import * as THREE from 'three';
 import { ease, SNEEZE } from '../actors.js';
 import { ball, Kit, limb, slab, sweep } from '../kit.js';
+import { art } from '../packs/art.js';
+import { toneOf } from '../packs/draw.js';
 import { mix, smooth } from './doings.js';
 import { creature } from './fauna/index.js';
 import { bulbs, star } from './festive.js';
@@ -824,7 +826,10 @@ function horn(hand) {
 function seedUse(hand, id) {
   const { game } = hand;
   const { noise } = game;
-  const frosty = id === 'frostseed';
+  // What comes out of a bed of snow sounds like it.
+  const frosty = Object.keys(content.crops).some(
+    (crop) => content.crops[crop].seed === id && art.crops[crop]?.crumbs === 'snow',
+  );
   const free = () => (frosty ? null : (game.chapter.bed?.(id) ?? null));
   return {
     label: () => (free() !== null ? 'Einpflanzen' : 'Schütteln'),
@@ -1505,12 +1510,12 @@ function cold(hand) {
   };
 }
 /** Whoever has been in the pot can be followed for a while. */
-function prints(hand) {
+function prints(hand, id) {
   const { game } = hand;
   const { noise, hud, scene } = game;
   const LAST = 22;
   const kit = new Kit();
-  const TONE = ['#F28AAA', '#E0709A', 0.4];
+  const TONE = toneOf(art.goods[id], art.goods[id].stain);
   kit
     .add(ball(0.066, 0.008, 0.08, 12), TONE, { p: [0, 0, 0.045] })
     .add(ball(0.054, 0.008, 0.057, 12), TONE, { p: [0, 0, -0.07] });
@@ -1587,20 +1592,19 @@ const USES = {
   bottle: horn,
   tile: roof,
   flax: tickle,
-  glass: breathe,
   boot: empties,
   box: boxes,
   coconut: knocks,
   blanket: picnic,
-  meltwater: cold,
-  paint: prints,
   pumpkin: drums,
   kale: cheer,
   rosehip: smells,
 };
+/** And with what comes out of a pack, which names one of these. */
+const NAMED = { balance, juggle, spin: top, breathe, cool: cold, step: prints, drum: drums, tickle };
 /** What one can do with this one. */
 export function usesOf(id, hand) {
   const { eaten } = content.goods[id] ?? {};
-  const make = USES[id] ?? (eaten ? EATEN[eaten] : id.includes('-') ? flowerUse : seedUse);
+  const make = USES[id] ?? NAMED[art.goods[id]?.use] ?? (eaten ? EATEN[eaten] : id.includes('-') ? flowerUse : seedUse);
   return make(hand, id);
 }

@@ -4,6 +4,9 @@
  */
 import * as THREE from 'three';
 import { ball, band, grid, Kit, limb, plate, ring, slab, sweep, turned } from '../kit.js';
+import { alive } from '../packs/alive.js';
+import { art } from '../packs/art.js';
+import { body, into, solidOf, toneOf } from '../packs/draw.js';
 import { BARK, BERRY, board, CREAM, DARK, LEAF, STEEL, SUN, TEAL, TIMBER, WOOD } from './goods.js';
 
 const TAU = Math.PI * 2;
@@ -135,9 +138,14 @@ const places = (each) => {
   return all;
 };
 
-/** many(grown): how many stand in a row, one(kit, [x, z, k], grown): one of them. grown: 0 just sown, 1 ripe. */
+/**
+ * many(grown): how many stand in a row, one(kit, [x, z, k], grown): one of them. grown: 0 just sown, 1 ripe. seed, leaf: the tones of
+ * what is sown, and of what flies up when it is picked.
+ */
 const PLANTS = {
   flax: {
+    seed: ['#D9A95C', '#B07F38'],
+    leaf: ['#B6CC74', '#8CA650'],
     many: (grown) => (grown < 0.2 ? 9 : 10),
     one(kit, [x, z, k], grown) {
       if (grown < 0.2) {
@@ -178,64 +186,32 @@ const PLANTS = {
       }
     },
   },
-  frostflower: {
-    many: () => 5,
-    one(kit, [x, z, k], grown) {
-      if (grown < 0.2) {
-        kit.add(
-          sweep(
-            [
-              [x, 0.1, z],
-              [x, 0.42, z],
-            ],
-            [0.06, 0.006],
-            { rows: 4, seg: 7 },
-          ),
-          ICE,
-        );
-        return;
-      }
-      const h = (0.36 + 0.5 * grown) * (0.9 + 0.2 * k);
-      kit.add(
-        sweep(
-          [
-            [x, 0.1, z],
-            [x + 0.02, 0.1 + h * 0.5, z],
-            [x, 0.1 + h, z],
-          ],
-          0.03,
-          { rows: 6, seg: 6 },
-        ),
-        ['#9BD8C9', '#6CB9A8'],
-      );
-      const size = grown > 0.95 ? 0.34 : 0.17;
-      const tone = [
-        ['#F28AAA', '#D9648B', 0.5],
-        ['#8FD3F4', '#66B4DC', 0.5],
-        ['#C9A7F2', '#A583D6', 0.5],
-      ][Math.floor(k * 3)];
-      for (let p = 0; p < 6; p += 1) {
-        const a = (p / 6) * TAU + k;
-        kit.add(
-          sweep(
-            [
-              [x, 0.1 + h, z],
-              [x + Math.sin(a) * size * 0.6, 0.13 + h, z + Math.cos(a) * size * 0.6],
-              [x + Math.sin(a) * size, 0.12 + h + size * 0.3, z + Math.cos(a) * size],
-            ],
-            [0.03, 0.075 * (size / 0.34), 0.008],
-            { rows: 6, seg: 6 },
-          ),
-          tone,
-        );
-      }
-      kit.add(ball(0.05, 0.05, 0.05, 8), CREAM, { p: [x, 0.14 + h, z] });
-    },
-  },
 };
+/** A crop out of a pack has a picture for every day, and several of those for each of its plants. */
+const kept = new Map();
+function plantOf({ stages, ...own }, grown) {
+  const { row, looks } = stages[Math.round(grown * (stages.length - 1))];
+  return {
+    many: () => row,
+    one(kit, [x, z, k]) {
+      const look = looks[Math.floor(k * looks.length)];
+      if (!kept.has(look)) kept.set(look, into(new Kit(), { ...own, ...look }).geometry());
+      kit.parts.push(kept.get(look).clone().translate(x, 0, z));
+    },
+  };
+}
+const kindOf = (crop, grown) => PLANTS[crop] ?? plantOf(art.crops[crop], grown);
+/** What is sown: its tone in the hand. */
+export const seedOf = (crop) => (PLANTS[crop] ? PLANTS[crop].seed : toneOf(art.crops[crop], art.crops[crop].seed));
+/** What flies up when one of them is picked: the tone of its leaves, and what comes up with it from below. */
+export function chipsOf(crop) {
+  if (PLANTS[crop]) return { leaf: PLANTS[crop].leaf, crumbs: 'earth' };
+  const { leaf, crumbs } = art.crops[crop];
+  return { leaf: toneOf(art.crops[crop], leaf), crumbs };
+}
 /** All of them, or those of a single row. */
 export function plants(kit, crop, grown, row = null) {
-  const { many, one } = PLANTS[crop];
+  const { many, one } = kindOf(crop, grown);
   const each = many(grown);
   places(each).forEach((at, i) => {
     if (row === null || Math.floor(i / each) === row) one(kit, at, grown);
@@ -244,13 +220,13 @@ export function plants(kit, crop, grown, row = null) {
 }
 /** The ripe plants of a field one by one: where each of them stands, in which row, and which of the LOOKS it has. */
 export const standing = (crop) => {
-  const each = PLANTS[crop].many(1);
+  const each = kindOf(crop, 1).many(1);
   return places(each).map(([x, z, k], i) => ({ x, z, row: Math.floor(i / each), look: Math.floor(k * LOOKS) }));
 };
 /** One of them alone, in the middle of its own frame. */
 export function sprig(crop, look) {
   const kit = new Kit();
-  PLANTS[crop].one(kit, [0, 0, (look + 0.5) / LOOKS], 1);
+  kindOf(crop, 1).one(kit, [0, 0, (look + 0.5) / LOOKS], 1);
   return kit.geometry();
 }
 /** A handful of meltwater on the bed: it glitters. */
@@ -299,7 +275,7 @@ function low(kit, s, make) {
   kit.parts.push(...inner.parts);
 }
 /** How much smaller the bench of each workshop is than it was drawn. */
-const LOW = { saw: 0.72, loom: 0.86, icesaw: 0.74 };
+const LOW = { saw: 0.72, loom: 0.86 };
 
 /** The part of each that moves while somebody works there, in the frame of the plot: the big saws and the shuttle. */
 const MOVES = {
@@ -336,33 +312,19 @@ const MOVES = {
         .add(ball(0.06, 0.02, 0.022, 10), CREAM, { p: [0, 1.06, -0.03] }),
     );
   },
-  icesaw(kit) {
-    low(kit, LOW.icesaw, (at) => {
-      at.add(
-        plate(
-          'M-0.7,-0.02 L0.7,-0.02 L0.7,0.09 L0.6,0.15 L0.5,0.09 L0.4,0.15 L0.3,0.09 L0.2,0.15 L0.1,0.09 L0,0.15 L-0.1,0.09 L-0.2,0.15 L-0.3,0.09 L-0.4,0.15 L-0.5,0.09 L-0.6,0.15 L-0.7,0.09 Z',
-          0.018,
-          0.004,
-        ),
-        STEEL,
-        { p: [0.12, 0.98, 0.1], r: [0, 90, -14] },
-      );
-      at.add(limb([0.13, 1, 0.78], [0.16, 1.3, 0.84], 0.036, 0.036, 9), BERRY);
-    });
-  },
 };
-export function moving(kit, craft) {
-  MOVES[craft](kit);
-  return kit;
-}
 /**
- * How one works there, in the frame of the plot. stand: where one stands, at: what one looks at and where the chips fly, both [x, z] or
- * [x, y, z]. way: in which direction the moving part goes, and how far to each side.
+ * How one works there, in the frame of the plot. work: with which of the ways in jobs.js. stand: where one stands, at: what one
+ * looks at and where the chips fly, both [x, z] or [x, y, z]. way: in which direction the moving part goes, and how far to each side.
  */
-export const AT_WORK = {
-  saw: { stand: [0.216, 1.0], at: [0.216, 0.74, 0], way: [0, 0, 0.15] },
-  loom: { stand: [0, 1.02], at: [0, 0.9, -0.1], way: [0.42, 0, 0] },
-  icesaw: { stand: [0.09, 1.02], at: [0.09, 0.68, 0.07], way: [0, 0, 0.13] },
+const AT_WORK = {
+  saw: { work: 'saw', stand: [0.216, 1.0], at: [0.216, 0.74, 0], way: [0, 0, 0.15] },
+  loom: { work: 'loom', stand: [0, 1.02], at: [0, 0.9, -0.1], way: [0.42, 0, 0] },
+};
+export const workAt = (craft) => {
+  if (AT_WORK[craft]) return AT_WORK[craft];
+  const { work, stand, look } = art.crafts[craft];
+  return { work, stand, at: look };
 };
 
 const CRAFTS = {
@@ -461,41 +423,10 @@ const CRAFTS = {
     kit.add(slab(0.72, 0.6, 0.04, 0.03, 0.015, 3, 1), TEAL, { p: [-1.5, 1.08, -1.2] });
     for (const y of [0.94, 1.2]) kit.add(board(0.72, 0.05, 0.012, 0.003), CREAM, { p: [-1.5, y, -1.176] });
   },
-  icesaw(kit) {
-    shed(kit, ['#8FD3F4', '#66B4DC']);
-    low(kit, LOW.icesaw, (at) => {
-      at.add(slab(1.3, 0.62, 0.8, 0.05, 0.05, 3, 2), ICE, { p: [-0.1, 0.6, 0] });
-      at.add(slab(0.5, 0.5, 0.7, 0.05, 0.05, 3, 2), ICE, { p: [-1.3, 0.25, 0.3], r: [0, 24, 0] });
-      for (const z of [-0.3, 0.3])
-        at.add(
-          sweep(
-            [
-              [-1, 0.12, z],
-              [0.7, 0.12, z],
-              [0.95, 0.3, z],
-            ],
-            0.045,
-            { rows: 16, seg: 8 },
-          ),
-          TIMBER,
-        );
-      for (const x of [-0.6, 0.4]) at.add(board(0.12, 0.16, 0.8, 0.02), WOOD[1], { p: [x, 0.21, 0] });
-    });
-    // Panes that are done lean at the back
-    for (let i = 0; i < 4; i += 1)
-      kit.add(slab(0.66, 0.84, 0.03, 0.02, 0.01, 2, 1), ICE, {
-        p: [1.1 + i * 0.05, 0.44, -1.12 + i * 0.09],
-        r: [-12, 0, 0],
-      });
-  },
 };
-export function workshop(kit, craft) {
-  CRAFTS[craft](kit);
-  return kit;
-}
-/** What one bumps into: circles in the frame of the plot. */
-export const SOLID = {
-  workshop: [
+/** What one bumps into, in the frame of the plot. The camera must not look through the wall at the back, nor through the roof that rises to the front. */
+const SOLID = {
+  round: [
     [-2, -1.35, 0.2],
     [2, -1.35, 0.2],
     [-2, 1.35, 0.2],
@@ -505,5 +436,32 @@ export const SOLID = {
     [0.9, -0.8, 0.6],
     [-0.7, 0, 0.5],
     [0.7, 0, 0.5],
-  ],
+  ].map(([x, z, r]) => ({ x, z, r })),
+  boxes: [
+    [-1.36, 0, 0, 1.9],
+    [-0.95, 0.7, 2.3, 2.8],
+    [0.95, 0.7, 2.65, 3.1],
+  ].map(([z, d, low, high]) => ({ x: 0, z, w: 2.1, d, low, high })),
 };
+/**
+ * A workshop as it stands on a plot. slide(k): how far the part one works with has gone, -1 to 1 from one side to the other.
+ * solidAt(place): what one bumps into, with the plot at this place.
+ */
+export function workshop(craft, material) {
+  const one = art.crafts[craft];
+  if (one) {
+    const { group, work } = alive(body(one, { material }), one.moves);
+    return { group, slide: work, solidAt: (place) => solidOf(one, place) };
+  }
+  const group = new THREE.Group();
+  const [stands, moves] = [new Kit(), new Kit()];
+  CRAFTS[craft](stands);
+  MOVES[craft](moves);
+  const tool = moves.mesh([0, 0, 0], material);
+  group.add(stands.mesh([0, 0, 0], material), tool);
+  return {
+    group,
+    slide: (k) => tool.position.set(...AT_WORK[craft].way.map((far) => far * k)),
+    solidAt: (place) => solidOf({ solid: SOLID }, place),
+  };
+}

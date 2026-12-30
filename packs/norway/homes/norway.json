@@ -1,0 +1,193 @@
+{
+  "id": "norway",
+  "loves": ["umbrella", "coconut", "rhubarbcake", "ice"],
+  "flower": "red",
+  "talks": {
+    "outside": {
+      "entry": {
+        "begin": {
+          "who": "norway",
+          "ask": ["fun", "just"]
+        },
+        "fun": {
+          "who": "norway",
+          "go": "smaller"
+        },
+        "just": {
+          "who": "norway",
+          "mood": "happy",
+          "go": "smaller"
+        },
+        "smaller": {
+          "who": "norway",
+          "mood": "thinking",
+          "ask": ["no", "bit"]
+        },
+        "no": {
+          "who": "norway",
+          "mood": "caring",
+          "go": "end"
+        },
+        "bit": {
+          "who": "norway",
+          "mood": "happy",
+          "go": "end"
+        },
+        "end": {
+          "who": "norway"
+        }
+      },
+      "letter": {
+        "begin": {
+          "who": "norway",
+          "ask": ["want", "know"]
+        },
+        "want": {
+          "who": "norway",
+          "go": "answer"
+        },
+        "know": {
+          "who": "norway",
+          "mood": "thinking",
+          "go": "answer"
+        },
+        "answer": {
+          "who": "norway",
+          "ask": ["believe", "rename"]
+        },
+        "believe": {
+          "who": "norway",
+          "go": "end"
+        },
+        "rename": {
+          "who": "norway",
+          "go": "end"
+        },
+        "end": {
+          "who": "norway",
+          "mood": "happy"
+        }
+      },
+      "neighbours": {
+        "begin": {
+          "who": "norway",
+          "mood": "thinking",
+          "noted": { "aunt": "has", "guestbook": "soon" },
+          "go": "lacks"
+        },
+        "has": {
+          "who": "norway",
+          "mood": "happy",
+          "ask": ["along", "bothers"]
+        },
+        "along": {
+          "who": "norway",
+          "go": "night"
+        },
+        "bothers": {
+          "who": "norway",
+          "mood": "caring",
+          "go": "night"
+        },
+        "night": {
+          "who": "norway",
+          "mood": "caring"
+        },
+        "soon": {
+          "who": "norway",
+          "mood": "thinking",
+          "ask": ["build", "large"]
+        },
+        "build": {
+          "who": "norway",
+          "mood": "amazed",
+          "go": "first"
+        },
+        "large": {
+          "who": "norway",
+          "go": "first"
+        },
+        "first": {
+          "who": "norway"
+        },
+        "lacks": {
+          "who": "norway",
+          "ask": ["whom", "me"]
+        },
+        "whom": {
+          "who": "norway",
+          "mood": "happy",
+          "go": "writes"
+        },
+        "me": {
+          "who": "norway",
+          "mood": "caring",
+          "go": "writes"
+        },
+        "writes": {
+          "who": "norway",
+          "mood": "thinking"
+        }
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "loved": {
+        "umbrella": "Ein Schirm! Ab jetzt regnet es nur noch neben mir. So etwas haben sonst nur große Länder.",
+        "coconut": "Die kommt von einer Insel mit Sommer. Sag ihr bitte noch nicht, wo sie hier ist.",
+        "rhubarbcake": "Kuchen! Ab heute bin ich ein Land mit Kaffeezeit.",
+        "ice": "Das ist mein Cousin! Stell ihn bitte in den Schatten. Wir haben uns ewig nicht gesehen.",
+        "flower": "Rot! So rot ist hier sonst nur meine Flagge. Ich stelle die beiden einander gleich vor."
+      },
+      "thanks": [
+        "Ein Staatsgeschenk! Ich habe leider nur Eis zum Zurückgeben.",
+        "Danke. Das kommt ins Museum. Das Museum ist die Ecke da."
+      ],
+      "later": "Die Sprechstunde ist vorbei. Du darfst aber gern noch herumstehen.",
+      "lines": {
+        "entry.begin": "Ach, du! Einreise zum Vergnügen oder einfach nur so?",
+        "entry.begin.1": "Zum Vergnügen.",
+        "entry.begin.2": "Einfach nur so.",
+        "entry.fun": "Dann brauchst du ein Visum. Hier, bitte. Es ist aus Eis. Du solltest dich beeilen.",
+        "entry.just": "Das ist der schönste Grund. Dafür habe ich extra einen Stempel geschnitzt.",
+        "entry.smaller": "Sag mal ehrlich. Heute Nacht bin ich ein bisschen kleiner geworden. Sieht man das?",
+        "entry.smaller.1": "Kein Stück!",
+        "entry.smaller.2": "Ein kleines bisschen.",
+        "entry.no": "Du schwindelst sehr höflich. Ich ernenne dich zum Botschafter.",
+        "entry.bit": "Danke. Das Stück ist jetzt Meer. Es bleibt also in der Familie.",
+        "entry.end": "Der Hering misst mich jeden Abend. Er sagt dann immer „Blubb“. Ich glaube, das ist viel.",
+        "letter.begin": "Heute kam ein Brief. Vom großen Norwegen!",
+        "letter.begin.1": "Was wollen die denn?",
+        "letter.begin.2": "Die kennen dich?",
+        "letter.want": "Sie fragen, ob ich vielleicht Island bin.",
+        "letter.know": "Sie dachten, ich wäre Island. Aber es war nett gemeint.",
+        "letter.answer": "Ich habe geantwortet: „Nein. Viele Grüße, Norwegen.“ Jetzt sind sie verwirrt.",
+        "letter.answer.1": "Das glaube ich gern.",
+        "letter.answer.2": "Nenn dich doch anders.",
+        "letter.believe": "Der Hering hat den Brief hingebracht. Er sagt, die haben dort überall Berge und nirgends eine Klingel.",
+        "letter.rename": "Das habe ich einen Nachmittag lang probiert. Ich hieß Heinz. Es kam keine Post.",
+        "letter.end": "Bei Leuten geht es doch auch. Da heißen manchmal zwei gleich und sind trotzdem beide echt.",
+        "neighbours.begin": "Länder brauchen Nachbarn. Sonst weiß man ja nicht, wo man aufhört.",
+        "neighbours.has": "Jetzt weiß ich es genau: Hier höre ich auf, und da ist die Tante.",
+        "neighbours.has.1": "Vertragt ihr euch?",
+        "neighbours.has.2": "Stört sie dich?",
+        "neighbours.along": "Wir haben verhandelt. Sie bekommt morgens die Sonne und ich nachmittags. Der Hering hat unterschrieben.",
+        "neighbours.bothers": "Sie summt beim Schlafen. Davon bekomme ich Risse. Schöne.",
+        "neighbours.night": "Abends sagt sie Gute Nacht. Ein Ausland mit Manieren hatte ich noch nie.",
+        "neighbours.soon": "Die Tante will wiederkommen. Aber wohin? Quer vor dem Steg kann sie nicht wohnen.",
+        "neighbours.soon.1": "Bau doch an!",
+        "neighbours.soon.2": "Wie groß ist sie denn?",
+        "neighbours.build": "Ein Anbau! Der Hering hat ihn schon auf die Liste gesetzt. Ganz unten. Er heißt Dänemark.",
+        "neighbours.large": "Ungefähr wie ich, nur quer. Dänemark müsste reichen. Es steht ganz unten auf der Liste.",
+        "neighbours.first": "Erst anbauen, dann hoffen, sagt der Hering. In der Reihenfolge.",
+        "neighbours.lacks": "Bei mir hört es einfach auf, und dann ist da Wasser. Das ist kein Nachbar. Das ist nass.",
+        "neighbours.lacks.1": "Wen hättest du denn gern?",
+        "neighbours.lacks.2": "Ich bin doch da.",
+        "neighbours.whom": "Jemanden, der winkt. Groß darf er sein. Ich kann ja ein Stück rücken.",
+        "neighbours.me": "Du bist Besuch. Das ist besser. Aber von Besuch kann man sich keinen Zucker leihen.",
+        "neighbours.writes": "Vielleicht schreibt ja mal jemand. Ich sehe jeden Dienstag im Briefkasten nach."
+      }
+    }
+  }
+}

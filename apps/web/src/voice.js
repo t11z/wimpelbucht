@@ -212,6 +212,7 @@ export class Sound {
     };
     this.rain = voice('highpass', 2600, 0.3);
     this.gale = voice('bandpass', 420, 1.1);
+    this.glide = voice('bandpass', 420, 0.8);
     const howl = ctx.createOscillator();
     howl.frequency.value = 0.21;
     const by = ctx.createGain();
@@ -231,11 +232,26 @@ export class Sound {
       one.level.gain.setTargetAtTime(much * full, this.ctx.currentTime, 0.6);
     }
   }
+  /** Something slides over ice: 0 is standing still and 1 as fast as it gets. rough: how deep it is in the snow beside it. */
+  slides(speed, rough = 0) {
+    if (!this.glide) return;
+    const { level, filter } = this.glide;
+    const now = this.ctx.currentTime;
+    level.gain.setTargetAtTime(speed * (0.05 + 0.05 * rough), now, 0.07);
+    filter.frequency.setTargetAtTime(420 + 1500 * speed - 700 * rough * speed, now, 0.09);
+    // Whoever slides says so in every picture. While the menu is open nobody does, and it gets quiet by itself.
+    clearTimeout(this.fading);
+    if (speed) this.fading = setTimeout(() => this.slides(0), 300);
+  }
 
-  speak(words, voice) {
+  /** loud: 1 is as ever. */
+  speak(words, voice, loud = 1) {
     this.hush();
     if (!this.ready) return;
     const { ctx } = this;
+    const out = ctx.createGain();
+    out.gain.value = loud;
+    out.connect(this.out);
     const startAt = ctx.currentTime + 0.03;
     const notes = babble(words, voice);
     const last = notes.at(-1);
@@ -257,7 +273,7 @@ export class Sound {
       source.setPeriodicWave(
         ctx.createPeriodicWave(new Float32Array(8), Float32Array.from([0, 1, 0, 0.28, 0, 0.12, 0, 0.05])),
       );
-      source.connect(amp).connect(this.out);
+      source.connect(amp).connect(out);
       for (const { at, ms, hz, to } of notes) {
         const t = startAt + at / 1000;
         source.frequency.setValueAtTime(hz, t);
@@ -275,8 +291,8 @@ export class Sound {
         const filter = ctx.createBiquadFilter();
         filter.type = 'lowpass';
         filter.frequency.value = voice.pitch * part.cut;
-        source.connect(filter).connect(amp).connect(this.out);
-      } else source.connect(amp).connect(this.out);
+        source.connect(filter).connect(amp).connect(out);
+      } else source.connect(amp).connect(out);
       for (const { at, ms, hz, to } of notes) {
         const t = startAt + at / 1000;
         const length = (ms / 1000) * part.lasts;

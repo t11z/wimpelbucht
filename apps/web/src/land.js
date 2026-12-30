@@ -676,6 +676,25 @@ export function sea() {
 
 /* ------------------------------------------------------------------ sky */
 
+/** What one sees above the horizon in a direction. Whoever uses it needs the uniforms of the sky, uTime and uAir. */
+export const HEAVEN = /* glsl */ `
+  uniform vec3 uTop; uniform vec3 uBottom; uniform vec3 uSun; uniform vec3 uSunAt; uniform float uStars; uniform float uTime;
+  uniform float uCover; uniform float uFog; uniform vec3 uAir;
+  ${HASH}
+  vec3 heaven(vec3 d) {
+    vec3 color = mix(uBottom, uTop, smoothstep(-0.16, 0.40, d.y));
+    float a = acos(clamp(dot(d, uSunAt), -1.0, 1.0));
+    float thin = fwidth(a);
+    color = mix(color, mix(color, mix(uSun, vec3(1.0), 0.55), 0.42), (1.0 - smoothstep(-thin, thin, a - 0.092)) * (1.0 - uCover));
+    color = mix(color, uSun, (1.0 - smoothstep(-thin, thin, a - 0.062)) * (1.0 - uCover));
+    // Stars sit on a rough net of directions.
+    vec2 net = vec2(atan(d.x, d.z) * 25.0, d.y * 32.0); vec2 c = floor(net); vec2 q = fract(net) - 0.5;
+    float r = hash(c); q += (vec2(hash(c + 5.0), hash(c + 9.0)) - 0.5) * 0.7;
+    float star = step(0.76, r) * (1.0 - smoothstep(0.7, 1.0, length(q * vec2(1.0, 0.8)) / (0.03 + 0.06 * fract(r * 7.0)))) * (0.6 + 0.4 * sin(uTime * 1.6 + r * 50.0));
+    color = mix(color, vec3(1.0), star * uStars * (1.0 - uCover) * smoothstep(0.03, 0.22, d.y));
+    return mix(color, uAir, uFog * (1.0 - 0.4 * smoothstep(0.2, 0.9, d.y)));
+  }`;
+
 export function heaven() {
   const material = new THREE.ShaderMaterial({
     side: THREE.BackSide,
@@ -686,24 +705,10 @@ export function heaven() {
       varying vec3 vDir;
       void main() { vDir = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.0); gl_Position = p.xyww; }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 uTop; uniform vec3 uBottom; uniform vec3 uSun; uniform vec3 uSunAt; uniform float uStars; uniform float uTime;
-      uniform float uCover; uniform float uFog; uniform vec3 uAir;
       varying vec3 vDir;
-      ${HASH}
+      ${HEAVEN}
       void main() {
-        vec3 d = normalize(vDir);
-        vec3 color = mix(uBottom, uTop, smoothstep(-0.16, 0.40, d.y));
-        float a = acos(clamp(dot(d, uSunAt), -1.0, 1.0));
-        float thin = fwidth(a);
-        color = mix(color, mix(color, mix(uSun, vec3(1.0), 0.55), 0.42), (1.0 - smoothstep(-thin, thin, a - 0.092)) * (1.0 - uCover));
-        color = mix(color, uSun, (1.0 - smoothstep(-thin, thin, a - 0.062)) * (1.0 - uCover));
-        // Stars sit on a rough net of directions.
-        vec2 net = vec2(atan(d.x, d.z) * 25.0, d.y * 32.0); vec2 c = floor(net); vec2 q = fract(net) - 0.5;
-        float r = hash(c); q += (vec2(hash(c + 5.0), hash(c + 9.0)) - 0.5) * 0.7;
-        float star = step(0.76, r) * (1.0 - smoothstep(0.7, 1.0, length(q * vec2(1.0, 0.8)) / (0.03 + 0.06 * fract(r * 7.0)))) * (0.6 + 0.4 * sin(uTime * 1.6 + r * 50.0));
-        color = mix(color, vec3(1.0), star * uStars * (1.0 - uCover) * smoothstep(0.03, 0.22, d.y));
-        color = mix(color, uAir, uFog * (1.0 - 0.4 * smoothstep(0.2, 0.9, d.y)));
-        gl_FragColor = vec4(color, 1.0);
+        gl_FragColor = vec4(heaven(normalize(vDir)), 1.0);
         #include <colorspace_fragment>
       }`,
   });

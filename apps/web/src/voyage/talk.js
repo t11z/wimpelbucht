@@ -5,11 +5,25 @@
 import { wordStarts } from '../voice.js';
 
 const PACE = 0.62;
+/** So loud a whisper is. */
+const LOW = 0.42;
 const now = () => performance.now() / 1000;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+/** Whatever goes on in small letters is still the same sentence. */
+const SENTENCE = /[^.!?…]*[.!?…]+[“”»«)]*(?=\s+[^a-zäöüß\s]|\s*$)/g;
+const letters = (text) => text.replace(/[^\p{L}]/gu, '');
+/** The way one speaks somewhere: this word after every sentence, and small letters for whoever whispers. */
+function mannered(text, { ends, low }) {
+  const said = ends
+    ? text
+        .replace(SENTENCE, (one) => (letters(one) === letters(ends) ? one : `${one} ${ends}`))
+        .replace(/[^.!?…“”»«)\s]\s*$/, (last) => `${last.trimEnd()}. ${ends}`)
+    : text;
+  return low ? said.toLocaleLowerCase('de') : said;
+}
 
 export class Talk {
-  /** Whoever may speak: id -> { name, voice, head: () => a place in the world, actor }. */
+  /** Whoever may speak: id -> { name, voice, head: () => a place in the world, actor, pen }. pen: their colour. */
   people = new Map();
   bubble = null;
   /**
@@ -19,6 +33,8 @@ export class Talk {
   area = () => [70, 0, 0, 0];
   /** Called with every line that is read, so that somebody can count them. */
   onLine = () => {};
+  /** How one speaks where one is: { ends, low }, see mannered(). */
+  manner = () => ({ ends: null, low: false });
 
   constructor({ sound, project, bubbles, answers, live }) {
     Object.assign(this, { sound, project, bubbles, answers, live });
@@ -26,15 +42,19 @@ export class Talk {
 
   /**
    * One line. Returns when the reader goes on, or with the number of the answer that was picked.
-   * A free line returns at once.
+   * A free line returns at once. from: a place in the world, for a voice whose owner is nowhere to be seen.
    */
-  say(id, text, { mood = null, free = false, ask = null, feel = 3 } = {}) {
+  say(id, line, { mood = null, free = false, ask: options = null, feel = 3, from = null } = {}) {
     this.hush();
-    const { name, voice, actor } = this.people.get(id);
+    const { name, voice, actor, pen } = this.people.get(id);
+    const manner = this.manner();
+    const text = mannered(line, manner);
+    const ask = options?.map((one) => mannered(one, manner)) ?? null;
     const words = wordStarts(text, 2).map((w) => ({ ...w, start: w.start * PACE, ms: w.ms * PACE }));
     const seconds = (words.at(-1).start + words.at(-1).ms) / 1000;
     const element = document.createElement('div');
-    element.className = `bubble is-${id}`;
+    element.className = `bubble is-${id}${manner.low ? ' is-low' : ''}`;
+    if (pen) element.style.setProperty('--speaker', pen);
     const label = document.createElement('span');
     label.className = 'bubble-name';
     label.textContent = name;
@@ -59,12 +79,13 @@ export class Talk {
       element,
       free,
       ask,
+      from,
       full: now() + seconds,
       until: free ? now() + seconds + 2.2 + text.length * 0.045 : Infinity,
     };
     actor?.talk(seconds);
     if (mood) actor?.feel(mood, seconds + feel);
-    this.sound.speak(words, voice);
+    this.sound.speak(words, voice, manner.low ? LOW : 1);
     this.place();
     if (free) return Promise.resolve();
     this.onLine(id);
@@ -156,7 +177,9 @@ export class Talk {
     }
     const { element } = bubble;
     element.classList.toggle('is-said', this.full);
-    const head = this.project(this.people.get(bubble.id).head());
+    const head = this.project((bubble.from ?? this.people.get(bubble.id).head)());
+    // Whoever is behind one is heard from above.
+    if (head.behind) Object.assign(head, { x: head.w / 2, y: 0 });
     const { offsetWidth: bw, offsetHeight: bh } = element;
     const [top, right, bottom, left, free = Infinity] = this.area();
     const y1 = head.h - bottom - 12 - (this.answers.hidden ? 0 : this.answers.offsetHeight + 14);
@@ -167,6 +190,7 @@ export class Talk {
     element.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     element.style.setProperty('--tail', `${clamp(head.x - x, 34, bw - 34).toFixed(0)}px`);
     // A bubble that had to move away from its head shows no tail at all.
-    element.classList.toggle('is-off', head.behind || head.x < x0 - 30 || head.x > x1 + 30 || head.y < y + bh - 30);
+    const off = head.behind || head.x < x0 - 30 || head.x > x1 + 30 || head.y < y + bh - 30;
+    element.classList.toggle('is-off', off || Boolean(bubble.from));
   }
 }

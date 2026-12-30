@@ -192,7 +192,7 @@ export function harbour(game) {
     const ready = state.crew || guests().length;
     const body =
       page === 'ladung'
-        ? `<h2>Was nimmst du mit?</h2><p class="lead">Ein Tipp packt eine Kiste voll. Ein Tipp auf die Kiste packt sie wieder aus.</p>${cargoBody(store.me.routes.includes('norway') ? 'norway' : null)}`
+        ? `<h2>Was nimmst du mit?</h2><p class="lead">Ein Tipp packt eine Kiste voll. Ein Tipp auf die Kiste packt sie wieder aus.</p>${cargoBody()}`
         : guests().length
           ? company()
           : `<h2>Wer kommt mit?</h2><p class="lead">Unterwegs redet man. Mit jedem über etwas anderes.</p><div class="crew">${CREW.map(

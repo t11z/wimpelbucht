@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { Game, whim } from '../../rules/scripts/bots.ts';
 import { type Change, type Hear, Mirror, type Say, sumOf } from '../src/index.ts';
 
-const content = readContent(new URL('../../../content', import.meta.url).pathname);
+const folder = (name: string) => new URL(`../../../${name}`, import.meta.url).pathname;
+const content = readContent(folder('content'), folder('packs'));
 const HOUSES = [content.start.house, ...Object.values(content.houses).map(({ house }) => house)];
 
 /** A server without a net: it judges one deed after the other and tells everybody. */

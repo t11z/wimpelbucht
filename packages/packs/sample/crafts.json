@@ -14,7 +14,11 @@
     "perDay": 4,
     "texts": {
       "de": {
-        "name": "Seilerei"
+        "name": "Seilerei",
+        "about": "Aus drei Bündeln Schilf werden zwei Seile.",
+        "verb": "Drehen",
+        "all": "Alles drehen",
+        "calls": { "is": "Die Seilerei", "to": "Zur Seilerei", "the": "Die Seilerei", "a": "eine Seilerei" }
       }
     }
   }

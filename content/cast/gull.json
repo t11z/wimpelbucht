@@ -7,7 +7,8 @@
   },
   "texts": {
     "de": {
-      "name": "Möwe"
+      "name": "Möwe",
+      "calls": { "is": "die Möwe", "to": "der Möwe" }
     }
   }
 }

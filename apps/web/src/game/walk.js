@@ -21,9 +21,33 @@ const TURN = 2.5;
 const SWING = 2.8;
 const FAR = [5, 19];
 export const STEEP = [0.12, 1.15];
+/**
+ * In a room the child may be so far from the middle of the picture, as a part of the way to its side. Where the floor ends
+ * less than so many metres in front of them, one looks up to so much higher.
+ */
+const ASIDE = 0.42;
+const [ENDS, LIFT] = [3.4, 0.8];
 const MOVES = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
 const ray = new THREE.Raycaster();
 
+/** Along these places, each { x, y, z }, as Walk.guide() wants it: how long that takes, and where one is meanwhile. */
+export function strides(way, pace = 2.7) {
+  const miles = [0];
+  for (const [n, to] of way.entries())
+    if (n) miles.push(miles[n - 1] + Math.hypot(to.x - way[n - 1].x, to.z - way[n - 1].z));
+  return {
+    seconds: miles.at(-1) / pace,
+    at(k) {
+      const far = k * miles.at(-1);
+      let n = 1;
+      while (n < way.length - 1 && miles[n] < far) n += 1;
+      const [a, b] = [way[n - 1], way[n]];
+      const part = clamp((far - miles[n - 1]) / (miles[n] - miles[n - 1] || 1), 0, 1);
+      const [x, y, z] = ['x', 'y', 'z'].map((axis) => a[axis] + (b[axis] - a[axis]) * part);
+      return { x, y, z, turn: towards(a, b), speed: pace };
+    },
+  };
+}
 /** The camera as it follows somebody on foot. The islands share one, so that it stays as one has turned it. */
 export const view = { yaw: 0.07, ...VIEWS[settings.camera] };
 /** From now on it follows in the other way. */
@@ -56,6 +80,10 @@ export class Walk {
   led = null;
   /** In the boat of somebody else: { at(): { x, y, z, turn }, from: where one gets out, up(): gets out }. */
   ride = null;
+  /** In front of something that is seen from one side only: { front, yaw: how one has looked before }. */
+  facing = null;
+  /** What was ahead when the camera began to turn by itself. Whoever holds a key meanwhile walks straight on. */
+  ahead = null;
 
   /** child: the actor that walks. terrain: the ground. angle: how the camera looks, shared by all islands. */
   constructor(game, { terrain, child, angle = view }) {
@@ -288,11 +316,13 @@ export class Walk {
         if (settings.camera === 'behind') [mx, mz, want] = this.steer(mx, mz, dt);
         else {
           const l = Math.hypot(mx, mz);
-          const [c, s] = [Math.cos(eye.now.yaw), Math.sin(eye.now.yaw)];
+          if (this.glance) this.ahead ??= eye.now.yaw;
+          const yaw = this.ahead ?? eye.now.yaw;
+          const [c, s] = [Math.cos(yaw), Math.sin(yaw)];
           [mx, mz, want] = [(mx * c + mz * s) / l, (-mx * s + mz * c) / l, 1];
           this.back = false;
         }
-      } else this.spin = 0;
+      } else Object.assign(this, { spin: 0, ahead: null });
     }
     if (!want && this.goal) {
       this.back = false;
@@ -359,7 +389,7 @@ export class Walk {
 
   drag(dx, dy) {
     const { angle } = this;
-    this.glance = null;
+    Object.assign(this, { glance: null, ahead: null });
     this.free = 1.4;
     angle.yaw = wrap(angle.yaw - dx * 0.0062);
     angle.pitch = clamp(angle.pitch + dy * 0.004, ...STEEP);
@@ -379,8 +409,34 @@ export class Walk {
   /** Looks from one of these sides, the nearest of them, unless one does already. */
   from(yaws) {
     const [yaw] = [...yaws].sort((a, b) => Math.abs(wrap(a - this.angle.yaw)) - Math.abs(wrap(b - this.angle.yaw)));
-    if (Math.abs(wrap(yaw - this.angle.yaw)) > 0.25)
-      this.glance = { yaw: this.angle.yaw + wrap(yaw - this.angle.yaw), left: 1.8 };
+    if (Math.abs(wrap(yaw - this.angle.yaw)) > 0.25) this.swing(yaw);
+  }
+  swing(yaw) {
+    this.glance = { yaw: this.angle.yaw + wrap(yaw - this.angle.yaw), left: 1.8 };
+  }
+  /**
+   * In front of something that shows its back to the camera, it comes around. Once one has left, it goes back, unless
+   * somebody has turned it away by hand. fronts: { x, z, reach, yaw } of everything like that.
+   */
+  face(fronts) {
+    const { angle, at, facing } = this;
+    // A step to and fro at the edge does not turn it each time.
+    const near = ({ x, z, reach }, more) => Math.hypot(at.x - x, at.z - z) < reach + more;
+    const behind = (yaw) => Math.abs(wrap(yaw - angle.yaw)) > 1.75;
+    if (settings.camera === 'behind') {
+      this.facing = null;
+      return;
+    }
+    if (facing) {
+      if (near(facing.front, 1.5)) return;
+      this.facing = null;
+      if (!behind(facing.front.yaw)) this.swing(facing.yaw);
+      return;
+    }
+    const front = fronts.find((one) => near(one, 0));
+    if (!front || !behind(front.yaw)) return;
+    this.facing = { front, yaw: angle.yaw };
+    this.swing(front.yaw);
   }
   zoom(k) {
     this.angle.dist = clamp(this.angle.dist * k, ...FAR);
@@ -388,7 +444,7 @@ export class Walk {
   /** Is there a roof on posts above somebody who stands there? */
   roofed({ x, z }) {
     return this.terrain.boxes.some((b) => {
-      if (b.w > 0 || !b.wide?.[1]) return false;
+      if (!b.roof) return false;
       const [lx, lz] = local(b.place, x, z);
       return Math.abs(lx - b.x) < b.wide[0] + 0.3 && Math.abs(lz - b.z) < b.wide[1] + 0.3;
     });
@@ -417,6 +473,23 @@ export class Walk {
     const off = wrap(this.heading + Math.PI - angle.yaw);
     angle.yaw = wrap(angle.yaw + clamp(off * ease(3.6, dt), -SWING * dt, SWING * dt));
   }
+  /**
+   * Around a room there is nothing to be seen. So the camera looks past a child at its side to the middle of the room, and
+   * over one who stands right at the near end. This is where it looks then instead of at them.
+   */
+  within({ x, y, z }, dist) {
+    const { room } = this.terrain;
+    const { camera } = this.game.stage;
+    const [s, c] = [Math.sin(this.angle.yaw), Math.cos(this.angle.yaw)];
+    // How far the corners of the floor are from them, to the right and towards the camera.
+    const right = room.map((corner) => (corner.x - x) * c - (corner.z - z) * s);
+    const near = Math.max(...room.map((corner) => (corner.x - x) * s + (corner.z - z) * c));
+    const half = dist * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect;
+    const [from, to] = [Math.min(...right) + half, Math.max(...right) - half];
+    const middle = from > to ? (from + to) / 2 : clamp(0, from, to);
+    const aside = clamp(middle, -ASIDE * half, ASIDE * half);
+    return new THREE.Vector3(x + c * aside, y + LIFT * clamp(1 - near / ENDS, 0, 1), z - s * aside);
+  }
   /** Looks over the shoulder. Where a house is in the way, the camera rises until it looks over the roof. */
   look(dt, { now = false } = {}) {
     const { eye, stage, covered } = this.game;
@@ -432,8 +505,16 @@ export class Walk {
       if (Math.abs(left) < 0.01 || this.glance.left < 0) this.glance = null;
     }
     const dist = angle.dist * (upright ? 1.12 : 1);
+    const sees = this.terrain.room ? this.within(at, dist) : at;
     let { pitch } = angle;
-    const free = (one) => !this.hidden(at, angle.yaw, one, dist);
+    // Nothing may be between the camera and the child, wherever it looks.
+    const free = (one) => {
+      const flat = Math.cos(one) * dist;
+      const x = sees.x - at.x + Math.sin(angle.yaw) * flat;
+      const y = sees.y - at.y + Math.sin(one) * dist;
+      const z = sees.z - at.z + Math.cos(angle.yaw) * flat;
+      return !this.hidden(at, Math.atan2(x, z), Math.atan2(y, Math.hypot(x, z)), Math.hypot(x, y, z));
+    };
     if (!free(pitch)) {
       // One looks in below a roof on posts, and over everything else.
       const below = this.roofed(this.at)
@@ -444,7 +525,7 @@ export class Walk {
     }
     this.lifted += (pitch - this.lifted) * (now ? 1 : ease(pitch > this.lifted ? 5 : 1.8, dt));
     this.slow = Math.max(0, this.slow - dt / 1.3);
-    eye.stand(at, { yaw: angle.yaw, pitch: this.lifted, dist, frame: [right, bottom], pace: 7 - 4.4 * this.slow });
+    eye.stand(sees, { yaw: angle.yaw, pitch: this.lifted, dist, frame: [right, bottom], pace: 7 - 4.4 * this.slow });
     if (now) eye.jump();
   }
 

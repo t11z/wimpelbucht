@@ -5,7 +5,9 @@ import { clearUp } from './feasts.ts';
 import { growAll } from './garden.ts';
 import { isWorkedOff, listAt } from './jetty.ts';
 import { growField, isThere, soak, yieldOf } from './land.ts';
+import { enact } from './law.ts';
 import { fade, makeWay } from './outdoors.ts';
+import { moveIn } from './people.ts';
 import { plus, type Stock } from './stock.ts';
 import { demand, type Turn } from './turn.ts';
 import { type Field, handsOf, type Island } from './world.ts';
@@ -16,6 +18,7 @@ export function come(turn: Turn): void {
   player.present = true;
   const home = world.islands[content.start.home];
   if (home && player.at === content.start.home) makeWay(turn, content.start.home, home);
+  if (!player.voyage) enact(turn, player.at);
 }
 
 export function leave(turn: Turn): void {
@@ -59,6 +62,8 @@ function endOfDay(turn: Turn): void {
     });
   news.push({ what: 'night', day: world.day });
   for (const [id, island] of Object.entries(world.islands)) overnight(turn, id, island);
+  // A law needs somebody it can hold for.
+  for (const id of new Set(here.map(({ at }) => at))) enact(turn, id);
   world.today = [];
   growAll(turn);
 }
@@ -71,6 +76,7 @@ function overnight(turn: Turn, id: string, island: Island): void {
     island.list += 1;
     island.given = {};
   }
+  moveIn(turn, id, island);
   island.traded = {};
   island.pot = null;
   const fields: Field[] = [];

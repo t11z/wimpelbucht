@@ -11,7 +11,7 @@ import { pennantOf } from '../voyage/emblems.js';
 import { MOORING } from '../voyage/harbour.js';
 import { Keel, pulled, Rope } from '../voyage/tow.js';
 import { rowOf, waits } from './party.js';
-import { ME, store } from './store.js';
+import { content, ME, store } from './store.js';
 
 /** So far away one still sees a boat. */
 const SAILS = 190;
@@ -20,12 +20,12 @@ const SAILS = 190;
  * at a quay. Seen from the own berth: so far across, and so far along.
  */
 const BESIDE = {
-  bay: [
+  home: [
     [-8.3, 0],
     [-11, 0.3],
     [-13.7, -0.2],
   ],
-  norway: [
+  abroad: [
     [-2.9, 0.2],
     [-5.7, -0.15],
     [-8.5, 0.1],
@@ -34,6 +34,7 @@ const BESIDE = {
 
 /** So long it takes until whoever casts off is out of the way of the others. Seconds. */
 const CLEAR = 9;
+const isHome = (at) => at === content.start.home;
 
 /** The boat of one player, as it is drawn here. */
 class Hull {
@@ -158,16 +159,16 @@ export class Fleet {
   /** Where the boat of somebody lies who is ashore. */
   berth(id) {
     const { at } = store.world.players[id];
-    const own = at === 'bay' ? MOORING : SITES[at]?.berth;
+    const own = isHome(at) ? MOORING : SITES[at]?.berth;
     if (!own) return null;
-    const [across, along] = BESIDE[at]?.[this.#moored(at).indexOf(id)] ?? [0, 0];
+    const [across, along] = BESIDE[isHome(at) ? 'home' : 'abroad'][this.#moored(at).indexOf(id)] ?? [0, 0];
     const [s, c] = [Math.sin(own.turn), Math.cos(own.turn)];
     const { x, z } = this.others.near({ x: own.x + s * along + c * across, z: own.z + c * along - s * across });
     return { x, z, turn: own.turn, lane: this.#lane(at) };
   }
   /** The cutter lies between the jetty and the boats of the others, so there is only one way out. */
   #lane(at) {
-    return at === 'bay' ? MOORING.turn : undefined;
+    return isHome(at) ? MOORING.turn : undefined;
   }
 
   /** Everything goes on on the other side of the chart. */
@@ -241,7 +242,7 @@ export class Fleet {
         how = { speed: spot.pace, sails: spot.pace > 0.4 };
       } else if (mine) {
         // Whoever steers is not there right now. The boat stays where it is, or waits outside the harbour.
-        const { roads } = SITES[from === 'bay' ? 'home' : from];
+        const { roads } = SITES[isHome(from) ? 'home' : from];
         first.keel.at ??= { ...this.others.near(roads), turn: MOORING.turn };
         how = { speed: 0, sails: false };
       } else if (spot && !at && this.#seen(first.keel.at)) {

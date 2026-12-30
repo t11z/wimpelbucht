@@ -1,5 +1,6 @@
 import { morning } from './calendar.ts';
 import type { Catalogue } from './catalogue.ts';
+import { firstLaw } from './law.ts';
 import type { Stock } from './stock.ts';
 import type { Phase } from './year.ts';
 
@@ -68,6 +69,12 @@ export interface Used {
   watered?: number;
 }
 
+/** How somebody has done on a slide so far: the best time in hundredths of a second, and the most bells on one ride. */
+export interface Slid {
+  time: number;
+  bells: number;
+}
+
 export interface Player {
   /** Which lot of the bay their house stands on, by its number on the map. It stays theirs for good. */
   lot: number;
@@ -119,6 +126,8 @@ export interface Player {
   quests: Record<string, Run>;
   /** Kinds of presents that were given so far, by who got them. */
   presents: Record<string, string[]>;
+  /** Slides one has been down on. */
+  slides: Record<string, Slid>;
   /** Today: spots where one has met somebody. */
   visited: string[];
   /** Today: finds that were pulled out of the water, whether somebody turned up at sea, who was talked to and who got a present. */
@@ -184,6 +193,20 @@ export interface Outdoors {
   pleased: string[];
 }
 
+/** The law that holds on an island, and the vote on the one that comes after it. */
+export interface Law {
+  id: string;
+  /** The day on which it began, 0 as long as nobody has ever been there. */
+  since: number;
+  /** How many were for it, and how many for the other one. Left out if nobody was asked. */
+  won?: [number, number];
+  /** One of these two comes next. By player, who wants which of them. */
+  next: [string, string];
+  votes: Record<string, string>;
+  /** Everybody has been asked about these lately. They come again once all the others have been up. */
+  asked: string[];
+}
+
 export interface Island {
   store: Stock;
   plots: Plot[];
@@ -199,6 +222,8 @@ export interface Island {
   pot: string | null;
   /** What quests have left here for good. */
   traces: string[];
+  /** Left out where there are no laws. */
+  law?: Law;
 }
 
 /** How far everything is for a feast. */
@@ -228,6 +253,11 @@ export interface World {
   day: number;
   /** Minutes since midnight. The clock only moves when somebody does something. */
   time: number;
+  /**
+   * The packs that have come to this world by themselves, by their ids and in the order in which they came. It keeps them
+   * for good. Those that ship with the game are not among them.
+   */
+  packs: string[];
   /** Who has done something today. */
   today: string[];
   players: Record<string, Player>;
@@ -244,23 +274,28 @@ export function newWorld(content: Catalogue, seed: number): World {
     seed,
     day: 1,
     time: morning(content),
+    packs: [],
     today: [],
     players: {},
     islands: Object.fromEntries(
-      Object.values(islands).map(({ id, plots }): [string, Island] => [
-        id,
-        {
-          store: id === start.home ? { ...start.store } : {},
-          plots: Array.from({ length: plots }, () => ({ owner: null, use: null })),
-          outdoors: { paving: {}, pieces: {}, pleased: [] },
-          picked: {},
-          traded: {},
-          list: 0,
-          given: {},
-          pot: null,
-          traces: [],
-        },
-      ]),
+      Object.values(islands).map((about): [string, Island] => {
+        const law = firstLaw(about, seed);
+        return [
+          about.id,
+          {
+            store: about.id === start.home ? { ...start.store } : {},
+            plots: Array.from({ length: about.plots }, () => ({ owner: null, use: null })),
+            outdoors: { paving: {}, pieces: {}, pleased: [] },
+            picked: {},
+            traded: {},
+            list: 0,
+            given: {},
+            pot: null,
+            traces: [],
+            ...(law ? { law } : {}),
+          },
+        ];
+      }),
     ),
     shelves: {},
     feasts: {},
@@ -301,6 +336,7 @@ export function newPlayer({ start }: Catalogue, lot: number): Player {
     visited: [],
     quests: {},
     presents: {},
+    slides: {},
     caught: 0,
     met: false,
     greeted: [],

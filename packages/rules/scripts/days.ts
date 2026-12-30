@@ -10,7 +10,8 @@ import { readContent } from '../src/files.ts';
 import { chance, newWorld, type Stock, sum, towards, unpack } from '../src/index.ts';
 import { builder, collector, Game, Household, lister, quester, rounds, wayTo, whim } from './bots.ts';
 
-const content = readContent(fileURLToPath(new URL('../../../content', import.meta.url)));
+const folder = (name: string) => fileURLToPath(new URL(`../../../${name}`, import.meta.url));
+const content = readContent(folder('content'), folder('packs'));
 
 const minutes = (seconds: number) => (seconds / 60).toFixed(0);
 /** The hour at which half of the days were over earlier and half of them later. */

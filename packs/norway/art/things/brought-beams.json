@@ -1,0 +1,53 @@
+{
+  "parts": [
+    {
+      "shape": "slab",
+      "size": [0.2, 2.5, 0.2],
+      "round": 0.03,
+      "edge": 0.025,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "warm-wood",
+      "at": [-1.45, 1.25, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.2, 2.5, 0.2],
+      "round": 0.03,
+      "edge": 0.025,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "warm-wood",
+      "at": [1.45, 1.25, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [3.5, 0.22, 0.22],
+      "round": 0.03,
+      "edge": 0.025,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "wood",
+      "at": [0, 2.6, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [1.84, 0.42, 0.05],
+      "round": 0.018,
+      "edge": 0.012,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "red",
+      "at": [0, 2.62, 0.13]
+    },
+    {
+      "shape": "words",
+      "size": [1.72, 0.36],
+      "text": { "de": "DÄNEMARK" },
+      "high": 0.27,
+      "tone": "sign-letters",
+      "at": [0, 2.62, 0.16]
+    }
+  ],
+  "solid": { "round": [{ "x": -1.45, "z": 0, "r": 0.16 }, { "x": 1.45, "z": 0, "r": 0.16 }] }
+}

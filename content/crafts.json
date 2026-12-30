@@ -5,7 +5,15 @@
     "takes": { "driftwood": 1 },
     "gives": { "plank": 2 },
     "perDay": 5,
-    "texts": { "de": { "name": "Säge" } }
+    "texts": {
+      "de": {
+        "name": "Säge",
+        "about": "Aus einem Stück Treibholz werden zwei Bretter.",
+        "verb": "Sägen",
+        "all": "Alles sägen",
+        "calls": { "is": "Die Säge", "to": "Zur Säge", "the": "Die Säge", "a": "eine Säge" }
+      }
+    }
   },
   {
     "id": "loom",
@@ -13,15 +21,14 @@
     "takes": { "flax": 2 },
     "gives": { "blanket": 1 },
     "perDay": 4,
-    "texts": { "de": { "name": "Webstuhl" } }
-  },
-  {
-    "id": "icesaw",
-    "only": ["norway"],
-    "cost": { "plank": 6, "stone": 4 },
-    "takes": { "driftwood": 1 },
-    "gives": { "glass": 3 },
-    "perDay": 4,
-    "texts": { "de": { "name": "Eissäge" } }
+    "texts": {
+      "de": {
+        "name": "Webstuhl",
+        "about": "Aus zwei Bündeln Flachs wird eine Decke.",
+        "verb": "Weben",
+        "all": "Alles weben",
+        "calls": { "is": "Der Webstuhl", "to": "Zum Webstuhl", "the": "Den Webstuhl", "a": "einen Webstuhl" }
+      }
+    }
   }
 ]

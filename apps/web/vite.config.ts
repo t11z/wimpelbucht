@@ -2,25 +2,44 @@ import { randomBytes } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
+import { readShipped } from '@wimpelbucht/packs/files';
 import { readContent } from '@wimpelbucht/rules/files';
 import { defineConfig, type Plugin } from 'vite';
 
-/** The content as a module of its own, checked while it is packed. Without a folder there is none: the server has it. */
-function content(folder: string | null): Plugin {
-  const id = 'virtual:content';
+const CONTENT = resolve(import.meta.dirname, '../../content');
+const PACKS = resolve(import.meta.dirname, '../../packs');
+
+/** Something out of these folders as a module of its own, checked while it is packed. */
+function written(name: string, folders: string[], read: () => string): Plugin {
+  const id = `virtual:${name}`;
   return {
-    name: 'wimpelbucht:content',
+    name: `wimpelbucht:${name}`,
     resolveId: (source) => (source === id ? `\0${id}` : undefined),
     load(module) {
       if (module !== `\0${id}`) return undefined;
-      if (!folder) return 'export const content = null;';
       // Whoever writes a sentence sees it at the next look at the page.
-      for (const file of readdirSync(folder, { recursive: true, encoding: 'utf8' }))
-        if (file.endsWith('.json')) this.addWatchFile(join(folder, file));
-      return `export const content = ${JSON.stringify(readContent(folder))};`;
+      for (const folder of folders)
+        for (const file of readdirSync(folder, { recursive: true, encoding: 'utf8' }))
+          if (file.endsWith('.json')) this.addWatchFile(join(folder, file));
+      return read();
     },
   };
 }
+/** The content of the game and of the packs that ship with it. The page of a household has none: its server knows it. */
+const content = (alone: boolean) =>
+  written(
+    'content',
+    alone ? [CONTENT, PACKS] : [],
+    () => `export const content = ${alone ? JSON.stringify(readContent(CONTENT, PACKS)) : 'null'};`,
+  );
+/** What those packs look like. This belongs to the page, whoever keeps the world. */
+const packs = () =>
+  written(
+    'packs',
+    [PACKS],
+    () =>
+      `export const packs = ${JSON.stringify(readShipped(PACKS).map(({ about, art }) => ({ id: about.id, art })))};`,
+  );
 
 /** Whoever passes the page on passes the licenses on with it. */
 function licenses(packages: string[]): Plugin {
@@ -85,7 +104,8 @@ export default defineConfig(({ mode, command }) => {
     base: './',
     define: { __BUILD__: JSON.stringify(build) },
     plugins: [
-      content(alone ? resolve(import.meta.dirname, '../../content') : null),
+      content(alone),
+      packs(),
       licenses([
         'three',
         '@fontsource/andika',

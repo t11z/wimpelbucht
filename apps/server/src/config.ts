@@ -14,15 +14,28 @@ export type Config = {
   secure: boolean;
   /** Directory with the built page, or null when it is served elsewhere (development). */
   webRoot: string | null;
-  /** Directory with goods, islands and stories. */
-  contentDir: string;
   rateLimit: boolean;
-};
+} & Folders;
+
+/** What the game is made of. */
+export interface Folders {
+  /** Directory with goods, islands and stories, and the one with the packs that ship with the game. */
+  contentDir: string;
+  packsDir: string;
+}
 
 type Env = Record<string, string | undefined>;
 
 export function dataDirFromEnv(env: Env = process.env): string {
   return resolve(env.DATA_DIR ?? '/data');
+}
+
+export function foldersFromEnv(env: Env = process.env): Folders {
+  const beside = (name: string) => resolve(import.meta.dirname, '../../..', name);
+  return {
+    contentDir: resolve(env.CONTENT_DIR ?? beside('content')),
+    packsDir: resolve(env.PACKS_DIR ?? beside('packs')),
+  };
 }
 
 /** An address that only exists in somebody's home. */
@@ -70,7 +83,7 @@ export function loadConfig(env: Env = process.env): Config {
     trustProxy: env.TRUST_PROXY ? /^(1|true|yes)$/i.test(env.TRUST_PROXY) : secure,
     secure,
     webRoot,
-    contentDir: resolve(env.CONTENT_DIR ?? resolve(import.meta.dirname, '../../../content')),
+    ...foldersFromEnv(env),
     rateLimit: true,
   };
 }

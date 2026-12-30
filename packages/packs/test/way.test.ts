@@ -36,4 +36,19 @@ describe('the way across an island', () => {
     expect(isFree([turned], [0, -3])).toBe(false);
     expect(isFree([turned], [3, 0])).toBe(true);
   });
+
+  it('leads across something low for whoever stands above it, on stairs or on a gallery', () => {
+    const low: Obstacle = {
+      stand: { at: [0, 0], turn: 0 },
+      solid: { round: [{ x: 0, z: 0, r: 1, high: 1.9 }], boxes: [{ x: 0, z: 4, w: 9, d: 5, high: 1.9 }] },
+    };
+    const stairs = (high: number) => () => high;
+    expect(isFree([low], [0, 0])).toBe(false);
+    expect(isFree([low], [0, 0], 0.36, stairs(1.8))).toBe(false);
+    expect(isFree([low], [0, 0], 0.36, stairs(1.9))).toBe(true);
+    expect(isFree([low], [0, 4], 0.36, stairs(2.3))).toBe(true);
+    // A wall is as high as the hall.
+    expect(isFree([wall(0, 0.5, 6)], [0, 0], 0.36, stairs(2.3))).toBe(false);
+    expect(reach(ground, [wall(0, 0.5, 9)], [-8, 0], 0.7, stairs(2.3))([8, 0])).toBe(false);
+  });
 });
