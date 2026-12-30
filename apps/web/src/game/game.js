@@ -19,7 +19,7 @@ import { pick, plainer, shadows } from '../plainer.js';
 import { calm, phone, Stage } from '../stage.js';
 import { Sound, VOICES } from '../voice.js';
 import { Bench } from '../voyage/bench.js';
-import { SITES } from '../voyage/chart.js';
+import { ABROAD, SITES } from '../voyage/chart.js';
 import { dressed } from '../voyage/choices.js';
 import { splashes } from '../voyage/creatures.js';
 import { dressing } from '../voyage/dressing.js';
@@ -28,6 +28,7 @@ import { harbour, MOORING } from '../voyage/harbour.js';
 import { DECK } from '../voyage/sewing.js';
 import { Talk } from '../voyage/talk.js';
 import { voyage } from '../voyage/voyage.js';
+import { abroad } from './abroad.js';
 import { ashore } from './ashore.js';
 import { boarding } from './boarding.js';
 import { builder } from './builder.js';
@@ -38,21 +39,23 @@ import { gardening } from './gardening.js';
 import { Gardens } from './gardens.js';
 import { guests } from './guests.js';
 import { Guide } from './guide.js';
+import { hall } from './hall.js';
 import { Hand } from './hand.js';
 import { Household } from './household.js';
 import { Hud } from './hud.js';
 import { indoors } from './indoors.js';
 import { Isle } from './isle.js';
+import { Laws } from './laws.js';
 import { Lessons } from './lessons.js';
 import { living } from './living.js';
 import { Menu } from './menu.js';
 import { noises } from './noises.js';
-import { northern } from './northern.js';
 import { outdoors } from './outdoors.js';
 import { Pointer } from './pointer.js';
 import { Roads } from './roads.js';
 import { shore } from './shore.js';
 import { BAY, bayTerrain } from './sites.js';
+import { slide } from './slide.js';
 import { bayPlaces, together } from './spots.js';
 import { ME, store, wareOf } from './store.js';
 import { retake } from './walk.js';
@@ -61,12 +64,12 @@ import { nameOf } from './words.js';
 
 const $ = (id) => document.getElementById(id);
 /** Where the boat lies at each island. */
+const BERTHS = { bay: MOORING, ...Object.fromEntries(ABROAD.map((id) => [id, SITES[id].berth])) };
 /** From the edge of the jetty one steps onto the deck of the cutter, and from there into the boats behind it. */
 const [PIER, ABOARD] = [
   { x: -11.2, z: -9.15 },
   { x: -10.7, y: 0.68, z: -10.9 },
 ];
-const BERTHS = { bay: MOORING, norway: SITES.norway.berth };
 
 /** What belongs to the player, for the sewing room, the harbour and the crossing. Wares are paid for by the rules. */
 const state = {
@@ -132,8 +135,10 @@ const PLACES = {
   build: 'is-building',
   design: 'is-building',
   indoors: 'is-inside',
+  hall: 'is-inside',
+  slide: 'is-sliding',
   bay: 'is-ashore',
-  norway: 'is-ashore',
+  ...Object.fromEntries(ABROAD.map((id) => [id, 'is-ashore'])),
 };
 
 export const game = {
@@ -273,7 +278,7 @@ export const game = {
   },
   /** Between four walls. The weather is to be seen from there as well, but it does not come in. */
   get within() {
-    return chapter === chapters.indoors;
+    return chapter === chapters.indoors || chapter === chapters.hall;
   },
   /** The picture goes dark, or comes back. */
   dim(on) {
@@ -521,6 +526,9 @@ addEventListener('blur', () => {
 
 /* ------------------------------------------------------------------ the clock */
 
+/** The island one is on foot on right now, in one of its rooms or on one of its slides as well, or null. */
+const ground = () =>
+  [chapters.hall, chapters.slide, chapters[store.me.at]].includes(chapter) && !store.me.voyage ? store.me.at : null;
 let frames = 0;
 /** The figures of all residents. */
 const crowd = [];
@@ -546,6 +554,7 @@ export function tick(dt, blind = false) {
   }
   chapter?.move?.(clock, dt);
   // The day goes on with what is done. Light and weather follow slowly.
+  game.laws.move(dt, ground());
   game.weather.move(dt, eye);
   // The own boat waits where one has gone ashore, as long as nobody sits in it.
   if (chapter && !['boat', 'sail'].some((id) => chapters[id] === chapter))
@@ -582,6 +591,8 @@ async function setUp() {
   );
   stage.daylight(0);
   game.shore = await shore(scene, step);
+  game.laws = new Laws();
+  talk.manner = () => game.laws.manner;
   game.weather = new Weather(game, scene);
   game.splash = splashes(scene);
   await step('Die Bewohner räumen auf');
@@ -668,11 +679,14 @@ async function setUp() {
   );
   chapters.bay = ashore(game, { isle, terrain, start: doorstep, wake: doorstep, own });
   await step('Der Hering fegt die Fußmatte');
-  chapters.norway = northern(game);
+  const islands = new Map(ABROAD.map((id) => [id, abroad(game, id)]));
+  Object.assign(chapters, Object.fromEntries(islands));
+  chapters.hall = hall(game, (id) => islands.get(id));
+  chapters.slide = slide(game, (id) => islands.get(id));
   game.guide = new Guide(game, chapters);
   game.hand = new Hand(game);
   await step('Die Seekarte trocknet');
-  chapters.sail = voyage(game, { home: chapters.bay, north: chapters.norway });
+  chapters.sail = voyage(game, { home: chapters.bay, abroad: islands });
 }
 
 /** Where the game goes on: out at sea, on the island where one was, or in front of the mirror. */

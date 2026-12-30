@@ -1,17 +1,14 @@
 /*
- * A state visit in Norwegen. What people bring for it stays where it is: a jetty of eight planks, and a carpet
- * of three blankets that blushes as soon as somebody looks at it. The guest is a whale with a hat. The anthem
- * comes on its own, across the ice, with a piano. Places in here are counted in the frame of the iceberg:
- * x to the right of its door, z away from it.
+ * What one sees of a state visit; how it is played is in visit.js. What people bring for it stays where it is: a jetty
+ * of eight planks, and a carpet of three blankets that blushes as soon as somebody looks at it. The guest is a whale
+ * with a hat. The anthem comes on its own, across the ice, with a piano. Places in here are counted in the frame of the
+ * iceberg that is being visited: x to the right of its door, z away from it.
  */
 import * as THREE from 'three';
 import { clamp, ease } from '../actors.js';
 import { ball, grid, ink, Kit, limb, plate, ring, slab, sweep, turned, VEIL } from '../kit.js';
-import { SITES } from '../voyage/chart.js';
 import { grand, gull } from '../voyage/piano.js';
-import { FLOOR } from './north.js';
 
-const { x: X, z: Z, turn: TURN } = SITES.norway;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const smooth = (a, b, v) => {
   const k = clamp((v - a) / (b - a), 0, 1);
@@ -44,7 +41,8 @@ const GUEST = { x: 9.4, y: 0.3, z: LINE - 0.75, turn: Math.PI + 0.32, from: 17.5
 const PIANO = { x: -4.3, z: 7.7, turn: -0.12, from: [2.6, 15.4] };
 /** The guest book lies where guests come ashore. */
 export const BOOK = [3.72, 5.85];
-const HERRING = [-1.9, FLOOR + 1.12, 4.9];
+/** Somebody small stands beside the door, and its head is this high above the snow. */
+const HERRING = { x: -1.9, high: 1.12, z: 4.9 };
 
 /* ------------------------------------------------------------------ the guest */
 
@@ -424,15 +422,17 @@ function piece(n) {
 /* ------------------------------------------------------------------ all of it */
 
 /**
- * parent: the scene. sound, splash: from the game. berg: the iceberg, whose herring takes part. What stays is put
- * there with stay(), what happens is played by the other functions.
+ * parent: the scene. host: the iceberg, as somebody who speaks. herring: the one beside its door. floor: how high the
+ * snow lies. What stays is put there with stay(), what happens is played by the other functions.
  */
-export function visit(parent, { game, berg }) {
+export function visit(parent, { game, host, herring, floor }) {
   const { sound, noise, splash } = game;
   const root = new THREE.Group();
-  root.position.set(X, 0, Z);
-  root.rotation.y = TURN;
+  host.group.getWorldPosition(root.position);
+  root.rotation.y = host.group.rotation.y;
   parent.add(root);
+  /** On top of the herring, as something in here. */
+  const crown = V(HERRING.x, floor + HERRING.high, HERRING.z);
   root.updateMatrixWorld(true);
   const world = (x, y, z) => root.localToWorld(V(x, y, z));
 
@@ -441,8 +441,8 @@ export function visit(parent, { game, berg }) {
   for (const s of [-1, 1]) {
     frame.add(
       limb(
-        [JETTY.from - 0.1, FLOOR - 0.03, LINE + s * 0.34],
-        [JETTY.from + long, FLOOR - 0.03, LINE + s * 0.34],
+        [JETTY.from - 0.1, floor - 0.03, LINE + s * 0.34],
+        [JETTY.from + long, floor - 0.03, LINE + s * 0.34],
         0.05,
         0.05,
         8,
@@ -451,21 +451,21 @@ export function visit(parent, { game, berg }) {
     );
     for (const x of [JETTY.from + 1.2, JETTY.from + long - 0.12])
       frame
-        .add(limb([x, -0.9, LINE + s * 0.42], [x, FLOOR + 0.34, LINE + s * 0.42], 0.06, 0.055, 10), TIMBER)
-        .add(ball(0.09, 0.05, 0.09, 12), SNOW, { p: [x, FLOOR + 0.36, LINE + s * 0.42] });
+        .add(limb([x, -0.9, LINE + s * 0.42], [x, floor + 0.34, LINE + s * 0.42], 0.06, 0.055, 10), TIMBER)
+        .add(ball(0.09, 0.05, 0.09, 12), SNOW, { p: [x, floor + 0.36, LINE + s * 0.42] });
   }
   const beams = frame.mesh([0, 0, 0], VEIL);
   const planks = Array.from({ length: JETTY.many }, (_, n) => {
     const kit = new Kit();
     kit.add(board(JETTY.plank - 0.03, 0.06, JETTY.half * 2 - (n % 3) * 0.05), WOOD[n % 3]);
     const mesh = kit.mesh([0, 0, 0], VEIL);
-    mesh.position.set(JETTY.from + (n + 0.5) * JETTY.plank, FLOOR + 0.04, LINE + 0.02 * (n % 2));
+    mesh.position.set(JETTY.from + (n + 0.5) * JETTY.plank, floor + 0.04, LINE + 0.02 * (n % 2));
     mesh.rotation.y = 0.02 * Math.sin(n * 7);
     return mesh;
   });
   const pieces = [-1, 0, 1].map((n) => {
     const one = piece(n);
-    one.home = V(CARPET.from + (n + 1.5) * CARPET.piece, FLOOR + 0.012, LINE);
+    one.home = V(CARPET.from + (n + 1.5) * CARPET.piece, floor + 0.012, LINE);
     one.mesh.position.copy(one.home);
     return one;
   });
@@ -505,7 +505,7 @@ export function visit(parent, { game, berg }) {
     r: [10, 0, 0],
   });
   const book = lectern.mesh([0, 0, 0], VEIL);
-  book.position.set(BOOK[0], FLOOR, BOOK[1]);
+  book.position.set(BOOK[0], floor, BOOK[1]);
   book.rotation.y = 0.3;
   root.add(book);
 
@@ -527,7 +527,7 @@ export function visit(parent, { game, berg }) {
     ['#1B8378', '#13665E'],
   );
   const purse = bag.mesh([0, 0, 0], VEIL);
-  purse.position.set(JETTY.from + long - 0.42, FLOOR + 0.07, LINE + 0.12);
+  purse.position.set(JETTY.from + long - 0.42, floor + 0.07, LINE + 0.12);
   purse.rotation.y = 0.35;
   const lady = guest();
   lady.root.rotation.y = GUEST.turn;
@@ -584,14 +584,12 @@ export function visit(parent, { game, berg }) {
     },
     head: {
       aunt: () => world(GUEST.x - 2.1, 2.5, LINE),
-      herring: () => world(HERRING[0], HERRING[1] + 0.25, HERRING[2]),
       gull: () => bird.root.getWorldPosition(V(0, 0, 0)).add(V(0, bird.height, 0)),
     },
     at: {
       aunt: world(GUEST.x - 2.4, 1, LINE),
-      herring: world(...HERRING),
+      herring: world(...crown),
       gull: world(PIANO.x, 1.2, PIANO.z),
-      norway: world(0, 3, 2.6),
     },
     /** Puts there what belongs there: laid, after the carpet has been brought. here: the visit is on this day. */
     stay({ laid, here, written }) {
@@ -627,14 +625,14 @@ export function visit(parent, { game, berg }) {
         run.fly[n] = {
           from: run.clock,
           a: V(1.4, 1.6, 5.6),
-          b: n < 2 ? one.home : V(HERRING[0], HERRING[1] + 0.2, HERRING[2]),
+          b: n < 2 ? one.home : crown.clone().add(V(0, 0.2, 0)),
           lies: n === 2,
         };
         one.mesh.visible = true;
         sound.tone(330 + n * 60, { to: 520 + n * 60, seconds: 0.2, level: 0.05, type: 'triangle' });
         await game.wait(0.42);
       }
-      berg.jump();
+      herring.jump();
       await game.wait(0.5);
     },
     /** Not on the herring, then. */
@@ -643,7 +641,7 @@ export function visit(parent, { game, berg }) {
       if (!run.fly[2]?.lies) return;
       run.fly[2] = { from: run.clock, a: last.mesh.position.clone(), b: last.home, lies: false, hung: true };
       noise.put();
-      berg.jump();
+      herring.jump();
       await game.wait(0.6);
     },
     /** The carpet is shy. */
@@ -682,7 +680,7 @@ export function visit(parent, { game, berg }) {
       bird.feel('happy', 9);
       sound.bell(1318.5, 0, 0.07);
       sound.bell(1046.5, 0.35, 0.07);
-      berg.chime();
+      host.chime();
       await game.wait(0.75);
       for (const [hz, where, long] of [
         [523.3, 0, 0.34],
@@ -713,7 +711,7 @@ export function visit(parent, { game, berg }) {
         [[523.3, 784, 1046.5], 0, 1],
       ])
         await strike(hz, where, long);
-      berg.jump();
+      herring.jump();
     },
     /** The book is opened on its first page. */
     open() {
@@ -726,7 +724,7 @@ export function visit(parent, { game, berg }) {
       if (!ground.visible && !book.visible && !lady.root.visible) return;
       for (const [n, mesh] of planks.entries()) {
         const k = run.drop[n] === null ? 1 : clamp((t - run.drop[n]) / 0.24, 0, 1);
-        mesh.position.y = FLOOR + 0.04 + 1.3 * (1 - k) ** 2;
+        mesh.position.y = floor + 0.04 + 1.3 * (1 - k) ** 2;
         mesh.rotation.z = 0.5 * (1 - k) * (n % 2 ? 1 : -1);
         if (k >= 1) run.drop[n] = null;
       }
@@ -769,7 +767,7 @@ export function visit(parent, { game, berg }) {
         const e = 1 - (1 - run.slide) ** 2.6;
         piano.group.position.set(
           PIANO.from[0] + (PIANO.x - PIANO.from[0]) * e,
-          FLOOR + 0.02,
+          floor + 0.02,
           PIANO.from[1] + (PIANO.z - PIANO.from[1]) * e,
         );
         piano.group.rotation.y = PIANO.turn + (1 - e) * 5.4;

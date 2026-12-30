@@ -1,0 +1,404 @@
+{
+  "parts": [
+    {
+      "shape": "slab",
+      "size": [1.36, 0.147, 0.379],
+      "round": 0.037,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "hall-high",
+      "at": [0, 0.08, -0.195]
+    },
+    {
+      "shape": "slab",
+      "size": [1.42, 0.06, 0.421],
+      "round": 0.02,
+      "edge": 0.018,
+      "fine": 2,
+      "bevel": 2,
+      "tone": "snow",
+      "at": [0, 0.179, -0.18]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.356, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "hall-high",
+      "at": [0, 0.184, -0.586]
+    },
+    {
+      "shape": "slab",
+      "size": [1.42, 0.06, 0.421],
+      "round": 0.02,
+      "edge": 0.018,
+      "fine": 2,
+      "bevel": 2,
+      "tone": "snow",
+      "at": [0, 0.388, -0.571]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.518, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "clear-ice",
+      "at": [0, 0.265, -0.977]
+    },
+    {
+      "shape": "slab",
+      "size": [1.42, 0.06, 0.421],
+      "round": 0.02,
+      "edge": 0.018,
+      "fine": 2,
+      "bevel": 2,
+      "tone": "snow",
+      "at": [0, 0.597, -0.962]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.518, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "hall-mid",
+      "at": [0, 0.265, -1.368]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.244, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "clear-ice",
+      "at": [0, 0.658, -1.368]
+    },
+    {
+      "shape": "slab",
+      "size": [1.42, 0.06, 0.421],
+      "round": 0.02,
+      "edge": 0.018,
+      "fine": 2,
+      "bevel": 2,
+      "tone": "snow",
+      "at": [0, 0.806, -1.353]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.518, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "hall-high",
+      "at": [0, 0.265, -1.759]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.453, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "hall-high",
+      "at": [0, 0.763, -1.759]
+    },
+    {
+      "shape": "slab",
+      "size": [1.42, 0.06, 0.421],
+      "round": 0.02,
+      "edge": 0.018,
+      "fine": 2,
+      "bevel": 2,
+      "tone": "snow",
+      "at": [0, 1.015, -1.744]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.518, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "hall-high",
+      "at": [0, 0.265, -2.15]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.518, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "clear-ice",
+      "at": [0, 0.795, -2.15]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.133, 0.379],
+      "round": 0.033,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "hall-mid",
+      "at": [0, 1.132, -2.15]
+    },
+    {
+      "shape": "slab",
+      "size": [1.42, 0.06, 0.421],
+      "round": 0.02,
+      "edge": 0.018,
+      "fine": 2,
+      "bevel": 2,
+      "tone": "snow",
+      "at": [0, 1.225, -2.135]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.518, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "clear-ice",
+      "at": [0, 0.265, -2.541]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.518, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "clear-ice",
+      "at": [0, 0.795, -2.541]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.342, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "hall-mid",
+      "at": [0, 1.237, -2.541]
+    },
+    {
+      "shape": "slab",
+      "size": [1.42, 0.06, 0.421],
+      "round": 0.02,
+      "edge": 0.018,
+      "fine": 2,
+      "bevel": 2,
+      "tone": "snow",
+      "at": [0, 1.434, -2.526]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.518, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "clear-ice",
+      "at": [0, 0.265, -2.932]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.518, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "clear-ice",
+      "at": [0, 0.795, -2.932]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.518, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "hall-high",
+      "at": [0, 1.325, -2.932]
+    },
+    {
+      "shape": "slab",
+      "size": [1.42, 0.06, 0.421],
+      "round": 0.02,
+      "edge": 0.018,
+      "fine": 2,
+      "bevel": 2,
+      "tone": "snow",
+      "at": [0, 1.643, -2.917]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.518, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "hall-mid",
+      "at": [0, 0.265, -3.323]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.518, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "hall-high",
+      "at": [0, 0.795, -3.323]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.518, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "clear-ice",
+      "at": [0, 1.325, -3.323]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.23, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "clear-ice",
+      "at": [0, 1.711, -3.323]
+    },
+    {
+      "shape": "slab",
+      "size": [1.42, 0.06, 0.421],
+      "round": 0.02,
+      "edge": 0.018,
+      "fine": 2,
+      "bevel": 2,
+      "tone": "snow",
+      "at": [0, 1.852, -3.308]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.518, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "clear-ice",
+      "at": [0, 0.265, -3.714]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.518, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "hall-high",
+      "at": [0, 0.795, -3.714]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.518, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "hall-mid",
+      "at": [0, 1.325, -3.714]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.439, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "hall-mid",
+      "at": [0, 1.815, -3.714]
+    },
+    {
+      "shape": "slab",
+      "size": [1.42, 0.06, 0.421],
+      "round": 0.02,
+      "edge": 0.018,
+      "fine": 2,
+      "bevel": 2,
+      "tone": "snow",
+      "at": [0, 2.061, -3.699]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.518, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "hall-mid",
+      "at": [0, 0.265, -4.105]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.518, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "hall-high",
+      "at": [0, 0.795, -4.105]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.518, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "hall-high",
+      "at": [0, 1.325, -4.105]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.518, 0.379],
+      "round": 0.05,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "hall-mid",
+      "at": [0, 1.855, -4.105]
+    },
+    {
+      "shape": "slab",
+      "size": [1.36, 0.118, 0.379],
+      "round": 0.029,
+      "edge": 0.04,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "hall-high",
+      "at": [0, 2.185, -4.105]
+    },
+    {
+      "shape": "slab",
+      "size": [1.42, 0.06, 0.421],
+      "round": 0.02,
+      "edge": 0.018,
+      "fine": 2,
+      "bevel": 2,
+      "tone": "snow",
+      "at": [0, 2.27, -4.09]
+    }
+  ]
+}

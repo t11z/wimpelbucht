@@ -9,6 +9,18 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./draw": {
+      "types": "./dist/build.d.ts",
+      "default": "./dist/build.js"
+    },
+    "./hall": {
+      "types": "./dist/hall.d.ts",
+      "default": "./dist/hall.js"
+    },
+    "./ride": {
+      "types": "./dist/ride.d.ts",
+      "default": "./dist/ride.js"
+    },
     "./files": {
       "types": "./dist/files.d.ts",
       "default": "./dist/files.js"

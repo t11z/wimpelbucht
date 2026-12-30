@@ -1,0 +1,827 @@
+{
+  "id": "norway",
+  "place": { "x": -455, "z": -215 },
+  "climate": "winter",
+  "plots": 0,
+  "earned": 2,
+  "full": { "frostseed": 1 },
+  "sources": [
+    {
+      "id": "icicles",
+      "gives": { "glass": 1 },
+      "spots": 4,
+      "every": 2,
+      "more": "snow",
+      "texts": {
+        "de": {
+          "alike": "Eiszapfen gehen auch als Glas durch: heute",
+          "more": "An den Eiszapfen hängt doppelt so viel Glas."
+        }
+      }
+    }
+  ],
+  "map": {
+    "x": -16,
+    "z": 2,
+    "rows": [
+      "#######.###########++########",
+      "#####..#.#########.+++#######",
+      "###....#..######.#..++#######",
+      "##.....##.##.#####++++#######",
+      "#.....####...#.++++++++++++##",
+      ".......##........+++++++.++##",
+      "............##+++++++.....++#",
+      "##############++++...........",
+      "###########.++++.....##.....#",
+      "###########..........##.....#",
+      "###########...###....##....##",
+      "###########.#####..........##",
+      "###########.##############.##",
+      "##############.###########.##",
+      "##########################.##",
+      "##########################.##",
+      "##############.###########.##",
+      "##############.###########..#",
+      "##############.###########..#",
+      "##........####.###########..#",
+      "#####...######.###########.##",
+      "#############..###########.##",
+      "##############.###########.##",
+      "##############.##############",
+      "################.........####",
+      "##################.....######"
+    ]
+  },
+  "haunts": { "icehole": 2, "snow": 1 },
+  "trades": [
+    {
+      "id": "glass",
+      "by": "norway",
+      "takes": { "blanket": 1 },
+      "gives": { "glass": 3 },
+      "perDay": 4,
+      "texts": {
+        "de": { "text": "Drei Scheiben für eine Decke. Das ist Eis, das vergessen hat zu schmelzen." }
+      }
+    },
+    {
+      "id": "meltwater",
+      "by": "norway",
+      "takes": { "blanket": 1 },
+      "gives": { "meltwater": 4 },
+      "perDay": 2,
+      "texts": {
+        "de": {
+          "text": "Vier Eimer Schmelzwasser. Zweihundert Jahre gereift. Dein Feld wird den Unterschied schmecken."
+        }
+      }
+    },
+    {
+      "id": "paint",
+      "by": "norway",
+      "takes": { "blanket": 2 },
+      "gives": { "paint": 1 },
+      "perDay": 2,
+      "texts": {
+        "de": { "text": "Ein Eimer Farbe, übrig von meiner Flagge. Die ist dann doch weiß geworden." }
+      }
+    },
+    {
+      "id": "beams",
+      "by": "norway",
+      "takes": { "tile": 8 },
+      "gives": { "beam": 3 },
+      "perDay": 4,
+      "texts": {
+        "de": {
+          "text": "Acht Ziegel, drei Balken. Von einem Schiff, das nicht ausweichen wollte. Ich auch nicht."
+        }
+      }
+    },
+    {
+      "id": "screws",
+      "by": "norway",
+      "takes": { "reed": 8 },
+      "gives": { "screw": 8 },
+      "perDay": 2,
+      "texts": {
+        "de": {
+          "text": "Acht Bündel Schilf, acht Schrauben. Der Hering hat einen Schrank gebaut. Die hier waren übrig."
+        }
+      }
+    }
+  ],
+  "lists": [
+    {
+      "id": "border",
+      "orders": [
+        {
+          "id": "warm",
+          "good": "blanket",
+          "count": 3,
+          "stars": 2,
+          "texts": { "de": { "text": "Drei Decken. Warme. Die letzten waren aus Schnee." } }
+        },
+        {
+          "id": "border",
+          "good": "plank",
+          "count": 8,
+          "stars": 1,
+          "texts": {
+            "de": { "text": "Acht Bretter für eine Grenze. Eine kleine. Man soll drübersteigen können." }
+          }
+        },
+        {
+          "id": "drift",
+          "good": "stone",
+          "count": 6,
+          "stars": 1,
+          "texts": { "de": { "text": "Sechs Steine. Ich treibe nachts ein bisschen." } }
+        },
+        {
+          "id": "screen",
+          "good": "reed",
+          "count": 6,
+          "stars": 1,
+          "texts": { "de": { "text": "Sechs Bündel Schilf. Der Hering möchte etwas zum Dahinterstehen." } }
+        },
+        {
+          "id": "curtains",
+          "good": "blanket",
+          "count": 3,
+          "stars": 2,
+          "texts": { "de": { "text": "Noch drei Decken. Die ersten drei sind jetzt Vorhänge." } }
+        }
+      ]
+    },
+    {
+      "id": "roof",
+      "orders": [
+        {
+          "id": "door",
+          "good": "plank",
+          "count": 6,
+          "stars": 1,
+          "texts": {
+            "de": {
+              "text": "Sechs Bretter. Die Grenze bekommt eine Tür. Sie kam sich sonst so streng vor."
+            }
+          }
+        },
+        {
+          "id": "view",
+          "good": "driftwood",
+          "count": 6,
+          "stars": 1,
+          "texts": {
+            "de": { "text": "Sechs Stück Treibholz. Zum Angucken. Bäume hatten wir hier noch nie." }
+          }
+        },
+        {
+          "id": "draught",
+          "good": "blanket",
+          "count": 4,
+          "stars": 2,
+          "texts": { "de": { "text": "Vier Decken für die Eiszapfen. Da, wo sie hängen, zieht es." } }
+        },
+        {
+          "id": "roof",
+          "good": "tile",
+          "count": 8,
+          "stars": 1,
+          "texts": { "de": { "text": "Acht Ziegel für ein Dach. Das Land darunter ist schon da." } }
+        },
+        {
+          "id": "flax",
+          "good": "flax",
+          "count": 6,
+          "stars": 1,
+          "texts": { "de": { "text": "Sechs Bündel Flachs. Und das ist kein Witz." } }
+        }
+      ]
+    },
+    {
+      "id": "tent",
+      "orders": [
+        {
+          "id": "mountains",
+          "good": "stone",
+          "count": 8,
+          "stars": 1,
+          "texts": { "de": { "text": "Acht Steine. Wir bauen ein Gebirge. Ein Berg pro Stein." } }
+        },
+        {
+          "id": "forest",
+          "good": "reed",
+          "count": 8,
+          "stars": 1,
+          "texts": {
+            "de": {
+              "text": "Acht Bündel Schilf. Der Hering will einen Wald. Er hat noch nie einen gesehen."
+            }
+          }
+        },
+        {
+          "id": "tent",
+          "good": "blanket",
+          "count": 4,
+          "stars": 2,
+          "texts": { "de": { "text": "Vier Decken. Es geht um ein Zelt. Heringe haben wir." } }
+        },
+        {
+          "id": "bench",
+          "good": "plank",
+          "count": 6,
+          "stars": 1,
+          "texts": {
+            "de": { "text": "Sechs Bretter für eine Bank. Die zum Sitzen. Geld haben wir keins." }
+          }
+        }
+      ]
+    },
+    {
+      "id": "supper",
+      "orders": [
+        {
+          "id": "table",
+          "good": "plank",
+          "count": 6,
+          "stars": 1,
+          "texts": {
+            "de": {
+              "text": "Sechs Bretter für einen Tisch. Bisher essen wir auf dem Hering. Er sagt nichts, aber er sagt es laut."
+            }
+          }
+        },
+        {
+          "id": "fried",
+          "good": "friedpotatoes",
+          "count": 2,
+          "stars": 2,
+          "texts": {
+            "de": {
+              "text": "Zwei Pfannen Bratkartoffeln. Eine zum Essen und eine, damit es hier so riecht."
+            }
+          }
+        },
+        {
+          "id": "weight",
+          "good": "stone",
+          "count": 6,
+          "stars": 1,
+          "texts": { "de": { "text": "Sechs Steine auf den Tisch. Bei Wind geht er sonst schon mal vor." } }
+        },
+        {
+          "id": "mash",
+          "good": "mash",
+          "count": 2,
+          "stars": 2,
+          "texts": {
+            "de": {
+              "text": "Zwei Schüsseln Kartoffelbrei. Ich möchte wissen, wie es ist, wenn der Berg weich ist."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "annex",
+      "orders": [
+        {
+          "id": "annex",
+          "good": "plank",
+          "count": 18,
+          "stars": 3,
+          "texts": {
+            "de": {
+              "text": "Achtzehn Bretter für einen Anbau. Der Hering nennt ihn jetzt schon Dänemark."
+            }
+          }
+        },
+        {
+          "id": "roof",
+          "good": "tile",
+          "count": 16,
+          "stars": 2,
+          "texts": {
+            "de": {
+              "text": "Sechzehn Ziegel. Dänemark bekommt ein Dach. Sonst schneit es hinein und wird Norwegen."
+            }
+          }
+        },
+        {
+          "id": "soft",
+          "good": "blanket",
+          "count": 6,
+          "stars": 3,
+          "texts": { "de": { "text": "Sechs Decken. Dänemark soll weich werden und vor allem flach." } }
+        },
+        {
+          "id": "coast",
+          "good": "stone",
+          "count": 12,
+          "stars": 2,
+          "texts": { "de": { "text": "Zwölf Steine für eine eigene Küste. Meine ist so rutschig." } }
+        },
+        {
+          "id": "beams",
+          "good": "beam",
+          "count": 3,
+          "stars": 2,
+          "texts": { "de": { "text": "Drei Balken. Ja, die sind von mir. Ich habe sie sofort vermisst." } }
+        }
+      ]
+    }
+  ],
+  "texts": {
+    "de": {
+      "name": "Norwegen",
+      "calls": { "is": "Norwegen", "in": "in Norwegen", "to": "nach Norwegen", "from": "aus Norwegen" },
+      "wants": "Norwegen fehlt einiges für seine Grenze.",
+      "haunts": { "icehole": "im Eisloch in Norwegen", "snow": "auf dem Schnee in Norwegen" },
+      "crew": {
+        "bolle": {
+          "sight": "Da ist es ja, Norwegen. Ich hatte es mir ein bisschen höher aufgegangen vorgestellt.",
+          "ashore": "Ein Land mit Fußmatte. Da fühlt man sich doch gleich eingeladen.",
+          "leaving": "Ob er Brot mag? Ich hätte fragen sollen. Andererseits hat er keinen Toaster."
+        },
+        "pixel": {
+          "sight": "Laut Karte ist Norwegen 1.750 Kilometer lang. Dieses hier hat 14 Meter. Es taut wohl.",
+          "ashore": "Ein Land, 1 Klingel, 1 Hering. Endlich eins, das man ganz zählen kann.",
+          "leaving": "Rückweg. Die Wellen kenne ich schon. Nur eben von hinten."
+        },
+        "flora": {
+          "sight": "Ein Eisberg mit Haustür! Das schreibe ich auf. Und diesmal schreibe ich dazu, wo.",
+          "ashore": "Das ist nicht meine Insel. Aber gestaunt habe ich schon mal.",
+          "leaving": "Zurück ist auch entdecken. Man sieht alles von der anderen Seite."
+        },
+        "fluffi": {
+          "sight": "Eine Haustür im Eis. Wer da wohnt, braucht einen Schal. Mehrere.",
+          "ashore": "Er friert nicht, sagt er. Das sagen sie alle. Ich nehme schon mal Maß.",
+          "leaving": "Ein Schal für einen Eisberg. Zwölf Meter, mindestens. Ich brauche mehr Wolle."
+        }
+      },
+      "signs": {
+        "empty": "Leer. Die Post kommt dienstags.",
+        "swap": "Tauschschlitten",
+        "way": "Zum Tauschschlitten",
+        "bare": "Ein Mast ohne Wimpel",
+        "how": "Hier hisst, wer etwas mit Norwegen erlebt hat. Die Liste am Steg genügt, oder die Post.",
+        "plot": "Der Platz gehört nur dir. Hier wachsen Eisblumen, und eine Eissäge läuft auch."
+      },
+      "laws": {
+        "today": "Heute gilt",
+        "next": "Drinnen steht zur Wahl, was als Nächstes gilt: {one} oder {other}.",
+        "box": "Wählen gehen",
+        "ask": "Was gilt als Nächstes?",
+        "about": "Das neue Gesetz gilt, sobald an einem anderen Tag jemand hier ist. Vorher würde sich ja keiner dran halten.",
+        "first": "Hier hat jeder Tag sein eigenes Gesetz. Heute: {law}. Über das nächste wird drinnen abgestimmt.",
+        "won": [
+          "Das Volk hat gewählt, {for} zu {against}. Heute gilt: {law}.",
+          "Neuer Tag, neues Gesetz: {law}. Es stand {for} zu {against}. Der Hering hat zwei Mal gezählt.",
+          "{for} zu {against} für: {law}. So eine Mehrheit hatte hier zuletzt der Winter."
+        ],
+        "tied": [
+          "{for} zu {against}. Da muss der Hering entscheiden. Er sagt Blubb. Das heißt: {law}.",
+          "Unentschieden, {for} zu {against}. Der Hering wirft eine Münze. Ins Meer. Es gilt: {law}."
+        ],
+        "thanks": [
+          "Eine Stimme! Der Hering macht einen Strich. Er macht gern Striche.",
+          "Danke. Ohne dich wäre das hier bloß Wetter.",
+          "Gewählt ist gewählt. Außer du überlegst es dir noch mal. Das mache ich auch immer.",
+          "Geheim gewählt! Nur du weißt es, ich, der Hering und die Strichliste."
+        ]
+      },
+      "lines": {
+        "hello.begin": "Norwegen, guten Tag. Haben Sie einen Termin?",
+        "hello.begin.1": "Du bist ein Eisberg.",
+        "hello.begin.2": "Ich wollte nur mal gucken.",
+        "hello.begin.3": "Nein.",
+        "hello.a": "Das sagen alle, die mit dem Boot kommen. Zu Fuß hat das noch keiner gesagt.",
+        "hello.c": "Gut. Ich auch nicht.",
+        "hello.b": "Gucken kostet nichts. Anfassen ist kalt.",
+        "hello.d": "Ich habe alles, was ein Land braucht: eine Haustür, eine Fußmatte und einen Hering.",
+        "hello.d.1": "Nur einen Hering?",
+        "hello.d.2": "Und wer wohnt hier?",
+        "hello.e": "Er macht hier alles. Nationaltier, Feuerwehr und dienstags die Post.",
+        "hello.f": "Der Hering. Und seit es klingelt, ein bisschen auch du.",
+        "hello.g": "Nur ein Wimpel fehlt mir noch. Ohne Wimpel ist man bloß Wetter.",
+        "hello.g.1": "Du kannst meinen haben.",
+        "hello.g.2": "Ich habe zufällig einen dabei.",
+        "hello.h": "Im Ernst? Dann musst du hier erst etwas erleben. Sonst hängt er da und weiß nicht, warum.",
+        "hello.ways": "Am Steg hängt eine Liste, was mir fehlt. Und im Briefkasten steckt Post. Such dir aus, was du magst.",
+        "still.begin": "Norwegen, guten Tag. Ach, du bist es. Ich habe inzwischen nichts verändert.",
+        "still.begin.1": "Das sieht man.",
+        "still.begin.2": "Was fehlt dir denn noch?",
+        "still.same": "Danke. Das war auch Arbeit.",
+        "still.list": "Steht alles auf der Liste. Der Hering hat sie geschrieben, darum riecht sie so.",
+        "lived.begin": "Siehst du den Mast? Er hat sich extra gerade hingestellt. Deinetwegen.",
+        "hoisted.begin": "Oh. Jetzt bin ich offiziell. Warte, ich muss kurz tropfen.",
+        "hoisted.plots": "Du darfst hier bauen. Zwei Plätze habe ich. Einer davon schmilzt.",
+        "hoisted.rule": "Und bitte die Schuhe ausziehen. Ach nein. Bitte anlassen.",
+        "again.begin": "Norwegen, guten Tag. Ach, du! Der Wimpel hängt noch. Ich habe vierzigmal nachgesehen.",
+        "again.begin.1": "Und wie läuft es so als Land?",
+        "again.begin.2": "Was macht der andere Bauplatz?",
+        "again.paper": "Viel Papierkram. Heute früh musste ich mir selbst einen Brief schreiben.",
+        "again.pond": "Der ist jetzt ein Teich. Sehr gefragt. Der Hering hat schon zweimal angerufen.",
+        "again.stay": "Bleib, solange du willst. Ich laufe nicht weg. Höchstens ein bisschen aus."
+      }
+    }
+  },
+  "host": "norway",
+  "rooms": [
+    {
+      "id": "ministry",
+      "hello": {
+        "begin": { "who": "norway", "mood": "amazed", "ask": ["where", "belly"] },
+        "where": { "who": "norway", "go": "herring" },
+        "belly": { "who": "norway", "mood": "thinking", "go": "herring" },
+        "herring": { "who": "herring", "go": "doors" },
+        "doors": { "who": "norway", "mood": "thinking", "go": "eyes" },
+        "eyes": { "who": "norway", "go": "dark" },
+        "dark": { "who": "norway", "cue": "dark", "go": "museum" },
+        "museum": { "who": "norway", "mood": "happy", "go": "how" },
+        "how": { "who": "norway", "mood": "thinking", "ask": ["blue", "tidy"] },
+        "blue": { "who": "norway", "mood": "caring", "go": "end" },
+        "tidy": { "who": "norway", "mood": "happy", "go": "end" },
+        "end": { "who": "norway" }
+      },
+      "sights": [
+        { "id": "berth" },
+        { "id": "mat" },
+        { "id": "sea" },
+        { "id": "mast" },
+        { "id": "border", "after": { "list": "border", "order": "border" } },
+        { "id": "view", "after": { "list": "roof", "order": "view" } },
+        { "id": "mountains", "after": { "list": "tent", "order": "mountains" } },
+        { "id": "tent", "after": { "list": "tent", "order": "tent" } },
+        { "id": "annex", "after": { "list": "annex", "order": "annex" } }
+      ],
+      "museum": "norway",
+      "curios": ["uvula", "marks", "letter", "numbers", "files", "cupboard", "pool"],
+      "texts": {
+        "de": {
+          "name": "Innenministerium",
+          "enter": "Reingehen",
+          "leave": "Rausgehen",
+          "view": "Durch seine Augen gucken",
+          "open": "Aaaah.",
+          "lines": {
+            "hello.begin": "Huch. Du bist ja drin. Warte, dann schlucke ich jetzt lieber nicht.",
+            "hello.begin.1": "Wo bin ich hier?",
+            "hello.begin.2": "Ist das dein Bauch?",
+            "hello.where": "Im Innenministerium. Andere Länder haben dafür ein Haus. Ich habe ein Innen.",
+            "hello.belly": "Das ist das Innenministerium. Der Bauch ist einen Stock tiefer. Da ist aber nur Meer.",
+            "hello.herring": "Blubb.",
+            "hello.doors": "Ja, er war eben noch draußen. Er sagt, es gibt zwei Türen. Ich kenne bloß eine.",
+            "hello.eyes": "Oben sind die Fenster. Von außen heißen sie Augen. Du darfst gern mal durchgucken.",
+            "hello.dark": "Nur wenn ich blinzle, ist hier kurz Nacht. So. Bitte nicht erschrecken.",
+            "hello.museum": "In der Ecke ist das Museum. Da steht alles, was mir je einer geschenkt hat.",
+            "hello.how": "Sag mal, wie sieht es denn aus? Ich war hier selbst noch nie drin.",
+            "hello.how.1": "Sehr blau.",
+            "hello.how.2": "Sehr aufgeräumt.",
+            "hello.blue": "Blau! Das habe ich immer gehofft. Man weiß es ja nicht, so von außen.",
+            "hello.tidy": "Das macht der Hering. Er räumt alles nach links. Dann kippe ich, und er räumt nach rechts.",
+            "hello.end": "Fühl dich wie zu Hause. Nur das Zäpfchen bitte vorsichtig. Da bin ich kitzlig."
+          },
+          "sights": {
+            "berth": "Dein Boot. Von hier oben sieht es aus wie eine Badewanne mit Ehrgeiz.",
+            "mat": "Die Fußmatte. Von hier steht sie auf dem Kopf. Er liest sie seit Jahren und versteht kein Wort.",
+            "sea": "Das Meer. Ein Teil davon war mal Norwegen. Er erkennt aber nicht mehr, welcher.",
+            "mast": "Der Mast. Er steht schon so lange gerade, dass es langsam auffällt.",
+            "border": "Die Grenze. Er sieht jeden Morgen nach, ob das Ausland noch da ist. Bisher war es das.",
+            "view": "Das Treibholz. Es steht nur zum Angucken da. Du hast es getan, und jetzt hat es frei.",
+            "mountains": "Das Gebirge. Erst von hier oben merkt man, wie wenig Platz so ein Berg braucht.",
+            "tent": "Das Zelt. Der Hering macht dort Urlaub im eigenen Land. Dienstags ist er zurück.",
+            "annex": "Dänemark. Es wächst. Norwegen tut so, als hätte es das noch nicht bemerkt."
+          },
+          "curios": {
+            "uvula": [
+              "Ein Kronleuchter aus Eis. Das sagt man drinnen. Draußen heißt so etwas Zäpfchen.",
+              "„Hihi! Nicht! Sonst muss ich niesen, und dann seid ihr alle in Schweden.“",
+              "Es klingelt ganz leise. Vielleicht hat er daher die Idee mit der Haustür."
+            ],
+            "marks": [
+              "Jeden Abend ein Strich. Der oberste ist vom Winter, der rote ist von gestern.",
+              "Der Hering misst Norwegen. Neuester Eintrag: „Ein Daumen weniger. Es war aber ein dicker Daumen.“",
+              "Ganz unten steht klein: „Steht beim Messen auf den Zehenspitzen.“"
+            ],
+            "letter": [
+              "Der Brief vom großen Norwegen. „Sehr geehrtes Island“, steht da. Er hängt trotzdem in Gold.",
+              "Darunter: „PS: Bei uns stehen überall Berge im Weg. Brauchen Sie zufällig welche?“"
+            ],
+            "numbers": [
+              "Bitte ziehen. Du hast die 1. Auf der Anzeige steht die 1. So ein Glück.",
+              "Wieder die 1. Der Hering hat nur diese eine Rolle bestellt.",
+              "Die 1. Wer die 2 zieht, muss warten. Bisher hat noch niemand die 2 gezogen."
+            ],
+            "files": [
+              "Akten aus Eis: „Wetter“, „Wellen“ und „Schiffe, die nicht ausgewichen sind“.",
+              "Eine Akte heißt „Sommer“. Sie ist leer. Und nass.",
+              "Oben steht ein Karton mit der Aufschrift HEINZ. Darin liegen ein Nachmittag und keine Post."
+            ],
+            "cupboard": [
+              "Der Schrank vom Hering. Er steht nur, weil ihm noch keiner gesagt hat, dass er das nicht kann.",
+              "Daneben im Glas liegen acht Schrauben. Auf dem Zettel steht „Reserve“.",
+              "Die rechte Tür hängt schief. Die linke hängt gerade, wirkt daneben aber eingebildet."
+            ],
+            "pool": [
+              "Ein Fenster im Boden. Unten schwimmt jemand vorbei und grüßt.",
+              "Das ist die Nachbarschaft. Der Hering grüßt zurück, aber dienstlich.",
+              "Von unten hat jemand etwas drangeschrieben. Es heißt: „Bitte nicht so laut wohnen.“"
+            ]
+          },
+          "museum": {
+            "name": "Museum",
+            "about": "Alles, was Norwegen je geschenkt bekommen hat. Anfassen bitte nur mit den Augen.",
+            "empty": "Noch steht hier nichts. Geöffnet ist trotzdem. Man weiß ja nie, wer etwas mitbringt.",
+            "cards": [
+              "{good} von {who}. Das Stück ist echt, der Hering hat daran geschnuppert.",
+              "{good}, gebracht von {who}. Genau das hat hier zweihundert Jahre lang gefehlt.",
+              "{good}. Leihgabe von {who}. Für immer geliehen.",
+              "{good}. {who} war also wirklich hier. Das ist der Beweis.",
+              "{good} von {who}. Wird dienstags abgestaubt, wenn gerade keine Post kommt.",
+              "{good} von {who}. Bitte nicht füttern."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "slides": [
+    {
+      "id": "sledge-run",
+      "least": 14,
+      "bells": 8,
+      "stars": { "down": 1, "bells": 1 },
+      "times": [{ "by": "herring", "seconds": 25.4 }],
+      "texts": {
+        "de": {
+          "name": "Dienstrodelbahn",
+          "go": "Rodeln",
+          "board": "Rekorde",
+          "seat": {
+            "name": "Dienstschlitten N 1",
+            "words": "Abfahrt ist oben auf dem Dach. Man geht durch das Innenministerium und dann die Treppe hoch."
+          },
+          "start": [
+            "Die Dienstrodelbahn. Einmal um mich herum. Hinten war ich noch nie, also sieh dich bitte gut um.",
+            "Der Schlitten hat eine Bremse, sagt der Hering. Er findet sie nur gerade nicht.",
+            "Bitte die Glocken grüßen. Die hängen da den ganzen Tag, und keiner kommt vorbei.",
+            "An Island bitte leise vorbei. Es schläft. Seit ich es kenne.",
+            "Dunkles Eis ist schneller. Das weiß ich, ich bestehe daraus.",
+            "Links geht es ins Meer und rechts geht es ins Meer. In der Mitte ist Norwegen.",
+            "Der Hering ist schon unten. Er tut so, als hätte er nicht gewartet."
+          ],
+          "end": {
+            "first": "Du warst hinter mir! Wie bin ich da so? Nein, sag nichts. Obwohl. Nein.",
+            "lead": "Rekord! Schneller war hier nur der Winter, und der hat eine Abkürzung genommen.",
+            "bells": "Alle acht Glocken! Das war die Hymne. Eigentlich müsstest du jetzt aufstehen.",
+            "best": "So schnell warst du noch nie. Der Hering hat mitgestoppt. Er zählt in Blubb.",
+            "again": [
+              "Das kitzelt jedes Mal bis in den Keller.",
+              "Und? War Island wach?",
+              "Unten angekommen. Das schafft von mir sonst nur das Tauwasser.",
+              "Der Schlitten möchte noch mal. Er traut sich bloß nicht zu fragen.",
+              "Du hast da Schnee. Behalt ihn ruhig, ich habe noch."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "laws": [
+    {
+      "id": "welcome",
+      "adds": { "meltwater": 1 },
+      "texts": {
+        "de": {
+          "title": "Willkommensgesetz",
+          "text": "Wer ankommt, ist willkommen. Zu jedem Tausch gibt es einen Eimer Schmelzwasser. Zum Anstoßen.",
+          "curio": [
+            "Zehn Fähnchen, zehn Buchstaben. Für ein Ausrufezeichen hat die Schnur nicht gereicht.",
+            "Die Eimer sind zum Anstoßen. Man sagt „Prost“ und hat nasse Füße.",
+            "Auf der Rückseite steht „Auf Wiedersehen“. Man muss nur einmal um die Schnur herumgehen."
+          ]
+        }
+      }
+    },
+    {
+      "id": "buckets",
+      "texts": {
+        "de": {
+          "title": "Eimerpflicht",
+          "text": "Heute trägt jeder einen Eimer. Auf dem Kopf. In der Hand wäre er ja im Weg.",
+          "curio": [
+            "Sechs Eimer, Größe: Kopf. Der siebte ist für jemanden mit Durst.",
+            "Klopf mal drauf. Innen wohnt jetzt ein Echo.",
+            "Ganz oben auf dem Berg sitzt der Staatseimer. Den putzt der Schnee."
+          ]
+        }
+      }
+    },
+    {
+      "id": "backwards",
+      "texts": {
+        "de": {
+          "title": "Rückwärtsgesetz",
+          "text": "Heute gehen alle rückwärts. So sieht man endlich, wo man herkommt.",
+          "curio": [
+            "„Vorne“ zeigt nach hinten, „Hinten“ zeigt nach vorne. Heute stimmt das ausnahmsweise.",
+            "Die Spur im Schnee gehört jemandem, der gegangen ist. Also angekommen.",
+            "„Da warst du“ stimmt immer. Es ist das beste Schild der Insel."
+          ]
+        }
+      }
+    },
+    {
+      "id": "hopping",
+      "texts": {
+        "de": {
+          "title": "Hüpfgesetz",
+          "text": "Gehen ist heute verboten. Hüpfen ist kein Gehen, das hat der Hering geprüft. Er hat keine Beine.",
+          "curio": [
+            "Hinter der Acht kommt der Hering. Weiter kann er nicht zählen.",
+            "Der Stein liegt auf der Fünf. Er ist gehüpft, sagt er.",
+            "Die Linien darf man nicht berühren. Sie haben darum gebeten."
+          ]
+        }
+      }
+    },
+    {
+      "id": "upwards",
+      "texts": {
+        "de": {
+          "title": "Schneeumkehr",
+          "text": "Der Schnee fällt heute nach oben. Unten war er jetzt lange genug.",
+          "curio": [
+            "Der Schneemann hat das Gesetz als Einziger bis zum Ende gelesen.",
+            "Sein Hut hält viel aus. Zum Beispiel ihn.",
+            "Von ihm aus gesehen hängt ihr alle an der Decke. Er findet das mutig."
+          ]
+        }
+      }
+    },
+    {
+      "id": "closing",
+      "goes": 2,
+      "texts": {
+        "de": {
+          "title": "Feierabendgesetz",
+          "text": "Ab sofort ist Feierabend, den ganzen Tag. Getauscht wird trotzdem. Öfter sogar, man hat ja jetzt Zeit.",
+          "curio": [
+            "Seine Pantoffeln. Füße hat er keine, aber man weiß ja nie.",
+            "Der Kakao ist heiß. Er gehört niemandem, also pustet der Hering.",
+            "Der Liegestuhl ist besetzt. Darauf liegt der Feierabend."
+          ]
+        }
+      }
+    },
+    {
+      "id": "blubb",
+      "texts": {
+        "de": {
+          "title": "Blubbpflicht",
+          "text": "Jeder Satz endet heute mit Blubb. Den Entwurf hat der Hering eingebracht.",
+          "curio": [
+            "Das Schild hat der Hering geschrieben. Er hat dafür drei Entwürfe gebraucht.",
+            "Das kleine Schild ist die Gegenfrage.",
+            "Auf der Rückseite steht die Übersetzung: „Blubb.“"
+          ],
+          "ends": "Blubb."
+        }
+      }
+    },
+    {
+      "id": "whisper",
+      "texts": {
+        "de": {
+          "title": "Flüstergesetz",
+          "text": "Heute wird geflüstert, sonst wacht Island auf. Große Buchstaben sind auch zu laut.",
+          "curio": [
+            "Das vierte Schild ist so leise, dass man sich dafür hinknien muss.",
+            "Das erste Schild ist ein bisschen laut geraten. Es schämt sich auch.",
+            "Auf dem letzten steht nur noch „ps“. Der Rest schläft schon."
+          ]
+        }
+      }
+    },
+    {
+      "id": "colours",
+      "texts": {
+        "de": {
+          "title": "Farbwechselgesetz",
+          "text": "Rot heißt heute Grün, und Grün heißt Rot. Damit es auch stimmt, haben wir alles umgestrichen.",
+          "curio": [
+            "Links war Rot, rechts war Grün. Seit heute ist es umgekehrt und trotzdem richtig.",
+            "Anfassen verboten. Der Hering hat angefasst. Man sieht es nur von der anderen Seite.",
+            "Die Leiter ist nicht gestrichen. Sie konnte sich nicht entscheiden."
+          ]
+        }
+      }
+    },
+    {
+      "id": "moustache",
+      "texts": {
+        "de": {
+          "title": "Schnurrbarttag",
+          "text": "Heute trägt die Regierung Schnurrbart. Die Regierung bin ich. Du darfst mitregieren.",
+          "curio": [
+            "Fünf Modelle: Kapitän, Walross, Kanzler, Dienstag und Tante.",
+            "Der rosa Schnurrbart ist für besondere Anlässe. Es gab noch keinen.",
+            "Der große oben im Gesicht ist echt, sagt er. Man sieht nur den Nagel."
+          ]
+        }
+      }
+    },
+    {
+      "id": "twins",
+      "doubles": "icicles",
+      "texts": {
+        "de": {
+          "title": "Zapfenzwillinge",
+          "text": "Jeder Eiszapfen hängt heute zu zweit. Allein hängen macht auf Dauer komisch. Ich weiß das.",
+          "curio": [
+            "Der linke ist zwei Tropfen älter. Er erwähnt es oft.",
+            "Ein Schal für zwei. Gestritten wird nur bei Wind.",
+            "Sie träumen beide dasselbe: von einem Winter, der nicht aufhört."
+          ]
+        }
+      }
+    },
+    {
+      "id": "penguins",
+      "texts": {
+        "de": {
+          "title": "Pinguinverbot",
+          "text": "Pinguine sind heute verboten. Es war hier noch nie einer. Das Gesetz wirkt also.",
+          "curio": [
+            "Ein Herr mit Schnurrbart. Er sagt, er ist eine Möwe auf Dienstreise.",
+            "Der Herr fragt, wo hier die anderen Möwen sitzen. Er fragt es sehr leise.",
+            "Auf dem Koffer steht „Möwe“. Mit Kreide, und noch nass."
+          ]
+        }
+      }
+    },
+    {
+      "id": "small",
+      "texts": {
+        "de": {
+          "title": "Kleingedrucktes",
+          "text": "Heute sind alle klein. Dann bin ich nämlich groß.",
+          "curio": [
+            "Durch das Glas liest man „klein“. Ohne Glas liest man nichts. Also stimmt es.",
+            "So ein kleines Schild. Es ist mächtig stolz auf sein Glas.",
+            "Wer andersherum durchguckt, sieht einen sehr großen Eisberg. Er bittet darum."
+          ]
+        }
+      }
+    },
+    {
+      "id": "generous",
+      "adds": { "glass": 1 },
+      "texts": {
+        "de": {
+          "title": "Großzügigkeitsgesetz",
+          "text": "Zu jedem Tausch gibt es eine Scheibe Glas dazu. Ich bin heute großzügig. Es steht sogar hier.",
+          "curio": [
+            "Das flache Paket ist eine Scheibe. Bitte trotzdem überrascht gucken.",
+            "Im blauen Paket ist noch ein Paket. Er packt so gern ein.",
+            "Auf dem Anhänger steht: „Von mir. Für dich. Zurück bitte nur die Schleife.“"
+          ]
+        }
+      }
+    }
+  ],
+  "talks": {
+    "hello": {
+      "begin": { "who": "norway", "ask": ["a", "b", "c"] },
+      "a": { "who": "norway", "go": "d" },
+      "c": { "who": "norway", "go": "d" },
+      "b": { "who": "norway", "go": "d" },
+      "d": { "who": "norway", "ask": ["e", "f"] },
+      "e": { "who": "norway", "go": "g" },
+      "f": { "who": "norway", "go": "g" },
+      "g": { "who": "norway", "ask": ["h", "h"] },
+      "h": { "who": "norway", "mood": "amazed", "go": "ways" },
+      "ways": { "who": "norway" }
+    },
+    "still": {
+      "begin": { "who": "norway", "ask": ["same", "list"] },
+      "same": { "who": "norway", "mood": "happy" },
+      "list": { "who": "norway" }
+    },
+    "lived": { "begin": { "who": "norway", "mood": "happy" } },
+    "hoisted": {
+      "begin": { "who": "norway", "mood": "amazed", "go": "plots", "cue": "drip" },
+      "plots": { "who": "norway", "go": "rule" },
+      "rule": { "who": "norway", "mood": "happy" }
+    },
+    "again": {
+      "begin": { "who": "norway", "mood": "happy", "ask": ["paper", "pond"] },
+      "paper": { "who": "norway", "go": "stay" },
+      "pond": { "who": "norway", "go": "stay" },
+      "stay": { "who": "norway", "mood": "caring" }
+    }
+  }
+}

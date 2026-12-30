@@ -5,26 +5,21 @@
 import * as rules from '@wimpelbucht/rules/play';
 import { GARDEN } from './mine.js';
 import { content, store } from './store.js';
-import { count, join, list, nameOf, SEASONS, text } from './words.js';
+import { alike, callsOf, count, join, list, nameOf, SEASONS, signsOf, text } from './words.js';
 
 /** Whoever trades does so at a place of their own, and this is how one says that one goes there. */
 const SHOPS = {
   bolle: ['oven', 'Zu Bolles Ofen'],
   gigi: ['stall', 'Zu Gigis Stand'],
-  norway: ['swap', 'Zum Tauschschlitten'],
 };
-/** What is used: how one speaks of it, how one goes there, and twice how one says that one builds it. */
-const WORKS = {
-  loom: { is: 'Der Webstuhl', to: 'Zum Webstuhl', the: 'Den Webstuhl', a: 'einen Webstuhl' },
-  saw: { is: 'Die Säge', to: 'Zur Säge', the: 'Die Säge', a: 'eine Säge' },
-  icesaw: { is: 'Die Eissäge', to: 'Zur Eissäge', the: 'Die Eissäge', a: 'eine Eissäge' },
-};
+/** Everywhere else there is one place to swap things, and the island has its own word for it. */
+const shopOf = (who, island) => SHOPS[who] ?? ['swap', signsOf(island).way];
 const isCraft = ({ id }) => id in content.crafts;
 /** Nobody ever finds a saw. One builds it, just as one digs a field, and this is what it takes. */
 export function bySelf(one) {
   const price = join(Object.entries(isCraft(one) ? one.cost : content.start.field).map(([good, n]) => count(good, n)));
   return isCraft(one)
-    ? `${WORKS[one.id].the} dafür baust du selbst, für ${price}.`
+    ? `${text(one).calls.the} dafür baust du selbst, für ${price}.`
     : `Das Feld dafür legst du selbst an, für ${price}.`;
 }
 /** The workshop for this good, as long as there is none at home, and how one speaks of it: "eine Säge". */
@@ -33,14 +28,9 @@ export function toBuild(good) {
     ({ gives, only }) => gives[good] && rules.suits(only, content.start.home),
   );
   return craft && !store.home.plots.some(({ use }) => use?.craft === craft.id)
-    ? { ...craft, called: WORKS[craft.id].a }
+    ? { ...craft, called: text(craft).calls.a }
     : null;
 }
-/** Some of it lies about under another name. */
-const ALIKE = {
-  bottles: 'Auch alte Flaschen sind aus Glas: heute',
-  icicles: 'Eiszapfen gehen auch als Glas durch: heute',
-};
 /** Whoever is as close as this is there. */
 const THERE = 2.6;
 /** Metres as steps of a child. Nobody counts them one by one once there are many. */
@@ -107,7 +97,7 @@ export function search(good, place, { want = 1, deep = 3 } = {}) {
     return found(
       lies,
       (far) =>
-        `${ALIKE[lies[0].source] ?? 'Heute'} ${lies.length === 1 ? `an einer Stelle, ${away(far)}` : `an ${lies.length} Stellen, die nächste ${away(far)}`}.`,
+        `${alike(sources.find(({ id }) => id === lies[0].source)) ?? 'Heute'} ${lies.length === 1 ? `an einer Stelle, ${away(far)}` : `an ${lies.length} Stellen, die nächste ${away(far)}`}.`,
       { lies: true },
     );
   const crops = Object.values(content.crops).filter(({ gives, only }) => gives[good] && rules.suits(only, isle.id));
@@ -159,13 +149,15 @@ export function search(good, place, { want = 1, deep = 3 } = {}) {
           left,
           takes: craft.takes,
           gives: craft.gives[good],
-          go: (far) => toThere(WORKS[craft.id].to, far),
+          go: (far) => toThere(text(craft).calls.to, far),
         });
       else spent.push([at, 'Für heute hat die Werkstatt genug getan. Morgen geht es weiter.']);
     }
-  const trades = isle.about.trades.filter(({ gives, seasons }) => gives[good] && rules.inSeason(seasons, season));
+  const trades = rules
+    .offersAt(content, world, isle.id)
+    .filter(({ gives, seasons }) => gives[good] && rules.inSeason(seasons, season));
   for (const deal of trades) {
-    const [id, whither] = SHOPS[deal.by];
+    const [id, whither] = shopOf(deal.by, isle.id);
     const at = thing(id);
     if (!at) continue;
     const left = rules.tradesLeft(world, isle.state, deal, by);
@@ -216,7 +208,7 @@ export function search(good, place, { want = 1, deep = 3 } = {}) {
 
   const plenty =
     !spots.length && others.find(({ id, sources, trades }) => [...sources, ...trades].some((one) => inTime(one, id)));
-  if (plenty) return across(`Davon hat ${text(plenty).name} genug. `);
+  if (plenty) return across(`Davon hat ${callsOf(plenty.id).is} genug. `);
 
   /* What will be there another day */
   if (spots.length && sources.some(({ seasons }) => rules.inSeason(seasons, season))) {
@@ -255,8 +247,8 @@ export function search(good, place, { want = 1, deep = 3 } = {}) {
     if (there)
       return across(
         isCraft(one)
-          ? `${WORKS[one.id].is} steht in ${text(there).name}. `
-          : `Das Feld dafür liegt in ${text(there).name}. `,
+          ? `${text(one).calls.is} steht ${callsOf(there.id).in}. `
+          : `Das Feld dafür liegt ${callsOf(there.id).in}. `,
       );
     const what = bySelf(one);
     const free = makes.some(({ only }) => rules.suits(only, isle.id))
@@ -281,7 +273,7 @@ export function search(good, place, { want = 1, deep = 3 } = {}) {
     const room = others.find(
       ({ id }) => makes.some(({ only }) => rules.suits(only, id)) && mine(id).some(({ use }) => !use),
     );
-    if (room) return across(`${what} Ein freier Bauplatz ist in ${text(room).name}. `);
+    if (room) return across(`${what} Ein freier Bauplatz ist ${callsOf(room.id).in}. `);
     return later([], `${what} Frei ist gerade kein Bauplatz. Abreißen kostet nichts und gibt alles zurück.`);
   }
   // A house and its garden are in one place only.
@@ -290,7 +282,7 @@ export function search(good, place, { want = 1, deep = 3 } = {}) {
     const [plant] = plants;
     if (!rules.inSeason(plant.seasons, rules.skyOver(content, world, base?.id ?? isle.id).season))
       return later([], `Das wächst erst wieder im ${SEASONS[plant.seasons[0]]}.`);
-    if (base) return across(`Dein Garten liegt in ${text(base).name}. `);
+    if (base) return across(`Dein Garten liegt ${callsOf(base.id).in}. `);
     if (reach[plant.seed] > 0)
       return found([GARDEN], (far) => toThere(`${callOf(plant.seed)} hast du schon. Zum Garten`, far));
     const first = deep > 0 ? search(plant.seed, place, { deep: deep - 1 }) : null;

@@ -24,6 +24,24 @@ export const STEEP = [0.12, 1.15];
 const MOVES = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
 const ray = new THREE.Raycaster();
 
+/** Along these places, each { x, y, z }, as Walk.guide() wants it: how long that takes, and where one is meanwhile. */
+export function strides(way, pace = 2.7) {
+  const miles = [0];
+  for (const [n, to] of way.entries())
+    if (n) miles.push(miles[n - 1] + Math.hypot(to.x - way[n - 1].x, to.z - way[n - 1].z));
+  return {
+    seconds: miles.at(-1) / pace,
+    at(k) {
+      const far = k * miles.at(-1);
+      let n = 1;
+      while (n < way.length - 1 && miles[n] < far) n += 1;
+      const [a, b] = [way[n - 1], way[n]];
+      const part = clamp((far - miles[n - 1]) / (miles[n] - miles[n - 1] || 1), 0, 1);
+      const [x, y, z] = ['x', 'y', 'z'].map((axis) => a[axis] + (b[axis] - a[axis]) * part);
+      return { x, y, z, turn: towards(a, b), speed: pace };
+    },
+  };
+}
 /** The camera as it follows somebody on foot. The islands share one, so that it stays as one has turned it. */
 export const view = { yaw: 0.07, ...VIEWS[settings.camera] };
 /** From now on it follows in the other way. */
@@ -388,7 +406,7 @@ export class Walk {
   /** Is there a roof on posts above somebody who stands there? */
   roofed({ x, z }) {
     return this.terrain.boxes.some((b) => {
-      if (b.w > 0 || !b.wide?.[1]) return false;
+      if (!b.roof) return false;
       const [lx, lz] = local(b.place, x, z);
       return Math.abs(lx - b.x) < b.wide[0] + 0.3 && Math.abs(lz - b.z) < b.wide[1] + 0.3;
     });

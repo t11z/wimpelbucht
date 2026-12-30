@@ -13,7 +13,7 @@ import { Flurry } from './flurry.js';
 import { good } from './goods.js';
 import { content, store } from './store.js';
 import { outward } from './terrain.js';
-import { sprig, standing } from './works.js';
+import { chipsOf, sprig, standing } from './works.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -28,10 +28,7 @@ const WHOLE = TURN + HOME;
 const SEEN = 17;
 const EARTH = ['#A2703F', '#83562F'];
 const GOLD = ['#FFE27A', '#FFB92E', 0, 1];
-const CHIPS = {
-  flax: { leaf: ['#B6CC74', '#8CA650'], ground: ['crumb', EARTH] },
-  frostflower: { leaf: ['#9BD8C9', '#6CB9A8'], ground: ['snow'] },
-};
+const GROUND = { earth: ['crumb', EARTH], snow: ['snow'] };
 
 const O = new THREE.Object3D();
 /**
@@ -245,6 +242,7 @@ export class Reaper {
   reap(plot, n, outcome) {
     const { lot } = plot;
     const { crop } = this.isle.state.plots[plot.n].use;
+    const { leaf, crumbs } = chipsOf(crop);
     const { at } = this.walk;
     const y = this.isle.site.height(lot.x, lot.z);
     const stems = standing(crop)
@@ -268,8 +266,8 @@ export class Reaper {
         up: 0.95 + 0.35 * Math.random(),
         spin: 0.8 + 0.5 * Math.random(),
         aside: [Math.sin(a) * 0.22, Math.cos(a) * 0.22],
-        leaf: CHIPS[crop]?.leaf,
-        crumbs: CHIPS[crop]?.ground ?? ['crumb', EARTH],
+        leaf,
+        crumbs: GROUND[crumbs],
         land: () => {
           // Many plants give a few goods, so only the first one of them says how many.
           if (!i) this.chip(outcome.news.find(({ what }) => what === 'got')?.goods);

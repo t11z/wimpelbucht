@@ -50,15 +50,8 @@ export function atOkto() {
   };
 }
 
-const WHERE = {
-  jetty: 'unter dem Steg',
-  icehole: 'im Eisloch in Norwegen',
-  meadow: 'auf den Wiesen der Bucht',
-  garden: 'dort, wo in deinem Garten etwas blüht',
-  lamp: 'an der Laterne über Oktos Staffelei',
-  snow: 'auf dem Schnee in Norwegen',
-  beach: 'unter dem Sand am Südstrand',
-};
+/** Where one looks for whoever turns up there. Every island says that about its own places. */
+const whereIs = (haunt) => Object.values(content.islands).flatMap((island) => text(island).haunts[haunt] ?? []);
 const PHASES = { day: 'am Tag', evening: 'am Abend', night: 'in der Nacht' };
 const SKIES = {
   sun: 'bei Sonne',
@@ -77,7 +70,7 @@ function trail({ at, seasons, phases, weather }) {
   ]
     .filter(Boolean)
     .join(', ');
-  return `${join(at.map((haunt) => WHERE[haunt])).replace(/^./, (c) => c.toUpperCase())}. ${times.replace(/^./, (c) => c.toUpperCase())}.`;
+  return `${join(at.flatMap(whereIs)).replace(/^./, (c) => c.toUpperCase())}. ${times.replace(/^./, (c) => c.toUpperCase())}.`;
 }
 /** Could one meet them right now? */
 function isAbout({ at, seasons, phases, weather }) {

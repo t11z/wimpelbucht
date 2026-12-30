@@ -13,22 +13,11 @@
     {
       "shape": "words",
       "size": [0.7, 0.24],
-      "text": {
-        "de": "TAUSCH"
-      },
+      "text": { "de": "TAUSCH" },
       "high": 0.16,
       "tone": "ink",
       "at": [0, 0.34, 0.302]
     }
   ],
-  "solid": {
-    "boxes": [
-      {
-        "x": 0,
-        "z": 0,
-        "w": 0.45,
-        "d": 0.3
-      }
-    ]
-  }
+  "solid": { "boxes": [{ "x": 0, "z": 0, "w": 0.45, "d": 0.3 }] }
 }

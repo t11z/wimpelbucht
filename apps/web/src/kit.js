@@ -47,6 +47,10 @@ export const world = {
   uFruit: { value: new THREE.Color('#E5483F') },
   uFruitDark: { value: new THREE.Color('#C22F36') },
   uFruitSize: { value: 1 },
+  /** How far two colours have changed places, and which two they are: red is [1, 0, 0]. See game/laws.js. */
+  uSwap: { value: 0 },
+  uSwapOne: { value: new THREE.Vector3(1, 0, 0) },
+  uSwapTwo: { value: new THREE.Vector3(0, 1, 0) },
 };
 const glsl = (hex) => {
   const { r, g, b } = new THREE.Color(hex);
@@ -70,6 +74,15 @@ const LEAVES = /* glsl */ `
   vTone = mix(mix(first, min(vec3(1.0), fall * warm), max(0.0, turn - 1.0)), ${glsl('#A9CFC4')} * bright, uFrost);
   vShade = mix(mix(firstDark, fallDark * warm, max(0.0, turn - 1.0)), ${glsl('#7FA9AC')} * bright, uFrost);
 `;
+/** Two colours change places, but only in what is painted in one of them. Skin, wood and ice have some of every colour in them. */
+const SWAP = /* glsl */ `
+  if (uSwap > 0.0) {
+    float one = dot(lightTone, uSwapOne); float two = dot(lightTone, uSwapTwo);
+    float most = max(one, two); float third = dot(lightTone, vec3(1.0) - uSwapOne - uSwapTwo);
+    float swapped = uSwap * step(third, most) * smoothstep(0.70, 0.78, abs(one - two) / max(most, 0.001));
+    lightTone += swapped * (two - one) * (uSwapOne - uSwapTwo);
+    darkTone += swapped * dot(darkTone, uSwapTwo - uSwapOne) * (uSwapOne - uSwapTwo);
+  }`;
 /** Snow lies on whatever looks up. Its border is a little uneven, as if somebody had cut it out of paper. */
 const SNOW = /* glsl */ `
   vec2 drift = vec2(vWorld.x * 1.5 + 1.9 * sin(vWorld.z * 0.9 + vWorld.y * 1.3), vWorld.z * 1.2 + vWorld.y * 1.7 + 1.6 * sin(vWorld.x * 1.1 - vWorld.y * 0.6));
@@ -222,6 +235,7 @@ export function toon({
         uniform vec3 uLit; uniform vec3 uDark; uniform vec4 uLamps[6]; uniform float uLampOn;
         uniform vec3 uAir; uniform float uAirFrom; uniform float uAirTo; uniform vec3 uFocus; uniform float uTime; uniform float uNear;
         uniform vec2 uVeil; uniform float uGrainy; uniform float uGrey; uniform float uSnow;
+        uniform float uSwap; uniform vec3 uSwapOne; uniform vec3 uSwapTwo;
         ${tones ? (tones.head ?? '') : ''}
         varying vec3 vTone; varying vec3 vShade; varying vec2 vFx; varying vec3 vWorld;`,
       )
@@ -260,6 +274,9 @@ export function toon({
         ${snow ? 'float cover = 1.0;' : ''}
         float glow = vFx.y;
         ${tones ? tones.body : ''}
+        #ifndef USE_MAP
+          ${SWAP}
+        #endif
         ${snow ? SNOW : ''}
         // Under clouds there is no crisp shadow.
         lit = mix(lit, 0.42 + 0.5 * lit, uGrey);

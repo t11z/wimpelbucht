@@ -46,7 +46,8 @@ const waves = z.array(z.tuple([z.number().min(-1).max(1), z.int().min(1).max(60)
 
 /* ------------------------------------------------------------------ tones */
 
-const hex = z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'is no colour such as "#CDEBFA"');
+export const hexSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'is no colour such as "#CDEBFA"');
+const hex = hexSchema;
 /** Every surface is drawn with two tones, one in the light and one in the shade. The game never mixes them. */
 export const toneSchema = z.strictObject({
   light: hex,
@@ -64,7 +65,7 @@ export type Tones = z.infer<typeof tonesSchema>;
 
 /**
  * The name of a tone, or several of them one above the other: "at" says where one ends and the next begins, along an
- * axis of the part itself, before it is put into its place.
+ * axis of the part itself, before it is put into its place. Or two of them as a cloth with checks, seen from the front.
  */
 const painted = z.union([
   wordSchema,
@@ -76,6 +77,7 @@ const painted = z.union([
     })
     .refine(({ tones, at }) => at.length === tones.length - 1, 'needs one border fewer than tones')
     .refine(({ at }) => at.every((v, n) => !n || v > (at[n - 1] ?? 0)), 'has borders that are not in their order'),
+  z.strictObject({ checks: z.tuple([wordSchema, wordSchema]), size: long }),
 ]);
 export type Painted = z.infer<typeof painted>;
 
@@ -223,6 +225,19 @@ const patch = z.strictObject({
   rows: z.int().min(1).max(24).default(4),
   ...solid,
 });
+/**
+ * A cloth in a round window that looks to the front. It hangs from the top of it, and somebody who lives behind it
+ * draws it: whoever has windows for eyes blinks with it. "shut" is how much of the window it covers while nothing
+ * happens. A mood changes that, and so does the time of day.
+ */
+const lid = z.strictObject({
+  shape: z.literal('lid'),
+  r: long,
+  shut: share.default(0.3),
+  fine: sides.default(40),
+  rows: rows.default(24),
+  ...solid,
+});
 /** Letters on a sheet. They stand upright, look to the front, and get smaller until they fit. */
 const words = z.strictObject({
   shape: z.literal('words'),
@@ -244,7 +259,7 @@ const model = z.strictObject({
   ...placed,
 });
 
-const shapes = [ball, slab, turned, limb, sweep, band, ring, plate, crag, patch, words, model] as const;
+const shapes = [ball, slab, turned, limb, sweep, band, ring, plate, crag, patch, lid, words, model] as const;
 export type Shape = z.infer<(typeof shapes)[number]>;
 type Placed = Pick<Shape, 'at' | 'turn' | 'scale'>;
 /** Several parts that are put into their place together. */
@@ -275,7 +290,7 @@ export const partSchema: z.ZodType<Part> = z.discriminatedUnion('shape', [...sha
 
 /** What a joint can do. The game knows how each of them moves, a drawing only says which one and how far. */
 export const MOVES = [
-  /** Opens and shuts like a mouth as long as somebody talks. */
+  /** Opens and shuts like a mouth as long as somebody talks. A little of it is left open by whoever is happy. */
   'speak',
   /** Follows whoever is near, like the pupil of an eye. */
   'look',
@@ -285,6 +300,14 @@ export const MOVES = [
   'work',
   /** Stands as it is drawn as long as there is something to fetch, like the flag of a mailbox, and lies down after that. */
   'raise',
+  /** Goes to and fro all the time, slowly around the upright axis, a little faster around the others. */
+  'sway',
+  /** Goes to and fro like the tail of a fish: hardly at rest, fast while somebody talks, and faster still in a leap. */
+  'wag',
+  /** For joy: up by "slide" and down again, and once around by "turn". */
+  'hop',
+  /** Grows, falls by "slide" and is gone, again and again, like a drop. Whoever is moved lets them fall faster. */
+  'drip',
 ] as const;
 const moveSchema = z
   .strictObject({
@@ -297,41 +320,122 @@ const moveSchema = z
   .refine(({ turn, slide }) => turn || slide, 'goes nowhere');
 export type Move = z.infer<typeof moveSchema>;
 
-/** What one bumps into, in the frame of the drawing. "high" is how far it hides what lies behind it from the camera. */
+/**
+ * What one bumps into, in the frame of the drawing. "high" is how high it is: so far it hides what lies behind it from the
+ * camera, and whoever stands higher than that, on some stairs above it, is not stopped by it.
+ */
 const solidSchema = z.strictObject({
   round: z
     .array(z.strictObject({ x: metres, z: metres, r: long, high: long.optional() }))
     .max(40)
     .default([]),
-  /** Half its width and half its depth. */
+  /**
+   * Half its width and half its depth. What only begins at "low", like a roof, stops nobody. But the camera does not look
+   * through it either.
+   */
   boxes: z
-    .array(z.strictObject({ x: metres, z: metres, w: long, d: long, turn: degrees.optional(), high: long.optional() }))
+    .array(
+      z
+        .strictObject({
+          x: metres,
+          z: metres,
+          w: long,
+          d: long,
+          turn: degrees.optional(),
+          low: z.number().min(0).max(FAR).optional(),
+          high: long.optional(),
+        })
+        .refine(({ low, high }) => low === undefined || (high ?? 0) > low, 'begins above its end'),
+    )
     .max(40)
     .default([]),
 });
 export type Solid = z.infer<typeof solidSchema>;
 
+/** Where one wears something: over the head, or between the nose and the mouth. */
+export const WORN = ['head', 'lip'] as const;
+/** Such a place, in the frame of a joint or of the whole thing. size: how wide the head is. */
+const perchSchema = z.strictObject({
+  joint: wordSchema.optional(),
+  at: pointSchema,
+  turn: z.tuple([degrees, degrees, degrees]).optional(),
+  size: long,
+});
+
 export const drawingSchema = z.strictObject({
   parts: z.array(partSchema).min(1).max(PARTS),
   moves: z.array(moveSchema).max(12).optional(),
   solid: solidSchema.optional(),
-  /** Lights after dusk, and how far they reach. Smoke from a chimney. */
+  /** If a law wants everybody to wear something, then this does as well. */
+  wears: z.strictObject({ head: perchSchema.optional(), lip: perchSchema.optional() }).optional(),
+  /** Lights after dusk, and how far they reach. Smoke from a chimney is 1 in size, steam from a pan is less. */
   lamps: z
     .array(z.strictObject({ at: pointSchema, r: long }))
     .max(4)
     .optional(),
-  smoke: z.array(pointSchema).max(4).optional(),
+  smoke: z
+    .array(z.strictObject({ at: pointSchema, size: z.number().min(0.1).max(3).default(1) }))
+    .max(4)
+    .optional(),
 });
 export type Drawing = z.infer<typeof drawingSchema>;
 
-/* ------------------------------------------------------------------ things that need more than one drawing */
+/* ------------------------------------------------------------------ things that need more than a drawing */
+
+/** How something is carried: in the fist, on the open hand, in both arms, or hanging from the hand by its handle. */
+export const HOLDS = ['fist', 'palm', 'hug', 'hang'] as const;
+/** What one can do with something in one's hand. The game knows how each of them goes, a pack only picks one. */
+export const USES = [
+  /** Stands on the open hand, for a while. */
+  'balance',
+  /** Flies from one hand to the other. */
+  'juggle',
+  /** Spins on the ground like a top. */
+  'spin',
+  /** One breathes on it and draws a face there. */
+  'breathe',
+  /** A drop of it on the nose is enough. */
+  'cool',
+  /** One steps into it and leaves prints behind. */
+  'step',
+  /** One beats on it. */
+  'drum',
+  /** Tickles somebody. */
+  'tickle',
+] as const;
+/** A good, and what it is like in the hand. */
+export const goodArtSchema = drawingSchema.extend({
+  /** Left out for what is small and lies on the open hand. */
+  hold: z
+    .strictObject({
+      how: z.enum(HOLDS),
+      /** How large it is there: its longest side. */
+      size: z.number().min(0.05).max(1.2),
+      turn: z.tuple([degrees, degrees, degrees]).optional(),
+      /** Where the hand is: 0 is its foot, and 1 its top. */
+      grip: share.optional(),
+    })
+    .optional(),
+  /** Left out for what one eats or sows, which is clear without a word. */
+  use: z.enum(USES).optional(),
+  /** The tone it leaves behind: in a pot that it is cooked in, and on the ground when one has stepped into it. */
+  stain: wordSchema.optional(),
+});
+export type GoodArt = z.infer<typeof goodArtSchema>;
 
 /** What grows on a field: one stage for every day, from the day it is sown to the day it is ripe. */
 export const cropArtSchema = z.strictObject({
+  /** The tone of what is sown, and of the leaves that fly up when it is picked. */
+  seed: wordSchema,
+  leaf: wordSchema,
+  /** What comes up with it from below. */
+  crumbs: z.enum(['earth', 'snow']).default('earth'),
+  /** How a ripe field looks on a map. */
+  map: hex,
   stages: z
     .array(
       z.strictObject({
-        /** Plants in one row. A field has as many rows as there are plants in one of them. */
+        /** Plants in one row. A field always has five rows. */
         row: z.int().min(1).max(12),
         /** Each plant looks a little different from the one next to it. */
         looks: z.array(drawingSchema).min(1).max(8),
@@ -342,13 +446,61 @@ export const cropArtSchema = z.strictObject({
 });
 export type CropArt = z.infer<typeof cropArtSchema>;
 
-/** A workshop: where one stands while working there, and what one looks at. */
+/** What work looks and sounds like: a saw in wood, a saw in ice, or a shuttle on a loom. */
+export const WORKS = ['saw', 'icesaw', 'loom'] as const;
+/** A workshop: how one works there, where one stands for it, and what one looks at. There the chips fly. */
 export const craftArtSchema = drawingSchema.extend({
+  work: z.enum(WORKS),
   stand: z.tuple([metres, metres]),
   look: pointSchema,
+  /** Its roof on a map. */
+  map: hex,
 });
 export type CraftArt = z.infer<typeof craftArtSchema>;
 
 /** What lies around and can be picked up. The first spot shows the first look, and after the last it starts again. */
-export const sourceArtSchema = z.strictObject({ looks: z.array(drawingSchema).min(1).max(12) });
+export const sourceArtSchema = z.strictObject({
+  looks: z.array(drawingSchema).min(1).max(12),
+  /** Whoever comes as close as this has it. */
+  reach: z.number().min(0.5).max(3).default(1.2),
+  /** Stands upright on a slope and gives way, like reeds. Everything else lies as the ground does. */
+  sways: z.literal(true).optional(),
+});
 export type SourceArt = z.infer<typeof sourceArtSchema>;
+
+/** Somebody who comes with the pack. "pen" is the colour in which they write on maps. */
+export const castArtSchema = z.union([
+  /** A thing that is alive: its joints are what they move. */
+  z.strictObject({
+    thing: wordSchema,
+    /** Where their words come from, and where one looks while they speak. Both in the frame of the thing. */
+    head: pointSchema,
+    face: pointSchema,
+    pen: hex.optional(),
+  }),
+  /** A figure that the game itself has. Only for a pack that ships with it. */
+  z.strictObject({ figure: wordSchema, pen: hex.optional() }),
+]);
+export type CastArt = z.infer<typeof castArtSchema>;
+
+/* ------------------------------------------------------------------ on paper */
+
+/** A colour, the ink that all outlines on a map are drawn with, or the colour of the pennant that somebody has put up there. */
+const penSchema = z.union([z.enum(['ink', 'pennant']), hex]);
+const dotSchema = z.tuple([metres, metres]);
+const drawn = { fill: penSchema.optional(), line: penSchema.optional(), wide: long.optional() };
+/**
+ * A small picture with a pen, for the maps. It is made of areas, ovals and lines, one on top of the other. In metres,
+ * x to the right and y down, as on paper.
+ */
+export const sketchSchema = z
+  .array(
+    z.union([
+      z.strictObject({ area: z.array(dotSchema).min(3).max(60), ...drawn }),
+      z.strictObject({ oval: z.tuple([metres, metres, long, long]), ...drawn }),
+      z.strictObject({ stroke: z.array(dotSchema).min(2).max(60), line: penSchema, wide: long }),
+    ]),
+  )
+  .min(1)
+  .max(60);
+export type Sketch = z.infer<typeof sketchSchema>;

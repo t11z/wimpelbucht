@@ -41,7 +41,7 @@ function around(friend, walk) {
     guide: value(null),
     hint: value(nothing),
     hud: value({ word: (say, at) => friend.close && game.hud.word(say, at) }),
-    within: { get: () => Boolean(friend.where?.startsWith('home:')) },
+    within: { get: () => Boolean(/^(home|room):/.test(friend.where ?? '')) },
     // There is one lamp to spare, and it goes to the own light first.
     shore: value(
       Object.create(game.shore, { spare: value((light) => !game.hand.mine?.glows && game.shore.spare(light)) }),

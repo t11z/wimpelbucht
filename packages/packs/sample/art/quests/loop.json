@@ -1,6 +1,1 @@
-{
-  "leaves": {
-    "thing": "loop",
-    "at": [3.4, 3.2]
-  }
-}
+{ "leaves": { "thing": "loop", "at": [3.4, 3.2] } }

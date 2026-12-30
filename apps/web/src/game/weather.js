@@ -137,15 +137,15 @@ class Shower {
   tint(tones) {
     this.uniforms.uTone.value.forEach((color, n) => color.copy(ink(tones[n % tones.length])));
   }
-  /** want: how much is to be there now, 0 to 1. wind: in metres per second, as [x, z]. */
-  move(dt, want, [wx, wz], mid) {
+  /** want: how much is to be there now, 0 to 1. wind: in metres per second, as [x, z]. down: −1 if it falls upwards. */
+  move(dt, want, [wx, wz], mid, down = 1) {
     this.much += clamp(want - this.much, -dt * 0.9, dt * 0.5);
     this.mesh.visible = this.much > 0.01;
     if (!this.mesh.visible) return;
     this.uniforms.uMuch.value = this.much;
     this.mesh.geometry.instanceCount = Math.max(1, Math.round(this.many * Math.min(1, this.much)));
     const [side, fall] = this.speed;
-    const along = this.uniforms.uAlong.value.set(wx * side, -fall, wz * side);
+    const along = this.uniforms.uAlong.value.set(wx * side, -fall * down, wz * side);
     this.moved.addScaledVector(along, dt);
     this.uniforms.uMid.value.copy(mid);
   }
@@ -238,7 +238,10 @@ export class Weather {
     if (clock < this.shown - 1) this.shown = clock;
     this.shown += Math.min(clock - this.shown, dt * Math.max(9, (clock - this.shown) * 0.42) * this.hurry);
     this.ahead += clamp(this.later - this.ahead, -dt * 45, dt * 45);
-    const light = lightAt(this.shown + this.ahead);
+    // Where the law says so it looks as late as it wants, whatever the clock says.
+    const { laws } = game;
+    const own = lightAt(this.shown + this.ahead);
+    const light = own + (lightAt(laws.hour * 60) - own) * laws.late;
     const { weather } = game.stage;
     if (
       this.stale ||
@@ -258,7 +261,7 @@ export class Weather {
     this.mid.set(at.x + (lens.x - at.x) * 0.45, at.y + 5.2, at.z + (lens.z - at.z) * 0.45);
     const blow = [now.wind * 0.8, now.wind * 0.3];
     this.rain.move(dt, now.rain * this.open, blow, this.mid);
-    this.flakes.move(dt, now.snow * this.open, blow, this.mid);
+    this.flakes.move(dt, Math.max(now.snow, laws.snow) * this.open, blow, this.mid, laws.fall);
     const falling = this.season === 'autumn' ? 0.22 : 0;
     this.leaves.move(
       dt,

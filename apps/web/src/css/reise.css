@@ -75,14 +75,25 @@
 .is-gull {
   --speaker: #54627e;
 }
-.is-norway {
-  --speaker: #24789e;
-}
 .bubble {
   transition: opacity 0.15s;
 }
 .bubble.is-off::after {
   opacity: 0;
+}
+/* A whisper is in small letters, and everything about it is a little quieter as well. */
+.bubble.is-low {
+  border-width: 2px;
+  box-shadow: 0 3px 0 rgb(30 36 82 / 12%);
+}
+.bubble.is-low p {
+  font-size: 0.87em;
+}
+.bubble.is-low::after {
+  border-width: 0 2px 2px 0;
+}
+.bubble.is-low .bubble-name {
+  text-transform: lowercase;
 }
 .is-sewing .bubble {
   max-width: min(330px, calc(100vw - 24px));

@@ -35,7 +35,7 @@ export async function serve(): Promise<void> {
   mkdirSync(backupDir, { recursive: true });
   const db = openDb(join(config.dataDir, DB_FILE));
   const migration = migrate(db, { backupDir });
-  const library = openLibrary(config.contentDir);
+  const library = openLibrary(config.contentDir, config.packsDir);
   const app = await buildApp({ config, db, library, build: buildOf(config.webRoot), now: Date.now, logger: true });
   if (migration.from !== migration.to)
     app.log.info({ from: migration.from, to: migration.to, backup: migration.backup }, 'database schema updated');

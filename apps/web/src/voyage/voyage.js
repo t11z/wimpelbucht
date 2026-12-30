@@ -1,6 +1,6 @@
 /*
  * Out at sea, as a chapter. The boat goes wherever somebody steers it, and everything out there has its own
- * place on the chart: an island called Norwegen, a piano with a gull, rocks, and the way back home. Whoever
+ * place on the chart: other islands, a piano with a gull, rocks, and the way back home. Whoever
  * sits in the bow tells a story while the boat keeps its course. Whatever comes up over the horizon is an
  * offer, never a duty. What it brings is decided by the rules: this file shows it.
  */
@@ -13,7 +13,7 @@ import { rowOf, seatOf, steersMe } from '../game/party.js';
 import { row } from '../game/pictures.js';
 import { content, ME, store } from '../game/store.js';
 import { tell } from '../game/tales.js';
-import { join, list, nameOf, text } from '../game/words.js';
+import { callsOf, join, list, nameOf, text } from '../game/words.js';
 import { isles, slip } from '../land.js';
 import { Atlas } from './atlas.js';
 import { escaped, STAR } from './bench.js';
@@ -34,7 +34,7 @@ const TALK_AFTER = [58, 262];
 const SIGHT = 132;
 /** What drifts by, by its name in the rules, and what it looks like. */
 const FLOATS = { bottle: 'flasche', boot: 'stiefel', box: 'kiste', wood: 'holz', umbrella: 'schirm', coconut: 'nuss' };
-/** Where one gets off the boat, on both islands. */
+/** Where one gets off the boat at home. */
 const JETTY = { x: -8.6, y: 0.62, z: -8.6 };
 /** So far away from the boat somebody in the bow gets hold of something. */
 const REACH = 9;
@@ -43,11 +43,16 @@ const smooth = (a, b, v) => {
   return k * k * (3 - 2 * k);
 };
 
-/** home, north: the chapters on the two islands. Whatever lives there goes on living while the boat is close. */
-export function voyage(game, { home, north }) {
+/** "in der Bucht" at the beginning of a sentence. */
+const first = (words) => words.replace(/^./, (c) => c.toUpperCase());
+
+/**
+ * home: the chapter in the bay. abroad: those on all the other islands, by their id. Whatever lives there goes on living
+ * while the boat is close.
+ */
+export function voyage(game, { home, abroad }) {
   const { state, talk, eye, sound, actors, stage, scene, avatar, boat, tub, spots } = game;
   const { you } = actors;
-  const { berg, land: floe } = north;
   /** Where the boat is that goes in front. */
   const at = new THREE.Vector3();
   /** What stays from one journey to the next: places that were seen, the pennant, and whether the chart is known. */
@@ -160,6 +165,10 @@ export function voyage(game, { home, north }) {
   let told = { chat: null, parts: new Set() };
   let track = [];
 
+  /** The island where the boat is being made fast, or was made fast the last time. */
+  let landing = null;
+  /** What whoever comes along has to say about an island. */
+  const about = (id) => text(content.islands[id]).crew[who];
   /** On the day of the state visit the gull is not at home. */
   const away = () => store.self.seen.visit === store.world.day;
   /** Goes on as soon as something is true. Whoever leaves never comes back from here. */
@@ -169,7 +178,7 @@ export function voyage(game, { home, north }) {
   /** Nobody talks, nobody lands, nothing waits for an answer. */
   const free = () => view === 'behind' && !helm.goal && !talk.bubble && !offer && !atlas.open;
 
-  /** A remark goes by itself, and it never interrupts anybody. */
+  /** A remark goes by itself, and it never interrupts anybody. Not everybody has one for everything. */
   function remark(text, id = who, mood = null) {
     if (text && !talk.waiting) talk.say(id, text, { free: true, mood });
   }
@@ -471,7 +480,8 @@ export function voyage(game, { home, north }) {
       rock.mesh.position.set(x, 0, z);
       near.push([d - rock.r, { x, z, r: rock.r }]);
     }
-    if (floe.visible) for (const round of floe.rounds) near.push([far(round) - round.r, round]);
+    for (const { land } of abroad.values())
+      if (land.visible) for (const round of land.foam) near.push([far(round) - round.r, round]);
     near.sort((a, b) => a[0] - b[0]);
     for (const [n, place] of isles.value.entries()) {
       const found = near[n]?.[1];
@@ -596,26 +606,11 @@ export function voyage(game, { home, north }) {
         pace: 1.9,
       });
     } else {
-      const { x, z, turn } = SITES.norway;
-      const local = (a, b, c) => [
-        x + a * Math.cos(turn) + c * Math.sin(turn),
-        b,
-        z - a * Math.sin(turn) + c * Math.cos(turn),
-      ];
-      // The door, with the boat that comes alongside.
-      const points = [
-        local(-2.2, 0.5, 5.4),
-        local(-2.2, 6.0, 3),
-        local(2.2, 6.0, 3),
-        local(3, 0.4, 7),
-        ...body(you, 0.2),
-        ...(upright || flat ? [] : body(other, 0.2)),
-      ];
-      eye.show(points, new THREE.Vector3(...local(upright ? 1.4 : 2.4, 2.8, 5)), {
-        yaw: turn - (upright ? 0.2 : 0.3),
-        pitch: 0.12,
+      // Whoever lives there, with the boat that comes alongside.
+      const { points, look: spot, ...from } = landing.arrival(upright);
+      eye.show([...points, ...body(you, 0.2), ...(upright || flat ? [] : body(other, 0.2))], spot, {
+        ...from,
         margins: [flat ? 40 : 110, wide, flat ? 24 : 90],
-        nearest: 9,
         pace: 1.7,
       });
     }
@@ -666,9 +661,7 @@ export function voyage(game, { home, north }) {
             ? { x: near.x, y: 0.4, z: near.z }
             : giant.visible
               ? { x: giant.position.x, y: 1, z: giant.position.z }
-              : far(SITES.norway) < 100
-                ? { x: SITES.norway.x, y: 5, z: SITES.norway.z }
-                : null;
+              : inSight(100);
       // Nobody turns their head all the way round.
       const ahead =
         target && Math.abs(wrap(Math.atan2(target.x - at.x, target.z - at.z) - heading)) < 1.9 ? target : null;
@@ -692,7 +685,7 @@ export function voyage(game, { home, north }) {
       [mine, theirs] = [half(you, mates, 0.45), half(other, mates, 0.45)];
       [lookMine, lookTheirs] = [mates, mates];
     } else if (view !== 'leave') {
-      const face = berg.face();
+      const face = landing.face();
       [mine, theirs] = [half(you, face, 0.36), half(other, face, 0.42)];
       [lookMine, lookTheirs] = [face, face];
     }
@@ -792,6 +785,13 @@ export function voyage(game, { home, north }) {
 
   /* ---------------------------------------------------------------- where to */
 
+  /** The nearest island that is no further away than this, as something to look at. */
+  function inSight(metres) {
+    const [id] = [...abroad.keys()]
+      .filter((one) => far(SITES[one]) < metres)
+      .sort((a, b) => far(SITES[a]) - far(SITES[b]));
+    return id ? { x: SITES[id].x, y: abroad.get(id).land.tall * 0.4, z: SITES[id].z } : null;
+  }
   const flagSpot = () => (sea.flag?.site ? SITES[sea.flag.site] : sea.flag);
   /** Has somebody been there already? Only then a journey can be shortened. */
   const reached = (id) => id === 'home' || store.me.routes.includes(id) || (id === 'piano' && sea.met.includes(id));
@@ -922,7 +922,7 @@ export function voyage(game, { home, north }) {
   /** A harbour close by that nobody is making for yet. */
   function port() {
     if (helm.way || helm.goal) return null;
-    for (const id of ['home', 'norway'])
+    for (const id of ['home', ...abroad.keys()])
       if (trip.away === null || trip.away !== id) if (far(SITES[id].berth) < 26 || far(SITES[id].roads) < 9) return id;
     return null;
   }
@@ -933,14 +933,21 @@ export function voyage(game, { home, north }) {
     if (lead) return [...(lies() ? [['gull', 'Mit der Möwe reden', true]] : []), ['own', 'Ins eigene Boot steigen']];
     const list = [];
     const harbour = port();
-    if (harbour) list.push([`land:${harbour}`, harbour === 'home' ? 'Zu Hause anlegen' : 'In Norwegen anlegen', true]);
+    if (harbour)
+      list.push([
+        `land:${harbour}`,
+        harbour === 'home' ? 'Zu Hause anlegen' : `${first(callsOf(harbour).in)} anlegen`,
+        true,
+      ]);
     else if (wish && !helm.way && !asked && open())
       list.push(['listen', `${talk.people.get(who).name} erzählen lassen`, true]);
     if (sea.flag && !helm.way && sea.flag.site !== harbour) list.push(['follow', 'Zum Wimpel', !list.length]);
     // Whoever knows a place already need not look for it on the chart.
     if (!sea.flag && !helm.way && !harbour && helm.sailed < 90) {
-      const id = trip.from === 'bay' ? 'norway' : 'home';
-      if (reached(id)) list.push([`course:${id}`, id === 'home' ? 'Nach Hause' : `Nach ${SITES[id].name}`, true]);
+      const known = [...abroad.keys()].filter((id) => id !== trip.from && reached(id));
+      const ways = known.map((id) => [`course:${id}`, first(callsOf(id).to)]);
+      if (trip.from !== 'bay') ways.unshift(['course:home', 'Nach Hause']);
+      list.push(...ways.map((way, n) => [...way, !n]));
     }
     if (helm.way && sea.flag?.site && reached(sea.flag.site) && helm.left > 130 && helm.sailed - trip.offered < 70)
       list.push(['short', 'Abkürzen']);
@@ -1194,7 +1201,7 @@ export function voyage(game, { home, north }) {
         }
         await game.wait(1.6);
       } else {
-        berg.feel('caring', 6);
+        abroad.get(trip.from).host?.feel('caring', 6);
         await game.wait(1);
       }
       busy = false;
@@ -1208,7 +1215,8 @@ export function voyage(game, { home, north }) {
         game.hint();
       }
       if (trip.from !== 'bay') {
-        await until(() => helm.sailed > 26 && aside('back', 'thinking'));
+        await until(() => helm.sailed > 26 && free());
+        remark(about(trip.from)?.leaving, who, 'thinking');
         return;
       }
       await until(() => !sea.opened && helm.sailed > 190 && free() && !busy);
@@ -1290,32 +1298,6 @@ export function voyage(game, { home, north }) {
         }
         busy = false;
         await until(() => far(SITES.piano) > 76);
-      }
-    },
-    /** Norwegen comes in sight, and whoever wants to makes fast there. */
-    async norway() {
-      if (trip.from === 'norway') await until(() => far(SITES.norway) > 60);
-      const lands = () => Boolean(helm.goal) && helm.target === SITES.norway;
-      for (;;) {
-        // Whoever has got there while others were still talking makes fast all the same.
-        await until(() => lands() || (!busy && free() && far(SITES.norway) < 88));
-        if (!trip.norway && !reached('norway') && !lands()) {
-          remark(TALKS[who]?.land, who, 'amazed');
-          show(SITES.norway.x, SITES.norway.z, 5);
-        }
-        trip.norway = true;
-        await until(() => lands() || far(SITES.norway) > 110);
-        if (!lands()) continue;
-        busy = true;
-        await until(() => far(helm.goal) < 20);
-        view = 'door';
-        telling(true);
-        await until(() => helm.goal.reached);
-        mate().hop(1);
-        berg.feel('amazed', 4);
-        await game.wait(0.5);
-        const { start, crew } = north;
-        await arrive('norway', start, crew);
       }
     },
     /** Back at the own jetty. Whatever was on board is carried into the store. */
@@ -1416,6 +1398,34 @@ export function voyage(game, { home, north }) {
       show(SITES.home.x, SITES.home.z, 5);
     },
   };
+  /** An island comes in sight, and whoever wants to makes fast there. */
+  async function sighted(id) {
+    const site = SITES[id];
+    const there = abroad.get(id);
+    if (trip.from === id) await until(() => far(site) > 60);
+    const lands = () => Boolean(helm.goal) && helm.target === site;
+    for (;;) {
+      // Whoever has got there while others were still talking makes fast all the same.
+      await until(() => lands() || (!busy && free() && far(site) < 88));
+      if (!trip.seen.has(id) && !reached(id) && !lands()) {
+        remark(about(id)?.sight, who, 'amazed');
+        show(site.x, site.z, 5);
+      }
+      trip.seen.add(id);
+      await until(() => lands() || far(site) > 110);
+      if (!lands()) continue;
+      busy = true;
+      await until(() => far(helm.goal) < 20);
+      landing = there;
+      view = 'door';
+      telling(true);
+      await until(() => helm.goal.reached);
+      mate().hop(1);
+      there.host?.feel('amazed', 4);
+      await game.wait(0.5);
+      await arrive(id, there.start, there.crew);
+    }
+  }
   /** Follows a course that somebody has picked from a button. */
   function course(id) {
     setFlag({ site: id });
@@ -1462,6 +1472,11 @@ export function voyage(game, { home, north }) {
   function begin(which) {
     for (const id of which) STORIES[id]();
   }
+  /** All that happens to whoever steers, except for some of it. */
+  function tellAll(...but) {
+    begin(Object.keys(STORIES).filter((id) => ![...but, 'ride'].includes(id)));
+    for (const id of abroad.keys()) sighted(id);
+  }
   /** From here on one steers oneself: one has climbed over into the own boat, or whoever steered has gone. */
   function takeHelm() {
     const { x, z, turn } = others()?.fleet.where(ME) ?? { x: at.x, z: at.z, turn: helm.heading };
@@ -1475,17 +1490,14 @@ export function voyage(game, { home, north }) {
     showSails();
     company();
     setFlag(sea.flag);
-    begin(Object.keys(STORIES).filter((id) => !['out', 'ride'].includes(id)));
+    tellAll('out');
     game.hint(game.phone ? 'Jetzt steuerst du. Tipp aufs Wasser.' : 'Jetzt steuerst du. Klick aufs Wasser.', 6);
   }
   /** Where the guests get off: beside whoever has steered. */
-  const beside = (id, n) => {
-    if (id === 'bay')
-      return { ...[JETTY, { x: -7.3, z: -8.2 }, { x: -6.2, z: -9 }, { x: -5.1, z: -8.2 }][n], turn: 1.35, yaw: -1.78 };
-    const { x, z, turn, yaw } = north.start;
-    const p = north.terrain.settle({ x: x + [0, 0.9, -0.5, 0.5][n], z: z + [0, -0.7, -1.1, -1.7][n] });
-    return { x: p.x, z: p.z, turn, yaw };
-  };
+  const beside = (id, n) =>
+    id === 'bay'
+      ? { ...[JETTY, { x: -7.3, z: -8.2 }, { x: -6.2, z: -9 }, { x: -5.1, z: -8.2 }][n], turn: 1.35, yaw: -1.78 }
+      : abroad.get(id).beside(n);
 
   return {
     outside: true,
@@ -1563,7 +1575,7 @@ export function voyage(game, { home, north }) {
         nextFind: 14,
         time: 0,
         piano: false,
-        norway: false,
+        seen: new Set(),
         away: from === 'bay' ? 'home' : from,
         from,
         behind: null,
@@ -1613,15 +1625,17 @@ export function voyage(game, { home, north }) {
           game.hint(`${nameOf(lead)} ist gerade nicht da. Du kannst in dein eigenes Boot steigen.`, 8);
         return;
       }
-      if (from === 'bay' && !reached('norway')) sea.flag ??= { site: 'norway' };
+      // The pennant on the chart shows the way to the next island one has not been to.
+      const next = [...abroad.keys()].find((id) => SITES[id].charted && !reached(id));
+      if (from === 'bay' && next) sea.flag ??= { site: next };
       if (from !== 'bay') sea.flag ??= { site: 'home' };
       if (sea.flag?.site === trip.away) sea.flag = null;
       setFlag(sea.flag);
-      const away = from === 'bay' ? SITES.home.roads : SITES[from].roads;
-      if (sea.flag) sailThere([away]);
-      else own.steer(from === 'bay' ? WEST : Math.atan2(38, 7));
+      const site = SITES[from === 'bay' ? 'home' : from];
+      if (sea.flag) sailThere([site.roads]);
+      else own.steer(from === 'bay' ? WEST : Math.atan2(site.roads.x - site.x, site.roads.z - site.z));
       look();
-      begin(Object.keys(STORIES).filter((id) => id !== 'ride'));
+      tellAll();
     },
     leave() {
       clear();
@@ -1674,12 +1688,11 @@ export function voyage(game, { home, north }) {
         piano.move(t);
         bird.move(dt, view === 'piano' ? { x: at.x - 1, y: 1.6, z: at.z + 1.4 } : null);
       }
-      const close = far(SITES.norway) < SIGHT + 8;
-      floe.visible = north.isle.root.visible = north.guests.root.visible = close;
-      if (close) {
-        north.guests.move(t, dt);
-        floe.move(t, dt, { x: at.x, y: 1.6, z: at.z }, game.wind);
-        north.isle.move(t, dt, at, stage.camera.position, game.wind);
+      for (const [id, there] of abroad) {
+        there.visible = far(SITES[id]) < SIGHT + 8;
+        if (!there.visible) continue;
+        there.live(t, dt, { x: at.x, y: 1.6, z: at.z });
+        there.isle.move(t, dt, at, stage.camera.position, game.wind);
       }
       const { visible } = game.shore.land;
       home.isle.root.visible = visible;
@@ -1718,11 +1731,14 @@ export function voyage(game, { home, north }) {
       trip.time += dt;
       if (!trip.over) store.afloat = Math.min(1, trip.time / 110);
       // Halfway the weather of one island ends and that of the other begins.
-      const under = far(SITES.norway) < far(SITES.home) ? 'norway' : 'bay';
+      const under = [...abroad.keys()].reduce(
+        (near, id) => (far(SITES[id]) < far(SITES[near === 'bay' ? 'home' : near]) ? id : near),
+        'bay',
+      );
       if (game.weather.place !== under) game.weather.at(under);
       game.shore.lampsHome();
       game.shore.lamp(0, ship().lantern, 5.5);
-      if (close) game.shore.lamp(1, berg.lantern(), 4.8);
+      for (const there of abroad.values()) if (there.visible) there.light();
       if (tests.length) {
         const done = tests.filter(({ test }) => test());
         tests = tests.filter((one) => !done.includes(one));
@@ -1753,12 +1769,12 @@ export function voyage(game, { home, north }) {
         showSails();
         return;
       }
-      if (
-        floe.visible &&
-        far(SITES.norway) < 110 &&
-        [1.5, 5, 9].some((h) => hit({ x: SITES.norway.x, y: h, z: SITES.norway.z }, 70))
-      ) {
-        helm.follow(SITES.norway);
+      for (const [id, { land }] of abroad) {
+        const { [id]: site } = SITES;
+        // Whoever points at its foot, its middle or its top means the island.
+        const meant = [0.12, 0.4, 0.7].some((k) => hit({ x: site.x, y: land.tall * k, z: site.z }, 70));
+        if (!land.visible || far(site) > 110 || !meant) continue;
+        helm.follow(site);
         showSails();
         return;
       }

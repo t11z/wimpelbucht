@@ -124,7 +124,18 @@ export const craftSchema = z.strictObject({
   gives: someGoods,
   /** Goes on one day in one workshop. */
   perDay,
-  texts: perLanguage(z.strictObject({ name })),
+  texts: perLanguage(
+    z.strictObject({
+      name,
+      /** What it makes of what, for whoever has not built one yet. */
+      about: bubble,
+      /** What one does there once, and until nothing is left. */
+      verb: name,
+      all: name,
+      /** Its name in a sentence: there it is, one goes there, one still needs it, one builds one. */
+      calls: z.strictObject({ is: name, to: name, the: name, a: name }),
+    }),
+  ),
 });
 export type Craft = z.infer<typeof craftSchema>;
 
@@ -316,6 +327,14 @@ const sourceSchema = z.strictObject({
   seasons,
   /** On a day with this weather every spot gives twice as much. */
   more: z.enum(WEATHERS).optional(),
+  texts: perLanguage(
+    z.strictObject({
+      /** What the morning says on such a day. */
+      more: bubble.optional(),
+      /** How the sentence begins that tells where some of it lies, if one would not look for it under this name. */
+      alike: plain.min(3).max(60).optional(),
+    }),
+  ).optional(),
 });
 export type Source = z.infer<typeof sourceSchema>;
 
@@ -367,6 +386,123 @@ const mapSchema = z.strictObject({
 });
 export type IslandMap = z.infer<typeof mapSchema>;
 
+/**
+ * A room one can enter there. What one can do in it is up to the game, and what it looks like to whoever has drawn it.
+ * In here is what it is called and what there is to say in it. Whoever the island belongs to says it.
+ */
+const roomSchema = z.strictObject({
+  id,
+  /** Said once, as soon as somebody comes in for the first time. */
+  hello: talkSchema.optional(),
+  /** What one sees from its windows, one after the other. What has been brought is there only once it has been brought. */
+  sights: z
+    .array(z.strictObject({ id: word, after: z.strictObject({ list: word, order: word }).optional() }))
+    .max(16)
+    .default([]),
+  /** Whose presents are shown there. */
+  museum: id.optional(),
+  /** What else is there to be marvelled at. It has something to say as soon as somebody touches it. */
+  curios: z.array(word).max(16).default([]),
+  texts: perLanguage(
+    z.strictObject({
+      name,
+      /** What stands on the way in, on the way out, and at the windows. */
+      enter: name,
+      leave: name,
+      view: name.optional(),
+      /** What whoever the door belongs to says while one goes in. */
+      open: bubble.optional(),
+      lines: linesSchema.default({}),
+      sights: z.record(word, bubble).default({}),
+      /** Whoever touches the same thing again hears the next one. */
+      curios: z.record(word, z.array(bubble).min(1).max(8)).default({}),
+      museum: z
+        .strictObject({
+          name,
+          about: bubble,
+          empty: bubble,
+          /** A card for every present: {good} is what it is, and {who} has brought it. */
+          cards: z.array(bubble).min(1).max(12),
+        })
+        .optional(),
+    }),
+  ),
+});
+export type RoomContent = z.infer<typeof roomSchema>;
+
+/* ------------------------------------------------------------------ a slide */
+
+/**
+ * A slide one goes down on while the time is taken. Where it leads and where its bells hang comes with the look of the
+ * island. In here is what counts: how fast somebody can be at all, what it is worth, and who has been down there before.
+ */
+const slideSchema = z.strictObject({
+  id,
+  /** Nobody gets to the line sooner than this. Seconds. */
+  least: z.number().min(3).max(300),
+  /** Bells along the way. */
+  bells: z.int().min(0).max(24).default(0),
+  /** Stars for whoever has been down there once, and for whoever has rung all of the bells on one ride. */
+  stars: z.strictObject({ down: z.int().min(0).max(5), bells: z.int().min(0).max(5) }),
+  /** Whoever lives there has been down as well, and their times stand on the board from the start. */
+  times: z
+    .array(z.strictObject({ by: id, seconds: z.number().min(3).max(999) }))
+    .max(4)
+    .default([]),
+  texts: perLanguage(
+    z.strictObject({
+      name,
+      /** What stands on the way there, and at the board with the times. */
+      go: name,
+      board: name,
+      /** What one sits on waits at the end. This is what it says to whoever has never been down. */
+      seat: z.strictObject({ name, words: bubble }),
+      /** What the host says at the top: the first one to whoever has never been down, the others by turns. */
+      start: z.array(bubble).min(2).max(16),
+      /** And at the bottom, by what the ride was like. The first one of these that fits is said. */
+      end: z.strictObject({
+        first: bubble,
+        /** Faster than everybody on the board. */
+        lead: bubble,
+        bells: bubble,
+        /** Faster than ever before. */
+        best: bubble,
+        again: z.array(bubble).min(1).max(16),
+      }),
+    }),
+  ),
+});
+export type SlideContent = z.infer<typeof slideSchema>;
+
+/* ------------------------------------------------------------------ a law for every day */
+
+/**
+ * A law holds for a day, and which one comes next is up to a vote. What one sees of it comes with the look of the
+ * island. In here is what it says and what it does to the goods. One that does nothing to them is as good as any other.
+ */
+const lawSchema = z.strictObject({
+  id: word,
+  /** What one gets on top of every trade. */
+  adds: someGoods.optional(),
+  /** So many times more everybody may trade, with every trader. */
+  goes: z.int().min(1).max(9).optional(),
+  /** A source of the island. Each of its spots gives twice as much. */
+  doubles: id.optional(),
+  texts: perLanguage(
+    z.strictObject({
+      title: name,
+      text: bubble,
+      /** What everybody puts at the end of whatever they say. */
+      ends: name.optional(),
+      /** What there is to say about whatever stands there as long as it holds. Whoever touches it again hears the next one. */
+      curio: z.array(bubble).min(1).max(8).optional(),
+    }),
+  ),
+});
+export type LawContent = z.infer<typeof lawSchema>;
+/** With fewer than these there would be nothing to choose from. */
+const LAWS_LEAST = 4;
+
 export const islandSchema = z.strictObject({
   id,
   /** It stays there for good. Whoever has found the way once knows it by heart. */
@@ -387,6 +523,16 @@ export const islandSchema = z.strictObject({
   trades: z.array(tradeSchema).max(24),
   /** Worked off one after the other and then again, so that whoever comes later finds something to deliver. */
   lists: z.array(listSchema).max(12),
+  /** Whose island it is. They answer the bell. Left out where nobody needs to ring. */
+  host: id.optional(),
+  rooms: z.array(roomSchema).max(4).default([]),
+  slides: z.array(slideSchema).max(3).default([]),
+  /** The first one holds until somebody has voted. */
+  laws: z
+    .array(lawSchema)
+    .max(60)
+    .refine((laws) => !laws.length || laws.length >= LAWS_LEAST, 'are too few to choose from')
+    .default([]),
   /**
    * What is said there: on the first visit, as long as nothing has been lived, once the pennant may go up,
    * under it, and ever after. The home island needs none of it.
@@ -400,7 +546,55 @@ export const islandSchema = z.strictObject({
       again: talkSchema,
     })
     .optional(),
-  texts: perLanguage(z.strictObject({ name, lines: linesSchema.default({}) })),
+  texts: perLanguage(
+    z.strictObject({
+      name,
+      /** Its name in a sentence: there it is, one is there, one goes there, something comes from there. */
+      calls: z.strictObject({ is: name, in: name, to: name, from: name }),
+      lines: linesSchema.default({}),
+      /** What is still missing there, as an idea for somebody who sits at home. */
+      wants: bubble.optional(),
+      /** Where one looks for whoever turns up there: a few words for every kind of place. */
+      haunts: z.record(id, plain.min(3).max(60)).default({}),
+      /** What those say who come along in the boat: as soon as they see the island, ashore, and on the way back. */
+      crew: z.record(id, z.strictObject({ sight: bubble, ashore: bubble, leaving: bubble })).default({}),
+      /** What the things in it are called, and what they say. The game has a word for each, which will do. */
+      signs: z
+        .strictObject({
+          /** An empty mailbox. */
+          empty: bubble,
+          /** Where things are swapped, and how one asks for the way there. */
+          swap: name,
+          way: name,
+          /** The mast as long as no pennant may go up, and what it takes. */
+          bare: name,
+          how: bubble,
+          /** What one can do with the plot that comes with a pennant. */
+          plot: bubble,
+        })
+        .partial()
+        .default({}),
+      /** What there is to read and to hear about its laws. */
+      laws: z
+        .strictObject({
+          /** What stands above the law on its sheet, and below it: {one} and {other} are the two that may come next. */
+          today: name,
+          next: bubble,
+          /** What one does at the box for the votes, what is asked there, and what one should know before one answers. */
+          box: name,
+          ask: name,
+          about: bubble,
+          /** What the host says to whoever has never heard of the laws there. {law} is what the one is called that holds. */
+          first: bubble,
+          /** What the host says as a new one begins, by turns. {for} and {against} are the votes. tied: the lot had to decide. */
+          won: z.array(bubble).min(1).max(8),
+          tied: z.array(bubble).min(1).max(8),
+          /** What the host says to a vote, by turns. */
+          thanks: z.array(bubble).min(1).max(8),
+        })
+        .optional(),
+    }),
+  ),
 });
 export type IslandContent = z.infer<typeof islandSchema>;
 
@@ -684,8 +878,8 @@ export const buildingSchema = z.strictObject({
 export const startSchema = z.strictObject({
   /** The island on which everybody lives. */
   home: id,
-  /** Islands one can sail to without a chart. */
-  charted: z.array(id).min(1),
+  /** Islands one can sail to without a chart. A pack adds its own. */
+  charted: z.array(id),
   /** Crates that fit into the first boat. */
   crates: z.int().min(1).max(20),
   /** What lies in the store on the first day. */

@@ -1,0 +1,13 @@
+{
+  "id": "aunt",
+  "voice": {
+    "pitch": 122,
+    "pace": 0.7,
+    "timbre": "round"
+  },
+  "texts": {
+    "de": {
+      "name": "Die Tante"
+    }
+  }
+}

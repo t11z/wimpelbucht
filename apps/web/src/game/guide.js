@@ -16,7 +16,7 @@ import { nameOf, text } from './words.js';
 
 const $ = (id) => document.getElementById(id);
 /** How far the round map reaches, in metres. */
-const REACH = { bay: 30, norway: 22 };
+const REACH = { home: 30, abroad: 22 };
 /** Whoever is as close as this to a place has arrived. */
 const THERE = 3;
 /** What one builds with, in the order in which one gets to know it. */
@@ -33,6 +33,14 @@ const COMMON = [
   'screw',
   'paint',
   'meltwater',
+];
+/** What packs bring along comes after that: all that fills crates and does not go into the ground. */
+const SEEDS = new Set(Object.values(content.crops).map(({ seed }) => seed));
+const MATERIAL = [
+  ...COMMON,
+  ...Object.keys(content.goods).filter(
+    (good) => content.goods[good].crate && !COMMON.includes(good) && !SEEDS.has(good),
+  ),
 ];
 
 const metres = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -160,7 +168,7 @@ export class Guide {
     const wild = isle.about.sources
       .filter(({ seasons }) => seasons && rules.inSeason(seasons, season))
       .flatMap(({ gives }) => Object.keys(gives));
-    const usual = [...COMMON.filter((good) => isHad(isle.id, good)), ...wild];
+    const usual = [...MATERIAL.filter((good) => isHad(isle.id, good)), ...wild];
     // Whatever one is looking for stays where it is in the row, unless there would be no place for it.
     const { aim } = this;
     if (aim?.good && !wants.has(aim.good) && (Number.isFinite(aim.need) || !usual.includes(aim.good)))
@@ -242,7 +250,7 @@ export class Guide {
       game: { chapter },
       chapters,
     } = this;
-    if (chapter === this.ground || chapter === chapters.indoors)
+    if ([this.ground, chapters.indoors, chapters.hall].includes(chapter))
       return !['talk', 'night', 'play'].includes(chapter.busy);
     return chapter === chapters.build || chapter === chapters.design;
   }
@@ -326,13 +334,13 @@ export class Guide {
           });
     for (const { who, x, z } of this.people)
       marks.push({ id: who, x, z, stays: true, small: 19, icon: (ctx, size) => face(ctx, who, size) });
-    // The way home is always there, in the north it is the boat.
+    // The way home is always there, on a foreign island it is the boat.
     if (isle.home) marks.push({ id: 'home', x: isle.home.door.at.x, z: isle.home.door.at.z });
     else if (!(target ?? idea)?.boat)
       marks.push({ id: 'boat', ...SITES[isle.id].berth, icon: this.icon({ boat: true }) });
     if (target) marks.push({ id: 'aim', x: target.x, z: target.z, main: true, stays: true, icon: this.icon(target) });
     else if (idea) marks.push({ id: 'idea', x: idea.x, z: idea.z, stays: true, icon: this.icon(idea) });
-    this.round.reach = REACH[isle.id];
+    this.round.reach = isle.home ? REACH.home : REACH.abroad;
     const far = target ? metres(target, from) : 0;
     this.round.draw({
       at: from,

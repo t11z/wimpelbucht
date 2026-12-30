@@ -1,4 +1,5 @@
 import type { Catalogue } from './catalogue.ts';
+import { renewed } from './law.ts';
 import { tidied } from './outdoors.ts';
 import { type Field, newPlayer, newWorld, type Plot, ROWS, type World } from './world.ts';
 
@@ -23,7 +24,11 @@ export function renew(content: Catalogue, saved: World): World {
   const islands = Object.entries(world.islands).map(([id, island]) => {
     // An island may have grown.
     const more = fresh.islands[id]?.plots.slice(island.plots.length) ?? [];
-    return [id, tidied(content, world, id, { ...island, plots: [...island.plots.map(withRows), ...more] })];
+    const about = content.islands[id];
+    const { law: before, ...rest } = island;
+    const law = about && renewed(about, saved, before);
+    const plots = [...rest.plots.map(withRows), ...more];
+    return [id, tidied(content, world, id, { ...rest, plots, ...(law ? { law } : {}) })];
   });
   return { ...world, islands: Object.fromEntries(islands) };
 }

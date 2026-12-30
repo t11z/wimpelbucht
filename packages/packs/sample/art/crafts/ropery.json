@@ -19,39 +19,15 @@
       "id": "wheel",
       "at": [0, 0.9, 0],
       "parts": [
-        {
-          "shape": "ring",
-          "r": 0.3,
-          "thick": 0.04,
-          "tone": "wood"
-        },
-        {
-          "shape": "limb",
-          "a": [-0.8, 0, 0],
-          "b": [0.8, 0, 0],
-          "r": 0.03,
-          "tone": "rope"
-        }
+        { "shape": "ring", "r": 0.3, "thick": 0.04, "tone": "wood" },
+        { "shape": "limb", "a": [-0.8, 0, 0], "b": [0.8, 0, 0], "r": 0.03, "tone": "rope" }
       ]
     }
   ],
-  "moves": [
-    {
-      "joint": "wheel",
-      "does": "work",
-      "turn": [0, 0, 40]
-    }
-  ],
-  "solid": {
-    "boxes": [
-      {
-        "x": 0,
-        "z": 0,
-        "w": 0.95,
-        "d": 0.15
-      }
-    ]
-  },
+  "moves": [{ "joint": "wheel", "does": "work", "turn": [0, 0, 40] }],
+  "solid": { "boxes": [{ "x": 0, "z": 0, "w": 0.95, "d": 0.15 }] },
   "stand": [0, 0.9],
-  "look": [0, 0.9, 0]
+  "look": [0, 0.9, 0],
+  "work": "loom",
+  "map": "#A56B42"
 }

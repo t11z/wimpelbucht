@@ -13,7 +13,8 @@
  *   things()    all one can address: { id, x, z, r, offer(), stop?, tall?, top?, lead?, body?, flat? }. The nearest one
  *               shows its signs, and lead lets people go before doors.
  *               aimed: it is flat, but hit(p) finds it
- *               body { x, z, r, tall }: where one points at it, if that is not where one stands
+ *               body { x, z, r, tall, above? }: where one points at it, if that is not where one stands. above: it
+ *               hangs so high
  *               top: how high above the ground its signs hang. large: they hang where one has pointed
  *               call(): asks somebody to wait who is about to walk on
  *               at(p): says if p lies in it, for what is not round. look: true, or the point one looks at
@@ -33,6 +34,8 @@
  *   pass()      what happens in passing
  *   carry(dt)   true while the place itself moves the child, on stairs for instance; carried says so too
  *   guest(who)  what somebody says who only came along
+ *   person(who) somebody who is there only here, as actors.js would have them
+ *   view(who)   a camera of its own for a talk with them, or null
  *   DO          what the buttons of this place set in motion
  */
 import * as rules from '@wimpelbucht/rules/play';
@@ -49,11 +52,12 @@ import { whereIs } from './where.js';
 import { because, morning, text } from './words.js';
 
 /** What a door is good for. Everything else at it has to be asked for. */
-const LEADS = new Set(['home', 'visit', 'out']);
+const LEADS = new Set(['home', 'visit', 'out', 'enter']);
 
 export function onFoot(game, place) {
   const { talk, actors, bench, hud, noise } = game;
   const { you } = actors;
+  const person = (who) => place.person?.(who) ?? actors[who];
   const canvas = document.getElementById('view');
   /** What one stands at. */
   let here = null;
@@ -124,12 +128,11 @@ export function onFoot(game, place) {
     if (one.at) return one.at(p);
     const body = one.body ?? { x: one.x, z: one.z, r: 0.8, tall: one.tall ?? 2 };
     if (Math.hypot(body.x - p.x, body.z - p.z) > body.r) return false;
-    const floor = Math.max(-0.2, place.walk.terrain.floorAt(body.x, body.z));
+    const floor = Math.max(-0.2, place.walk.terrain.floorAt(body.x, body.z)) + (body.above ?? 0);
     return p.y > floor - 0.1 && p.y < floor + body.tall;
   }
-  /** What somebody means who points there: { thing, p }, or a place on the ground. */
-  function under(x, y, all = things()) {
-    const solid = all.filter((one) => !one.flat);
+  /** The first of these things a finger meets there: { thing, at }, or the place on the ground. */
+  function first(x, y, solid) {
     let at = null;
     const hit = place.walk.point(x, y, (p) => {
       const thing = solid.find((one) => isAt(one, p)) ?? place.hit?.(p) ?? null;
@@ -137,6 +140,15 @@ export function onFoot(game, place) {
       return thing;
     });
     return hit?.thing ? { thing: hit.thing, at } : hit;
+  }
+  /** What somebody means who points there. Whatever hangs on something large is met behind its edge, and goes before it. */
+  function under(x, y, all = things()) {
+    const solid = all.filter((one) => !one.flat);
+    const hit = first(x, y, solid);
+    if (!hit?.thing?.large) return hit;
+    const inside = solid.filter((one) => !one.large);
+    const small = first(x, y, inside);
+    return small?.thing && isAt(hit.thing, small.at) ? small : hit;
   }
   /** What the mouse means. It takes a moment to mean it and a longer one to forget it, so that nothing flickers on the way to a sign. */
   function pointed(dt, all) {
@@ -399,7 +411,7 @@ export function onFoot(game, place) {
   /** Out of one's own hand, and where somebody else takes something: in front of the belly. */
   const palm = () => you.palm();
   const hands = (who) => () => {
-    const { at, turn, figure } = actors[who];
+    const { at, turn, figure } = person(who);
     return { x: at.x + Math.sin(turn) * 0.24, y: at.y + figure.height * 0.42, z: at.z + Math.cos(turn) * 0.24 };
   };
   /** Does it, and what it takes flies there. */
@@ -425,7 +437,7 @@ export function onFoot(game, place) {
 
   /** Somebody to talk to gets the camera, and both look at each other. */
   function face(who, more = {}) {
-    const actor = actors[who];
+    const actor = person(who);
     const { walk } = place;
     walk.stop();
     walk.held = true;
@@ -435,7 +447,9 @@ export function onFoot(game, place) {
       ...all.map((one) => one.actor).filter(Boolean),
       ...(game.feast?.solid ?? []).filter(({ tall }) => tall).map((one) => ({ at: one, r: one.r + 0.2, much: 3 })),
     ];
-    game.stageTalk(() => walk.beside(actor, { ...game.room(), ...place.staging, crowd, ...more }));
+    game.stageTalk(
+      place.view?.(who) ?? (() => walk.beside(actor, { ...game.room(), ...place.staging, crowd, ...more })),
+    );
     return actor;
   }
   function finish() {
@@ -464,7 +478,8 @@ export function onFoot(game, place) {
    * A small game: everything one does now belongs to it, and one stays where one is until it is over.
    * happens gets next(seconds, verbs): what one does next, or null once the time is up, with 'tap', 'drag' and
    * 'keys' for what is no button; show(html): the card meanwhile; each(fn): what moves, until it is called off;
-   * letters(map): keys of the keyboard, and what each of them does.
+   * letters(map): keys of the keyboard, and what each of them does; drag(fn): what comes of it when a finger moves, so
+   * that it does not count as something one does.
    */
   async function play(look, happens) {
     place.jobs?.finish();
@@ -475,7 +490,7 @@ export function onFoot(game, place) {
     place.walk.stop();
     place.walk.held = true;
     game.stageTalk(look);
-    playing = { waits: null, moves: new Set(), letters: {}, stopped: false };
+    playing = { waits: null, moves: new Set(), letters: {}, stopped: false, drags: null };
     const mine = playing;
     await happens({
       next: (seconds, verbs) =>
@@ -495,6 +510,9 @@ export function onFoot(game, place) {
       },
       letters(map) {
         mine.letters = map;
+      },
+      drag(fn) {
+        mine.drags = fn;
       },
     });
     document.body.classList.remove('is-hot', 'is-fresh');
@@ -543,7 +561,7 @@ export function onFoot(game, place) {
     if (!seen.design) game.hint('Aufstellen kannst du so etwas mit dem Zaun oben neben den Sternen.', 7);
   }
   function choose(who) {
-    open(() => giftPanel(who));
+    open(() => giftPanel(who, place.keeps?.(who)));
     if (place.asleep?.(who)) return;
     partner = who;
     face(who, { low: 40, beside: 0 });
@@ -556,7 +574,7 @@ export function onFoot(game, place) {
     panel = null;
     bench.hide();
     if (place.asleep?.(who)) {
-      const { at } = actors[who];
+      const { at } = person(who);
       flights.pass({ [good]: 1 }, palm, () => ({ x: at.x, y: at.y + 0.45, z: at.z }), {
         last() {
           noise.put();
@@ -825,7 +843,7 @@ export function onFoot(game, place) {
       press(dt);
       if (busy !== 'night') place.pass?.();
       if (playing) {
-        if (game.keys.size) played('keys');
+        if (game.keys.size && !playing.drags) played('keys');
         if (playing.waits && game.clock >= playing.waits.until) {
           const { done } = playing.waits;
           playing.waits = null;
@@ -862,7 +880,8 @@ export function onFoot(game, place) {
       mouse.on = false;
       // A second finger does not turn the picture below the first one.
       if (strokes?.now) return;
-      if (busy === 'play') played('drag');
+      if (busy === 'play' && playing.drags) playing.drags(dx, dy);
+      else if (busy === 'play') played('drag');
       else if (busy !== 'talk') (strokes?.holds ? strokes : place.walk).drag(dx, dy);
     },
     zoom(k) {

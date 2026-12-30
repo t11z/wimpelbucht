@@ -31,8 +31,9 @@ export function bind(content: Catalogue, rules = rulesSum()): Volume {
   return { content, id, packed: gzipSync(text), version: `${rules}.${id}` };
 }
 
-export function openLibrary(folder: string): Library {
-  const volume = bind(readContent(folder));
+/** packs: the folder with those that ship with the game. */
+export function openLibrary(folder: string, packs: string): Library {
+  const volume = bind(readContent(folder, packs));
   return { volumeFor: () => volume };
 }
 

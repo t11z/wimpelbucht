@@ -1,6 +1,6 @@
 # The content
 
-Goods, islands, characters, quests and stories are JSON files in `content/`. They are data and can never run anything. `packages/rules/src/schemas.ts` says what each file looks like, with a comment for every field that needs one.
+Goods, islands, characters, quests and stories are JSON files in `content/`. Norwegen has a folder of its own in the same shape, together with what it looks like: it is a [content pack](PACKS.md). All of them are data and can never run anything. `packages/rules/src/schemas.ts` says what each file looks like, with a comment for every field that needs one.
 
 **The formats are provisional.** Quests carry `"format": 0`. As long as it reads 0, it may change without notice.
 
@@ -59,6 +59,25 @@ An island where something can be put up out of doors has a `map`. Every letter i
 
 `lots` names the middle of every lot, up to four of them, in the order in which they are given to the players. `garden` is the bed that comes with each lot: how far its middle lies from the middle of the lot, and how wide and deep it is. The ground of a garden is drawn as a meadow, because as long as nobody lives there it is one. `doors` says where the residents come out, because what they wish for has to stand near it.
 
+## The rooms of an island
+
+Under `rooms` an island names what one can enter there: what it is called, what stands on its door, and what there is to say in it. What the room looks like comes with the [pack](PACKS.md#a-room).
+
+- `hello` is a talk for the first visit. After that nobody is stopped at the door.
+- `sights` is what one sees through its windows, one after the other. A sight can wait for an order: `"after": { "list": "roof", "order": "lamp" }`.
+- `curios` have up to eight lines each. Whoever touches the same thing again hears the next one.
+- `museum` names somebody. Everything they have ever been given stands there, each with a card.
+
+## The slides of an island
+
+`slides` names what one can go down on. `least` is a number of seconds that nobody can beat, so the server knows whom not to believe. `times` belong to those who live there and stand on the board from the start. What is said at the top goes by turns, and only the first line is for whoever has never been down. What is said at the bottom depends on the ride: the first one of all, a record of the whole household, all bells, a best time of one's own, or none of it.
+
+## The laws of an island
+
+`laws` are at least four. The first one holds when somebody comes there for the first time, and every other one has to be voted for. A law has a `title`, and a `text` that the host reads out. It may do something to the goods: `adds`, `goes` and `doubles`. What it does to the people is a matter of [what it looks like](PACKS.md#a-law-for-every-day).
+
+What is said about laws as such stands once, under `laws` in the texts of the island: `first` for whoever hears of them for the first time, `won` and `tied` for the morning after a vote, `next` on the board, `thanks` at the ballot box. The game fills in `{law}`, `{one}`, `{other}`, `{for}` and `{against}`.
+
 ## Dishes
 
 A dish has three slots, and each of them takes one good, any good of a `kind` (`fruit` or `vegetable`), or `any`.
@@ -102,6 +121,9 @@ The game does not start with content that does not fit together. Besides the sha
 - every good that is asked for can be had, and nothing waits for a season that never comes to its island,
 - everybody who is looking for a home likes at least one of the houses to copy,
 - every island where a pennant brings a plot has a list or a quest that earns one,
+- a room says something about all there is to see in it and about nothing else, and what a sight waits for can be brought,
+- a slide has somebody who talks about it, and nobody has been down there faster than one can be,
+- an island with laws has somebody who reads them out and says which one holds, and every trade and every source a law is about is there,
 - every island has enough sea around it, up to the next one and up to the edge of the chart,
 - everybody who can be painted turns up somewhere, sooner or later,
 - every dish can be cooked and none is hidden behind one above it, and three of whatever can go into a pot make something,

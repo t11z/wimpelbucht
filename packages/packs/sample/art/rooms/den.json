@@ -1,0 +1,98 @@
+{
+  "entry": {
+    "by": "bell",
+    "way": [[0, 0, -2.7], [-1.2, 0, -3.4], [-2, 0, -4]]
+  },
+  "ground": {
+    "kind": "hall",
+    "floor": [[-3, 3], [3, 3], [4, 0], [2.4, -3], [-2.4, -3], [-4, 0]],
+    "middle": [0, 0],
+    "top": [0, 0],
+    "walls": [[0, 1], [2.4, 0.9], [4.4, 0.1]],
+    "seed": 7,
+    "rough": 0.3,
+    "tones": {
+      "floor": "blue",
+      "rim": "deep",
+      "crack": "snow",
+      "walls": ["deep", "ice"],
+      "edge": "floe"
+    }
+  },
+  "light": {
+    "day": {
+      "lit": "#FFFFFF",
+      "dark": "#9FC4E8",
+      "lamps": 0.4
+    },
+    "evening": {
+      "lit": "#FFE2C4",
+      "dark": "#8FA6DC"
+    },
+    "night": {
+      "lit": "#C9D6FF",
+      "dark": "#6F86C8"
+    },
+    "around": "#1E3A6B"
+  },
+  "stands": [
+    {
+      "thing": "bench",
+      "at": [-2.4, 0.2],
+      "turn": 90
+    },
+    {
+      "thing": "coils",
+      "at": [1.9, -1.4]
+    }
+  ],
+  "places": {
+    "door": {
+      "at": [0, 1.8],
+      "from": [0, 3.6],
+      "turn": 180,
+      "camera": 180,
+      "reach": 1.2,
+      "body": {
+        "at": [0, 3],
+        "r": 0.8,
+        "tall": 2
+      }
+    },
+    "windows": {
+      "at": [2.4, 0.8],
+      "reach": 1.4,
+      "body": {
+        "at": [3.2, 0.8],
+        "r": 0.7,
+        "tall": 2.2
+      },
+      "panes": [
+        {
+          "at": [3.1, 1.6, 0.8],
+          "r": 0.5,
+          "turn": -90,
+          "falls": [0.8, 0.8]
+        }
+      ],
+      "turn": 0,
+      "eyes": [0, 2, -3],
+      "wide": 100,
+      "sights": {
+        "sea": [0, 0, 40],
+        "seat": [2, 0.8, 6.8]
+      }
+    }
+  },
+  "curios": {
+    "ropes": {
+      "at": [1, -0.8],
+      "reach": 1.2,
+      "body": {
+        "at": [1.9, -1.4],
+        "r": 0.6,
+        "tall": 0.6
+      }
+    }
+  }
+}

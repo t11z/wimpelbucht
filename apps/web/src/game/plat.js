@@ -10,19 +10,21 @@ import { roomKey } from '../house/plan.js';
 import { R, spot } from '../house/shape.js';
 import { SHEETS } from '../house/sheets.js';
 import { fromShore, gardenAt, HOMES, heightAt, ISLAND, PATHS, PLACES, rim } from '../land.js';
-import { SITES } from '../voyage/chart.js';
+import { art } from '../packs/art.js';
+import { toRim } from '../packs/rim.js';
+import { sizeOf, sketch } from '../packs/sketch.js';
+import { ABROAD, SITES } from '../voyage/chart.js';
 import { MOORING } from '../voyage/harbour.js';
-import { disc, flagIcon, hash, INK, iceberg, lighthouse, line, PAPER, shape } from '../voyage/paper.js';
+import { disc, flagIcon, hash, INK, lighthouse, line, notesAt, PAPER, shape } from '../voyage/paper.js';
 import { DECK } from '../voyage/sewing.js';
 import { STUDIO } from './gallery.js';
 import { placeIn } from './garden.js';
 import { FIRE } from './hearth.js';
 import { GARDEN, yardOf } from './mine.js';
-import { inside, LAND, PLACES as NORTH } from './north.js';
 import { TONES } from './sites.js';
 import { content, store } from './store.js';
 import { COLUMNS, KEYS } from './tray.js';
-import { nameOf, text, whose } from './words.js';
+import { nameOf, signsOf, text, whose } from './words.js';
 
 const TAU = Math.PI * 2;
 
@@ -501,8 +503,8 @@ const footOf = ({ plan, rooms, whole }) => {
 const middleOf = (rooms) =>
   [0, 1].map((n) => (Math.min(...rooms.map((r) => r[n])) + Math.max(...rooms.map((r) => r[n]))) / 2);
 
-const CRAFTS = { saw: '#E2574C', loom: '#9B6BD6', icesaw: '#4F9FDC' };
-const RIPE = { flax: '#8FA9F5', frostflower: '#7FCBEF' };
+const CRAFTS = { saw: '#E2574C', loom: '#9B6BD6' };
+const RIPE = { flax: '#8FA9F5' };
 /** What stands on one of the plots, around 0,0. */
 function plot(ctx, use) {
   if (!use) {
@@ -572,7 +574,7 @@ function plot(ctx, use) {
         [2.4, -4.1],
         [3.6, -1.3],
       ],
-      CRAFTS[use.craft] ?? '#E2574C',
+      CRAFTS[use.craft] ?? art.crafts[use.craft].map,
       INK,
       0.3,
     );
@@ -624,7 +626,7 @@ function plot(ctx, use) {
           y - 0.18,
           0.17 + 0.14 * far,
           0.2 + 0.2 * far,
-          far === 1 ? (RIPE[use.crop] ?? '#FFD24A') : '#5DBB78',
+          far === 1 ? (RIPE[use.crop] ?? art.crops[use.crop].map) : '#5DBB78',
         );
   }
 }
@@ -1377,209 +1379,93 @@ const BAY = {
   ],
 };
 
-/* ------------------------------------------------------------------ the floe */
+/* ------------------------------------------------------------------ an island that comes with a pack */
 
-const { x: NX, z: NZ } = SITES.norway;
-const NORWAY = {
-  sheet: { left: NX - 34, right: NX + 32, top: NZ - 24, bottom: NZ + 46 },
-  notes: [
-    { by: 'norway', x: NX - 21, z: NZ - 13, size: 1.7, turn: -0.05, lines: ['Das bin ich.', 'Von vorn.'] },
-    { by: 'fluffi', x: NX + 22, z: NZ + 30, size: 1.6, turn: 0.05, lines: ['Schön kalt.', 'Zu kalt.'] },
-    { by: 'pixel', x: NX - 22, z: NZ + 38, size: 1.6, turn: 0, lines: ['Länge des Landes:', '43 Schritte.'] },
-  ],
-  lines() {
-    const net = netOf(this.sheet, 0.75, inside);
-    return {
-      sea: [-7, -3].map((level) => smooth(contours(net, level))),
-      shore: smooth(contours(net, 0)),
-      snow: smooth(contours(net, 1.5)),
-    };
+/**
+ * How the ground of an island is drawn, by its kind. sea: how far out the water changes its colour. Then come the shore
+ * and whatever has a line of its own on land, all of them in metres from the rim.
+ */
+const GROUNDS = {
+  floe: {
+    sea: [-7, -3],
+    land: [0, 1.5],
+    paint(ctx, [shore, snow]) {
+      ctx.save();
+      ctx.translate(0, 0.45);
+      fill(ctx, shore, '#7DB9DC');
+      ctx.restore();
+      fill(ctx, shore, '#D6EFFB', INK, 0.22);
+      fill(ctx, snow, '#FAFDFF', '#C5DEF0', 0.12);
+    },
   },
-  ground(ctx, { sea, shore, snow }) {
-    fill(ctx, sea[0], '#B9E5F0');
-    fill(ctx, sea[1], '#CFEFF4');
-    ctx.save();
-    ctx.translate(0, 0.45);
-    fill(ctx, shore, '#7DB9DC');
-    ctx.restore();
-    fill(ctx, shore, '#D6EFFB', INK, 0.22);
-    fill(ctx, snow, '#FAFDFF', '#C5DEF0', 0.12);
-    for (const [x, z] of [
-      [-6, 12],
-      [2, 24.5],
-      [8.5, 11],
-      [-14, 20],
-    ])
-      disc(ctx, NX + x, NZ + z, 1.5, 0.7, '#DCEFFA');
-  },
-  standing: () => [
-    [
-      NX - 3.4,
-      NZ + 2.6,
-      (ctx) => {
-        ctx.translate(0, -5.9);
-        iceberg(ctx, 0.64, { w: 0.5, floe: false });
-      },
-    ],
-    [
-      NORTH.goods.x,
-      NORTH.goods.z + 0.5,
-      (ctx) => {
-        line(
-          ctx,
-          [
-            [-1.7, 0],
-            [1.5, 0],
-            [1.9, -0.7],
-          ],
-          '#8A5633',
-          0.26,
-        );
-        shape(
-          ctx,
-          [
-            [-1.4, -0.3],
-            [-1.4, -1],
-            [1.3, -1],
-            [1.3, -0.3],
-          ],
-          '#E2574C',
-          INK,
-          0.18,
-        );
-        ['#4F9FDC', '#FFD24A', '#5DBB78'].forEach((c, n) =>
-          shape(
-            ctx,
-            [
-              [-1.1 + n * 0.75, -1],
-              [-1.1 + n * 0.75, -1.7],
-              [-0.45 + n * 0.75, -1.7],
-              [-0.45 + n * 0.75, -1],
-            ],
-            c,
-            INK,
-            0.12,
-          ),
-        );
-      },
-    ],
-    [
-      NORTH.mail.x,
-      NORTH.mail.z + 0.2,
-      (ctx) => {
-        line(
-          ctx,
-          [
-            [0, 0],
-            [0, -1.3],
-          ],
-          '#8A5633',
-          0.24,
-        );
-        shape(
-          ctx,
-          [
-            [-0.7, -1.1],
-            [-0.7, -2],
-            [0.7, -2],
-            [0.7, -1.1],
-          ],
-          '#E2574C',
-          INK,
-          0.16,
-        );
-        line(
-          ctx,
-          [
-            [-0.35, -1.6],
-            [0.35, -1.6],
-          ],
-          '#FFF8EC',
-          0.18,
-        );
-      },
-    ],
-    [
-      NORTH.board.x,
-      NORTH.board.z + 0.2,
-      (ctx) => {
-        for (const x of [-0.6, 0.6])
-          line(
-            ctx,
-            [
-              [x, 0],
-              [x, -1.8],
-            ],
-            '#8A5633',
-            0.22,
-          );
-        shape(
-          ctx,
-          [
-            [-0.95, -0.6],
-            [-0.95, -2.1],
-            [0.95, -2.1],
-            [0.95, -0.6],
-          ],
-          '#FFF8EC',
-          INK,
-          0.16,
-        );
-        for (const y of [-1.7, -1.35, -1])
-          line(
-            ctx,
-            [
-              [-0.6, y],
-              [0.5, y],
-            ],
-            '#8C9BF2',
-            0.12,
-          );
-      },
-    ],
-    [
-      NORTH.mast.x,
-      NORTH.mast.z,
-      (ctx) => {
-        line(
-          ctx,
-          [
-            [0, 0],
-            [0, -6],
-          ],
-          '#8A5633',
-          0.26,
-        );
-        shape(
-          ctx,
-          [
-            [0.1, -5.9],
-            [2.1, -5.2],
-            [0.1, -4.5],
-          ],
-          store.me.pennants.includes('norway') ? store.self.flag.a : '#E2574C',
-          INK,
-          0.16,
-        );
-      },
-    ],
-  ],
-  flat: (ctx) => boatAt(ctx, SITES.norway.berth, '#E0527B'),
-  places: () => [
-    { id: 'bell', name: 'Norwegen', x: NX - 3.4, z: NZ + 1, up: 17, low: 4 },
-    { id: 'swap', name: 'Tauschschlitten', x: NORTH.goods.x, z: NORTH.goods.z, up: 2 },
-    { id: 'list', name: 'Liste', x: NORTH.board.x, z: NORTH.board.z, up: 2.2 },
-    { id: 'mail', name: 'Briefkasten', x: NORTH.mail.x, z: NORTH.mail.z, up: 2.2, minor: true },
-    { id: 'mast', name: 'Mast', x: NORTH.mast.x, z: NORTH.mast.z, up: 6, minor: true },
-    { id: 'quay', name: 'Boot', x: SITES.norway.berth.x, z: SITES.norway.berth.z, up: 3, low: 2.4 },
-  ],
 };
+/** So much paper there is around the rim, in metres. There is more at the back, where things stand upright on it. */
+const ROOM = { left: 15, right: 17.6, top: 23, bottom: 16.6 };
+
+/** What a pack says about an island, as a sheet. It counts from the middle of the island. */
+function charted(id) {
+  const {
+    ground: { kind, rim },
+    places,
+    paper: { land },
+  } = art.islands[id];
+  const { x: X, z: Z, berth } = SITES[id];
+  const about = content.islands[id];
+  const inside = toRim(rim);
+  const [xs, zs] = [rim.map(([x]) => X + x), rim.map(([, z]) => Z + z)];
+  const drawn = GROUNDS[kind];
+  /** The pennant has the colour of whoever put it up there. */
+  const pens = () => ({ ink: INK, pennant: store.me.pennants.includes(id) ? store.self.flag.a : '#E2574C' });
+  const NAMES = {
+    bell: { name: nameOf(about.host) },
+    swap: { name: signsOf(id).swap },
+    list: { name: 'Liste' },
+    mail: { name: 'Briefkasten', minor: true },
+    mast: { name: 'Mast', minor: true },
+    law: { name: 'Gesetz', minor: true },
+  };
+  return {
+    sheet: {
+      left: Math.min(...xs) - ROOM.left,
+      right: Math.max(...xs) + ROOM.right,
+      top: Math.min(...zs) - ROOM.top,
+      bottom: Math.max(...zs) + ROOM.bottom,
+    },
+    notes: notesAt({ x: X, z: Z }, land.notes ?? []),
+    lines() {
+      const net = netOf(this.sheet, 0.75, (x, z) => inside(x - X, z - Z));
+      return [drawn.sea, drawn.land].map((levels) => levels.map((level) => smooth(contours(net, level))));
+    },
+    ground(ctx, [sea, shore]) {
+      sea.forEach((line, n) => fill(ctx, line, ['#B9E5F0', '#CFEFF4'][n]));
+      drawn.paint(ctx, shore);
+      ctx.save();
+      ctx.translate(X, Z);
+      if (land.ground) sketch(ctx, land.ground, pens());
+      ctx.restore();
+    },
+    standing: () =>
+      land.stands.map(({ at, sketch: shapes }) => [X + at[0], Z + at[1], (ctx) => sketch(ctx, shapes, pens())]),
+    flat: (ctx) => boatAt(ctx, berth, '#E0527B'),
+    places: () => [
+      ...land.stands
+        .filter(({ of }) => NAMES[of])
+        .map(({ of, at, sketch: shapes }) => {
+          const up = 0.2 - sizeOf(shapes).top;
+          // Whatever is as tall as a mountain has its name well below its foot.
+          return { id: of, ...NAMES[of], x: X + at[0], z: Z + places[of].body.at[1], up, low: up > 9 ? 2.9 : 0.6 };
+        }),
+      { id: 'quay', name: 'Boot', x: berth.x, z: berth.z, up: 3, low: 2.4 },
+    ],
+  };
+}
 
 /* ------------------------------------------------------------------ one island on its sheet */
 
 /** Pixels for a metre of the picture that the small round map shows. */
-const PPM = { bay: 6, norway: 12 };
-const LANDS = { bay: BAY, norway: NORWAY };
+const PPM = { bay: 6 };
+const SMALL = 12;
+const LANDS = { bay: BAY, ...Object.fromEntries(ABROAD.map((id) => [id, charted(id)])) };
 
 export class Plat {
   #lines = null;
@@ -1698,7 +1584,7 @@ export class Plat {
   get small() {
     this.look();
     const { left, right, top, bottom } = this.sheet;
-    const ppm = PPM[this.isle.id];
+    const ppm = PPM[this.isle.id] ?? SMALL;
     if (this.#drawn !== this.#stamp) {
       this.#drawn = this.#stamp;
       this.#small ??= Object.assign(document.createElement('canvas'), {
@@ -1776,4 +1662,4 @@ export class Plat {
 const isRoofless = (plan) => plan.rooms().every(([i, k, j]) => plan.isYard(i, k, j));
 /** The island is never larger than this, for whoever wants to see all of it. */
 export const WHOLE = { bay: ISLAND, homes: HOMES };
-export { LAND, PAPER };
+export { PAPER };

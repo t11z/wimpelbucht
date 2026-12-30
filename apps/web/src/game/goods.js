@@ -5,6 +5,8 @@
 import * as THREE from 'three';
 import { bottle } from '../bay.js';
 import { ball, band, grid, Kit, limb, plate, ring, slab, sweep, turned } from '../kit.js';
+import { art } from '../packs/art.js';
+import { into } from '../packs/draw.js';
 import { thing } from '../voyage/flotsam.js';
 import { kite, petal, reel, SMALL, streamer } from './festive.js';
 import { bag, FLOWERS, jarred, PETALS, placed, rooted } from './flowers.js';
@@ -31,7 +33,6 @@ export const STEEL = ['#DCE2EF', '#A9B4CF', 0.6];
 export const REED = ['#D9C06A', '#B79A45'];
 const STRAW = ['#E8D27E', '#C4A650'];
 const CATTAIL = ['#9A6238', '#784828'];
-export const ICE = ['#D9F2FF', '#A9D8F0', 0.8];
 export const board = (w, h, d, edge = 0.02) => slab(w, h, d, edge * 1.5, edge, 1, 1);
 const roll = (seed) => () => {
   seed = (seed * 16807) % 2147483647;
@@ -190,48 +191,6 @@ function sheaf(kit, { stalk, top, many = 15, tall = 0.95, string = BERRY }) {
     top(kit, tip, a, i);
   }
   kit.add(ring(0.118, 0.028, 26, 8), string, { p: [0, tall * 0.42, 0], r: [90, 0, 0] });
-}
-
-function bucket(kit, tone, fill, handle = STEEL) {
-  kit.add(
-    turned(
-      [
-        [0, 0.02],
-        [0.2, 0.02],
-        [0.27, 0.42],
-        [0.285, 0.43],
-        [0.285, 0.46],
-        [0.262, 0.46],
-        [0.24, 0.39],
-        [0, 0.385],
-      ],
-      34,
-    ),
-    tone,
-  );
-  kit.add(
-    turned(
-      [
-        [0.246, 0.395],
-        [0, 0.4],
-      ],
-      30,
-    ),
-    fill,
-  );
-  kit.add(ring(0.226, 0.014, 34, 6), handle, { p: [0, 0.13, 0], r: [90, 0, 0] });
-  kit.add(
-    sweep(
-      Array.from({ length: 9 }, (_, i) => [
-        Math.cos((i / 8) * Math.PI) * 0.285,
-        0.44 + Math.sin((i / 8) * Math.PI) * 0.26,
-        0,
-      ]),
-      0.015,
-      { rows: 26, seg: 8 },
-    ),
-    handle,
-  );
 }
 
 /* ------------------------------------------------------------------ what grows wild, and what Bolle bakes of it */
@@ -504,29 +463,6 @@ const MAKE = {
     for (let i = 0; i < 9; i += 1)
       kit.add(limb([-0.31 + i * 0.08, 0.3, 0.27], [-0.31 + i * 0.08, 0.215, 0.3], 0.013, 0.01, 6), SUN);
   },
-  glass(kit) {
-    kit.add(slab(0.72, 0.88, 0.05, 0.02, 0.015, 2, 1), ICE, { p: [0, 0.47, 0], r: [-9, 0, 0] });
-    for (const [w, h, x, y] of [
-      [0.8, 0.07, 0, 0.04],
-      [0.8, 0.07, 0, 0.9],
-    ])
-      kit.add(board(w, h, 0.09, 0.014), WOOD[0], { p: [x, y, -Math.tan(0.157) * (y - 0.47)], r: [-9, 0, 0] });
-    for (const x of [-0.37, 0.37]) kit.add(board(0.07, 0.86, 0.09, 0.014), WOOD[2], { p: [x, 0.47, 0], r: [-9, 0, 0] });
-    for (const [x, l] of [
-      [-0.12, 0.42],
-      [0.02, 0.26],
-    ])
-      kit.add(
-        limb(
-          [x - l * 0.28, 0.44 - l / 2, 0.036 + l * 0.08],
-          [x + l * 0.28, 0.44 + l / 2, 0.036 - l * 0.08],
-          0.016,
-          0.016,
-          6,
-        ),
-        ['#FFFFFF', '#F2FBFF'],
-      );
-  },
   tile(kit) {
     const curved = () => grid((u, v) => V((u - 0.5) * 0.44, 0.075 * Math.sin(Math.PI * u), (v - 0.5) * 0.6), 12, 2);
     const under = () =>
@@ -545,43 +481,6 @@ const MAKE = {
         { rows: 18, seg: 8 },
       );
       kit.add(rim, TONES[(i + 1) % 3], place);
-    }
-  },
-  meltwater(kit) {
-    bucket(kit, STEEL, ['#9BE0EC', '#7CC8DC', 0.6], ['#A9B4CF', '#8893B4']);
-    kit.add(ball(0.07, 0.055, 0.065, 10), ['#FFFFFF', '#CFE9F6', 0.5], { p: [0.07, 0.42, 0.03], r: [0, 30, 14] });
-    kit.add(slab(0.11, 0.08, 0.1, 0.02, 0.016, 2, 1), ICE, { p: [-0.09, 0.42, -0.04], r: [12, 40, 8] });
-  },
-  paint(kit) {
-    bucket(kit, CREAM, ['#F28AAA', '#D9648B', 0.5]);
-    for (const [a, l] of [
-      [0.2, 0.2],
-      [0.55, 0.12],
-      [-0.25, 0.14],
-      [1.1, 0.17],
-    ])
-      kit.add(
-        sweep(
-          [
-            [Math.sin(a) * 0.29, 0.45, Math.cos(a) * 0.29],
-            [Math.sin(a) * 0.278, 0.4, Math.cos(a) * 0.278],
-            [Math.sin(a) * 0.262, 0.42 - l, Math.cos(a) * 0.262],
-          ],
-          [0.026, 0.024, 0.03],
-          { rows: 10, seg: 8 },
-        ),
-        ['#F28AAA', '#D9648B', 0.5],
-      );
-    kit.add(limb([0.05, 0.4, -0.06], [0.3, 0.78, -0.16], 0.016, 0.016, 8), WOOD[1]);
-  },
-  frostseed(kit) {
-    kit.add(slab(0.44, 0.56, 0.2, 0.05, 0.05, 4, 3), ['#F3E4C4', '#D6C095'], { p: [0, 0.29, 0] });
-    kit.add(slab(0.46, 0.1, 0.16, 0.03, 0.03, 3, 2), ['#E8D4A8', '#C9B07F'], { p: [0, 0.59, 0], r: [-8, 0, 0] });
-    for (let i = 0; i < 6; i += 1) {
-      const a = (i / 6) * TAU;
-      const [s, c] = [Math.sin(a), Math.cos(a)];
-      kit.add(limb([0, 0.3, 0.106], [s * 0.13, 0.3 + c * 0.13, 0.106], 0.013, 0.012, 6), ['#6FB6E8', '#4F97CE']);
-      kit.add(ball(0.022, 0.022, 0.012, 8), ['#6FB6E8', '#4F97CE'], { p: [s * 0.15, 0.3 + c * 0.15, 0.108] });
     }
   },
   rhubarb(kit) {
@@ -920,14 +819,15 @@ Object.assign(MAKE, {
   },
 });
 
-export const KINDS = Object.keys(MAKE);
+/** What has come with a pack is drawn as the pack says. */
+const make = (kit, id, n) => (MAKE[id] ? MAKE[id](kit, n) : into(kit, art.goods[id]));
 /** Adds a good to a kit that holds more than this one thing. */
-export const lay = (kit, id) => MAKE[id](kit);
+export const lay = (kit, id) => make(kit, id);
 
 /** One of a kind, as something that can stand in the scene. n: which of the looks. */
 export function good(id, n = 0) {
   const kit = new Kit();
-  const made = MAKE[id](kit, n);
+  const made = make(kit, id, n);
   const group = new THREE.Group();
   group.add(made?.isObject3D ? made : kit.mesh());
   return group;
@@ -1111,29 +1011,12 @@ export const SOURCES = {
       }
     },
   },
-  icicles: {
-    looks: 1,
-    reach: 1.4,
-    make(kit) {
-      for (const [x, h, z] of [
-        [0, 0.95, 0],
-        [-0.22, 0.62, 0.06],
-        [0.24, 0.7, -0.05],
-        [0.08, 0.46, 0.18],
-      ])
-        kit.add(
-          sweep(
-            [
-              [x, -0.1, z],
-              [x * 0.9, h * 0.5, z],
-              [x * 0.84, h, z],
-            ],
-            [0.12, 0.07, 0.008],
-            { rows: 14, seg: 9 },
-          ),
-          ICE,
-        );
-      kit.add(ball(0.42, 0.09, 0.34, 18), ['#FFFFFF', '#D3E9F6'], { p: [0, 0, 0.02] });
-    },
-  },
 };
+/** The same for something that lies about on the island of a pack. */
+const found = ({ looks, reach, sways, ...more }) => ({
+  looks: looks.length,
+  reach,
+  sways,
+  make: (kit, n) => into(kit, { ...more, ...looks[n] }),
+});
+export const sourceOf = (id) => SOURCES[id] ?? found(art.sources[id]);

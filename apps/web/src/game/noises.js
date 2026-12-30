@@ -8,6 +8,16 @@ export function noises(sound) {
   /** Each thing one picks up right after the last sounds a little higher. */
   let [height, since] = [0, 0];
   return {
+    /** Somebody has pushed against a lot of icicles. */
+    icicles() {
+      for (const [n, hz] of [2093, 2637, 1760, 3136, 2349].entries()) sound.bell(hz, n * 0.11, 0.022);
+    },
+    /** A bell that hangs over a slide. near: 1 for whoever hits it, and less from afar. */
+    slideBell(tone, near = 1) {
+      const hz = 440 * 2 ** ((tone - 69) / 12);
+      sound.bell(hz, 0, 0.1 * near);
+      sound.bell(hz * 1.5, 0.09, 0.03 * near);
+    },
     tick: () => sound.tone(520, { to: 640, seconds: 0.07, level: 0.05, type: tri }),
     pick() {
       const now = performance.now();

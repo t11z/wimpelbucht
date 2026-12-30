@@ -1,4 +1,5 @@
 import type { Drawing, Part } from './art.ts';
+import type { SlideArt } from './slide.ts';
 
 /*
  * How heavy a drawing is: the triangles of which the game builds it on a computer. Phones get by with fewer.
@@ -15,7 +16,15 @@ export const MOST = {
   thing: 60_000,
   /** Everything that ever stands on an island at the same time. */
   island: 250_000,
+  /** Whoever is in a room sees nothing of the island. */
+  room: 200_000,
 } as const;
+/** Rows of a field, whatever grows in them. */
+export const ROWS = 5;
+/** Lights that an island can have after dusk. There are six in all, and the boat keeps one of them. */
+export const LAMPS = 5;
+/** Inside there is no boat. */
+export const ROOM_LAMPS = 6;
 
 /** Numbers behind each letter of a path, and whether it bends. */
 const STROKES: Readonly<Record<string, [numbers: number, bends: boolean]>> = {
@@ -66,6 +75,7 @@ export function weightOf(part: Part): number {
     case 'crag':
       return part.sides * part.fine * part.rows * 2;
     case 'patch':
+    case 'lid':
       return part.fine * part.rows * 2;
     case 'plate':
       return 12 * cornersOf(part.path, part.fine);
@@ -77,3 +87,7 @@ export function weightOf(part: Part): number {
 }
 
 export const weigh = ({ parts }: Pick<Drawing, 'parts'>): number => parts.reduce((sum, one) => sum + weightOf(one), 0);
+
+/** The triangles of a slide: its gutter by the metre, and every post and every bell by the piece. */
+export const weighSlide = ({ posts, bells, gloss }: SlideArt, long: number): number =>
+  Math.ceil(long * 100 + posts.length * 138 + bells.length * 700 + gloss.length * 30);

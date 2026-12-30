@@ -1,6 +1,6 @@
 import { idSchema, LANGUAGES, wordSchema } from '@wimpelbucht/rules';
 import { z } from 'zod';
-import { degrees, long, metres, pointSchema } from './art.ts';
+import { degrees, long, metres, pointSchema, sketchSchema, WORN } from './art.ts';
 import { line } from './names.ts';
 
 /*
@@ -45,11 +45,19 @@ export const standSchema = z.strictObject({
   above: metres.optional(),
 });
 export type Stand = z.infer<typeof standSchema>;
+/**
+ * What came of an order. It may need something else that the same list asks for, such as a table for what is put on it.
+ * People bring things in the order they like, so "until" is what lies around there as long as that is missing.
+ */
+const broughtSchema = standSchema.extend({
+  on: z.strictObject({ order: wordSchema, until: standSchema }).optional(),
+});
+export type Brought = z.infer<typeof broughtSchema>;
 
 /* ------------------------------------------------------------------ where something can be done */
 
 /** What the camera shows while something is going on. How wide it is and how fast it gets there is up to the game. */
-const viewSchema = z.strictObject({
+export const viewSchema = z.strictObject({
   /** All of these are in the picture. */
   shows: z.array(pointSchema).min(3).max(8),
   look: pointSchema,
@@ -64,39 +72,135 @@ const viewSchema = z.strictObject({
 export type View = z.infer<typeof viewSchema>;
 
 /** Where one stands, from how far away it works, and what one touches for it: a post with a radius and a height. */
-const placeSchema = z.strictObject({
+export const whereSchema = z.strictObject({
   at: spotSchema,
   reach: z.number().min(0.5).max(6),
-  body: z.strictObject({ at: spotSchema, r: long, tall: long }),
+  body: z.strictObject({ at: spotSchema, r: long, tall: long, above: z.number().min(0).max(20).default(0) }),
 });
-export type Place = z.infer<typeof placeSchema>;
+export type Place = z.infer<typeof whereSchema>;
+
+/** A sheet of paper on something that stands there. The game writes on it. */
+const sheetSchema = z.strictObject({ at: pointSchema, turn: degrees.optional(), size: z.tuple([long, long]) });
+/**
+ * Where one votes on what holds next: a sheet for each of the two laws, and where the slip of paper goes in. It is somewhere
+ * on the island, or in one of its rooms.
+ */
+export const votesSchema = whereSchema.extend({
+  sheets: z.tuple([sheetSchema, sheetSchema]),
+  slot: pointSchema,
+  view: viewSchema,
+});
 
 const placesSchema = z.strictObject({
-  /** Where one gets off the boat, which way one looks there, and from which side the camera sees all of that. */
-  quay: z.strictObject({ at: spotSchema, turn: degrees, reach: z.number().min(0.5).max(6), camera: degrees }),
+  /**
+   * Where one gets off the boat, which way one looks there, and from which side the camera sees all of that. "view" is what
+   * one sees while still on board, as soon as the boat lies there: whoever comes along stands in that picture as well.
+   */
+  quay: z.strictObject({
+    at: spotSchema,
+    turn: degrees,
+    reach: z.number().min(0.5).max(6),
+    camera: degrees,
+    view: viewSchema,
+  }),
   /** Whoever has come along waits here. */
   mate: z.strictObject({ at: spotSchema, turn: degrees }),
-  /** Where one rings to talk to whoever the island belongs to. */
-  bell: placeSchema.extend({ view: viewSchema }).optional(),
+  /** Where one rings to talk to whoever the island belongs to. What people bring for them flies to "takes". */
+  bell: whereSchema.extend({ view: viewSchema, takes: pointSchema }).optional(),
   /** Letters begin a quest. */
-  mail: placeSchema.optional(),
+  mail: whereSchema.optional(),
   /** The board with the delivery list. The game writes on its sheet what is still missing. */
-  list: placeSchema
+  list: whereSchema.extend({ sheet: sheetSchema.extend({ title: z.record(z.enum(LANGUAGES), line(24)) }) }).optional(),
+  /** Where things are swapped. They fly over at this height. */
+  swap: whereSchema.extend({ high: z.number().min(0).max(5) }).optional(),
+  /** Where the pennant goes up: from which place, how far, which way it flies there, and how large it is. */
+  mast: whereSchema
     .extend({
-      sheet: z.strictObject({
+      view: viewSchema,
+      pennant: z.strictObject({
         at: pointSchema,
+        high: long,
         turn: degrees.optional(),
-        size: z.tuple([long, long]),
-        title: z.record(z.enum(LANGUAGES), line(24)),
+        size: z.number().min(0.3).max(3).default(1),
       }),
     })
     .optional(),
-  /** Where things are swapped. They fly over at this height. */
-  swap: placeSchema.extend({ high: z.number().min(0).max(5) }).optional(),
-  /** Where the pennant goes up. */
-  mast: placeSchema.extend({ view: viewSchema }).optional(),
+  /** Where it says which law holds today. */
+  law: whereSchema.extend({ sheet: sheetSchema }).optional(),
+  votes: votesSchema.optional(),
 });
 export type Places = z.infer<typeof placesSchema>;
+
+/** What one can do in those places. */
+export const ROLES = ['bell', 'mail', 'list', 'swap', 'mast', 'law'] as const;
+export type Role = (typeof ROLES)[number];
+
+/* ------------------------------------------------------------------ what a law does there */
+
+/** How everybody gets from one place to another: with the back in front, or on both feet at once. */
+export const GAITS = ['backwards', 'hopping'] as const;
+const LIGHTS = ['red', 'green', 'blue'] as const;
+/**
+ * What one sees and hears of a law as long as it holds. It goes for everybody who is on the island or in one of its rooms,
+ * and for nobody at sea. What it changes in the rules, if anything, is in the content.
+ */
+export const lawArtSchema = z.strictObject({
+  /** What stands around on that day only. */
+  stands: z.array(standSchema).max(12).default([]),
+  /** One of these things has something to say, and the content knows what. */
+  curio: whereSchema.optional(),
+  /**
+   * Everybody wears this. A metre of the drawing is as wide as their head, and it is counted from the top of the head, or from
+   * the upper edge of the mouth. It has no letters on it and nothing that moves.
+   */
+  wears: z.strictObject({ thing: wordSchema, on: z.enum(WORN) }).optional(),
+  walks: z.enum(GAITS).optional(),
+  /** How large everybody is: 1 is as ever. */
+  size: z.number().min(0.4).max(1.6).optional(),
+  /** Everybody speaks in a low voice, and in small letters. */
+  whispers: z.literal(true).optional(),
+  /** It snows, and the snow goes where it comes from. */
+  snow: z.literal('up').optional(),
+  /** All day it looks as late as this. The clock goes on. */
+  hour: z.number().min(6).max(22).optional(),
+  /** What is painted in one of these has the other colour. Ice, wood and skin stay as they are. */
+  swaps: z
+    .tuple([z.enum(LIGHTS), z.enum(LIGHTS)])
+    .refine(([one, other]) => one !== other, 'swaps a colour with itself')
+    .optional(),
+});
+export type LawArt = z.infer<typeof lawArtSchema>;
+
+/* ------------------------------------------------------------------ on the maps */
+
+/** Something that somebody has written on a map: who, where, how large the letters are in metres, and how crooked. */
+const noteSchema = z.strictObject({
+  by: idSchema,
+  at: spotSchema,
+  size: z.number().min(0.5).max(12),
+  turn: degrees.default(0),
+  lines: z.record(z.enum(LANGUAGES), z.array(line(32)).min(1).max(3)),
+});
+export type Note = z.infer<typeof noteSchema>;
+
+/** What the island looks like on paper. All of it is counted from its middle, like everything else. */
+const paperSchema = z.strictObject({
+  /** On the sea chart, and what stands beside it there. */
+  chart: sketchSchema,
+  notes: z.array(noteSchema).max(4).default([]),
+  /** As a sign for wherever there is only room for a sign: half a metre to every side. */
+  sign: sketchSchema,
+  /**
+   * On the map of the island itself: what lies flat on the ground, what stands there with its foot in a place, and what is
+   * written around it. Whatever is the picture of a place where something can be done says of which, so that its name can
+   * stand above it.
+   */
+  land: z.strictObject({
+    ground: sketchSchema.optional(),
+    stands: z.array(z.strictObject({ at: spotSchema, of: z.enum(ROLES).optional(), sketch: sketchSchema })).max(40),
+    notes: z.array(noteSchema).max(8).default([]),
+  }),
+});
 
 /* ------------------------------------------------------------------ all of it */
 
@@ -110,8 +214,10 @@ export const islandArtSchema = z.strictObject({
   spots: z.record(idSchema, z.array(spotSchema).min(1).max(40)).default({}),
   /** Where somebody may turn up, by the kind of place. */
   haunts: z.record(idSchema, z.array(spotSchema).min(1).max(12)).default({}),
-  /** What people have brought stays there, by the order. An order that is on two lists brings it only once. */
-  brought: z.record(wordSchema, standSchema).default({}),
+  /** What people have brought stays there for good: one thing for every order, by the list and the order on it. */
+  brought: z.record(wordSchema, z.record(wordSchema, broughtSchema)).default({}),
+  /** What a law looks like on the day it holds, by its id. Whatever only is on paper is not in here. */
+  laws: z.record(wordSchema, lawArtSchema).default({}),
   sea: z.strictObject({
     /** How big it is on the chart. */
     r: z.number().min(2).max(120),
@@ -124,9 +230,14 @@ export const islandArtSchema = z.strictObject({
     /** Open water in front of the berth. */
     roads: spotSchema,
   }),
+  paper: paperSchema,
 });
 export type IslandArt = z.infer<typeof islandArtSchema>;
 
-/** What a quest leaves behind for good, and where on its island that stands. */
-export const questArtSchema = z.strictObject({ leaves: standSchema });
+export const questArtSchema = z.union([
+  /** What a quest leaves behind for good, and where on its island that stands. */
+  z.strictObject({ leaves: standSchema }),
+  /** A show that the game itself puts on for it, with everything that stays of it. Only for a pack that ships with it. */
+  z.strictObject({ stage: wordSchema }),
+]);
 export type QuestArt = z.infer<typeof questArtSchema>;

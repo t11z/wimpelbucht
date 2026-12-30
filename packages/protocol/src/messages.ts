@@ -17,7 +17,7 @@ export interface About {
 
 /** Where somebody is right now and what they are doing. It is passed on and forgotten. */
 export interface Here {
-  /** An island, "sea", or a house as "home:" and whose it is. */
+  /** An island, "sea", a house as "home:" and whose it is, or a room on an island as "room:" and what it is called. */
   where: string;
   /** Metres to the east and to the south, and upwards if that is not the ground. */
   x: number;

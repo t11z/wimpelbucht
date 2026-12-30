@@ -7,6 +7,7 @@ import { plantOf } from './garden.ts';
 import { unpack } from './house/share.ts';
 import { pieceOf } from './outdoors.ts';
 import { renew } from './renew.ts';
+import { slideOf } from './slide.ts';
 import type { World } from './world.ts';
 import { PHASES } from './year.ts';
 
@@ -87,6 +88,7 @@ const playerSchema = z.strictObject({
   read: words,
   quests: table(z.strictObject({ step: whole, since: whole, met: words, notes: words })),
   presents: table(words),
+  slides: table(z.strictObject({ time: whole, bells: whole })),
   visited: words,
   caught: whole,
   met: z.boolean(),
@@ -131,6 +133,16 @@ const islandSchema = z.strictObject({
   given: table(stock),
   pot: word.nullable(),
   traces: words,
+  law: z
+    .strictObject({
+      id: word,
+      since: whole,
+      won: z.tuple([whole, whole]).exactOptional(),
+      next: z.tuple([word, word]),
+      votes: table(word),
+      asked: words,
+    })
+    .exactOptional(),
 });
 
 export const worldSchema: z.ZodType<World> = z.strictObject({
@@ -189,6 +201,7 @@ function strangers(content: Catalogue, { islands, players, shelves }: World): st
     );
     look([...player.sitters, ...player.portraits], (id) => creatureOf(content, id));
     look(Object.keys(player.quests), within(content.quests));
+    look(Object.keys(player.slides), (id) => slideOf(content, id));
   }
   look(
     Object.values(shelves).flatMap((shelf) => shelf.map(({ good }) => good)),

@@ -10,9 +10,9 @@ export class Wares {
   /** By the number of the place: { id, one, grown }. */
   shown = new Map();
 
-  /** spots: where something may stand, in the frame of the parent. room: how big it may be, in metres. */
-  constructor(parent, { spots, room }) {
-    Object.assign(this, { spots, room });
+  /** spots: where something may stand, in the frame of the parent. room: how big it may be, in metres. turn: which way it looks. */
+  constructor(parent, { spots, room, turn = 0 }) {
+    Object.assign(this, { spots, room, turn });
     this.group = new THREE.Group();
     parent.add(this.group);
   }
@@ -34,6 +34,7 @@ export class Wares {
       thing.position.set((-(box.min.x + box.max.x) / 2) * s, -box.min.y * s, (-(box.min.z + box.max.z) / 2) * s);
       const one = new THREE.Group().add(thing);
       one.position.set(...this.spots[n]);
+      one.rotation.y = this.turn;
       one.scale.setScalar(still ? 1 : 0.01);
       this.group.add(one);
       this.shown.set(n, { id, one, grown: still ? 1 : 0 });

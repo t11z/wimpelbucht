@@ -1,10 +1,11 @@
 # Content packs
 
-A pack adds islands, goods, quests and stories to a world that is already there. It is a folder of data and can never run anything. `packages/packs` reads packs, checks them and puts them together with the game. `packages/packs/sample` is a complete pack with one small island: copy it to begin a new one.
+A pack adds islands, goods, quests and stories to a world that is already there. It is a folder of data and can never run anything. `packages/packs` reads packs, checks them and puts them together with the game. `packages/packs/sample` is a complete pack with one small island: copy it to begin a new one. `packs/norway` is a large one: Norwegen is nothing but this folder.
 
 ```sh
-npm run build -w @wimpelbucht/rules
+npm run build:packages
 npm run check-pack packages/packs/sample
+npm run check-pack packs/norway
 ```
 
 **The format is provisional.** It carries `"format": 0`. As long as it reads 0, it may change without notice. What will count from 1 on stands [below](#what-format-1-will-promise).
@@ -20,20 +21,24 @@ The game knows the verbs, a pack brings the nouns. Ringing, swapping, delivering
 | `pack.json` | Format, id, version, the price of its sea chart, name and a sentence for the market |
 | `LICENSE.md` | What may be done with it. A pack with figures of Wimpelbucht refers to [their terms](../content/LICENSE.md) |
 | `goods.json`, `crops.json`, `crafts.json`, `shop.json`, `houses.json` | Lists in the shape of [`content/`](CONTENT.md) |
-| `islands/`, `quests/`, `chats/` | A file for each, also in the shape of `content/` |
+| `islands/`, `quests/`, `chats/`, `cast/`, `homes/` | A file for each, also in the shape of `content/` |
 | `kitchen.json` | `ingredients` and `dishes` to add |
 | `outdoors.json` | `pieces` to add |
 | `sea.json` | `finds` to add |
 | `art/tones.json` | The colours, by name |
 | `art/things/` | Everything that just stands around, by name |
-| `art/goods/`, `art/pieces/`, `art/crops/`, `art/crafts/`, `art/sources/`, `art/islands/`, `art/quests/` | What each of these looks like, in a file with its name |
+| `art/goods/`, `art/pieces/`, `art/crops/`, `art/crafts/`, `art/sources/`, `art/islands/`, `art/rooms/`, `art/slides/`, `art/cast/`, `art/quests/` | What each of these looks like, in a file with its name |
 | `workshop/` | Scripts, sketches and notes. Never delivered |
 
-A file that is not in this table is refused. Characters, wild animals, garden flowers and paving are missing here because nothing in a pack can say yet what they look like. Models from files are planned (`"shape": "model"`) and cannot be read yet.
+A file that is not in this table is refused. Wild animals, garden flowers and paving are missing here because nothing in a pack can say yet what they look like. Models from files are planned (`"shape": "model"`) and cannot be read yet.
+
+Somebody who lives on an island can be a thing that is alive, like the iceberg or the herring: a drawing whose joints are what they move. A figure with arms and legs is still something only the game can build. A pack that ships with it may use one by its name.
 
 ## Names
 
 Whatever a pack brings along has the id of the pack in front of it: `treehouse.rope`. So two packs never argue about a name, and neither does a pack with anything the game thinks of later. Files leave it out: `art/goods/rope.json`. Names inside one file, such as those of bubbles, notes, orders, tones and joints, stay short.
+
+A pack that [ships with the game](#two-ways-into-a-world) is a part of it, so its names are plain: `glass`, not `norway.glass`. Whoever opens a pack says where it comes from. The pack itself is never asked, so none can claim a plain name.
 
 A pack may refer to everything the game has, packs that ship with it included, and never to one that comes later. This works the other way round as well: once there are packs, the ids of the game are a promise too.
 
@@ -57,10 +62,14 @@ A drawing is a list of parts. Each part is a shape that the game knows how to bu
 }
 ```
 
-- **Shapes:** `ball`, `slab`, `turned`, `limb`, `sweep`, `band`, `ring`, `plate`, `crag`, `patch` and `words`. A `group` puts several parts into their place together. A `joint` does the same and can move.
+- **Shapes:** `ball`, `slab`, `turned`, `limb`, `sweep`, `band`, `ring`, `plate`, `crag`, `patch`, `lid` and `words`. A `group` puts several parts into their place together. A `joint` does the same and can move.
 - **Tones:** a colour in the light and one in the shade, how much it shines, and whether it glows always or after dusk. A pack uses its own tones only, so it looks the same whatever happens to the rest of the game.
-- **Moves:** `speak`, `look`, `swing`, `work` and `raise`. The game knows how each of them goes. A drawing says which joint does it and how far.
-- **Solid:** what one bumps into.
+- **Moves:** `speak`, `look`, `swing`, `work`, `raise`, `sway`, `wag`, `hop` and `drip`. The game knows how each of them goes. A drawing says which joint does it and how far.
+- **Solid:** what one bumps into, and how far it hides what lies behind it from the camera. `high` says up to where: whoever stands above that, on stairs or on a gallery, is not in its way.
+- **Lamps** and **smoke:** where it shines after dusk, and where it smokes.
+- **Wears:** where on something alive a hat goes, and a moustache. Somebody may [make a law of it](#a-law-for-every-day).
+
+A good also says how it is held, what one can do with it in the hand, and what colour a pot gets from it. A field has a picture for every day, a workshop says how one works there and where one stands.
 
 `packages/packs/src/art.ts` has a comment for every field that needs one.
 
@@ -69,14 +78,49 @@ A drawing is a list of parts. Each part is a shape that the game knows how to bu
 `art/islands/<name>.json` says what an island looks like as a whole: its ground, what stands on it, and where one does what. Everything is counted from the middle of the island, x to the east and z to the south, heights from the ground.
 
 - **`ground`** has a kind. So far there is one, a floe.
-- **`places`** are where one stands to do something, by role: `quay` and `mate` always, `bell`, `mail`, `list`, `swap` and `mast` if the content needs them.
+- **`places`** are where one stands to do something, by role: `quay` and `mate` always, `bell`, `mail`, `list`, `swap`, `mast` and `law` if the content needs them.
 - **`plots`**, **`spots`** and **`haunts`** are the places that the content counts.
-- **`brought`** is what stands there once an order has been delivered.
+- **`brought`** is what stands there once an order has been delivered, by the list and the order on it. Some of it belongs on something else that was ordered, like a bowl on a table. Then `on` names that order and says where the thing lies `until` the other one has arrived.
 - **`sea`** is where a boat gets through and where it is made fast.
+- **`paper`** is what the island looks like on the sea chart and on its own map: areas, ovals and lines, and what somebody has written beside them.
+
+What is said on the way there, on arrival, at the workshop and when the pennant goes up belongs to the content and stands in `islands/<name>.json`, next to the names of the places.
+
+## A room
+
+An island may have up to four rooms that one enters and that exist only there. `islands/<name>.json` says under `rooms` what there is to see and what is said about it, `art/rooms/<name>.json` what it looks like. A room has a frame of its own, x to the right for whoever stands outside in front of its door, z towards them. It may be much larger inside than what it is in.
+
+- **`entry`** is the way in, from one of the places on the island. `mouth` names somebody whose mouth the door is.
+- **`ground`** has a kind. So far there is one, a hall cut out of ice: its floor, how its walls lean, `decks` one can stand on and `ramps` or stairs that lead there.
+- **`light`** has a tone for the day, the evening and the night, because one sees through the windows what time it is.
+- **`places`**: the `door`, `windows` through which one looks out at the island, and a `museum` for all that somebody has ever been given.
+- **`panes`** are round windows that nobody looks out of, such as a hatch.
+- **`people`** are things that are alive in there, and **`curios`** whatever else has something to say when it is touched.
+
+## A slide
+
+A slide leads down across an island, and one rides on it: with the keys, with the mouse or with a finger. The game knows how that goes, how the slide leans in a bend and how the time is taken. The pack brings the way.
+
+- `art/slides/<name>.json` has the `path`, place by place, how wide it is and how high its rims are, where posts carry it, where the ice is blank and where bells hang. `line` says how many metres before the end the time is taken, `open` where the rims stop so that others can walk across. `seat` is what one sits on, `start` where one asks for it, outdoors or in a room, `off` where one stands afterwards, and `board` where the best times are written.
+- `islands/<name>.json` says under `slides` what counts: the stars, how fast nobody can be (`least`), the times of those who live there, and what is said at the top and at the bottom.
+
+`packages/packs/src/ride.ts` counts out the ride, for the page as well as for the check. So before anybody else does, the check has been down there three times: with its hands off, for the bells and for the time. `npm run check-pack` prints how long that took, which helps with `least` and with the times on the board.
+
+## A law for every day
+
+An island may have laws, at least four of them, and one holds at a time. Whoever is there votes on the next one. The game counts the votes, has the host read out what holds now, and knows everything a law can do. The pack says which of it a law does. One that only stands on paper is a good law as well.
+
+- `islands/<name>.json` names the `laws`: what they say, and what they do to the goods. `adds` puts something on top of every trade, `goes` lets everybody trade more often, `doubles` names a source that gives twice as much. A line after every sentence, `ends`, belongs here too.
+- `art/islands/<name>.json` says under `laws` what one sees and hears of them: what `stands` around on that day, a `curio` among it that has something to say, what everybody `wears`, how everybody `walks`, their `size`, whether everybody `whispers`, whether the `snow` falls up, which `hour` it looks like all day, and which two colours it `swaps`.
+- The place `law` has a sheet on which the game writes what holds today. `votes` is where one votes, outdoors or in a room, with a sheet for each of the two laws and a slot for the slip of paper.
+
+What everybody wears is drawn for a head that is a metre wide, and the game fits it to every head there is. It counts from the top of the head, or from the upper edge of the mouth. Whoever is drawn by a pack says under `wears` where on them that is.
+
+A law holds on its island and in its rooms, for guests as well, and never at sea.
 
 ## Two ways into a world
 
-**A pack ships with the game** if it lies in `packs/` in this repository. There is none yet. Every world has it, and the two of them change together, in the same commit. So the game may rely on it. What `join(game, shipped)` makes of them is the game from then on, and every other pack is checked against that. Such a pack has no price.
+**A pack ships with the game** if it lies in `packs/` in this repository. So far that is Norwegen. Every world has it, and the two of them change together, in the same commit. So the game may rely on it. What `join(game, shipped)` makes of them is the game from then on, and every other pack is checked against that. Such a pack has no price.
 
 **A pack comes later** if a world gets it by itself, together with its sea chart, and keeps it for good. A world remembers these packs in the order in which they came, and `join` takes them in that order. The game never needs anything out of one of them, because not every world has it. What a world does not have does not exist in it: no page in the cookbook, no name on the chart.
 
@@ -91,8 +135,10 @@ A pack with a problem is not delivered. `open` looks at each file, `check` at ho
 - The game with the pack passes the check of the content: every good can be had, every quest can be finished, every line is said.
 - Every good, crop, workshop, piece, island and quest has its picture, and there is no picture of anything else.
 - Nothing is too heavy. Triangles are counted from the numbers, without building anything. One good may have 12,000, a field 75,000, a thing 60,000 and an island 250,000.
-- On an island one gets to every place on foot, starting at the jetty, with everything standing there that ever will.
-- A newer version has everything the older one had (`lost`), and its islands lie where they were.
+- On an island one gets to every place on foot, starting at the jetty, with everything standing there that ever will. The same goes for a room, from its door.
+- An island with laws has a bell where they are read out, a sheet that says which one holds, and one place to vote. One gets everywhere whichever law holds, and even with everybody wearing something at once it is not too heavy.
+- A slide has no bend that is too sharp, nobody gets stuck on it, all of its bells can be rung on one ride, and every time on its board can be beaten. It leads across no plot, and no boat runs into it.
+- A newer version has everything the older one had (`lost`), its islands lie where they were, and its slides lead where they did, because the times on their boards stay.
 
 Whoever is still drawing can ask about one drawing alone with `checkDrawing`.
 

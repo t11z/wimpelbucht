@@ -14,8 +14,9 @@ export type Config = {
   secure: boolean;
   /** Directory with the built page, or null when it is served elsewhere (development). */
   webRoot: string | null;
-  /** Directory with goods, islands and stories. */
+  /** Directory with goods, islands and stories, and the one with the packs that ship with the game. */
   contentDir: string;
+  packsDir: string;
   rateLimit: boolean;
 };
 
@@ -71,6 +72,7 @@ export function loadConfig(env: Env = process.env): Config {
     secure,
     webRoot,
     contentDir: resolve(env.CONTENT_DIR ?? resolve(import.meta.dirname, '../../../content')),
+    packsDir: resolve(env.PACKS_DIR ?? resolve(import.meta.dirname, '../../../packs')),
     rateLimit: true,
   };
 }

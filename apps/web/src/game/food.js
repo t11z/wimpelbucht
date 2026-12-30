@@ -4,6 +4,8 @@
  */
 import * as THREE from 'three';
 import { ball, band, ink, limb, plate, put, ring, slab, sweep, turned } from '../kit.js';
+import { art } from '../packs/art.js';
+import { toneOf } from '../packs/draw.js';
 import { paperBag, placed } from './flowers.js';
 
 const TAU = Math.PI * 2;
@@ -45,7 +47,6 @@ export const JUICE = {
   kale: ['#5AA873', '#37795A'],
   nut: ['#C98F56', '#94602F'],
   coconut: ['#FFF3DC', '#DECBA6'],
-  meltwater: ['#B4E4F0', '#7FC0DA'],
 };
 
 /* ------------------------------------------------------------------ the vegetables themselves */
@@ -1291,10 +1292,12 @@ export function cookpot(kit, tone = ['#E0527B', '#B23A62', 0.6]) {
       tone,
     );
 }
+/** What comes with a pack brings its own colour along. */
+const juiceOf = (id) => JUICE[id] ?? toneOf(art.goods[id], art.goods[id].stain);
 /** What the pot holds: water at first, and with every thing its colour, mixed as in a paint box. */
 export const broth = (of) =>
   [0, 1].map((n) => {
-    const mix = ink(of.length ? JUICE[of[0]][n] : ['#D9F1F8', '#9CCDE4'][n]).clone();
-    for (const [i, id] of of.slice(1).entries()) mix.lerp(ink(JUICE[id][n]), 1 / (i + 2));
+    const mix = ink(of.length ? juiceOf(of[0])[n] : ['#D9F1F8', '#9CCDE4'][n]).clone();
+    for (const [i, id] of of.slice(1).entries()) mix.lerp(ink(juiceOf(id)[n]), 1 / (i + 2));
     return mix;
   });

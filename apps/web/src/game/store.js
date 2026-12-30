@@ -35,7 +35,8 @@ const nobody = () => ({
   boat: { ...START },
   crew: null,
   /**
-   * seen: what has been told once already. ready: somebody has been to the sewing room.
+   * seen: what has been told once already; hello, the islands where one has introduced oneself. ready: somebody has
+   * been to the sewing room.
    * sea: which places were seen from the boat, and the pennant on the chart.
    */
   seen: {},
@@ -43,6 +44,9 @@ const nobody = () => ({
   folded: false,
   sea: { met: [], flag: null, opened: false },
 });
+
+/** The islands where one has introduced oneself. As long as there was only one of them, a yes was enough. */
+const known = () => (self.seen.hello === true ? content.start.charted.slice(0, 1) : (self.seen.hello ?? []));
 
 const listeners = new Set();
 let world = null;
@@ -98,6 +102,15 @@ export const store = {
   },
   get keeps() {
     return storage !== null;
+  },
+  /** Has one introduced oneself to whoever lives on this island? */
+  knows: (island) => known().includes(island),
+  meets(island) {
+    self.seen.hello = [...new Set([...known(), island])];
+  },
+  /** What is swapped where one is, as it is today. */
+  get trades() {
+    return rules.offersAt(content, this.world, this.me.at);
   },
   /** What is at hand here: the store of the island and the hold. */
   get reach() {
@@ -199,8 +212,8 @@ export const store = {
       crew: null,
       ready: true,
       folded: true,
-      seen: { ...saved?.self.seen, lessons: mine.seen.lessons, hello: true },
-      sea: { met: ['norway', 'piano'], flag: null, opened: true },
+      seen: { ...saved?.self.seen, lessons: mine.seen.lessons, hello: [...content.start.charted] },
+      sea: { met: [...content.start.charted, 'piano'], flag: null, opened: true },
     };
     this.save();
   },

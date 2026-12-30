@@ -41,8 +41,10 @@ export const aboutSchema = z.strictObject({
 
 /** No place is farther away than this, not even at sea. */
 const metres = z.number().min(-20_000).max(20_000);
+/** An island, or a place on one: a house, or a room. What comes with a pack has its name in front, and a dot. */
+const NAME = '[A-Za-z0-9][A-Za-z0-9_.-]{0,47}';
 export const hereSchema = z.strictObject({
-  where: z.string().regex(/^[a-z]{2,12}(:[A-Za-z0-9_-]{1,31})?$/),
+  where: z.string().regex(new RegExp(`^${NAME}(:${NAME})?$`)),
   x: metres,
   z: metres,
   y: z.number().min(-20).max(60).optional(),

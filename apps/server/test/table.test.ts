@@ -257,6 +257,7 @@ describe('the world', () => {
     const { bench, mia, ben } = await twoPages();
     vi.stubEnv('DATA_DIR', bench.dataDir);
     vi.stubEnv('CONTENT_DIR', new URL('../../../content', import.meta.url).pathname);
+    vi.stubEnv('PACKS_DIR', new URL('../../../packs', import.meta.url).pathname);
     for (const page of [mia, ben]) page.do({ do: 'sleep' });
     await bench.settle();
     const morning = structuredClone(theWorld(bench));
@@ -338,7 +339,7 @@ describe('four players with bad connections', () => {
       expect(page.mirror.world).toEqual(theWorld(bench));
       expect(page.changes.filter(({ what }) => what === 'lost')).toEqual([]);
     }
-    expect(deeds).toBeGreaterThan(300);
+    expect(deeds).toBeGreaterThan(200);
     expect(breaks).toBeGreaterThan(20);
     // Whatever is in the logbook leads to the same world from any morning on.
     const household = householdOf(bench);

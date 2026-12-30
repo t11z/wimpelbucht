@@ -10,9 +10,11 @@ import { carry, eat } from './hand.ts';
 import { deliver, hoist, step, trade } from './jetty.ts';
 import { cook, serve } from './kitchen.ts';
 import * as land from './land.ts';
+import { vote } from './law.ts';
 import * as outdoors from './outdoors.ts';
 import { give, greet, read, show } from './people.ts';
 import * as sea from './sea.ts';
+import { slide } from './slide.ts';
 import type { Stock } from './stock.ts';
 import { type News, type Reason, Refused, type Turn } from './turn.ts';
 import { freeLot, newPlayer, type World } from './world.ts';
@@ -20,7 +22,8 @@ import { freeLot, newPlayer, type World } from './world.ts';
 /** Whoever only does this has not lent a hand yet. */
 // biome-ignore format: one list
 const IDLE: readonly Deed[] = [
-  'come', 'leave', 'sleep', 'wake', 'carry', 'eat', 'stash', 'fetch', 'flip', 'flick', 'tend', 'read', 'board',
+  'come', 'leave', 'sleep', 'wake', 'carry', 'eat', 'stash', 'fetch', 'flip', 'flick', 'tend', 'read', 'slide',
+  'vote', 'board',
 ];
 
 /** Whoever only does this stays where they are in the boat of somebody else, as long as it lies at the jetty. */
@@ -78,6 +81,8 @@ const DEEDS: { [D in Deed]: (turn: Turn, action: ActionOf<D>) => void } = {
   greet,
   give,
   read,
+  slide,
+  vote,
   load: sea.load,
   unload: sea.unload,
   board: sea.board,

@@ -431,6 +431,8 @@ export async function okto(drawing) {
     palette,
     hat: beret,
     height: 440 * UNIT,
+    /** There is a lot of forehead above the face. */
+    crown: { wide: 216, top: 226 },
     reach: 0.6,
     stride: 0.3,
     shadow: 0.56,

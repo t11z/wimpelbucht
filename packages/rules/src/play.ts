@@ -30,6 +30,7 @@ export { isSame, partOf, towards } from './house/towards.ts';
 export { isMet, isWorkedOff, listAt, missingOf, newRun, stepOf, tradesLeft } from './jetty.ts';
 export { dishCalled, dishOf, guestsAtFire, hasStove } from './kitchen.ts';
 export { dryRows, goesLeft, harvestOf, isThere, ripeRows, spotsOf, suits, worthOf, yieldOf } from './land.ts';
+export { lawAt, offersAt, votesFor } from './law.ts';
 export {
   canDraw,
   costOf,
@@ -50,6 +51,7 @@ export {
 export { homeTalk, SHELF, whereabouts } from './people.ts';
 export { renew } from './renew.ts';
 export { hostOf, partyOf, seaTalk } from './sea.ts';
+export { timesOn } from './slide.ts';
 export * from './stock.ts';
 export { after, freshest, hear, longest, nextOf } from './talk.ts';
 export { cratesOf, inHand, roomFor } from './turn.ts';

@@ -286,76 +286,6 @@ export const CREW = [
 export const TALKS = {
   bolle: {
     off: 'Leinen los! Ich habe Brötchen dabei. Für unterwegs und für danach.',
-    one: {
-      begin: {
-        text: 'Hier draußen hört uns keiner, oder?',
-        mood: 'thinking',
-        ask: [
-          ['Nur die Möwe.', 'a'],
-          ['Keiner. Erzähl!', 'b'],
-        ],
-      },
-      a: { text: 'Möwen reden viel, aber keiner glaubt ihnen.', go: 'c' },
-      b: { text: 'Rück ein Stück näher. Nicht so viel, sonst fahren wir im Kreis.', go: 'c' },
-      c: {
-        text: 'Also gut. Ich mag keine Rosinen.',
-        mood: 'caring',
-        ask: [
-          ['Du backst jeden Tag Rosinenbrötchen!', 'd'],
-          ['Ich auch nicht.', 'e'],
-        ],
-      },
-      d: {
-        text: 'Ja. Ich lege jede einzeln hinein und entschuldige mich beim Teig.',
-        ask: [
-          ['Lass sie doch weg.', 'f'],
-          ['Und wer isst die alle?', 'g'],
-        ],
-      },
-      e: {
-        text: 'Dann sind wir zwei. Drei mit dem Teig, der wehrt sich jeden Morgen.',
-        mood: 'happy',
-        ask: [
-          ['Lass sie doch weg.', 'f'],
-          ['Und wer isst die alle?', 'g'],
-        ],
-      },
-      f: { text: 'Dann sind es Brötchen. Brötchen habe ich schon.', go: 'h' },
-      g: { text: 'Theo. Jeden Tag eins, und sonntags zwei.', go: 'i' },
-      h: { text: 'Und Theo liebt sie. Jeden Tag eins, und sonntags zwei.', go: 'i' },
-      i: { text: 'Er sagt, sie schmecken wie früher. Ich finde, genau das ist das Problem.', mood: 'thinking' },
-    },
-    two: {
-      begin: {
-        text: 'Heute früh habe ich etwas Schlimmes getan.',
-        mood: 'caring',
-        ask: [
-          ['Was denn?', 'a'],
-          ['Hast du eine Rosine verhauen?', 'b'],
-        ],
-      },
-      a: { text: 'Ich habe Blaubeeren hineingetan. Statt Rosinen. Heimlich.', go: 'c' },
-      b: { text: 'Schlimmer. Ich habe Blaubeeren genommen. Heimlich.', go: 'c' },
-      c: {
-        text: 'Theo hat hineingebissen, die Augen zugemacht und ganz lange nichts gesagt.',
-        ask: [
-          ['Und dann?', 'd'],
-          ['Hat er es gemerkt?', 'd'],
-        ],
-      },
-      d: {
-        text: 'Dann hat er gesagt: „Endlich schmecken sie wieder wie früher.“',
-        mood: 'amazed',
-        ask: [
-          ['Sag ihm die Wahrheit.', 'e'],
-          ['Dann nimm immer Blaubeeren!', 'f'],
-          ['Du könntest ihn fragen, was früher drin war.', 'g'],
-        ],
-      },
-      e: { text: 'Mache ich. Wenn er satt ist. Satte Leute sind viel netter.', mood: 'happy' },
-      f: { text: 'Und die Rosinen? Die stehen im Regal und gucken mich an.', mood: 'happy' },
-      g: { text: 'Hm. Darauf bin ich in elf Jahren nicht gekommen. Nimm ein Brötchen.', mood: 'amazed' },
-    },
     see: 'Hörst du das? Da spielt jemand Klavier. Also, jemand versucht es.',
     after: 'Ich hätte ihr ein Brötchen dalassen sollen. Eins ohne Rosinen.',
     passed: 'Macht nichts. Üben muss man allein. Backen übrigens auch.',
@@ -364,72 +294,9 @@ export const TALKS = {
       'Riecht nach Salz. Und ein bisschen nach Abenteuer.',
       'Meine Oma hatte genau so eins. Nur trocken.',
     ],
-    land: 'Da ist es ja, Norwegen. Ich hatte es mir ein bisschen höher aufgegangen vorgestellt.',
-    home: 'Ein Land mit Fußmatte. Da fühlt man sich doch gleich eingeladen.',
   },
   pixel: {
     off: 'Piep. Abfahrt pünktlich. Schade, ich hatte eine Durchsage für Verspätungen vorbereitet.',
-    one: {
-      begin: {
-        text: 'Wir sind seit dem Steg über 31 Wellen gefahren. Ich nummeriere sie.',
-        ask: [
-          ['Warum das denn?', 'a'],
-          ['Wie heißt die da vorn?', 'b'],
-        ],
-      },
-      a: { text: 'Weil es sonst keiner macht. Beschwert hat sich noch keine.', go: 'c' },
-      b: { text: 'Das ist Welle 32. Sie ist eher schüchtern.', go: 'c' },
-      c: {
-        text: 'Welle 28 war ein Duplikat von Welle 9. Ich habe es gemeldet.',
-        ask: [
-          ['Wem?', 'd'],
-          ['Das geht doch gar nicht.', 'e'],
-        ],
-      },
-      d: { text: 'Dem Meer. Es hat gerauscht. Das heißt: Der Fall ist in Bearbeitung.', go: 'f' },
-      e: { text: 'Das habe ich dem Meer auch gesagt. Es hat nur gerauscht.', go: 'f' },
-      f: {
-        text: 'Darf ich dir etwas sagen, das in keine Tabelle passt?',
-        mood: 'thinking',
-        ask: [
-          ['Klar.', 'h'],
-          ['Hat es eine Nummer?', 'g'],
-        ],
-      },
-      g: { text: 'Nein. Das ist ja das Unheimliche daran.', mood: 'amazed', go: 'h' },
-      h: { text: 'Ich habe einen geheimen Ordner. Er heißt „Unnötig schön“.', mood: 'caring' },
-    },
-    two: {
-      begin: {
-        text: 'In dem Ordner sind 14 Pfützen, 1 Sonnenuntergang und Bolles Hinterkopf.',
-        ask: [
-          ['Bolles Hinterkopf?', 'a'],
-          ['Warum „unnötig“?', 'b'],
-        ],
-      },
-      a: { text: 'Um 6 Uhr 40, vom Ofen beleuchtet. Man muss dabei gewesen sein.', mood: 'happy', go: 'c' },
-      b: { text: 'Man kann damit nichts messen. Ich habe es versucht. Das Ergebnis war: schön.', go: 'c' },
-      c: {
-        text: 'Leider ist mein Speicher voll. Eigentlich müsste ich den Ordner löschen.',
-        mood: 'thinking',
-        ask: [
-          ['Auf keinen Fall!', 'd'],
-          ['Lösch doch die Wellen.', 'e'],
-        ],
-      },
-      d: { text: 'Das hat ein Bauteil in mir auch gesagt. Ich weiß noch nicht, welches.', mood: 'caring', go: 'f' },
-      e: { text: 'Alle 32? … Piep. Das ist die beste Idee seit Welle 1.', mood: 'amazed', go: 'f' },
-      f: { text: 'Ich habe gerade Platz gemacht. Für genau 1 Bild. Bitte kurz stillhalten.', do: 'still', go: 'g' },
-      g: {
-        text: 'Danke. Das bist du, mit Meer dahinter.',
-        do: 'flash',
-        ask: [
-          ['Und? Wie ist es geworden?', 'h'],
-          ['Kommt es in den Ordner?', 'h'],
-        ],
-      },
-      h: { text: 'Sehr unnötig.', mood: 'happy' },
-    },
     see: 'Piep. Geräusch voraus. Es ist ein Klavier. Auf dem Meer. Das prüfe ich zweimal.',
     after: 'Das Klavier kommt in den Ordner. Ganz nach vorn, vor die Pfützen.',
     passed: 'Vorbeifahren ist auch eine Entscheidung. Ich habe sie notiert.',
@@ -438,72 +305,9 @@ export const TALKS = {
       'Piep! Es ist nass. Das überrascht mich weniger, als ich dachte.',
       'Gewicht: 1. Einheit: Ding.',
     ],
-    land: 'Laut Karte ist Norwegen 1.750 Kilometer lang. Dieses hier hat 14 Meter. Es taut wohl.',
-    home: 'Ein Land, 1 Klingel, 1 Hering. Endlich eins, das man ganz zählen kann.',
   },
   flora: {
     off: 'Los geht’s! Immer der Nase nach. Wir nehmen meine, die zeigt weiter nach vorn.',
-    one: {
-      begin: {
-        text: 'Wusstest du, dass Seesterne kein Gehirn haben? Sie kommen trotzdem überall hin.',
-        ask: [
-          ['Wo wollen die denn hin?', 'a'],
-          ['Woher weißt du das?', 'b'],
-        ],
-      },
-      a: {
-        text: 'Das habe ich einen gefragt. Er hat sehr lange überlegt. Womit, weiß ich nicht.',
-        mood: 'thinking',
-        go: 'c',
-      },
-      b: { text: 'Aus meinem Notizbuch, Seite 4. Auf Seite 5 steht, dass Seite 4 stimmt.', mood: 'happy', go: 'c' },
-      c: {
-        text: 'Ich muss dir etwas beichten. Ich habe schon einmal eine Insel entdeckt. Ganz allein.',
-        mood: 'caring',
-        ask: [
-          ['Glückwunsch!', 'd'],
-          ['Welche denn?', 'e'],
-        ],
-      },
-      d: { text: 'Danke. Es gibt da nur eine kleine Schwierigkeit.', go: 'f' },
-      e: { text: 'Siehst du, das ist genau die kleine Schwierigkeit.', go: 'f' },
-      f: { text: 'Ich habe vergessen aufzuschreiben, wo sie ist.', mood: 'caring' },
-    },
-    two: {
-      begin: {
-        text: 'Von der Insel habe ich nur eine Notiz: „Links abbiegen, dann staunen.“',
-        ask: [
-          ['Links wovon?', 'a'],
-          ['Dann fahren wir eben links.', 'b'],
-        ],
-      },
-      a: { text: 'Das ist die beste Frage, die mir dazu je gestellt wurde.', mood: 'amazed', go: 'c' },
-      b: {
-        text: 'Das mache ich seit drei Jahren. Man kommt dabei immer wieder zu Hause an.',
-        mood: 'thinking',
-        go: 'c',
-      },
-      c: {
-        text: 'Alle sagen, eine Forscherin vergisst so etwas nicht.',
-        mood: 'caring',
-        ask: [
-          ['Ich vergesse auch dauernd was.', 'd'],
-          ['Vielleicht war sie zu schön zum Schreiben.', 'e'],
-        ],
-      },
-      d: { text: 'Was denn zum Beispiel? … Ach so. Vergessen. Klar.', mood: 'happy', go: 'f' },
-      e: { text: 'Das schreibe ich auf. Nein, warte. Diesmal merke ich es mir.', mood: 'happy', go: 'f' },
-      f: {
-        text: 'Aha! Weißt du, was das heißt? Ich darf sie noch einmal entdecken. Zum ersten Mal!',
-        mood: 'amazed',
-        ask: [
-          ['Nimmst du mich mit?', 'g'],
-          ['Und dann schreibst du es auf.', 'h'],
-        ],
-      },
-      g: { text: 'Unbedingt. Zu zweit vergisst man so etwas höchstens halb.', mood: 'happy' },
-      h: { text: 'Oben links auf die Seite. Und du malst die Karte, ja?', mood: 'happy' },
-    },
     see: 'Aha! Da vorn schwimmt ein Klavier. Das hatte ich noch nie. Fahren wir hin?',
     after: 'Ich notiere: Klaviere schwimmen. Und die Flügel gehören hier der Möwe.',
     passed: 'Ich schreibe auf: „Klavier, von hinten.“ Den Rest entdecken wir beim nächsten Mal.',
@@ -512,70 +316,9 @@ export const TALKS = {
       'Moment, das zeichne ich ab. Bitte einmal drehen.',
       'Wusstest du, dass Strandgut nur so heißt, wenn es ankommt? Das hier ist noch unterwegs.',
     ],
-    land: 'Ein Eisberg mit Haustür! Das schreibe ich auf. Und diesmal schreibe ich dazu, wo.',
-    home: 'Das ist nicht meine Insel. Aber gestaunt habe ich schon mal.',
   },
   fluffi: {
     off: 'Vorsicht mit dem Zuber. In Kurven schwappt er.',
-    one: {
-      begin: {
-        text: 'Ich bin ein Wassertier in einem Zuber auf einem Boot auf dem Wasser. Frag nicht.',
-        ask: [
-          ['Doch, ich frage.', 'a'],
-          ['Schwimm doch nebenher!', 'b'],
-        ],
-      },
-      a: { text: 'Gut so. Das ist Salzwasser da unten. Für mich ist das Suppe.', go: 'c' },
-      b: { text: 'In Salzwasser? Für mich ist das Suppe.', mood: 'amazed', go: 'c' },
-      c: {
-        text: 'Und ich habe nicht vor, die Einlage zu sein.',
-        ask: [
-          ['Wie schmeckt das Meer denn?', 'd'],
-          ['Ich passe auf dich auf.', 'e'],
-        ],
-      },
-      d: { text: 'Nach Fisch. Meistens ist er noch drin.', go: 'f' },
-      e: { text: 'Danke. Falls ich doch reinfalle: Schöpfkelle, linke Schublade.', mood: 'happy', go: 'f' },
-      f: {
-        text: 'Weißt du, dass Axolotl nie erwachsen werden? Bei uns ist das ganz normal.',
-        ask: [
-          ['Nie? Du Glückliche!', 'g'],
-          ['Stört dich das?', 'h'],
-        ],
-      },
-      g: { text: 'Meistens ja. Ich darf bloß nirgends unterschreiben.', mood: 'happy' },
-      h: { text: 'Nur an Geburtstagen. Auf meiner Torte steht immer dieselbe Zahl.', mood: 'caring' },
-    },
-    two: {
-      begin: {
-        text: 'Weißt du, warum ich nähe?',
-        mood: 'thinking',
-        ask: [
-          ['Weil du es kannst?', 'a'],
-          ['Wegen der Schleifen!', 'b'],
-        ],
-      },
-      a: { text: 'Das kam erst später. Am Anfang hatte jedes Hemd vier Ärmel.', go: 'c' },
-      b: { text: 'Auch. Aber die Schleifen sind nur die Belohnung.', mood: 'happy', go: 'c' },
-      c: {
-        text: 'Mir wächst alles nach. Ein Arm, ein Bein, kein Problem. Hosen können das nicht.',
-        ask: [
-          ['Stimmt. Arme Hosen.', 'd'],
-          ['Dir wächst ein Arm nach?!', 'e'],
-        ],
-      },
-      d: { text: 'Siehst du. Einer muss sich ja um sie kümmern.', mood: 'caring', go: 'f' },
-      e: { text: 'Dauert ein paar Wochen. Ein Loch im Knie dauert für immer. Also nähe ich.', mood: 'caring', go: 'f' },
-      f: {
-        text: 'In deine Sachen habe ich übrigens ein Stück von meinem Lieblingsgarn eingenäht.',
-        ask: [
-          ['Wo denn?', 'g'],
-          ['Wofür ist das?', 'h'],
-        ],
-      },
-      g: { text: 'Da, wo du nicht suchst. Und das andere Ende habe ich.', mood: 'happy' },
-      h: { text: 'Damit du nicht verloren gehst. Das andere Ende habe ich.', mood: 'happy' },
-    },
     see: 'Da vorn klimpert etwas. Und meine Nadeldose ist es nicht.',
     after: 'Schwarzes Kleid, weiße Knöpfe. So ein Klavier hat Geschmack.',
     passed: 'Auch gut. Der Zuber mag keine Umwege.',
@@ -584,8 +327,6 @@ export const TALKS = {
       'Ein paar Stiche, dann ist das wie neu. Was ist es denn?',
       'Kommt in den Korb. Alles kommt in den Korb.',
     ],
-    land: 'Eine Haustür im Eis. Wer da wohnt, braucht einen Schal. Mehrere.',
-    home: 'Er friert nicht, sagt er. Das sagen sie alle. Ich nehme schon mal Maß.',
   },
 };
 
@@ -593,7 +334,7 @@ export const TALKS = {
  * Small remarks for whatever somebody does with a free sea. Nobody has to hear them all.
  * around: once around the world. stop: the sails are down. shore: something was in the way. round: once around the own
  * island. there: at the pennant, with nothing around. lost: a long time without a goal. whale: it came up.
- * back: away from Norwegen. haven: the bay comes in sight again. home: made fast at the jetty.
+ * haven: the bay comes in sight again. home: made fast at the jetty.
  */
 export const ASIDES = {
   bolle: {
@@ -604,7 +345,6 @@ export const ASIDES = {
     there: 'Da steckt unser Wimpel, und sonst ist nichts. Genau so habe ich mir Urlaub vorgestellt.',
     lost: 'Fahren wir eigentlich irgendwohin? Ich frage nur. Irgendwo ist auch schön.',
     whale: 'Der Wal hat gepustet! So klingt mein Ofen, wenn er fertig ist.',
-    back: 'Ob er Brot mag? Ich hätte fragen sollen. Andererseits hat er keinen Toaster.',
     haven: 'Da ist die Bucht. Ich rieche bis hierher, dass jemand den Ofen angelassen hat.',
     home: 'Festmachen, reingehen, Teig wecken. Das Meer läuft uns ja nicht weg.',
   },
@@ -616,7 +356,6 @@ export const ASIDES = {
     there: 'Wegpunkt erreicht. Hier gibt es: Wasser, 1 Stück.',
     lost: 'Ziel: keins. Stimmung: gut. Das hätte ich andersherum erwartet.',
     whale: 'Piep! 1 Wal. Er hat 1 Fontäne gemacht und 0 Erklärungen abgegeben.',
-    back: 'Rückweg. Die Wellen kenne ich schon. Nur eben von hinten.',
     haven: 'Zuhause voraus. Es sieht noch genauso aus. Das ist die beste Meldung des Tages.',
     home: 'Angelegt. Abstand zum Steg: genau richtig. Ich würde das gern noch einmal sehen.',
   },
@@ -628,7 +367,6 @@ export const ASIDES = {
     there: 'Angekommen! Wo auch immer. Ich schreibe es auf, bevor es jemand anders tut.',
     lost: 'Falls du dich verfahren hast: So fangen die besten Karten an.',
     whale: 'Ein Wal! Er taucht auf, guckt und geht wieder. Genau wie Theo im Backhaus.',
-    back: 'Zurück ist auch entdecken. Man sieht alles von der anderen Seite.',
     haven: 'Aha, unbekanntes Land! … Ach nein. Das sind wir.',
     home: 'Zu Hause! Das entdecke ich jedes Mal wieder, und es wird nie langweilig.',
   },
@@ -640,148 +378,7 @@ export const ASIDES = {
     there: 'Hübsches Fleckchen. Ein bisschen feucht vielleicht.',
     lost: 'Wir fahren Schlangenlinien. Beim Nähen wäre das schlecht, für heute ist es schön.',
     whale: 'So ein großes Tier, und kein einziger Knopf dran.',
-    back: 'Ein Schal für einen Eisberg. Zwölf Meter, mindestens. Ich brauche mehr Wolle.',
     haven: 'Da hinten ist unsere Bucht. Von hier aus passt sie in eine Hosentasche.',
     home: 'Fester Boden! Na ja. Fester Zuber.',
-  },
-};
-
-/** The piano that drifts, and the gull that practises on it. */
-export const PIANO = {
-  begin: {
-    who: 'gull',
-    text: 'Pst! Ich übe.',
-    do: 'plink',
-    ask: [
-      ['Mitten auf dem Meer?', 'a'],
-      ['Was übst du denn?', 'b'],
-      ['Es klingt ein bisschen … nass.', 'c'],
-    ],
-  },
-  a: { who: 'gull', text: 'An Land beschweren sich immer alle. Hier beschwert sich nur die Boje.', go: 'd' },
-  b: { who: 'gull', text: 'Ein Lied. Es hat schon einen Ton. Die anderen suche ich noch.', go: 'd' },
-  c: { who: 'gull', text: 'Das ist nur das Klavier. Ich selbst bin wasserdicht.', go: 'd' },
-  d: {
-    who: 'gull',
-    text: 'Am Samstag spiele ich vor. Ich kann den Anfang und den Schluss. Mir fehlt die Mitte.',
-    do: 'plink',
-    ask: [
-      ['Nimm mal die Taste ganz links.', 'left'],
-      ['Nimm mal die ganz rechts.', 'right'],
-      ['Setz dich einfach drauf.', 'all'],
-    ],
-  },
-  left: {
-    who: 'gull',
-    text: 'Huh. Jetzt hat ein Wal geantwortet. Er sagt, das ist sein Lied.',
-    do: 'low',
-    mood: 'amazed',
-    go: 'e',
-  },
-  right: { who: 'gull', text: 'Hihi. Jetzt sind alle Heringe wach.', do: 'high', go: 'e' },
-  all: {
-    who: 'gull',
-    text: 'DAS ist es! Das ist die Mitte! Dass da vorher keiner draufgekommen ist.',
-    do: 'cluster',
-    go: 'e',
-  },
-  e: { who: 'gull', text: 'Hier, nehmt die zwei Sterne mit. Die klemmen mir sonst die Tasten ein.', do: 'stars' },
-};
-
-/** Whoever comes by a second time hears how it went on. */
-export const PIANO_AGAIN = {
-  begin: {
-    who: 'gull',
-    text: 'Pst! Ich habe jetzt Anfang, Mitte und Schluss. Ich weiß nur die Reihenfolge nicht.',
-    do: 'plink',
-    ask: [
-      ['Vorn anfangen.', 'a'],
-      ['Alles gleichzeitig!', 'b'],
-    ],
-  },
-  a: { who: 'gull', text: 'Vorn … Moment. Welche Seite ist bei einem Klavier vorn?', mood: 'thinking' },
-  b: { who: 'gull', text: 'Das habe ich gestern probiert. Der Wal hat sich beschwert.', do: 'cluster' },
-};
-
-/** Things that drift by: name, stars on the market, what the note on it says. */
-export const FINDS = [
-  {
-    id: 'flasche',
-    name: 'Flaschenpost',
-    stars: 1,
-    text: 'Auf dem Zettel steht „Bitte wenden“. Auf der Rückseite auch.',
-  },
-  {
-    id: 'stiefel',
-    name: 'Gummistiefel, links',
-    stars: 1,
-    text: 'Darin wohnt ein Krebs. Er ist gerade ausgezogen, sagt er.',
-  },
-  { id: 'kiste', name: 'Kiste', stars: 2, text: 'Aufschrift: „Nicht öffnen“. Darin ist noch eine Kiste.' },
-  { id: 'holz', name: 'Treibholz', stars: 1, text: 'Bodo würde sagen: ein halbes Regal.' },
-  { id: 'schirm', name: 'Regenschirm', stars: 1, text: 'Innen ganz trocken. Er macht das beruflich.' },
-  { id: 'nuss', name: 'Kokosnuss', stars: 1, text: 'Weiter gereist als alle hier an Bord.' },
-];
-
-/* ------------------------------------------------------------------ Norwegen */
-
-export const NORWAY = {
-  begin: {
-    who: 'norway',
-    text: 'Norwegen, guten Tag. Haben Sie einen Termin?',
-    ask: [
-      ['Du bist ein Eisberg.', 'a'],
-      ['Wir wollten nur mal gucken.', 'b'],
-      ['Nein.', 'c'],
-    ],
-  },
-  a: { who: 'norway', text: 'Das sagen alle, die mit dem Boot kommen. Zu Fuß hat das noch keiner gesagt.', go: 'd' },
-  b: { who: 'norway', text: 'Gucken kostet nichts. Anfassen ist kalt.', go: 'd' },
-  c: { who: 'norway', text: 'Gut. Ich auch nicht.', go: 'd' },
-  d: {
-    who: 'norway',
-    text: 'Ich habe alles, was ein Land braucht: eine Haustür, eine Fußmatte und einen Hering.',
-    ask: [
-      ['Nur einen Hering?', 'e'],
-      ['Und wer wohnt hier?', 'f'],
-    ],
-  },
-  e: { who: 'norway', text: 'Er macht hier alles. Nationaltier, Feuerwehr und dienstags die Post.', go: 'g' },
-  f: { who: 'norway', text: 'Der Hering. Und seit es klingelt, eigentlich auch ihr.', go: 'g' },
-  g: {
-    who: 'norway',
-    text: 'Nur ein Wimpel fehlt mir noch. Ohne Wimpel ist man bloß Wetter.',
-    ask: [
-      ['Du kannst meinen haben.', 'h'],
-      ['Ich habe zufällig einen dabei.', 'h'],
-    ],
-  },
-  h: {
-    who: 'norway',
-    text: 'Im Ernst? Der Mast steht schon. Seit zweihundert Jahren, nur für den Fall.',
-    do: 'hoist',
-    go: null,
-  },
-  thanks: { who: 'norway', text: 'Oh. Jetzt bin ich offiziell. Wartet, ich muss kurz tropfen.', go: 'plots' },
-  plots: { who: 'norway', text: 'Ihr dürft hier bauen. Zwei Plätze habe ich. Einer davon schmilzt.', go: 'rule' },
-  rule: { who: 'norway', text: 'Und bitte die Schuhe ausziehen. Ach nein. Bitte anlassen.', do: 'end' },
-};
-
-export const NORWAY_AGAIN = {
-  begin: {
-    who: 'norway',
-    text: 'Norwegen, guten Tag. Ach, ihr! Der Wimpel hängt noch. Ich habe vierzigmal nachgesehen.',
-    mood: 'happy',
-    ask: [
-      ['Und wie läuft es so als Land?', 'a'],
-      ['Was macht der zweite Bauplatz?', 'b'],
-    ],
-  },
-  a: { who: 'norway', text: 'Viel Papierkram. Heute früh musste ich mir selbst einen Brief schreiben.', go: 'c' },
-  b: { who: 'norway', text: 'Der ist jetzt ein Teich. Sehr gefragt. Der Hering hat schon zweimal angerufen.', go: 'c' },
-  c: {
-    who: 'norway',
-    text: 'Bleibt, solange ihr wollt. Ich laufe nicht weg. Höchstens ein bisschen aus.',
-    mood: 'caring',
   },
 };

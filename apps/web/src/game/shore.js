@@ -172,8 +172,8 @@ export const CLEAR = [
 /** Builds the bay. step(text) says what is being built and lets the page breathe. */
 export async function shore(scene, step) {
   await step('Sand und Meer');
-  const water = sea();
-  scene.add(heaven(), water);
+  const [above, water] = [heaven(), sea()];
+  scene.add(above, water);
   /** All that stays behind when the boat is out at sea. */
   const land = new THREE.Group();
   scene.add(land);
@@ -300,6 +300,10 @@ export async function shore(scene, step) {
   let gust = 0;
   let awake = 0;
   return {
+    /** Sky and sea are not to be seen from a room that lies somewhere else. */
+    set open(on) {
+      for (const one of [above, water, clouds.group]) one.visible = on;
+    },
     land,
     water,
     clouds: clouds.group,

@@ -1,0 +1,70 @@
+{
+  "parts": [
+    {
+      "shape": "slab",
+      "size": [1.78, 0.17, 1.12],
+      "round": 0.09,
+      "edge": 0.07,
+      "fine": 4,
+      "bevel": 3,
+      "tone": "blue-cloth",
+      "at": [-1.78, 0.085, 0],
+      "turn": [0, 1, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [1.78, 0.17, 1.12],
+      "round": 0.09,
+      "edge": 0.07,
+      "fine": 4,
+      "bevel": 3,
+      "tone": "linen",
+      "at": [0, 0.085, 0.02],
+      "turn": [0, -1, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [1.78, 0.17, 1.12],
+      "round": 0.09,
+      "edge": 0.07,
+      "fine": 4,
+      "bevel": 3,
+      "tone": "yellow-cloth",
+      "at": [1.78, 0.085, 0],
+      "turn": [0, 1.5, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [1.66, 0.16, 0.98],
+      "round": 0.09,
+      "edge": 0.07,
+      "fine": 4,
+      "bevel": 3,
+      "tone": { "checks": ["pink-check", "white-check"], "size": 0.2 },
+      "at": [-1.7, 0.245, -0.03],
+      "turn": [0, -2, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [1.7, 0.16, 1],
+      "round": 0.09,
+      "edge": 0.07,
+      "fine": 4,
+      "bevel": 3,
+      "tone": "red-cloth",
+      "at": [0.05, 0.245, 0],
+      "turn": [0, 2, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [1.66, 0.16, 0.98],
+      "round": 0.09,
+      "edge": 0.07,
+      "fine": 4,
+      "bevel": 3,
+      "tone": "green-cloth",
+      "at": [1.76, 0.245, -0.02],
+      "turn": [0, -1, 0]
+    }
+  ]
+}

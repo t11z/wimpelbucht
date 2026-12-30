@@ -1,0 +1,110 @@
+{
+  "parts": [
+    {
+      "shape": "patch",
+      "r": [1.28, 1.04],
+      "waves": [[0.05, 3, 20], [0.03, 7, 90]],
+      "fine": 40,
+      "rows": 5,
+      "tone": "hall-top",
+      "at": [0, 0.006, 0]
+    },
+    {
+      "shape": "patch",
+      "r": [1.14, 0.9],
+      "waves": [[0.05, 3, 20], [0.03, 7, 90]],
+      "fine": 40,
+      "rows": 5,
+      "tone": "deep-pool",
+      "at": [0, 0.012, 0]
+    },
+    {
+      "shape": "joint",
+      "id": "swims",
+      "at": [0, 0.016, 0],
+      "parts": [
+        {
+          "shape": "group",
+          "parts": [
+            {
+              "shape": "ball",
+              "r": [0.24, 0.012, 0.1],
+              "fine": 16,
+              "tone": "hall-mid",
+              "at": [0, 0, 0]
+            },
+            {
+              "shape": "plate",
+              "path": "M0.2,0 L0.38,-0.12 L0.33,0 L0.38,0.12 Z",
+              "thick": 0.012,
+              "edge": 0.003,
+              "tone": "hall-mid",
+              "at": [0, 0, 0],
+              "turn": [-90, 0, 0]
+            },
+            {
+              "shape": "ball",
+              "r": [0.018, 0.014, 0.018],
+              "fine": 8,
+              "tone": "glint",
+              "at": [-0.16, 0.004, 0.045]
+            }
+          ],
+          "at": [-0.28, 0, -0.16],
+          "turn": [0, 20, 0],
+          "scale": 1
+        },
+        {
+          "shape": "group",
+          "parts": [
+            {
+              "shape": "ball",
+              "r": [0.24, 0.012, 0.1],
+              "fine": 16,
+              "tone": "hall-high",
+              "at": [0, 0, 0]
+            },
+            {
+              "shape": "plate",
+              "path": "M0.2,0 L0.38,-0.12 L0.33,0 L0.38,0.12 Z",
+              "thick": 0.012,
+              "edge": 0.003,
+              "tone": "hall-high",
+              "at": [0, 0, 0],
+              "turn": [-90, 0, 0]
+            },
+            {
+              "shape": "ball",
+              "r": [0.018, 0.014, 0.018],
+              "fine": 8,
+              "tone": "glint",
+              "at": [-0.16, 0.004, 0.045]
+            }
+          ],
+          "at": [0.42, 0, 0.3],
+          "turn": [0, 200, 0],
+          "scale": 0.62
+        }
+      ]
+    },
+    {
+      "shape": "patch",
+      "r": [0.34, 0.05],
+      "fine": 18,
+      "rows": 2,
+      "tone": "glint",
+      "at": [-0.42, 0.026, -0.46],
+      "turn": 28
+    },
+    {
+      "shape": "patch",
+      "r": [0.16, 0.035],
+      "fine": 14,
+      "rows": 2,
+      "tone": "glint",
+      "at": [-0.02, 0.026, -0.6],
+      "turn": 28
+    }
+  ],
+  "moves": [{ "joint": "swims", "does": "sway", "turn": [0, 34, 0] }]
+}

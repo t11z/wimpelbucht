@@ -18,7 +18,8 @@ import * as store from '../src/store.ts';
 import type { Timers } from '../src/timers.ts';
 
 export const ORIGIN = 'https://bucht.example';
-export const content = readContent(resolve(import.meta.dirname, '../../../content'));
+const folder = (name: string) => resolve(import.meta.dirname, '../../..', name);
+export const content = readContent(folder('content'), folder('packs'));
 export const volume = bind(content, 'rules-1');
 
 export const ABOUT: About = {
@@ -47,6 +48,7 @@ const config = (dataDir: string): Config => ({
   secure: true,
   webRoot: null,
   contentDir: '',
+  packsDir: '',
   rateLimit: false,
 });
 

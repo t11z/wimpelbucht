@@ -23,6 +23,7 @@ COPY --from=build --parents /app/./packages/*/package.json /app/./packages/*/dis
 COPY --from=build --parents /app/./apps/*/package.json /app/./apps/*/dist ./
 # Goods, islands and stories: data the server reads at start.
 COPY content content
+COPY packs packs
 # Whoever passes the image on passes the licenses on with it.
 COPY --parents LICENSE apps/web/LICENSE.md ./
 # The running container needs no package manager. The wrapper gives operators one command:

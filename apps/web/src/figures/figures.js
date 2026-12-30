@@ -772,6 +772,8 @@ export async function pixel(drawing) {
     antenna,
     bulb,
     height: 382 * UNIT,
+    /** The face is only a pane on the front of it. */
+    crown: { wide: 212, top: 116 },
     reach: 0.5,
     stride: 0.3,
     shadow: 0.42,

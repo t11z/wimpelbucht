@@ -19,62 +19,39 @@
       [4.56, 9.46]
     ],
     "middle": [0, 0],
-    "tones": {
-      "top": "floe",
-      "hem": "snow",
-      "shelf": "blue",
-      "edge": "ice",
-      "wall": "deep"
-    }
+    "tones": { "top": "floe", "hem": "snow", "shelf": "blue", "edge": "ice", "wall": "deep" }
   },
   "stands": [
-    {
-      "thing": "hill",
-      "at": [-5.5, -5.5],
-      "above": -0.1
-    },
-    {
-      "thing": "bell",
-      "at": [0, -4]
-    },
-    {
-      "thing": "mailbox",
-      "at": [2.5, -3.5]
-    },
-    {
-      "thing": "board",
-      "at": [6, -1],
-      "turn": -20
-    },
-    {
-      "thing": "crate",
-      "at": [6, 3],
-      "turn": -30
-    },
-    {
-      "thing": "pole",
-      "at": [-1.5, -5.5]
-    }
+    { "thing": "hill", "at": [-5.5, -5.5], "above": -0.1 },
+    { "thing": "bell", "at": [0, -4] },
+    { "thing": "mailbox", "at": [2.5, -3.5] },
+    { "thing": "board", "at": [6, -1], "turn": -20 },
+    { "thing": "crate", "at": [6, 3], "turn": -30 },
+    { "thing": "pole", "at": [-1.5, -5.5] },
+    { "thing": "board", "at": [4.4, -3.6] },
+    { "thing": "board", "at": [3.2, -0.9], "turn": 15 },
+    { "thing": "poll", "at": [3.2, 2.6], "turn": 15 }
   ],
   "places": {
     "quay": {
       "at": [8.4, 0.8],
       "turn": -90,
       "reach": 2.6,
-      "camera": 40
+      "camera": 40,
+      "view": {
+        "shows": [[-7, 0.46, 3], [7, 0.46, 3], [0, 7, -5.5]],
+        "look": [0, 1.5, -2],
+        "turn": 0,
+        "tilt": 12,
+        "nearest": 20
+      }
     },
-    "mate": {
-      "at": [8, 2.6],
-      "turn": -120
-    },
+    "mate": { "at": [8, 2.6], "turn": -120 },
     "bell": {
       "at": [0, -2.7],
       "reach": 2.6,
-      "body": {
-        "at": [0, -4],
-        "r": 0.6,
-        "tall": 1.8
-      },
+      "body": { "at": [0, -4], "r": 0.6, "tall": 1.8 },
+      "takes": [0, 0.8, -4],
       "view": {
         "shows": [[-1.5, 0, -4], [1.5, 0, -4], [0, 2.6, -4]],
         "look": [0, 1.2, -4],
@@ -83,82 +60,117 @@
         "nearest": 6
       }
     },
-    "mail": {
-      "at": [2.5, -2.5],
-      "reach": 2,
-      "body": {
-        "at": [2.5, -3.5],
-        "r": 0.6,
-        "tall": 1.8
-      }
-    },
+    "mail": { "at": [2.5, -2.5], "reach": 2, "body": { "at": [2.5, -3.5], "r": 0.6, "tall": 1.8 } },
     "list": {
-      "at": [6, 0.10000000000000009],
+      "at": [6, 0.1],
       "reach": 2,
-      "body": {
-        "at": [6, -1],
-        "r": 0.9,
-        "tall": 1.9
-      },
-      "sheet": {
-        "at": [5.99, 1.15, -0.96],
-        "turn": -20,
-        "size": [0.9, 0.75],
-        "title": {
-          "de": "GESUCHT"
-        }
-      }
+      "body": { "at": [6, -1], "r": 0.9, "tall": 1.9 },
+      "sheet": { "at": [5.99, 1.15, -0.96], "turn": -20, "size": [0.9, 0.75], "title": { "de": "GESUCHT" } }
     },
-    "swap": {
-      "at": [6, 4.2],
-      "reach": 2,
-      "body": {
-        "at": [6, 3],
-        "r": 0.8,
-        "tall": 0.8
-      },
-      "high": 0.6
-    },
+    "swap": { "at": [6, 4.2], "reach": 2, "body": { "at": [6, 3], "r": 0.8, "tall": 0.8 }, "high": 0.6 },
     "mast": {
       "at": [-1.5, -4.2],
       "reach": 2,
-      "body": {
-        "at": [-1.5, -5.5],
-        "r": 0.5,
-        "tall": 6
-      },
+      "body": { "at": [-1.5, -5.5], "r": 0.5, "tall": 6 },
       "view": {
         "shows": [[-3, 0, -5.5], [0, 0, -5.5], [-1.5, 2.6, -5.5]],
         "look": [-1.5, 1.2, -5.5],
         "turn": 10,
         "tilt": 8,
         "nearest": 6
+      },
+      "pennant": { "at": [-1.44, 1.2, -5.5], "high": 4.4, "turn": 20 }
+    },
+    "law": {
+      "at": [3.485, 0.163],
+      "reach": 1.4,
+      "body": { "at": [3.2, -0.9], "r": 0.7, "tall": 1.8 },
+      "sheet": { "at": [3.21, 1.15, -0.861], "turn": 15, "size": [0.9, 0.75] }
+    },
+    "votes": {
+      "at": [3.511, 3.759],
+      "reach": 1.4,
+      "body": { "at": [3.2, 2.6], "r": 0.8, "tall": 1.6 },
+      "sheets": [
+        { "at": [2.293, 1.25, 2.885], "turn": 15, "size": [0.74, 0.62] },
+        { "at": [4.128, 1.25, 2.393], "turn": 15, "size": [0.74, 0.62] }
+      ],
+      "slot": [3.2, 0.92, 2.6],
+      "view": {
+        "shows": [[1.706, 0.1, 3.207], [4.797, 0.1, 2.379], [1.706, 1.9, 3.207], [4.797, 1.9, 2.379]],
+        "look": [3.2, 1, 2.6],
+        "turn": 15,
+        "tilt": 30,
+        "nearest": 4.4
       }
     }
   },
   "plots": [[-3, 3.4, 5.6]],
-  "spots": {
-    "sample.coil": [[4.5, 7], [-6.8, -1.4]]
-  },
+  "spots": { "sample.coil": [[4.5, 7], [-6.8, -1.4]] },
   "brought": {
-    "pole": {
-      "thing": "coils",
-      "at": [-2.6, -4.2]
-    },
-    "floor": {
-      "thing": "bench",
-      "at": [2, 6.8],
-      "turn": 160
+    "first": {
+      "pole": { "thing": "coils", "at": [-2.6, -4.2] },
+      "floor": { "thing": "bench", "at": [2, 6.8], "turn": 160 }
     }
+  },
+  "laws": {
+    "knots": {
+      "stands": [{ "thing": "coils", "at": [7.8, 5.6] }],
+      "curio": { "at": [6.9, 6.2], "reach": 1.4, "body": { "at": [7.8, 5.6], "r": 0.6, "tall": 0.6 } },
+      "wears": { "thing": "knot", "on": "head" }
+    },
+    "hops": { "walks": "hopping" }
   },
   "sea": {
     "r": 13,
-    "solid": [[0, 0, 11]],
+    "solid": [[0, 0, 11], [-6, -6, 5], [1, -9, 5]],
     "foam": [[0, 0, 11.4]],
-    "berth": {
-      "at": [12.6, 0.8],
-      "turn": -90
-    },
+    "berth": { "at": [12.6, 0.8], "turn": -90 },
     "roads": [34, 2]
+  },
+  "paper": {
+    "chart": [
+      { "oval": [0, 3, 11, 3.4], "fill": "#F4FBFF", "line": "ink", "wide": 0.6 },
+      {
+        "area": [[-7, 2.4], [-3.4, -6], [-0.6, -2], [1.4, -4], [4.6, 2.4]],
+        "fill": "#C9D6EE",
+        "line": "ink",
+        "wide": 0.6
+      }
+    ],
+    "notes": [{ "by": "gull", "at": [0, 15], "size": 7, "lines": { "de": ["Hier war ich", "zuerst."] } }],
+    "sign": [
+      { "oval": [0, 0.108, 0.396, 0.1224], "fill": "#F4FBFF", "line": "ink", "wide": 0.0216 },
+      {
+        "area": [[-0.252, 0.0864], [-0.1224, -0.216], [-0.0216, -0.072], [0.0504, -0.144], [0.1656, 0.0864]],
+        "fill": "#C9D6EE",
+        "line": "ink",
+        "wide": 0.0216
+      }
+    ],
+    "land": {
+      "stands": [
+        {
+          "at": [-5.5, -4.6],
+          "sketch": [
+            {
+              "area": [[-2.8, 0.96], [-1.36, -2.4], [-0.24, -0.8], [0.56, -1.6], [1.84, 0.96]],
+              "fill": "#C9D6EE",
+              "line": "ink",
+              "wide": 0.24
+            }
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "by": "gull",
+          "at": [-13, 10],
+          "size": 1.4,
+          "turn": -4,
+          "lines": { "de": ["Aussicht:", "Wasser."] }
+        }
+      ]
+    }
   }
 }

@@ -1,6 +1,6 @@
 {
   "home": "bay",
-  "charted": ["norway"],
+  "charted": [],
   "crates": 4,
   "store": { "driftwood": 4, "stone": 4, "plank": 10, "tulipbulb": 3 },
   "field": { "driftwood": 2 },

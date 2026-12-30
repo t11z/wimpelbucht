@@ -1,0 +1,277 @@
+{
+  "parts": [
+    {
+      "shape": "slab",
+      "size": [0.24, 1.86, 0.03],
+      "round": 0.018,
+      "edge": 0.012,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "pale-wood",
+      "at": [0, 1.02, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.13, 0.014, 0.008],
+      "round": 0.004,
+      "edge": 0.003,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "timber",
+      "at": [-0.055, 0.16, 0.018]
+    },
+    {
+      "shape": "slab",
+      "size": [0.07, 0.014, 0.008],
+      "round": 0.004,
+      "edge": 0.003,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "timber",
+      "at": [-0.085, 0.268, 0.018]
+    },
+    {
+      "shape": "slab",
+      "size": [0.07, 0.014, 0.008],
+      "round": 0.004,
+      "edge": 0.003,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "timber",
+      "at": [-0.085, 0.376, 0.018]
+    },
+    {
+      "shape": "slab",
+      "size": [0.07, 0.014, 0.008],
+      "round": 0.004,
+      "edge": 0.003,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "timber",
+      "at": [-0.085, 0.484, 0.018]
+    },
+    {
+      "shape": "slab",
+      "size": [0.13, 0.014, 0.008],
+      "round": 0.004,
+      "edge": 0.003,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "timber",
+      "at": [-0.055, 0.592, 0.018]
+    },
+    {
+      "shape": "slab",
+      "size": [0.07, 0.014, 0.008],
+      "round": 0.004,
+      "edge": 0.003,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "timber",
+      "at": [-0.085, 0.7, 0.018]
+    },
+    {
+      "shape": "slab",
+      "size": [0.07, 0.014, 0.008],
+      "round": 0.004,
+      "edge": 0.003,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "timber",
+      "at": [-0.085, 0.808, 0.018]
+    },
+    {
+      "shape": "slab",
+      "size": [0.07, 0.014, 0.008],
+      "round": 0.004,
+      "edge": 0.003,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "timber",
+      "at": [-0.085, 0.916, 0.018]
+    },
+    {
+      "shape": "slab",
+      "size": [0.13, 0.014, 0.008],
+      "round": 0.004,
+      "edge": 0.003,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "timber",
+      "at": [-0.055, 1.024, 0.018]
+    },
+    {
+      "shape": "slab",
+      "size": [0.07, 0.014, 0.008],
+      "round": 0.004,
+      "edge": 0.003,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "timber",
+      "at": [-0.085, 1.132, 0.018]
+    },
+    {
+      "shape": "slab",
+      "size": [0.07, 0.014, 0.008],
+      "round": 0.004,
+      "edge": 0.003,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "timber",
+      "at": [-0.085, 1.24, 0.018]
+    },
+    {
+      "shape": "slab",
+      "size": [0.07, 0.014, 0.008],
+      "round": 0.004,
+      "edge": 0.003,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "timber",
+      "at": [-0.085, 1.348, 0.018]
+    },
+    {
+      "shape": "slab",
+      "size": [0.13, 0.014, 0.008],
+      "round": 0.004,
+      "edge": 0.003,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "timber",
+      "at": [-0.055, 1.456, 0.018]
+    },
+    {
+      "shape": "slab",
+      "size": [0.07, 0.014, 0.008],
+      "round": 0.004,
+      "edge": 0.003,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "timber",
+      "at": [-0.085, 1.564, 0.018]
+    },
+    {
+      "shape": "slab",
+      "size": [0.07, 0.014, 0.008],
+      "round": 0.004,
+      "edge": 0.003,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "timber",
+      "at": [-0.085, 1.672, 0.018]
+    },
+    {
+      "shape": "slab",
+      "size": [0.07, 0.014, 0.008],
+      "round": 0.004,
+      "edge": 0.003,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "timber",
+      "at": [-0.085, 1.78, 0.018]
+    },
+    {
+      "shape": "slab",
+      "size": [0.13, 0.014, 0.008],
+      "round": 0.004,
+      "edge": 0.003,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "timber",
+      "at": [-0.055, 1.888, 0.018]
+    },
+    {
+      "shape": "slab",
+      "size": [0.12, 0.018, 0.01],
+      "round": 0.005,
+      "edge": 0.003,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "blue-cloth",
+      "at": [0.055, 1.78, 0.02],
+      "turn": [0, 0, 1.565]
+    },
+    {
+      "shape": "slab",
+      "size": [0.12, 0.018, 0.01],
+      "round": 0.005,
+      "edge": 0.003,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "blue-cloth",
+      "at": [0.055, 1.689, 0.02],
+      "turn": [0, 0, 0.942]
+    },
+    {
+      "shape": "slab",
+      "size": [0.12, 0.018, 0.01],
+      "round": 0.005,
+      "edge": 0.003,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "blue-cloth",
+      "at": [0.055, 1.586, 0.02],
+      "turn": [0, 0, -3.245]
+    },
+    {
+      "shape": "slab",
+      "size": [0.12, 0.018, 0.01],
+      "round": 0.005,
+      "edge": 0.003,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "blue-cloth",
+      "at": [0.055, 1.471, 0.02],
+      "turn": [0, 0, 2.998]
+    },
+    {
+      "shape": "slab",
+      "size": [0.12, 0.018, 0.01],
+      "round": 0.005,
+      "edge": 0.003,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "blue-cloth",
+      "at": [0.055, 1.344, 0.02],
+      "turn": [0, 0, 0.608]
+    },
+    {
+      "shape": "slab",
+      "size": [0.12, 0.018, 0.01],
+      "round": 0.005,
+      "edge": 0.003,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "blue-cloth",
+      "at": [0.055, 1.205, 0.02],
+      "turn": [0, 0, 0.035]
+    },
+    {
+      "shape": "slab",
+      "size": [0.12, 0.018, 0.01],
+      "round": 0.005,
+      "edge": 0.003,
+      "fine": 1,
+      "bevel": 1,
+      "tone": "red",
+      "at": [0.055, 1.054, 0.02],
+      "turn": [0, 0, 2.633]
+    },
+    {
+      "shape": "limb",
+      "a": [0.16, 1.86, 0.03],
+      "b": [0.17, 1.42, 0.05],
+      "r": 0.004,
+      "fine": 5,
+      "tone": "cream"
+    },
+    {
+      "shape": "limb",
+      "a": [0.17, 1.42, 0.05],
+      "b": [0.18, 1.25, 0.05],
+      "r": 0.014,
+      "fine": 7,
+      "tone": "yellow-cloth"
+    }
+  ]
+}

@@ -57,6 +57,10 @@ describe('a message', () => {
       { t: 'about', about },
       { t: 'notes', notes: '{"seen":{"hello":true}}' },
       { t: 'here', here: { where: 'home:p1', x: 1.5, z: -3, y: 2.7, face: 3.14, pace: 5.2, does: 'sit' } },
+      ...['bay', 'sample.isle', 'room:ministry', 'room:sample.den'].map((where) => ({
+        t: 'here',
+        here: { where, x: 0, z: 0, face: 0, pace: 0 },
+      })),
       { t: 'away', away: true },
       { t: 'whole' },
     ];
@@ -82,6 +86,7 @@ describe('a message', () => {
       { x: 1e9 },
       { z: Number.POSITIVE_INFINITY },
       { where: 'Bay <b>' },
+      { where: 'home:p1:p2' },
       { does: 'x y' },
     ])
       expect(hereSchema.safeParse({ ...here, ...bad }).success).toBe(false);

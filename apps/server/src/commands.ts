@@ -166,8 +166,9 @@ export async function runCommand(command: string, args: string[], out: Out = con
         const { id } = householdCalled(db, args[1]);
         const world = Number.isInteger(seq) ? store.readSnapshot(db, id, seq) : null;
         if (!world) throw new Error('There is no such morning. "nights" lists them with their numbers.');
-        const { CONTENT_DIR = resolve(import.meta.dirname, '../../../content') } = process.env;
-        const { content, version } = openLibrary(CONTENT_DIR).volumeFor(id);
+        const folder = (name: string) => resolve(import.meta.dirname, '../../..', name);
+        const { CONTENT_DIR = folder('content'), PACKS_DIR = folder('packs') } = process.env;
+        const { content, version } = openLibrary(CONTENT_DIR, PACKS_DIR).volumeFor(id);
         tx(db, () => {
           const now = store.lastSeq(db, id);
           // The present is something to go back to as well.

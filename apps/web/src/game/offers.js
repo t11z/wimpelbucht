@@ -17,11 +17,8 @@ import { row, sign, ware } from './pictures.js';
 import { content, store } from './store.js';
 import { count, nameOf, nights, text } from './words.js';
 
-const WORK = {
-  saw: { verb: 'Sägen', all: 'Alles sägen' },
-  loom: { verb: 'Weben', all: 'Alles weben' },
-  icesaw: { verb: 'Eis sägen', all: 'Alles sägen' },
-};
+/** What makes every plant grow faster. */
+const [FEED] = Object.keys(content.start.feed);
 /** plain: only the sign. aside: the way out, which the Enter key never takes. */
 const button = ({ act, label, icon = null, main = false, off = false, plain = false, aside = false }) =>
   `<button type="button" class="${main ? 'main-button' : 'plain-button'}${plain ? ' is-round' : ''}${aside ? ' is-aside' : ''}" data-do="${act}"${off ? ' aria-disabled="true"' : ''}${plain ? ` aria-label="${label}" title="${label}"` : ''}>${icon ? sign(icon) : ''}${plain ? '' : `<span>${label}</span>`}</button>`;
@@ -171,8 +168,8 @@ function atField(n, use) {
       buttons: [{ act: `harvest:${n}`, label, say: 'Ernten', icon: 'basket', main: true, tool: 'basket' }, more(n)],
     };
   }
-  const feed = { act: `feed:${n}`, label: 'Düngen', ware: 'meltwater' };
-  const offers = !use.fed && (store.reach.meltwater ?? 0) > 0 ? [feed] : [];
+  const feed = { act: `feed:${n}`, label: 'Düngen', ware: FEED };
+  const offers = !use.fed && (store.reach[FEED] ?? 0) > 0 ? [feed] : [];
   const dry = rules.dryRows(content, use).length;
   if (dry)
     return {
@@ -194,7 +191,7 @@ function atField(n, use) {
 function atWorkshop(n, use) {
   const craft = content.crafts[use.craft];
   const left = rules.goesLeft(content, store.world, store.isle, use, store.by);
-  const { verb } = WORK[use.craft];
+  const { verb } = text(craft);
   if (!left) return { title: `${text(craft).name}: Für heute ist Feierabend.`, buttons: [more(n)] };
   const [need, have] = Object.entries(craft.takes).map(([good, k]) => [k, store.reach[good] ?? 0])[0];
   const most = Math.min(left, Math.floor(have / need));
@@ -238,7 +235,7 @@ export function swaps(deal) {
 }
 /** Something is swapped here, a few times a day. */
 export function atTrade(id, label, icon = null) {
-  const deal = store.about.trades.find((one) => one.id === id);
+  const deal = store.trades.find((one) => one.id === id);
   const { left, most } = swaps(deal);
   if (left < 1) return { title: 'Für heute ist Schluss. Morgen geht der Tausch weiter.' };
   const buttons = [{ act: `trade:${id}:1`, label, icon: icon ?? 'crate', main: true, off: !most }];

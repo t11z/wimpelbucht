@@ -80,6 +80,9 @@ export function together(...parts) {
     *things() {
       for (const part of parts) if (part.things) yield* part.things();
     },
+    *doors() {
+      for (const part of parts) if (part.doors) yield* part.doors();
+    },
     patch(p) {
       for (const part of parts) {
         const patch = part.patch?.(p);

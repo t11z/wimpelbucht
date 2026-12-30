@@ -36,6 +36,13 @@ const BULB = {
   asleep: '#6C7899',
 };
 
+/**
+ * How everybody goes about as long as a law wants it so, see game/laws.js. walks: 'backwards', 'hopping' or null. size: how
+ * large they are, 1 is as ever. wears(figure): puts something on them and returns how to take it off again, or null.
+ */
+export const custom = { walks: null, size: 1, wears: null };
+const FREE = { ...custom };
+
 export class Actor {
   t = Math.random() * 20;
   phase = 0;
@@ -94,6 +101,14 @@ export class Actor {
   knockFrom = -9;
   rollFrom = -9;
   gaze = { x: 0, y: 0 };
+  /** No law holds for whoever is out at sea. */
+  free = false;
+  /** How far one has turned around to walk backwards, how far one has got into hopping, and how large one is by now. */
+  back = 0;
+  bounce = 0;
+  size = 1;
+  /** What one wears because of a law: what has put it on, and how to take it off again. */
+  worn = { by: null, off: null };
 
   constructor(figure) {
     this.figure = figure;
@@ -101,6 +116,9 @@ export class Actor {
     this.at = figure.root.position;
     this.turn = 0;
     figure.root.rotation.order = 'YXZ';
+    // Whoever asks how tall somebody is wants to know how tall they are right now.
+    const tall = Object.getOwnPropertyDescriptor(figure, 'height')?.value;
+    if (tall) Object.defineProperty(figure, 'height', { get: () => tall * this.size });
   }
 
   place(x, y, z, turn = this.turn) {
@@ -167,24 +185,50 @@ export class Actor {
   get talking() {
     return this.t < this.talkUntil;
   }
+  /** Goes about as the law wants it. going: on foot, right now. */
+  obey(dt, going) {
+    const { walks, size, wears } = this.free ? FREE : custom;
+    const { figure, worn } = this;
+    this.back += ((going && walks === 'backwards' ? 1 : 0) - this.back) * ease(9, dt);
+    this.bounce += ((going && walks === 'hopping' ? 1 : 0) - this.bounce) * ease(11, dt);
+    const { scale } = figure.root;
+    // A figure that has been made anew is as large as it was made.
+    if (scale.y !== this.scaled) this.own = scale.y;
+    if (this.size !== size) {
+      this.size += (size - this.size) * ease(3, dt);
+      if (Math.abs(this.size - size) < 0.003) this.size = size;
+    }
+    this.scaled = this.own * this.size;
+    scale.setScalar(this.scaled);
+    if (worn.by === wears) return;
+    worn.off?.();
+    this.worn = { by: wears, off: wears?.(figure) ?? null };
+  }
 
   /** speed in metres per second, look: a point in the world to look at, face: an angle to turn to. */
   update(dt, { speed = 0, look = null, face = null, wind = 1 } = {}) {
     this.t += dt;
     const { t, figure: f, id } = this;
+    const going = speed > 0.1;
+    this.obey(dt, going);
     if (face !== null) this.turn += wrap(face - this.turn) * ease(9, dt);
-    f.root.rotation.y = this.turn + this.twist;
+    f.root.rotation.y = this.turn + this.twist + Math.PI * this.back;
     f.root.rotation.x = (-Math.PI / 2) * this.lie;
     if (t > this.moodUntil) this.mood = 'neutral';
 
     /* walking */
-    this.stride += ((speed > 0.1 ? 1 : 0) - this.stride) * ease(11, dt);
-    this.phase += dt * speed * (id === 'bolle' ? 2.4 : 3.0);
+    this.stride += ((going ? 1 : 0) - this.stride) * ease(11, dt);
+    // Backwards the legs do the same the other way round, a hop goes as far as two steps, and short legs take more of them.
+    this.phase +=
+      (dt * speed * (id === 'bolle' ? 2.4 : 3.0) * (1 - 2 * this.back) * (1 - 0.46 * this.bounce)) / this.size;
     const s = this.stride;
-    const step = Math.sin(this.phase);
-    f.legs[0].rotation.x = step * 0.62 * s;
-    f.legs[1].rotation.x = -step * 0.62 * s;
-    let y = Math.abs(Math.cos(this.phase)) * 7 * s;
+    const alternate = 1 - this.bounce;
+    const step = Math.sin(this.phase) * alternate;
+    /** How high up one is who hops along, from 0 to 1. Both legs and both arms go together. */
+    const air = Math.abs(Math.sin(this.phase)) * this.bounce * s;
+    f.legs[0].rotation.x = step * 0.62 * s + 0.52 * air;
+    f.legs[1].rotation.x = -step * 0.62 * s + 0.44 * air;
+    let y = Math.abs(Math.cos(this.phase)) * 7 * s * alternate + 44 * air;
 
     /* hopping with joy */
     if (this.hops.length) {
@@ -210,9 +254,10 @@ export class Actor {
     y += this.rise / f.root.scale.y;
     f.hop.position.set(0, y, 0);
     f.hop.rotation.x = 0;
-    // Whatever falls into the basket presses one down a little.
+    // Whatever falls into the basket presses one down a little, and so does the ground after every hop.
     const weight = t - this.caught < 0.2 ? 0.055 * Math.sin(((t - this.caught) / 0.2) * Math.PI) : 0;
-    f.hop.scale.set(1 + weight * 0.7, 1 - weight, 1 + weight * 0.7);
+    const lands = 0.09 * this.bounce * s * Math.max(0, 1 - 3.4 * Math.abs(Math.sin(this.phase)));
+    f.hop.scale.set(1 + (weight + lands) * 0.7, 1 - weight - lands, 1 + (weight + lands) * 0.7);
     const over = (t - this.rollFrom) / ROLL;
     if (over < 1) {
       // The body turns around its middle, which has to be higher while the head is below.
@@ -236,6 +281,12 @@ export class Actor {
     f.armL.rotation.set(-step * 0.6 * s, 0, drift - off);
     f.armR.rotation.set(step * (CARRIES[id] ?? 0.42) * s, 0, off - drift);
     if (id === 'flora') f.armR.rotation.x += 0.12 * s;
+    if (air) {
+      f.armL.rotation.x -= 0.5 * air;
+      f.armR.rotation.x -= 0.5 * air;
+      f.armL.rotation.z -= 0.85 * air;
+      f.armR.rotation.z += 0.85 * air;
+    }
     if (this.waveFrom >= 0) {
       const [up, down, beat] = WAVES[id] ?? WAVES.you;
       const k = clamp((t - this.waveFrom) / 0.28, 0, 1) * clamp((this.waveTo - t) / 0.3, 0, 1);
@@ -331,11 +382,13 @@ export class Actor {
       const dx = look.x - this.at.x;
       const dz = look.z - this.at.z;
       const far = Math.hypot(dx, dz);
-      wantX = wrap(Math.atan2(dx, dz) - this.turn);
+      wantX = wrap(Math.atan2(dx, dz) - this.turn - Math.PI * this.back);
       if (Math.abs(wantX) > 2.1) wantX = 0;
       wantX = clamp(wantX, -1, 1);
       wantY = clamp(Math.atan2(look.y - this.at.y - f.height * 0.72, far), -0.45, 0.4);
     }
+    // Whoever goes backwards has to see where to, now over one shoulder and now over the other.
+    if (this.back > 0.5) [wantX, wantY] = [Math.sin(t * 1.1) > 0 ? 1.25 : -1.25, 0];
     this.gaze.x += (wantX - this.gaze.x) * ease(6, dt);
     this.gaze.y += (wantY - this.gaze.y) * ease(6, dt);
     const sway = this.talking ? 1.7 * Math.sin((t / 0.62) * Math.PI * 2) : 1.4 * Math.sin((t / 5.6) * Math.PI * 2);

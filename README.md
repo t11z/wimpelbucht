@@ -51,6 +51,7 @@ The repository is an npm workspace.
 | `apps/server` | the server of a household: Fastify, SQLite and a WebSocket |
 | `apps/web` | the page: three.js, no framework |
 | `content` | goods, islands, characters and stories as data |
+| `packs` | content packs that ship with the game, islands with everything on them. So far that is Norwegen |
 | `deploy` | what goes with the container |
 
 ```sh
@@ -69,4 +70,4 @@ While the page runs on its own port, `PUBLIC_URL` has to be `http://localhost:51
 
 ## License
 
-The code is free under the [MIT License](LICENSE). The figures, their dialogues and their stories are not: everything in `content`, and [what brings it to life in the page](apps/web/LICENSE.md), comes under [terms of its own](content/LICENSE.md). In short, you may play, run your own server, contribute and share free content packs, but nobody sells the figures or uses them elsewhere without asking.
+The code is free under the [MIT License](LICENSE). The figures, their dialogues and their stories are not: everything in `content` and in `packs`, and [what brings it to life in the page](apps/web/LICENSE.md), comes under [terms of its own](content/LICENSE.md). In short, you may play, run your own server, contribute and share free content packs, but nobody sells the figures or uses them elsewhere without asking.

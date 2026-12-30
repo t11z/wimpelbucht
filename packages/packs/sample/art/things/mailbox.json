@@ -34,20 +34,6 @@
       ]
     }
   ],
-  "moves": [
-    {
-      "joint": "flag",
-      "does": "raise",
-      "turn": [0, 0, -92]
-    }
-  ],
-  "solid": {
-    "round": [
-      {
-        "x": 0,
-        "z": 0,
-        "r": 0.26
-      }
-    ]
-  }
+  "moves": [{ "joint": "flag", "does": "raise", "turn": [0, 0, -92] }],
+  "solid": { "round": [{ "x": 0, "z": 0, "r": 0.26 }] }
 }

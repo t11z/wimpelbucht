@@ -15,7 +15,12 @@
       },
       "spots": 8,
       "every": 1,
-      "more": "wind"
+      "more": "wind",
+      "texts": {
+        "de": {
+          "more": "Am Strand liegt doppelt so viel Treibholz."
+        }
+      }
     },
     {
       "id": "stones",
@@ -32,7 +37,12 @@
       },
       "spots": 6,
       "every": 2,
-      "more": "rain"
+      "more": "rain",
+      "texts": {
+        "de": {
+          "more": "Schilf bekommst du doppelt."
+        }
+      }
     },
     {
       "id": "bottles",
@@ -41,7 +51,13 @@
       },
       "spots": 2,
       "every": 2,
-      "more": "fog"
+      "more": "fog",
+      "texts": {
+        "de": {
+          "alike": "Auch alte Flaschen sind aus Glas: heute",
+          "more": "In jeder Flasche steckt doppelt so viel Glas."
+        }
+      }
     },
     {
       "id": "rhubarb",
@@ -562,7 +578,20 @@
   "lists": [],
   "texts": {
     "de": {
-      "name": "Wimpelbucht"
+      "name": "Wimpelbucht",
+      "calls": {
+        "is": "die Bucht",
+        "in": "in der Bucht",
+        "to": "nach Hause",
+        "from": "aus der Bucht"
+      },
+      "haunts": {
+        "jetty": "unter dem Steg",
+        "beach": "unter dem Sand am Südstrand",
+        "meadow": "auf den Wiesen der Bucht",
+        "garden": "dort, wo in deinem Garten etwas blüht",
+        "lamp": "an der Laterne über Oktos Staffelei"
+      }
     }
   }
 }

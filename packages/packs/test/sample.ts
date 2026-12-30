@@ -1,17 +1,17 @@
 /* What all tests need: the real content of the game, the sample pack, and a way to break something in it. */
 import { fileURLToPath } from 'node:url';
-import type { Catalogue } from '@wimpelbucht/rules';
+import type { Catalogue, Files } from '@wimpelbucht/rules';
 import { readContent } from '@wimpelbucht/rules/files';
 import { filesOf } from '../src/files.ts';
-import { type Files, open, type Pack } from '../src/index.ts';
+import { type Origin, open, type Pack } from '../src/index.ts';
 
 const folder = (path: string) => fileURLToPath(new URL(path, import.meta.url));
-export const base: Catalogue = readContent(folder('../../../content'));
+export const base: Catalogue = readContent(folder('../../../content'), folder('../../../packs'));
 export const files: Files = filesOf(folder('../sample'));
 
 /** The sample, or a pack made of other files. */
-export function packOf(from: Files = files): Pack {
-  const { pack, problems } = open(from);
+export function packOf(from: Files = files, origin?: Origin): Pack {
+  const { pack, problems } = open(from, origin);
   if (!pack) throw new Error(problems.join('\n'));
   return pack;
 }
@@ -24,6 +24,29 @@ export function changed(path: string, change: Change | null, from: Files = files
   const data = JSON.parse(from[path] ?? 'null');
   change(data);
   return { ...from, [path]: JSON.stringify(data) };
+}
+/** The sample as if it came with the game: nothing stands in front of its names, and nobody buys a chart for it. */
+export const plain: Files = changed(
+  'pack.json',
+  (about) => Reflect.deleteProperty(about, 'chart'),
+  Object.fromEntries(Object.entries(files).map(([path, text]) => [path, text.replaceAll('"sample.', '"')])),
+);
+/** The same files, and somebody who lives on the island. "prefix" is what stands in front of the names there. */
+export function lived(from: Files, prefix: string): Files {
+  const id = `${prefix}crab`;
+  const talk = { hello: { begin: { who: id } } };
+  const crab = { id, voice: { pitch: 300, pace: 1, timbre: 'round' }, lives: `${prefix}isle` };
+  const texts = { loved: { stone: 'Ein Stein! Darunter wohnt es sich gut.' }, thanks: ['Danke.'], later: 'Später.' };
+  return {
+    ...from,
+    'cast/crab.json': JSON.stringify({ ...crab, texts: { de: { name: 'Krabbe' } } }),
+    'homes/crab.json': JSON.stringify({
+      id,
+      loves: ['stone'],
+      talks: { outside: talk },
+      texts: { de: { ...texts, lines: { 'hello.begin': 'Seitwärts ist auch vorwärts.' } } },
+    }),
+  };
 }
 /** The same pack under another name, somewhere else at sea. */
 export function twin(id: string, x: number, z: number): Pack {

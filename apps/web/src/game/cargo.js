@@ -63,8 +63,9 @@ function packed(id) {
   return goods;
 }
 
-/** The hold, and what could go into it. to: where the boat is meant to go, if that is known. */
-export function cargoBody(to = null) {
+/** The hold, and what could go into it for every island one has been to. */
+export function cargoBody() {
+  const to = store.me.routes.filter((id) => id !== store.me.at);
   const { hold, crates } = store.me;
   const boxes = some(hold).flatMap(([good, n]) => {
     const { crate } = content.goods[good];
@@ -84,12 +85,12 @@ export function cargoBody(to = null) {
       : []),
   ];
   const pocket = some(hold).filter(([good]) => !content.goods[good].crate);
-  const want = to && !homeward(to) ? wanted(to) : {};
-  const ready = to ? packed(to) : {};
+  const want = Object.assign({}, ...to.filter((id) => !homeward(id)).map(wanted));
+  const packs = to.map((id) => [id, packed(id)]).filter(([, goods]) => some(goods).length);
   const here = some(store.isle.store).sort(([a], [b]) => Boolean(want[b]) - Boolean(want[a]));
   return `<div class="hold">${slots.join('')}</div>
     ${pocket.length ? `<p class="pocket">In der Tasche: ${pocket.map(([good, n]) => `<button type="button" data-do="unload:${good}:${n}" title="Hierlassen">${ware(good)}${count(good, n)}</button>`).join('')}</p>` : ''}
-    ${some(ready).length ? `<button type="button" class="act-button is-pack" data-do="pack:${to}"><span>${homeward(to) ? 'Alles einladen, was passt' : `Einpacken, was ${text(content.islands[to]).name} sucht`}</span>${row(ready, { plus: '' })}</button>` : ''}
+    ${packs.map(([id, goods]) => `<button type="button" class="act-button is-pack" data-do="pack:${id}"><span>${homeward(id) ? 'Alles einladen, was passt' : `Einpacken, was ${text(content.islands[id]).name} sucht`}</span>${row(goods, { plus: '' })}</button>`).join('')}
     <h3>${homeward(store.me.at) ? 'Im Lager' : 'Am Steg'}</h3>${here.length ? `<div class="stock">${here.map(([good, n]) => `<button type="button" class="tile is-good" data-do="load:${good}"${handful(good) ? '' : ' aria-disabled="true"'}>${ware(good)}<span>${count(good, n)}</span>${want[good] ? '<em class="price is-own">gesucht</em>' : ''}</button>`).join('')}</div>` : '<p class="lead">Hier liegt noch nichts.</p>'}`;
 }
 

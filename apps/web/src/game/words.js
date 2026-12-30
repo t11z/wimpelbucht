@@ -8,7 +8,32 @@ export const text = (thing) => thing.texts[LANGUAGE];
 export const nameOf = (id) =>
   content.cast[id] ? text(content.cast[id]).name : (store.link?.members[id]?.about?.name ?? 'jemand Neues');
 
+/** The same, and oneself by the own name. */
+export const giverOf = (id) => (id === store.by && store.self.name) || nameOf(id);
+
+/** The name of an island in a sentence: { is, in, to, from }. */
+export const callsOf = (island) => text(content.islands[island]).calls;
+/** Some of it lies about under another name, and then the sentence about it begins in another way. */
+export const alike = (source) => (source?.texts ? text(source).alike : undefined);
+/** What the things on an island are called, and what they say. Not every island has words of its own for all of them. */
+export const signsOf = (island) => ({
+  empty: 'Leer. Vielleicht ist morgen etwas drin.',
+  swap: 'Tauschplatz',
+  way: 'Zum Tauschplatz',
+  bare: 'Ein Mast ohne Wimpel',
+  how: `Hier hisst, wer ${callsOf(island).in} etwas erlebt hat. Eine Lieferung für die Liste genügt.`,
+  plot: 'Der Platz gehört nur dir.',
+  ...text(content.islands[island]).signs,
+});
+
+/** A single one of something, as a title: "Linker Gummistiefel". */
+export const titleOf = (good) => {
+  const { one } = text(content.goods[good]);
+  return one[0].toUpperCase() + one.slice(1);
+};
 /** "3 Bretter". */
+/** A time that somebody has needed, from hundredths of a second. */
+export const secondsOf = (hundredths, digits = 2) => (hundredths / 100).toFixed(digits).replace('.', ',');
 export const count = (good, n) => `${n} ${n === 1 ? text(content.goods[good]).one : text(content.goods[good]).many}`;
 export const join = (parts) =>
   parts.length > 1 ? `${parts.slice(0, -1).join(', ')} und ${parts.at(-1)}` : (parts[0] ?? '');
@@ -110,16 +135,10 @@ const SKIES = {
   snow: 'Es schneit.',
 };
 /** What there is twice as much of when the weather suits a source. */
-const DOUBLED = {
-  driftwood: 'Am Strand liegt doppelt so viel Treibholz.',
-  reeds: 'Schilf bekommst du doppelt.',
-  bottles: 'In jeder Flasche steckt doppelt so viel Glas.',
-  icicles: 'An den Eiszapfen hängt doppelt so viel Glas.',
-};
 export const doubled = (island, weather) =>
   content.islands[island].sources
     .filter(({ more }) => more === weather)
-    .map(({ id }) => DOUBLED[id])
+    .map((source) => text(source).more)
     .join(' ');
 export const weatherWords = (island, weather) => [SKIES[weather], doubled(island, weather)].filter(Boolean).join(' ');
 /** The time of day, as one would say it. */

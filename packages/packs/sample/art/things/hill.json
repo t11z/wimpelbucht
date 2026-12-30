@@ -1,12 +1,6 @@
 {
   "parts": [
-    {
-      "shape": "crag",
-      "r": [2.2, 1.8],
-      "high": 2.4,
-      "seed": 5,
-      "tone": "ice"
-    },
+    { "shape": "crag", "r": [2.2, 1.8], "high": 2.4, "seed": 5, "tone": "ice" },
     {
       "shape": "crag",
       "r": [2.2, 1.8],
@@ -18,14 +12,5 @@
       "tone": "snow"
     }
   ],
-  "solid": {
-    "round": [
-      {
-        "x": 0,
-        "z": 0,
-        "r": 2.1,
-        "high": 2.4
-      }
-    ]
-  }
+  "solid": { "round": [{ "x": 0, "z": 0, "r": 2.1, "high": 2.4 }] }
 }

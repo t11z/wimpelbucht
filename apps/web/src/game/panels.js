@@ -13,7 +13,19 @@ import { rowOf } from './party.js';
 import { house, portrait, row, SEASON_TONES, sign, ware } from './pictures.js';
 import { content, ME, store } from './store.js';
 import { bySelf, toBuild } from './where.js';
-import { count, hourWords, inNights, join, nameOf, SEASONS, text, WEATHERS, weatherWords } from './words.js';
+import {
+  count,
+  giverOf,
+  hourWords,
+  inNights,
+  join,
+  nameOf,
+  SEASONS,
+  text,
+  titleOf,
+  WEATHERS,
+  weatherWords,
+} from './words.js';
 
 export const head = (title, lead = '') =>
   `<div class="head"><h2>${title}</h2><button type="button" class="shut" data-do="shut" aria-label="Zumachen" title="Zumachen">${sign('shut')}</button></div>${lead ? `<p class="lead">${lead}</p>` : ''}`;
@@ -21,12 +33,6 @@ const missing = (goods) => rules.lacking(store.reach, goods);
 
 /* ------------------------------------------------------------------ a plot */
 
-const GIVES = {
-  field: 'Hier wächst, was du säst. Einmal am Tag gießen genügt.',
-  saw: 'Aus einem Stück Treibholz werden zwei Bretter.',
-  loom: 'Aus zwei Bündeln Flachs wird eine Decke.',
-  icesaw: 'Aus einem Stück Treibholz und viel Eis werden drei Scheiben Glas. Das Holz ist der Griff.',
-};
 /** One thing one can put here: picture, name, what it is good for, and what it costs. */
 export const choice = ({ act, picture, name, words, cost = {}, meant = false }) => {
   const short = missing(cost);
@@ -43,7 +49,7 @@ export function plotPanel(n, seeks = null) {
       act: `dig:${n}`,
       picture: ware('field'),
       name: 'Feld',
-      words: GIVES.field,
+      words: 'Hier wächst, was du säst. Einmal am Tag gießen genügt.',
       cost: content.start.field,
       meant: Object.values(content.crops).some(makes),
     },
@@ -51,7 +57,7 @@ export function plotPanel(n, seeks = null) {
       act: `install:${n}:${craft.id}`,
       picture: ware(craft.id),
       name: text(craft).name,
-      words: GIVES[craft.id],
+      words: text(craft).about,
       cost: craft.cost,
       meant: makes(craft),
     })),
@@ -79,7 +85,7 @@ function usedPanel(n, use) {
       : 'Noch ist nichts gesät.',
     workshop:
       use.craft &&
-      `${GIVES[use.craft]} Heute noch ${rules.goesLeft(content, store.world, store.isle, use, store.by)} Mal.${helpers.length ? ` ${nameOf(helpers[0])} hilft mit.` : ''}`,
+      `${text(content.crafts[use.craft]).about} Heute noch ${rules.goesLeft(content, store.world, store.isle, use, store.by)} Mal.${helpers.length ? ` ${nameOf(helpers[0])} hilft mit.` : ''}`,
     home: use.who ? `Hier wohnt ${nameOf(use.who)}.` : 'Hier wohnt noch niemand.',
   }[use.kind];
   const why = store.why({ do: 'clear', plot: n });
@@ -215,7 +221,8 @@ export function storePanel() {
     ({ id }) =>
       !(here[id] > 0) &&
       !(hold[id] > 0) &&
-      !['frostseed', 'bottle', 'boot', 'box', 'umbrella', 'coconut'].includes(id) &&
+      !['bottle', 'boot', 'box', 'umbrella', 'coconut'].includes(id) &&
+      !Object.values(content.crops).some(({ seed }) => seed === id) &&
       !rules.flowerOf(content, id) &&
       !rules.dishCalled(content, id) &&
       isAbout(id),
@@ -227,12 +234,59 @@ export function storePanel() {
       ${known.length ? `<h3>Woher bekommt man …</h3><ul class="where-from">${known.map(({ id }) => `<li>${ware(id)}<span><b>${text(content.goods[id]).many}</b> ${text(content.goods[id]).from}${toBuild(id) ? `. ${bySelf(toBuild(id))}` : ''}</span></li>`).join('')}</ul>` : ''}`,
   };
 }
-export function giftPanel(who) {
+/** where: what becomes of a present, in a sentence of its own. */
+export function giftPanel(who, where = 'Beim nächsten Besuch steht es im Regal.') {
   const mine = store.me.presents[who] ?? [];
   return {
     view: `gift ${who}`,
-    body: `${head(`Was schenkst du ${nameOf(who)}?`, 'Ein Geschenk am Tag. Beim nächsten Besuch steht es im Regal.')}${tiles(store.reach, `give:${who}`, (good) => (mine.includes(good) ? '<em class="price is-own">schon mal</em>' : ''))}`,
+    body: `${head(`Was schenkst du ${nameOf(who)}?`, `Ein Geschenk am Tag. ${where}`.trim())}${tiles(store.reach, `give:${who}`, (good) => (mine.includes(good) ? '<em class="price is-own">schon mal</em>' : ''))}`,
   };
+}
+
+/** What somebody has been given and shows to everybody. gifts: { good, by: whom it came from }. */
+/** The best times on a slide. times: { name, time, bells, own }, the fastest first. */
+export function timesPanel({ texts, about }, times) {
+  const line = ({ name, time, bells, own }) =>
+    `<li${own ? ' class="is-own"' : ''}><b>${escaped(name)}</b><em>${time}</em>${about.bells && bells !== null ? `<span>Glocken: ${bells} von ${about.bells}</span>` : ''}</li>`;
+  return { view: 'times', body: `${head(texts.board, texts.name)}<ol class="times">${times.map(line).join('')}</ol>` };
+}
+
+export function museumPanel({ name, about, empty, cards }, gifts) {
+  const said = ({ good, by }, n) =>
+    cards[n % cards.length].replaceAll('{good}', titleOf(good)).replaceAll('{who}', escaped(join(by.map(giverOf))));
+  return {
+    view: 'museum',
+    body: `${head(name, gifts.length ? about : empty)}<ul class="notices">${gifts.map((one, n) => `<li class="notice">${ware(one.good)}<span><span>${said(one, n)}</span></span></li>`).join('')}</ul>`,
+  };
+}
+
+/* ------------------------------------------------------------------ the law of the day */
+
+/** A sheet with a stroke for everybody who is for it. The fifth goes across the other four. */
+function strokes(n) {
+  const lines = Array.from({ length: n }, (_, i) => {
+    const x = 18 + 9 * (i % 5) + 52 * Math.floor(i / 5);
+    return i % 5 === 4 ? `M${x - 42} 52 ${x - 3} 26` : `M${x} 25l${i % 2 ? 1.5 : -1.5} 28`;
+  });
+  const wide = Math.max(78, 60 + 52 * Math.floor((n - 1) / 5));
+  return `<svg class="strokes" viewBox="0 0 ${wide} 78" role="img" aria-label="${n === 1 ? 'Eine Stimme' : `${n} Stimmen`}"><path d="${lines.join('') || 'M0 0'}"/></svg>`;
+}
+/** What may hold next on this island. One can change one's mind until it does. */
+export function votesPanel(id) {
+  const about = content.islands[id];
+  const { law } = store.world.islands[id];
+  const { ask, about: words } = text(about).laws;
+  const own = law.votes[store.by];
+  const count = rules.votesFor(law);
+  const cards = law.next.map((next, n) => {
+    const { title, text: says } = text(about.laws.find((one) => one.id === next));
+    const way =
+      own === next
+        ? '<em class="price is-own">Deine Stimme</em>'
+        : `<button type="button" class="${own ? 'act' : 'main'}-button" data-do="vote:${next}">${own ? 'Doch lieber das hier' : 'Dafür stimmen'}</button>`;
+    return `<li class="notice">${strokes(count[n])}<span><b>${title}</b><span>${says}</span><span class="settle">${way}</span></span></li>`;
+  });
+  return { view: 'votes', body: `${head(ask, words)}<ul class="notices">${cards.join('')}</ul>` };
 }
 
 /* ------------------------------------------------------------------ on another island */
@@ -278,7 +332,7 @@ function isAbout(good) {
 /** What can be swapped here today. What nobody can have now is not on offer, unless somebody has kept some. */
 export function dealsOf(by = null) {
   const { season } = rules.skyOver(content, store.world, store.me.at);
-  return store.about.trades.filter(
+  return store.trades.filter(
     (deal) =>
       (!by || deal.by === by) &&
       rules.inSeason(deal.seasons, season) &&
@@ -316,7 +370,7 @@ export function boatPanel() {
   return {
     view: 'boat',
     body: `${head('Dein Boot', 'Ein Tipp auf etwas am Steg packt eine Kiste voll. Ein Tipp auf die Kiste packt sie wieder aus.')}
-      ${aboard}${cargoBody(content.start.home)}
+      ${aboard}${cargoBody()}
       <div class="acts"><button type="button" class="act-button" data-do="sleep">${sign('moon')}An Bord schlafen</button><button type="button" class="main-button" data-do="cast">Leinen los</button></div>`,
   };
 }

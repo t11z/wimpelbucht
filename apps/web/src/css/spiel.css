@@ -64,6 +64,10 @@
 .is-telling #fold {
   display: none;
 }
+/* Both have their place at the top, and what somebody says comes first. */
+.is-telling:has(.bubble) .hint {
+  opacity: 0;
+}
 
 /* ------------------------------------------------------------------ the chip that shows the way */
 .way {
@@ -427,7 +431,8 @@ button.ware:active {
 
 /* ------------------------------------------------------------------ what can be done here */
 .is-ashore .deed,
-.is-inside .deed {
+.is-inside .deed,
+.is-sliding .deed {
   left: 50vw;
   right: auto;
   bottom: max(24px, env(safe-area-inset-bottom));
@@ -529,7 +534,8 @@ button.ware:active {
   color: #6b7096;
 }
 .is-ashore .hint,
-.is-inside .hint {
+.is-inside .hint,
+.is-sliding .hint {
   left: 50%;
   right: auto;
   bottom: auto;
@@ -542,6 +548,7 @@ button.ware:active {
 }
 .is-ashore .hint.is-gone,
 .is-inside .hint.is-gone,
+.is-sliding .hint.is-gone,
 .is-building .hint.is-gone {
   transform: translate(-50%, -12px);
 }
@@ -578,6 +585,19 @@ button.ware:active {
   width: 78px;
   border-radius: 15px;
   background-color: #d9effc;
+}
+.strokes {
+  width: 78px;
+  height: 78px;
+  border-radius: 15px;
+  background: #fffdf4;
+  box-shadow: inset 0 0 0 2.5px #e9e2cf;
+}
+.strokes path {
+  fill: none;
+  stroke: #3a4390;
+  stroke-width: 3.6;
+  stroke-linecap: round;
 }
 .choice.is-house {
   grid-template-columns: 104px 1fr;
@@ -663,6 +683,9 @@ button.ware:active {
 .notices.is-swaps .price {
   display: inline-block;
   margin-top: 6px;
+}
+.settle > .price {
+  position: static;
 }
 .notices.is-swaps .for {
   width: 26px;
@@ -1513,7 +1536,8 @@ button.leaf.is-sheet.is-asked {
 }
 @media (max-height: 520px) {
   .is-ashore .deed,
-  .is-inside .deed {
+  .is-inside .deed,
+  .is-sliding .deed {
     bottom: 10px;
     width: max-content;
     gap: 7px;
@@ -1548,6 +1572,7 @@ button.leaf.is-sheet.is-asked {
   }
   .is-ashore .hint,
   .is-inside .hint,
+  .is-sliding .hint,
   .is-building .hint {
     top: 62px;
   }
@@ -2571,6 +2596,167 @@ body:has(#bench:not([hidden])) .in-hand {
     width: 40px;
     height: 40px;
   }
+}
+
+/* ------------------------------------------------------------------ out of the eyes of somebody very large */
+.gaze {
+  position: absolute;
+  z-index: 1;
+  inset: max(14px, 2.6vmin);
+  border: max(8px, 1.5vmin) solid #c9443f;
+  border-radius: 38% / 46%;
+  overflow: hidden;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 3px #9b2f30,
+    0 0 0 100vmax #bfe4f6,
+    inset 0 0 0 4px #f28a7e,
+    inset 0 10px 40px rgb(30 36 82 / 34%);
+}
+.gaze[hidden] {
+  display: none;
+}
+/* The curtain that is a lid from outside. It comes down whenever they blink. */
+.gaze i {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 20%;
+  border-bottom: 5px solid #e2857e;
+  background: conic-gradient(#f7a8a0 25%, #fff8ec 0 50%, #f7a8a0 0 75%, #fff8ec 0) 0 100% / 13vmin 13vmin;
+  box-shadow: 0 8px 18px rgb(30 36 82 / 26%);
+}
+/* ------------------------------------------------------------------ on a slide */
+.is-sliding :is(#crate, #undo, #redo, #dice, .in-hand, #bag) {
+  display: none;
+}
+/* The time, and below it a bell for each of those along the way. */
+.ride {
+  position: absolute;
+  z-index: 2;
+  top: max(14px, env(safe-area-inset-top));
+  left: 50%;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 7px 18px 9px;
+  background: var(--paper);
+  border-radius: 22px;
+  box-shadow: var(--edge);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.ride[hidden] {
+  display: none;
+}
+.ride > b {
+  min-width: 4.6ch;
+  font: 800 34px / 1 var(--display);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.ride.is-done > b {
+  color: #b8375e;
+}
+.ride > span {
+  display: flex;
+  gap: 3px;
+}
+.ride i {
+  width: 22px;
+  height: 22px;
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+.ride i.is-on {
+  opacity: 1;
+  filter: none;
+  animation: rung 0.5s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.ride svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes rung {
+  from {
+    transform: scale(1.9) rotate(-24deg);
+  }
+}
+.is-sliding .hint {
+  top: max(116px, calc(env(safe-area-inset-top) + 104px));
+}
+@media (max-height: 520px) {
+  .ride {
+    top: 8px;
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 14px;
+  }
+  .ride > b {
+    font-size: 26px;
+  }
+  .ride i {
+    width: 18px;
+    height: 18px;
+  }
+  .is-sliding .hint {
+    top: 58px;
+  }
+  /* What somebody says is above, and between that and a card below there would be no room for a picture. */
+  .is-sliding .deed {
+    left: auto;
+    right: max(12px, env(safe-area-inset-right));
+    max-width: 310px;
+    transform: none;
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ride i.is-on {
+    animation: none;
+  }
+}
+/* Who was how fast, as it stands on the board. */
+.times {
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  counter-reset: place;
+}
+.times li {
+  padding: 10px 16px 11px;
+  display: grid;
+  grid-template-columns: 1.7em 1fr auto;
+  gap: 0 8px;
+  align-items: baseline;
+  border-radius: 18px;
+  background: #fff;
+  counter-increment: place;
+}
+.times li::before {
+  content: counter(place) ".";
+  color: var(--ink-soft);
+  font: 800 19px / 1.2 var(--display);
+}
+.times .is-own {
+  background: #fff1c4;
+}
+.times b,
+.times em {
+  font: 800 19px / 1.2 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.times span {
+  grid-column: 2 / -1;
+  color: var(--ink-soft);
+  font-size: 16px;
+}
+
+.is-gazing :is(.tools, .hint, #note, #round, .in-hand) {
+  visibility: hidden;
 }
 
 /* ------------------------------------------------------------------ the line to the others is gone */
