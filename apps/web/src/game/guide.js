@@ -85,6 +85,12 @@ export class Guide {
     const out = [...ground.folk.here.values()].filter(({ leaves }) => !leaves);
     return [...out, ...(game.household?.others?.ashore(ground.isle.id) ?? [])];
   }
+  /** Whoever one looks for, and how far above them the chip hovers (pointer.js). */
+  #somebody(who) {
+    const { game } = this;
+    const one = game.actors[who] ?? game.household?.others?.actorOf(who);
+    return { who, name: nameOf(who), high: (one?.figure.height ?? 0.8) + 0.7 };
+  }
   get place() {
     const { ground } = this;
     return { isle: ground.isle, things: ground.things(), from: this.from };
@@ -110,6 +116,8 @@ export class Guide {
   #take(aim) {
     this.aim = aim;
     this.until = this.game.clock + 9;
+    // Whatever else the chip has pointed at gives way to it.
+    this.game.pointer.hide();
     this.look({ now: true });
   }
   /**
@@ -189,7 +197,7 @@ export class Guide {
     this.idea = null;
     if (!aim.good) {
       const out = aim.who && this.people.find(({ who }) => who === aim.who);
-      if (aim.who) this.target = out ? { x: out.x, z: out.z, stop: 1.5, who: aim.who, name: nameOf(aim.who) } : null;
+      if (aim.who) this.target = out ? { x: out.x, z: out.z, stop: 1.5, ...this.#somebody(aim.who) } : null;
       else if (aim.id) this.target = this.#stand(aim.id) ?? null;
       else this.target = { stop: 0.2, ...aim };
       if (!this.target && !now) this.drop();

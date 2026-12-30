@@ -54,8 +54,11 @@ export class Pointer {
       this.#drawn = picture;
       box.innerHTML = `<i></i><span>${picture}</span>`;
     }
-    const high = at.high ?? (at.who ? game.actors[at.who].figure.height + 0.7 : 1.5);
-    const { x, y, w, h, behind } = game.eye.project({ x: at.x, y: terrain.floorAt(at.x, at.z) + high, z: at.z });
+    const { x, y, w, h, behind } = game.eye.project({
+      x: at.x,
+      y: terrain.floorAt(at.x, at.z) + (at.high ?? 1.5),
+      z: at.z,
+    });
     const [right, bottom] = game.covered();
     // Below the note at the top, above the card at the bottom.
     const room = {
