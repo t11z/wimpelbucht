@@ -118,6 +118,8 @@ export function roomOf(scene, id, { island, n = 0 }) {
     cell: 0.4,
     net: { x: X, z: Z, turn },
   });
+  /** The corners of its floor. */
+  terrain.room = one.ground.floor.map(spot);
   terrain.meets = (p, ray) => {
     const above = terrain.floorAt(p.x, p.z) - p.y;
     if (above <= 0) return null;

@@ -21,6 +21,12 @@ const TURN = 2.5;
 const SWING = 2.8;
 const FAR = [5, 19];
 export const STEEP = [0.12, 1.15];
+/**
+ * In a room the child may be so far from the middle of the picture, as a part of the way to its side. Where the floor ends
+ * less than so many metres in front of them, one looks up to so much higher.
+ */
+const ASIDE = 0.42;
+const [ENDS, LIFT] = [3.4, 0.8];
 const MOVES = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
 const ray = new THREE.Raycaster();
 
@@ -467,6 +473,23 @@ export class Walk {
     const off = wrap(this.heading + Math.PI - angle.yaw);
     angle.yaw = wrap(angle.yaw + clamp(off * ease(3.6, dt), -SWING * dt, SWING * dt));
   }
+  /**
+   * Around a room there is nothing to be seen. So the camera looks past a child at its side to the middle of the room, and
+   * over one who stands right at the near end. This is where it looks then instead of at them.
+   */
+  within({ x, y, z }, dist) {
+    const { room } = this.terrain;
+    const { camera } = this.game.stage;
+    const [s, c] = [Math.sin(this.angle.yaw), Math.cos(this.angle.yaw)];
+    // How far the corners of the floor are from them, to the right and towards the camera.
+    const right = room.map((corner) => (corner.x - x) * c - (corner.z - z) * s);
+    const near = Math.max(...room.map((corner) => (corner.x - x) * s + (corner.z - z) * c));
+    const half = dist * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect;
+    const [from, to] = [Math.min(...right) + half, Math.max(...right) - half];
+    const middle = from > to ? (from + to) / 2 : clamp(0, from, to);
+    const aside = clamp(middle, -ASIDE * half, ASIDE * half);
+    return new THREE.Vector3(x + c * aside, y + LIFT * clamp(1 - near / ENDS, 0, 1), z - s * aside);
+  }
   /** Looks over the shoulder. Where a house is in the way, the camera rises until it looks over the roof. */
   look(dt, { now = false } = {}) {
     const { eye, stage, covered } = this.game;
@@ -482,8 +505,16 @@ export class Walk {
       if (Math.abs(left) < 0.01 || this.glance.left < 0) this.glance = null;
     }
     const dist = angle.dist * (upright ? 1.12 : 1);
+    const sees = this.terrain.room ? this.within(at, dist) : at;
     let { pitch } = angle;
-    const free = (one) => !this.hidden(at, angle.yaw, one, dist);
+    // Nothing may be between the camera and the child, wherever it looks.
+    const free = (one) => {
+      const flat = Math.cos(one) * dist;
+      const x = sees.x - at.x + Math.sin(angle.yaw) * flat;
+      const y = sees.y - at.y + Math.sin(one) * dist;
+      const z = sees.z - at.z + Math.cos(angle.yaw) * flat;
+      return !this.hidden(at, Math.atan2(x, z), Math.atan2(y, Math.hypot(x, z)), Math.hypot(x, y, z));
+    };
     if (!free(pitch)) {
       // One looks in below a roof on posts, and over everything else.
       const below = this.roofed(this.at)
@@ -494,7 +525,7 @@ export class Walk {
     }
     this.lifted += (pitch - this.lifted) * (now ? 1 : ease(pitch > this.lifted ? 5 : 1.8, dt));
     this.slow = Math.max(0, this.slow - dt / 1.3);
-    eye.stand(at, { yaw: angle.yaw, pitch: this.lifted, dist, frame: [right, bottom], pace: 7 - 4.4 * this.slow });
+    eye.stand(sees, { yaw: angle.yaw, pitch: this.lifted, dist, frame: [right, bottom], pace: 7 - 4.4 * this.slow });
     if (now) eye.jump();
   }
 

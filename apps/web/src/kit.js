@@ -108,15 +108,13 @@ export function glassy(renderer, scene) {
     material.needsUpdate = true;
   }
   // The share is written as opacity. The picture itself must stay opaque, or the page would shine through.
-  const before = new THREE.Color();
   scene.onAfterRender = () => {
     if (renderer.getRenderTarget()) return;
-    renderer.getClearColor(before);
+    // By way of three, which remembers what it clears with. Behind its back every other picture had black around a room.
+    renderer.state.buffers.color.setClear(0, 0, 0, 1);
     gl.colorMask(false, false, false, true);
-    gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.colorMask(true, true, true, true);
-    gl.clearColor(before.r, before.g, before.b, renderer.getClearAlpha());
   };
   return true;
 }
