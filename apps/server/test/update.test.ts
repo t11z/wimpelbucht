@@ -3,7 +3,6 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { runCommand } from '../src/commands.ts';
 import { LATEST_SCHEMA_VERSION, openDb } from '../src/db.ts';
-import { bind } from '../src/library.ts';
 import * as store from '../src/store.ts';
 import { KEPT, update } from '../src/update.ts';
 import { Bench, content, gather, volume } from './bench.ts';
@@ -13,11 +12,11 @@ async function newVersion(bench: Bench, rules: string) {
   const { norway } = content.islands;
   if (!norway) throw new Error('No Norway.');
   await bench.stop();
-  bench.volume = bind({ ...content, islands: { ...content.islands, denmark: { ...norway, id: 'denmark' } } }, rules);
+  bench.game = { ...content, islands: { ...content.islands, denmark: { ...norway, id: 'denmark' } } };
+  bench.rules = rules;
   bench.now += 1000;
   await bench.start();
-  return () =>
-    update(bench.db, { volumeFor: () => bench.volume }, bench.app.tables, join(bench.dataDir, 'backups'), bench.now);
+  return () => update(bench.db, bench.library, bench.app.tables, join(bench.dataDir, 'backups'), bench.now);
 }
 
 /** A server on which somebody has begun to play. */
@@ -36,7 +35,7 @@ describe('an update', () => {
   it('changes nothing as long as rules and content are the same', async () => {
     const { bench } = await played();
     const { tables } = bench.app;
-    expect(update(bench.db, { volumeFor: () => volume }, tables, join(bench.dataDir, 'backups'), bench.now)).toBeNull();
+    expect(update(bench.db, bench.library, tables, join(bench.dataDir, 'backups'), bench.now)).toBeNull();
     expect(readdirSync(bench.dataDir)).not.toContain('backups');
   });
 
@@ -54,7 +53,7 @@ describe('an update', () => {
     expect(bench.app.tables.peek(id)).toBeUndefined();
 
     const copy = openDb(done?.backup ?? '');
-    const old = store.presentWorld(copy, id, content);
+    const old = store.presentWorld(copy, id, () => content);
     copy.close();
     expect(old?.version).toBe(volume.version);
     expect(old?.world).toEqual(before);
@@ -106,14 +105,14 @@ describe('a copy', () => {
     await bench.stop();
     const [, kept] = await type(bench, 'restore', 'manual.sqlite');
     await bench.start();
-    expect(store.presentWorld(bench.db, id, content)?.world).toEqual(before);
+    expect(store.presentWorld(bench.db, id, () => content)?.world).toEqual(before);
     expect(await type(bench, 'restore')).toEqual([
       expect.stringMatching(/^before-restore-\d+T\d+Z\.sqlite$/),
       'manual.sqlite',
     ]);
 
     const former = openDb(kept?.split(' is in ')[1] ?? '');
-    expect(store.presentWorld(former, id, content)?.world).toEqual(after);
+    expect(store.presentWorld(former, id, () => content)?.world).toEqual(after);
     former.close();
   });
 

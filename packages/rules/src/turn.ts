@@ -42,6 +42,8 @@ export type News =
   | { what: 'lived'; who: string; island: string; id: string }
   | { what: 'plot'; island: string; plot: number }
   | { what: 'gift'; who: string; island: string; goods: Stock }
+  /** Somebody has come to stay there for good. */
+  | { what: 'stays'; who: string; island: string }
   | { what: 'garden'; who: string; blooms: number; sprouts: number }
   | { what: 'creature'; who: string; id: string; fresh: boolean }
   | { what: 'portraits'; who: string; ids: string[] }

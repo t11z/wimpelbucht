@@ -34,7 +34,7 @@ export const plain: Files = changed(
 /** The same files, and somebody who lives on the island. "prefix" is what stands in front of the names there. */
 export function lived(from: Files, prefix: string): Files {
   const id = `${prefix}crab`;
-  const talk = { hello: { begin: { who: id } } };
+  const talk = { sideways: { begin: { who: id } } };
   const crab = { id, voice: { pitch: 300, pace: 1, timbre: 'round' }, lives: `${prefix}isle` };
   const texts = { loved: { stone: 'Ein Stein! Darunter wohnt es sich gut.' }, thanks: ['Danke.'], later: 'Später.' };
   return {
@@ -44,7 +44,7 @@ export function lived(from: Files, prefix: string): Files {
       id,
       loves: ['stone'],
       talks: { outside: talk },
-      texts: { de: { ...texts, lines: { 'hello.begin': 'Seitwärts ist auch vorwärts.' } } },
+      texts: { de: { ...texts, lines: { 'sideways.begin': 'Seitwärts ist auch vorwärts.' } } },
     }),
   };
 }

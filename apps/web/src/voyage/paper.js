@@ -6,7 +6,7 @@ import { HOME } from '../game/mine.js';
 import { fromShore, HOMES, ISLAND, PATHS, PLACES, PLOTS } from '../land.js';
 import { art } from '../packs/art.js';
 import { sketch } from '../packs/sketch.js';
-import { SITES } from './chart.js';
+import { SITES, WORLD } from './chart.js';
 import { layersOf } from './signs.js';
 
 /** Pixels for a metre of the painted picture, and metres on one side of a tile. The world is as many tiles wide as it is. */
@@ -674,7 +674,7 @@ export const NOTES = [
   { by: 'flora', x: -196, z: 84, size: 9.5, turn: -0.05, lines: ['Links abbiegen,', 'dann staunen!'] },
   { by: 'pixel', x: -80, z: -118, size: 8, turn: 0, lines: ['Welle 28 = Welle 9.', 'Zweimal geprüft.'] },
   { by: 'bolle', x: -462, z: 88, size: 8.5, turn: 0.06, lines: ['Das ist keine Insel.', 'Das ist Butter.'] },
-  { by: 'pixel', x: 523, z: -64, size: 8, turn: 0, lines: ['Kartenende = Kartenanfang.', 'Kein Fehler.'] },
+  { by: 'pixel', x: WORLD.right - 77, z: -64, size: 8, turn: 0, lines: ['Kartenende = Kartenanfang.', 'Kein Fehler.'] },
   { by: 'bolle', x: 246, z: 88, size: 8.5, turn: 0.05, lines: ['Hinten herum', 'ist auch ein Weg.'] },
   { by: 'flora', x: 66, z: -462, size: 9, turn: -0.06, lines: ['Immer nach oben,', 'dann kommt unten!'] },
   { by: 'whale', x: 372, z: -432, size: 9, turn: 0.03, lines: ['War schon da.', 'Zweimal.'] },

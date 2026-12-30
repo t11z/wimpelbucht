@@ -5,9 +5,11 @@
     "pace": 0.7,
     "timbre": "round"
   },
+  "stays": { "island": "norway", "list": "annex", "after": "aunt" },
   "texts": {
     "de": {
-      "name": "Die Tante"
+      "name": "Die Tante",
+      "came": "Über Nacht ist jemand in Dänemark eingezogen. Es hat zweimal geschwappt."
     }
   }
 }

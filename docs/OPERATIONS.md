@@ -155,7 +155,25 @@ git checkout <the version from before>
 docker compose up -d
 ```
 
-## 7. Commands
+## 7. Islands that come later
+
+New islands with their goods, quests and stories come as [content packs](PACKS.md). A pack is a folder of data and contains no program. Put it into the volume, take it in, and give it to the household:
+
+```sh
+docker compose cp treehouse wimpelbucht:/data/packs/
+docker compose exec wimpelbucht wimpelbucht packs
+docker compose exec wimpelbucht wimpelbucht give treehouse
+```
+
+The second command looks at everything in the pack and says what is wrong if it does not fit this version of the game. The third one gives it to the household, by the name that the second one has printed. All of this works while everybody goes on playing. Their pages load themselves again, and the island is on the sea chart.
+
+A household keeps a pack for good. Houses may stand on that island and goods from it may lie in the store, so nothing takes it away again except going back to a morning before (section 4). A pack without a price comes to every household by itself as soon as it has been taken in.
+
+A newer version of a pack comes in the same way and takes the place of the older one, in every household that has it. Give its folder another name, such as `treehouse-2`. Copied over the old folder, the files of both versions would lie among each other.
+
+Once a pack has been taken in, nobody needs its folder any more, and it may just as well stay where it is. The packs are kept in the database, so every copy has them, and a copy that is put back on another computer brings its islands along.
+
+## 8. Commands
 
 ```sh
 docker compose exec wimpelbucht wimpelbucht <command>
@@ -168,12 +186,14 @@ docker compose exec wimpelbucht wimpelbucht <command>
 | `household <name>` | Makes room for another household, and prints its first code. |
 | `nights [household]` | Lists the mornings one can go back to. |
 | `back <number> [household]` | Goes back to one of them. |
+| `packs` | Takes in the packs from the folder `packs` and lists all there are. |
+| `give <pack> [household]` | Gives a pack to a household, for good. |
 | `backup [file]` | Writes a copy of everything. |
 | `restore [file]` | Puts a copy back, or lists them. The server has to be stopped. |
 | `status` | Shows the version of the database and what is in it. |
 | `health` | Ends with 0 if the server answers. The container looks after itself with it. |
 
-## 8. Several households
+## 9. Several households
 
 One server can hold several households, for the family and for the neighbours. Each has a world of its own, up to four players and its own hosts, and none of them learns that there are others.
 
@@ -183,7 +203,7 @@ docker compose exec wimpelbucht wimpelbucht household Nebenan
 
 Commands that are about one household want its name as soon as there is more than one. The first is called "home".
 
-## 9. Devices, players and a new address
+## 10. Devices, players and a new address
 
 **A tablet is lost.** Any device of a host shows all devices in the settings, under "Haushalt", and can send one away. It is out at once.
 
@@ -195,7 +215,7 @@ Commands that are about one household want its name as soon as there is more tha
 
 Whoever can type commands on this computer can do everything. The codes protect against the network and not against the household.
 
-## 10. Data
+## 11. Data
 
 Everything is in the volume `wimpelbucht_data`, which the container sees as `/data`:
 
@@ -203,12 +223,13 @@ Everything is in the volume `wimpelbucht_data`, which the container sees as `/da
 | --- | --- |
 | `wimpelbucht.sqlite`, with `-wal` and `-shm` while the server runs | all households with their worlds, logbooks and mornings |
 | `backups/` | the copies |
+| `packs/` | where new packs are put. What has been taken in is in the database |
 
 The server knows no names but those the players give their figures, no mail addresses and no passwords. The logbook says on which day of the game something was done, and not at what time somebody played. Of a device the server keeps what kind it is, such as "iPad, Safari", and when it was last here.
 
 Nothing leaves your home. The page loads everything from the server, and the server asks nobody on the internet for anything.
 
-## 11. When something does not work
+## 12. When something does not work
 
 | What you see | What it is |
 | --- | --- |
@@ -217,5 +238,6 @@ Nothing leaves your home. The page loads everything from the server, and the ser
 | "Diese Bucht hat eine andere Adresse" | The page was opened under another address than `PUBLIC_URL`. If the button leads nowhere, `PUBLIC_URL` is wrong. |
 | "Die Bucht ist gerade nicht zu erreichen", but the page itself has opened | The proxy does not let WebSockets through. |
 | "Das waren viele Versuche", and that for everybody at once | The proxy does not send `X-Forwarded-For`. |
+| "In dieser Bucht liegt ein Content Pack, das der Server nicht lesen kann" | The game is older than the pack, or a file of it is broken. `packs` says what is wrong. Everybody who does not have this pack can play on. |
 | "Dieser Code gilt nicht" | A code works once and for 15 minutes. The one from the log is another one after every start. |
 | No sound on a tablet | The browser waits for the first tap. If nothing comes after it, look at the switch for silence. |

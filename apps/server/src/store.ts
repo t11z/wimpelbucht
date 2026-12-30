@@ -1,6 +1,6 @@
 import { gunzipSync, gzipSync } from 'node:zlib';
 import type { About, DeviceCard, PlayerCard } from '@wimpelbucht/protocol';
-import { type Action, type Catalogue, replay, type World } from '@wimpelbucht/rules';
+import { type Action, type Catalogue, type Files, replay, type World } from '@wimpelbucht/rules';
 import { type Db, tx } from './db.ts';
 import { humanCode, normalizeCode, randomId, randomToken, sha256 } from './secrets.ts';
 
@@ -186,6 +186,33 @@ export function saveNotes(db: Db, household: string, id: string, notes: string):
   db.prepare('UPDATE players SET notes = ? WHERE household = ? AND id = ?').run(notes, household, id);
 }
 
+/* ------------------------------------------------------------------ packs */
+
+/** A pack that has come to this server after the game. */
+export interface PackRow {
+  id: string;
+  version: number;
+  /** The sum of all of its files. */
+  sum: string;
+}
+
+/** In the order in which they came. */
+export const listPacks = (db: Db): PackRow[] =>
+  db.prepare('SELECT id, version, sum FROM packs ORDER BY came').all() as unknown as PackRow[];
+
+export function readPack(db: Db, id: string): Files {
+  const { files } = db.prepare('SELECT files FROM packs WHERE id = ?').get(id) as { files: Uint8Array };
+  return JSON.parse(gunzipSync(files).toString('utf8')) as Files;
+}
+
+/** Whatever version of it was there before gives way, and it keeps the place of that one. */
+export function keepPack(db: Db, { id, version, sum }: PackRow, files: Files): void {
+  db.prepare(
+    `INSERT INTO packs (id, version, sum, files) VALUES (?, ?, ?, ?)
+     ON CONFLICT (id) DO UPDATE SET version = excluded.version, sum = excluded.sum, files = excluded.files`,
+  ).run(id, version, sum, gzipSync(JSON.stringify(files)));
+}
+
 /* ------------------------------------------------------------------ worlds */
 
 export interface WorldRow {
@@ -201,21 +228,38 @@ export interface DeedRow {
   run: string | null;
   n: number | null;
 }
-export type Occasion = 'begin' | 'night' | 'update' | 'back' | 'brought' | 'farewell';
+export type Occasion = 'begin' | 'night' | 'update' | 'back' | 'brought' | 'farewell' | 'pack';
 
 export function readWorld(db: Db, household: string): WorldRow | null {
   const row = db.prepare('SELECT seq, world, version, epoch FROM worlds WHERE household = ?').get(household) as
     | { seq: number; world: string; version: string; epoch: number }
     | undefined;
-  return row ? { ...row, world: JSON.parse(row.world) as World } : null;
+  return row ? { ...row, world: withPacks(JSON.parse(row.world) as World) } : null;
+}
+/** A world from before there were packs does not say that it has none. */
+const withPacks = (world: World): World => ({ ...world, packs: world.packs ?? [] });
+
+/** The packs of a world, or null if there is no world yet. Reading all of it would take a while. */
+export function packsOf(db: Db, household: string): string[] | null {
+  const row = db.prepare("SELECT world ->> '$.packs' AS packs FROM worlds WHERE household = ?").get(household) as
+    | { packs: string | null }
+    | undefined;
+  return row ? (JSON.parse(row.packs ?? '[]') as string[]) : null;
 }
 
-/** The world after everything in the logbook. The last deeds may not have made it into the table of worlds. */
-export function presentWorld(db: Db, household: string, content: Catalogue): (WorldRow & { dropped: number }) | null {
+/**
+ * The world after everything in the logbook. The last deeds may not have made it into the table of worlds.
+ * contentFor: what one plays with who has these packs.
+ */
+export function presentWorld(
+  db: Db,
+  household: string,
+  contentFor: (packs: readonly string[]) => Catalogue,
+): (WorldRow & { dropped: number }) | null {
   const row = readWorld(db, household);
   if (!row) return null;
   const tail = deedsAfter(db, household, row.seq);
-  const { world, dropped } = replay(content, row.world, tail);
+  const { world, dropped } = replay(contentFor(row.world.packs), row.world, tail);
   return { ...row, world, seq: tail.at(-1)?.seq ?? row.seq, dropped: dropped.length };
 }
 
@@ -305,7 +349,7 @@ export function readSnapshot(db: Db, household: string, seq: number): World | nu
   const row = db.prepare('SELECT world FROM snapshots WHERE household = ? AND seq = ?').get(household, seq) as
     | { world: Uint8Array }
     | undefined;
-  return row ? (JSON.parse(gunzipSync(row.world).toString('utf8')) as World) : null;
+  return row ? withPacks(JSON.parse(gunzipSync(row.world).toString('utf8')) as World) : null;
 }
 
 /** What is older than anybody can go back to. */

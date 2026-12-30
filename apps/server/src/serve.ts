@@ -1,8 +1,10 @@
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { check } from '@wimpelbucht/packs';
 import { buildApp } from './app.ts';
 import { loadConfig } from './config.ts';
 import { DB_FILE, migrate, openDb } from './db.ts';
+import { DELIVERIES, takeIn } from './delivery.ts';
 import { openLibrary } from './library.ts';
 import * as store from './store.ts';
 import { update } from './update.ts';
@@ -35,10 +37,22 @@ export async function serve(): Promise<void> {
   mkdirSync(backupDir, { recursive: true });
   const db = openDb(join(config.dataDir, DB_FILE));
   const migration = migrate(db, { backupDir });
-  const library = openLibrary(config.contentDir, config.packsDir);
+  const library = openLibrary(db, config);
   const app = await buildApp({ config, db, library, build: buildOf(config.webRoot), now: Date.now, logger: true });
   if (migration.from !== migration.to)
     app.log.info({ from: migration.from, to: migration.to, backup: migration.backup }, 'database schema updated');
+  // Whoever has a pack keeps it, even if this version of the game would not let it in any more.
+  for (const kept of library.kept) {
+    const problems = kept.pack ? check(library.game, kept.pack) : kept.problems;
+    const { id, version } = kept;
+    if (problems.length) app.log.warn({ pack: id, version, problems }, 'a pack does not fit this version of the game');
+  }
+  const deliveries = join(config.dataDir, DELIVERIES);
+  mkdirSync(deliveries, { recursive: true });
+  for (const { what, folder, id, version, problems } of takeIn(db, library, deliveries)) {
+    if (what === 'new') app.log.info({ pack: id, version }, 'a pack has come');
+    if (what === 'refused') app.log.warn({ folder, pack: id, version, problems }, 'a pack stays outside');
+  }
   const updated = update(db, library, app.tables, backupDir, Date.now());
   if (updated) app.log.info(updated, 'the game is a newer one, and so are the worlds now');
   if (!config.secure) app.log.warn('PUBLIC_URL is not encrypted. Anybody in the same net could read along.');

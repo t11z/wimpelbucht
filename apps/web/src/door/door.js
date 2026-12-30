@@ -14,6 +14,9 @@ const WORDS = {
   full: 'Alle Grundstücke der Bucht sind vergeben.',
   broken_box: 'Das ist kein Umzugskarton, oder ein Stück davon fehlt.',
   strange_box: 'Dieser Karton stammt aus einer neueren Wimpelbucht. Der Server braucht erst ein Update.',
+  missing_pack: 'In deiner Bucht gibt es eine Insel, die dieser Server noch nicht hat. Erst muss ihr Content Pack her.',
+  unreadable_pack:
+    'In dieser Bucht liegt ein Content Pack, das der Server nicht lesen kann. Sein Protokoll sagt, was fehlt.',
   lived_in: 'Hier wohnt schon jemand.',
   offline: 'Die Bucht ist gerade nicht zu erreichen. Ich versuche es weiter.',
 };
@@ -219,10 +222,13 @@ async function choose({ host, players, room: lots }) {
 }
 
 /** Joins the others. True if somebody plays now. */
-async function join(player, { content }) {
+async function join(player, { content, looks }) {
   room.innerHTML = '';
   say('Die Flut bringt etwas Neues');
-  opened.content = await ask(`content/${content}`);
+  [opened.content, ...opened.looks] = await Promise.all([
+    ask(`content/${content}`),
+    ...looks.map(({ id, sum }) => ask(`looks/${id}/${sum}`)),
+  ]);
   const link = new Link({ player, content: opened.content, version: content });
   const late = setTimeout(() => say(WORDS.offline), 6000);
   const over = new Promise((done) => link.on(({ what, state }) => what === 'line' && state === 'over' && done('over')));

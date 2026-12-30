@@ -106,6 +106,35 @@ export const MIGRATIONS: readonly string[] = [
     PRIMARY KEY (household, seq)
   ) STRICT;
   `,
+  `
+  -- Packs that have come to this server after the game, as they were delivered. A world that has one of them needs it for
+  -- good, so they lie beside the worlds and not only in the folder in which they came.
+  CREATE TABLE packs (
+    -- In which order they came. A newer version takes the place of the older one.
+    came INTEGER PRIMARY KEY,
+    id TEXT NOT NULL UNIQUE,
+    version INTEGER NOT NULL,
+    -- The sum of all of its files.
+    sum TEXT NOT NULL,
+    -- The files by their paths, as JSON, packed with gzip.
+    files BLOB NOT NULL
+  ) STRICT;
+
+  -- A pack that comes to a world is one more occasion.
+  CREATE TABLE mornings (
+    household TEXT NOT NULL REFERENCES households(id) ON DELETE CASCADE,
+    seq INTEGER NOT NULL,
+    day INTEGER NOT NULL,
+    why TEXT NOT NULL CHECK (why IN ('begin', 'night', 'update', 'back', 'brought', 'farewell', 'pack')),
+    version TEXT NOT NULL,
+    world BLOB NOT NULL,
+    PRIMARY KEY (household, seq)
+  ) STRICT;
+  INSERT INTO mornings (household, seq, day, why, version, world)
+    SELECT household, seq, day, why, version, world FROM snapshots;
+  DROP TABLE snapshots;
+  ALTER TABLE mornings RENAME TO snapshots;
+  `,
 ];
 
 export function schemaVersion(db: Db): number {

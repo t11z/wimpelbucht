@@ -10,6 +10,7 @@ import { Avatar } from '../avatar.js';
 import { H } from '../house/shape.js';
 import { seated as rides } from '../packs/slide.js';
 import { dressed } from '../voyage/choices.js';
+import { pennantOf } from '../voyage/emblems.js';
 import { recipeOf, voiceOf } from './about.js';
 import { Wicker } from './basket.js';
 import { canMade } from './can.js';

@@ -10,9 +10,9 @@ import {
   type Say,
   sumOfText,
 } from '@wimpelbucht/protocol';
-import { type Action, apply, farewell, type News, newWorld, renew, type World } from '@wimpelbucht/rules';
+import { type Action, apply, farewell, type News, newWorld, received, type World } from '@wimpelbucht/rules';
 import { type Db, tx } from './db.ts';
-import type { Volume } from './library.ts';
+import type { Library, Volume } from './library.ts';
 import * as store from './store.ts';
 import type { Timers } from './timers.ts';
 
@@ -35,7 +35,7 @@ export interface Seat {
 export interface TableContext {
   db: Db;
   household: string;
-  volume: Volume;
+  library: Library;
   timers: Timers;
   /** The page that belongs to this server. */
   build: string | null;
@@ -62,6 +62,8 @@ export class Table {
   /** Those who have lost their connection, and when they count as gone. */
   readonly #leaving = new Map<string, unknown>();
   #world!: World;
+  /** What this world is played with. */
+  #volume!: Volume;
   #seq = 0;
   #epoch = 0;
   /** What is not written down yet waits for this. */
@@ -74,6 +76,9 @@ export class Table {
 
   get world(): World {
     return this.#world;
+  }
+  get volume(): Volume {
+    return this.#volume;
   }
   get seq(): number {
     return this.#seq;
@@ -168,7 +173,7 @@ export class Table {
       members: Object.fromEntries(members),
       notes: seat.notes ?? rows.find(({ id }) => id === seat.player)?.notes ?? null,
       build: this.#ctx.build,
-      content: this.#ctx.volume.id,
+      content: this.#volume.id,
     });
   }
 
@@ -227,12 +232,12 @@ export class Table {
 
   /** Does it, writes it down and tells everybody. Returns the reason if it does not work. */
   #do(by: string, action: Action, from: { run: string; n: number } | null): Omit<Refusal, 't' | 'n'> | null {
-    const { db, household, volume, onError } = this.#ctx;
+    const { db, household, onError } = this.#ctx;
     let news: News[];
     let text: string;
     const seq = this.#seq + 1;
     try {
-      const outcome = apply(volume.content, this.#world, by, action);
+      const outcome = apply(this.#volume.content, this.#world, by, action);
       if (!outcome.ok) return { reason: outcome.reason, goods: outcome.goods };
       tx(db, () => {
         if (store.epochOf(db, household) !== this.#epoch) throw new Exchanged();
@@ -256,12 +261,14 @@ export class Table {
   }
 
   #load(): void {
-    const { db, household, volume, onError } = this.#ctx;
-    const { content, version } = volume;
+    const { db, household, library, onError } = this.#ctx;
     tx(db, () => {
-      const row = store.presentWorld(db, household, content);
+      const row = store.presentWorld(db, household, (packs) => library.volumeFor(packs).content);
+      const packs = library.withGifts(row?.world.packs ?? []);
+      const volume = library.volumeFor(packs);
+      const { content, version } = volume;
       if (!row) {
-        const world = newWorld(content, randomInt(2 ** 31));
+        const world = received(content, newWorld(content, randomInt(2 ** 31)), packs);
         store.exchangeWorld(db, household, { seq: 0, world, version }, 'begin');
         this.#world = world;
         this.#seq = 0;
@@ -269,14 +276,17 @@ export class Table {
         if (row.dropped) onError(new Error(`${row.dropped} deeds no longer work`), 'replay');
         this.#world = row.world;
         this.#seq = row.seq;
-        if (row.version !== version) {
-          // There is a way back to the world as it was before the update.
-          store.writeSnapshot(db, household, row, 'update');
+        const come = packs.slice(row.world.packs.length);
+        if (row.version !== version || come.length) {
+          // There is a way back to the world as it was before.
+          const why = come.length ? 'pack' : 'update';
+          store.writeSnapshot(db, household, row, why);
           this.#seq += 1;
-          this.#world = renew(content, row.world);
-          store.exchangeWorld(db, household, { seq: this.#seq, world: this.#world, version }, 'update');
+          this.#world = received(content, row.world, come);
+          store.exchangeWorld(db, household, { seq: this.#seq, world: this.#world, version }, why);
         }
       }
+      this.#volume = volume;
       this.#epoch = store.epochOf(db, household);
     });
     // Whoever was there when the server stopped has a while to come back.
@@ -284,10 +294,17 @@ export class Table {
       if (present && !this.#seats.has(player)) this.#leaveSoon(player);
   }
 
-  /** Looks whether somebody has exchanged the world from the outside, and shows everybody the new one. */
+  /**
+   * Looks whether somebody has exchanged the world from the outside, or whether a pack has come, and shows everybody how
+   * things are now.
+   */
   refresh(): void {
-    const { db, household } = this.#ctx;
-    if (store.epochOf(db, household) === this.#epoch) return;
+    const { db, household, library } = this.#ctx;
+    if (store.epochOf(db, household) === this.#epoch) {
+      if (library.volumeFor(library.withGifts(this.#world.packs)).id === this.#volume.id) return;
+      // Whatever was done until now was done with the packs from before.
+      this.#save();
+    }
     this.#ctx.timers.clear(this.#saving);
     this.#saving = null;
     this.#load();
@@ -303,11 +320,12 @@ export class Table {
 
   /** Puts another world in the place of this one. also: what has to be written down together with it. */
   exchange(world: World, why: store.Occasion, also: () => void = () => {}): void {
-    const { db, household, volume } = this.#ctx;
+    const { db, household, library } = this.#ctx;
+    const { version } = library.volumeFor(world.packs);
     this.#save();
     tx(db, () => {
       const seq = store.lastSeq(db, household) + 1;
-      store.exchangeWorld(db, household, { seq, world, version: volume.version }, why);
+      store.exchangeWorld(db, household, { seq, world, version }, why);
       also();
     });
     this.refresh();
@@ -318,14 +336,14 @@ export class Table {
     this.#stay(player);
     this.dismiss(player, 'removed');
     this.#stay(player);
-    if (this.#world.players[player]) this.exchange(farewell(this.#ctx.volume.content, this.#world, player), 'farewell');
+    if (this.#world.players[player]) this.exchange(farewell(this.#volume.content, this.#world, player), 'farewell');
   }
 
   #keepNight(): void {
-    const { db, household, volume } = this.#ctx;
+    const { db, household } = this.#ctx;
     this.#save();
     tx(db, () => {
-      const state = { seq: this.#seq, world: this.#world, version: volume.version };
+      const state = { seq: this.#seq, world: this.#world, version: this.#volume.version };
       store.writeSnapshot(db, household, state, 'night');
       store.forgetOldDays(db, household, this.#world.day);
     });

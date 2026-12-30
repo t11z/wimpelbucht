@@ -33,6 +33,13 @@ export function renew(content: Catalogue, saved: World): World {
   return { ...world, islands: Object.fromEntries(islands) };
 }
 
+/**
+ * The world once these packs have come to it as well. content: that of the game with all the packs it has then, those
+ * that were there before first.
+ */
+export const received = (content: Catalogue, world: World, packs: readonly string[]): World =>
+  renew(content, { ...world, packs: [...world.packs, ...packs] });
+
 /** Before hands were counted, one pair of them had looked after every field, and had watered all of it at once. */
 function withRows(plot: Plot): Plot {
   if (plot.use?.kind !== 'field') return plot;

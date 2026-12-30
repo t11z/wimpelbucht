@@ -45,12 +45,25 @@ Everything is in one file, `wimpelbucht.sqlite` in the data folder.
 - **The world** follows a second later. After a crash the server takes the last one and does the deeds of the logbook since then.
 - **Every morning** is kept for sixty days of the game. `nights` lists them and `back <number>` goes back to one, even while somebody plays. The present is kept as well, so there is a way forward again.
 
+## Which game a world plays
+
+Every world has the content of the game and the packs that ship with it. Besides, a household can have [packs that came later](PACKS.md#two-ways-into-a-world), and others next door have others.
+
+- **The folder `packs`** beside the database is only a letter box. What lies there is looked at when the server starts and whenever somebody types `packs`: `open`, `check`, whether a newer version still has all that the older one had, and whether two islands lie in the same place. What fits is written into the database file by file. Everything else stays outside, and the log says why.
+- **The world itself** remembers its packs, in the order in which they came. Going back to a morning before a pack came takes it away again, and a world that moves somewhere else says what it needs.
+- **A pack without a price** goes to every world by itself. One with a price is given by whoever runs the server (`give`), as long as nobody can buy its sea chart in the game.
+- **The page** hears at the entrance which content and which looks its household has (`/api/content/<sum>`, `/api/looks/<pack>/<sum>`), and fetches them before it draws anything. The sums are part of the address, so a browser keeps them for good.
+
+A pack that came to a world stays, even if a later version of the game finds something wrong with it. If it cannot be read at all, the worlds that have it are closed and wait, and all others go on.
+
 ## Updates
 
 The server knows the rules and the content by their checksums. When one of them has changed, it does the following before anybody comes to play:
 
 1. It puts a copy of the whole database into the folder `backups`, because an older version may not understand what a newer one writes. The last five of them are kept, and `restore` takes one of them back.
 2. It keeps every world as it was among the mornings, and `renew()` adds whatever is new.
+
+A pack that comes to a world is such an update as well, only that nobody has to start the server again.
 
 The first message of every connection names the page and the content that belong to the server. A page that is open and has others says again what the server has not judged yet, and then loads itself anew. Before the shape of the database changes there is a copy as well.
 

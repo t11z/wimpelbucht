@@ -7,6 +7,7 @@ import { isWorkedOff, listAt } from './jetty.ts';
 import { growField, isThere, soak, yieldOf } from './land.ts';
 import { enact } from './law.ts';
 import { fade, makeWay } from './outdoors.ts';
+import { moveIn } from './people.ts';
 import { plus, type Stock } from './stock.ts';
 import { demand, type Turn } from './turn.ts';
 import { type Field, handsOf, type Island } from './world.ts';
@@ -75,6 +76,7 @@ function overnight(turn: Turn, id: string, island: Island): void {
     island.list += 1;
     island.given = {};
   }
+  moveIn(turn, id, island);
   island.traded = {};
   island.pot = null;
   const fields: Field[] = [];

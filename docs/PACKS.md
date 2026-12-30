@@ -122,7 +122,7 @@ A law holds on its island and in its rooms, for guests as well, and never at sea
 
 **A pack ships with the game** if it lies in `packs/` in this repository. So far that is Norwegen. Every world has it, and the two of them change together, in the same commit. So the game may rely on it. What `join(game, shipped)` makes of them is the game from then on, and every other pack is checked against that. Such a pack has no price.
 
-**A pack comes later** if a world gets it by itself, together with its sea chart, and keeps it for good. A world remembers these packs in the order in which they came, and `join` takes them in that order. The game never needs anything out of one of them, because not every world has it. What a world does not have does not exist in it: no page in the cookbook, no name on the chart.
+**A pack comes later** if a world gets it by itself, together with its sea chart, and keeps it for good. A world remembers these packs in the order in which they came, and `join` takes them in that order. The game never needs anything out of one of them, because not every world has it. What a world does not have does not exist in it: no page in the cookbook, no name on the chart. How such a pack gets onto a server stands in [running a Wimpelbucht at home](OPERATIONS.md#7-islands-that-come-later).
 
 Either way a pack only adds. A dish of a pack has to ask for something of its own, so every pot that worked before still gives the same dish. The chart grows by whole squares where an island needs room, and nothing on it moves.
 

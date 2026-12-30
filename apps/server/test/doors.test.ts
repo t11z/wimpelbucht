@@ -23,7 +23,7 @@ describe('a device', () => {
     const bench = await Bench.open();
     const code = bench.firstCode();
     const host = await bench.pair(code.toLowerCase().replaceAll('-', ' '));
-    expect(await host.household()).toEqual({ host: true, content: volume.id, room: 4, players: [] });
+    expect(await host.household()).toEqual({ host: true, content: volume.id, looks: [], room: 4, players: [] });
     const other = new Browser(bench);
     expect((await other.post('/api/pair', { code })).statusCode).toBe(403);
     expect(store.issueFirstCode(bench.db, bench.now)).toBeNull();

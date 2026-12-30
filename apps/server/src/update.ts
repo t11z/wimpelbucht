@@ -9,6 +9,15 @@ const PREFIX = 'before-update';
 /** So many copies from before an update are kept. */
 export const KEPT = 5;
 
+/** The rules and the content that a household plays with from now on, or null if one of its packs cannot be read. */
+function versionFor(library: Library, db: Db, household: string): string | null {
+  try {
+    return library.volumeFor(library.withGifts(store.packsOf(db, household) ?? [])).version;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Brings every world that was played with other rules or another content up to date. If that goes wrong, it does so now
  * and not when the first child comes home from school.
@@ -23,9 +32,10 @@ export function update(
   folder: string,
   now: number,
 ): { worlds: number; backup: string } | null {
-  const old = store
-    .listVersions(db)
-    .filter(({ household, version }) => version !== library.volumeFor(household).version);
+  const old = store.listVersions(db).filter(({ household, version }) => {
+    const now = versionFor(library, db, household);
+    return now !== null && now !== version;
+  });
   if (!old.length) return null;
   mkdirSync(folder, { recursive: true });
   const backup = join(folder, backupName(PREFIX, now));

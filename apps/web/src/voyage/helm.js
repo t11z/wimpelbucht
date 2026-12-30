@@ -92,8 +92,9 @@ export class Helm {
     this.goal = null;
   }
   /** Goes alongside and lies still there. */
-  dock({ x, z, turn }) {
-    this.goal = { x, z, turn, reached: false };
+  dock({ turn, ...berth }) {
+    // From where the boat is the berth may lie beyond an edge.
+    this.goal = { ...this.chart.near(berth, this.at), turn, reached: false };
     this.way = null;
   }
   /** Metres still to go, along the way around everything. */

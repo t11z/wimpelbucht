@@ -253,6 +253,11 @@ export interface World {
   day: number;
   /** Minutes since midnight. The clock only moves when somebody does something. */
   time: number;
+  /**
+   * The packs that have come to this world by themselves, by their ids and in the order in which they came. It keeps them
+   * for good. Those that ship with the game are not among them.
+   */
+  packs: string[];
   /** Who has done something today. */
   today: string[];
   players: Record<string, Player>;
@@ -269,6 +274,7 @@ export function newWorld(content: Catalogue, seed: number): World {
     seed,
     day: 1,
     time: morning(content),
+    packs: [],
     today: [],
     players: {},
     islands: Object.fromEntries(

@@ -472,12 +472,17 @@ function checkWish(wish: Wish, tell: (problem: string) => void): void {
 }
 
 function checkCharacter(
-  { id, lives, moves, texts }: Character,
+  { id, lives, moves, stays, texts }: Character,
   content: Catalogue,
   tell: (problem: string) => void,
 ): void {
   if (lives !== undefined && !content.islands[lives]) tell(`there is no island "${lives}"`);
-  if ((lives !== undefined || moves) && !content.homes[id]) tell('has no home where one could go to see them');
+  if ((lives !== undefined || moves || stays) && !content.homes[id]) tell('has no home where one could go to see them');
+  if (stays) checkStay(id, stays, content, tell);
+  if (stays && (lives !== undefined || moves)) tell('comes to stay somewhere and has a home already, or looks for one');
+  for (const language of LANGUAGES)
+    if (Boolean(texts[language].came) !== Boolean(stays))
+      tell(`comes to stay without anybody saying so, or the other way round (${language})`);
   if (!moves) return;
   checkWish(moves.wish, tell);
   for (const language of LANGUAGES)
@@ -493,11 +498,30 @@ function checkCharacter(
   if ('picks' in gift && !sources.includes(gift.picks)) tell(`there is no source "${gift.picks}"`);
 }
 
+/** Whatever somebody waits for can be done, on the island where they want to stay. */
+function checkStay(
+  who: string,
+  { island, list, after }: NonNullable<Character['stays']>,
+  { islands, quests }: Catalogue,
+  tell: (problem: string) => void,
+): void {
+  if (!islands[island]) tell(`there is no island "${island}"`);
+  else if (!islands[island].lists.some(({ id }) => id === list)) tell(`"${island}" has no list "${list}"`);
+  if (after !== undefined && quests[after]?.island !== island) tell(`"${island}" has no quest "${after}"`);
+  if (Object.values(quests).some(({ leaves }) => leaves === who)) tell('is called like something that a quest leaves');
+}
+
+/** What talks can refer to: whatever quests have left behind, and whoever has come to stay. */
+const traces = ({ quests, cast }: Catalogue): string[] => [
+  ...Object.values(quests).map(({ leaves }) => leaves),
+  ...Object.values(cast).flatMap(({ id, stays }) => (stays ? [id] : [])),
+];
+
 /** Whoever lives somewhere can be visited there, has something to tell and something to say to a present. */
 function checkHome(home: HomeContent, content: Catalogue, tell: (problem: string) => void): void {
-  const { goods, cast, quests } = content;
-  const { lives, moves } = cast[home.id] ?? {};
-  if (lives === undefined && !moves) tell(`nobody called "${home.id}" lives anywhere`);
+  const { goods, cast } = content;
+  const { lives, moves, stays } = cast[home.id] ?? {};
+  if (lives === undefined && !moves && !stays) tell(`nobody called "${home.id}" lives anywhere`);
   if (home.house !== undefined) {
     const plan = unpack(home.house);
     if (moves) tell('moves into a house that is built for them and has one already');
@@ -524,8 +548,9 @@ function checkHome(home: HomeContent, content: Catalogue, tell: (problem: string
   if (home.nocturnal && !habits.some(({ when }) => when.includes('night'))) tell('has nothing to do at night');
   for (const [n, { id }] of habits.entries())
     if (habits.findIndex((habit) => habit.id === id) < n) tell(`habit "${id}" is there twice`);
-  const talks = { ...inside, ...outside };
-  const news = Object.values(quests).map(({ leaves }) => leaves);
+  if (inside.hello || outside.hello) tell('says "hello" more than once');
+  const talks = { ...inside, ...outside, ...(home.hello && { hello: home.hello }) };
+  const news = traces(content);
   for (const [id, talk] of Object.entries(talks)) {
     const notes = new Set([...news, ...Object.values(talk).map(({ note }) => note)]);
     for (const node of Object.values(talk))
@@ -601,7 +626,7 @@ function checkQuest(quest: Quest, content: Catalogue, tell: (problem: string) =>
     }
   }
   const notes = Object.values(quest.talks).flatMap((talk) => Object.values(talk).flatMap(({ note }) => note ?? []));
-  const taken = new Set([...notes, ...Object.values(content.quests).map(({ leaves }) => leaves)]);
+  const taken = new Set([...notes, ...traces(content)]);
   for (const [id, talk] of Object.entries(quest.talks)) {
     if (!used.has(id)) tell(`talk "${id}" is never heard`);
     for (const node of Object.values(talk))

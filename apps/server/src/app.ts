@@ -4,13 +4,13 @@ import fastifyStatic from '@fastify/static';
 import websocket from '@fastify/websocket';
 import { type AppState, BEAT, BOX_MAX, type DeviceCard, type Hear, type Invitation } from '@wimpelbucht/protocol';
 import { boxInput, numberSchema, pairInput, playQuery, saySchema } from '@wimpelbucht/protocol/schemas';
-import { unboxed } from '@wimpelbucht/rules';
+import { packsOf, unboxed } from '@wimpelbucht/rules';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest, LogController } from 'fastify';
 import { ZodError } from 'zod';
 import { openBox } from './box.ts';
 import type { Config } from './config.ts';
 import type { Db } from './db.ts';
-import type { Library } from './library.ts';
+import { type Library, Unreadable, type Volume } from './library.ts';
 import * as store from './store.ts';
 import type { Seat } from './table.ts';
 import { Tables } from './tables.ts';
@@ -156,10 +156,20 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
     if (!device.host) throw new HttpError(403, 'not_host', 'Only a device of the host may do this.');
     return device;
   }
-  const roomOf = (household: string): number => {
-    const { start, islands } = library.volumeFor(household).content;
-    return islands[start.home]?.map?.lots.length ?? 0;
-  };
+  /** What somebody plays with who has these packs. code: what a page hears if the server cannot read one of them. */
+  function volumeFor(packs: readonly string[], code: string): Volume {
+    try {
+      return library.volumeFor(packs);
+    } catch (error) {
+      if (!(error instanceof Unreadable)) throw error;
+      throw new HttpError(409, code, error.message);
+    }
+  }
+  /** What a household plays with, whether anybody is playing or not. */
+  const volumeOf = (household: string): Volume =>
+    tables.peek(household)?.volume ??
+    volumeFor(library.withGifts(store.packsOf(db, household) ?? []), 'unreadable_pack');
+  const roomOf = ({ content: { start, islands } }: Volume): number => islands[start.home]?.map?.lots.length ?? 0;
 
   app.get('/healthz', async () => ({ ok: true }));
 
@@ -171,26 +181,40 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
     reply.setCookie(cookieName, request.cookies[cookieName] ?? '', deviceCookie);
     const { household, host } = device;
     const table = tables.peek(household);
+    const volume = volumeOf(household);
     return {
       origin,
       household: {
         host,
-        content: library.volumeFor(household).id,
-        room: roomOf(household),
+        content: volume.id,
+        looks: volume.looks.map(({ id, sum }) => ({ id, sum })),
+        room: roomOf(volume),
         players: store.cardsOf(store.listPlayers(db, household), (id) => table?.isOn(id) ?? false),
       },
     };
   });
 
-  /** The goods, islands and stories of the household. Whatever has another sum is another content, so it keeps for good. */
-  app.get<{ Params: { id: string } }>('/api/content/:id', async (request, reply) => {
-    const volume = library.volumeFor(requireDevice(request).household);
-    if (request.params.id !== volume.id) throw new HttpError(404, 'not_found', 'There is another content by now.');
-    return reply
+  /** Something that is called by its sum. Whatever has another sum is another thing, so a browser may keep it for good. */
+  const lasting = (reply: FastifyReply, packed: Buffer) =>
+    reply
       .header('Cache-Control', 'private, max-age=31536000, immutable')
       .header('Content-Encoding', 'gzip')
       .type('application/json')
-      .send(volume.packed);
+      .send(packed);
+
+  /** The goods, islands and stories of the household. */
+  app.get<{ Params: { id: string } }>('/api/content/:id', async (request, reply) => {
+    const volume = volumeOf(requireDevice(request).household);
+    if (request.params.id !== volume.id) throw new HttpError(404, 'not_found', 'There is another content by now.');
+    return lasting(reply, volume.packed);
+  });
+  /** What everything looks like that has come with a pack. */
+  app.get<{ Params: { pack: string; sum: string } }>('/api/looks/:pack/:sum', async (request, reply) => {
+    const { pack, sum } = request.params;
+    const { looks } = volumeOf(requireDevice(request).household);
+    const found = looks.find((one) => one.id === pack && one.sum === sum);
+    if (!found) throw new HttpError(404, 'not_found', 'The household does not have this pack, or it looks different.');
+    return lasting(reply, found.packed);
   });
 
   /* ------------------------------------------------------------------ devices */
@@ -243,7 +267,7 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
 
   app.post('/api/players', limit(20), async (request) => {
     const { household } = requireDevice(request);
-    const id = store.createPlayer(db, household, roomOf(household), now());
+    const id = store.createPlayer(db, household, roomOf(volumeOf(household)), now());
     if (!id) throw new HttpError(409, 'full', 'There is no lot left for anybody else.');
     return { id };
   });
@@ -265,7 +289,8 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
   app.post('/api/world', { ...limit(10), bodyLimit: BOX_MAX + 1024 }, async (request) => {
     const { household } = requireHost(request);
     const box = openBox(boxInput.parse(request.body).box);
-    const brought = unboxed(library.volumeFor(household).content, box?.world);
+    const { content } = volumeFor(packsOf(box?.world) ?? [], 'missing_pack');
+    const brought = unboxed(content, box?.world);
     if (!brought.ok && brought.why === 'strange')
       throw new HttpError(409, 'strange_box', 'There is something in this box that this server does not know.');
     const people = Object.entries(box?.players ?? {});
@@ -295,6 +320,7 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
         const { player } = playQuery.parse(request.query);
         if (!store.listPlayers(db, household).some(({ id }) => id === player))
           throw new HttpError(404, 'not_found', 'There is no such player.');
+        volumeOf(household);
       },
     },
     (socket, request: FastifyRequest) => {

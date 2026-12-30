@@ -297,7 +297,10 @@ const nodeSchema = z.strictObject({
   mood: z.enum(MOODS).optional(),
   /** Where each answer leads. */
   ask: z.array(word).min(2).max(3).optional(),
-  /** Where it goes if a note was taken earlier or a quest has left its trace here. The first that fits counts, else "go". */
+  /**
+   * Where it goes if a note was taken earlier, a quest has left its trace here, or somebody has come to stay. The first that
+   * fits counts, else "go".
+   */
   noted: z.record(id, word).optional(),
   go: word.optional(),
   /** Remembered for the rest of the quest. */
@@ -632,11 +635,24 @@ export const characterSchema = z.strictObject({
   }),
   /** Where they live from the start. Left out for those who are looking for a home. */
   lives: id.optional(),
+  /**
+   * Where they come to stay for good, in the morning after everything on this list has been brought there. after: a quest
+   * that somebody has to have finished there before, so that nobody moves in where they have never been.
+   */
+  stays: z.strictObject({ island: id, list: word, after: id.optional() }).optional(),
   /** Comes along in a boat. */
   sails: z.boolean().default(false),
   /** What a house must be like before they move in, and what they do there. */
   moves: z.strictObject({ wish: houseWish.min(1).max(4), gift: giftSchema }).optional(),
-  texts: perLanguage(z.strictObject({ name, wish: bubble.optional(), glad: bubble.optional() })),
+  texts: perLanguage(
+    z.strictObject({
+      name,
+      wish: bubble.optional(),
+      glad: bubble.optional(),
+      /** What the morning says there as soon as they have come to stay. */
+      came: bubble.optional(),
+    }),
+  ),
 });
 export type Character = z.infer<typeof characterSchema>;
 
@@ -669,6 +685,8 @@ export const homeSchema = z.strictObject({
   nocturnal: z.boolean().default(false),
   /** What they would like to have near their door, and the stars for whoever puts it up. */
   yard: z.strictObject({ what: id, count: z.int().min(1).max(9), stars: z.int().min(1).max(3) }).optional(),
+  /** Said once, to everybody who meets them there for the first time. */
+  hello: talkSchema.optional(),
   /** What they talk about in their house and what they talk about out of doors. */
   talks: z.strictObject({ inside: z.record(word, talkSchema).default({}), outside: z.record(word, talkSchema) }),
   texts: perLanguage(

@@ -1,10 +1,12 @@
+import { randomInt } from 'node:crypto';
 import { accessSync, constants, copyFileSync, existsSync, mkdirSync, readdirSync, renameSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { renew } from '@wimpelbucht/rules';
-import { dataDirFromEnv } from './config.ts';
+import { newWorld, received, type World } from '@wimpelbucht/rules';
+import { dataDirFromEnv, foldersFromEnv } from './config.ts';
 import { backupName, backupTo, DB_FILE, type Db, LATEST_SCHEMA_VERSION, openDb, schemaVersion, tx } from './db.ts';
-import { openLibrary } from './library.ts';
+import { DELIVERIES, takeIn } from './delivery.ts';
+import { type Library, openLibrary, type Shelves } from './library.ts';
 import * as store from './store.ts';
 
 const USAGE = `Usage: wimpelbucht <command>
@@ -17,6 +19,10 @@ const USAGE = `Usage: wimpelbucht <command>
   nights [household]           List the mornings one can go back to.
   back <number> [household]    Go back to one of them. What was done since stays in the list, so there is a way
                                forward again. Works while the server runs.
+  packs                        Take in the packs that lie in the folder "packs" beside the database, say what is wrong
+                               with those that do not fit, and list all there are. Works while the server runs.
+  give <pack> [household]      Give a pack to a household, which keeps it for good. "back" is the only way back.
+                               Packs without a price are there for everybody by themselves.
   backup [file]                Write a consistent copy of the database. Works while the server runs.
   restore [file]               Take a copy in the place of the database, or list the copies there are. The server has
                                to be stopped. What was there until now becomes a copy as well.
@@ -119,7 +125,46 @@ const WHY: Record<store.Occasion, string> = {
   back: 'somebody went back',
   brought: 'a world was brought along',
   farewell: 'somebody moved away',
+  pack: 'around a pack that came',
 };
+
+/**
+ * Puts another world in the place of the present one, from outside of the game. A server that runs notices, and nobody
+ * does anything meanwhile. packs: the ones that come to it with this.
+ */
+function exchange(
+  db: Db,
+  id: string,
+  library: Library,
+  why: store.Occasion,
+  next: (present: World | null) => World,
+  packs: readonly string[] = [],
+): void {
+  tx(db, () => {
+    const now = store.lastSeq(db, id);
+    const present = store.presentWorld(db, id, (some) => library.volumeFor(some).content);
+    const world = next(present?.world ?? null);
+    const { content, version } = library.volumeFor([...world.packs, ...packs]);
+    // The present is something to go back to as well.
+    if (present) store.writeSnapshot(db, id, { ...present, seq: now }, why);
+    store.exchangeWorld(db, id, { seq: now + 1, world: received(content, world, packs), version }, why);
+  });
+}
+
+/** What there is to say about the packs of this server. */
+function* aboutPacks(db: Db, library: Shelves): Generator<string> {
+  const homes = store.listHouseholds(db).map(({ id }) => library.withGifts(store.packsOf(db, id) ?? []));
+  for (const kept of library.kept) {
+    const { id, version, pack } = kept;
+    if (!pack) yield `${id} ${version}: cannot be read by this version of the game. ${kept.problems.join(' ')}`;
+    else {
+      const { chart, texts } = pack.about;
+      const price = chart ? `${chart.stars} stars` : 'for everybody';
+      const has = homes.filter((packs) => packs.includes(id)).length;
+      yield `${id} ${version}: ${texts.de?.name}, ${price}, in ${has} of ${homes.length} households`;
+    }
+  }
+}
 
 /** Runs an operator command and returns the exit code. */
 export async function runCommand(command: string, args: string[], out: Out = console.log): Promise<number> {
@@ -166,17 +211,37 @@ export async function runCommand(command: string, args: string[], out: Out = con
         const { id } = householdCalled(db, args[1]);
         const world = Number.isInteger(seq) ? store.readSnapshot(db, id, seq) : null;
         if (!world) throw new Error('There is no such morning. "nights" lists them with their numbers.');
-        const folder = (name: string) => resolve(import.meta.dirname, '../../..', name);
-        const { CONTENT_DIR = folder('content'), PACKS_DIR = folder('packs') } = process.env;
-        const { content, version } = openLibrary(CONTENT_DIR, PACKS_DIR).volumeFor(id);
-        tx(db, () => {
-          const now = store.lastSeq(db, id);
-          // The present is something to go back to as well.
-          const present = store.presentWorld(db, id, content);
-          if (present) store.writeSnapshot(db, id, { ...present, seq: now }, 'back');
-          store.exchangeWorld(db, id, { seq: now + 1, world: renew(content, world), version }, 'back');
-        });
+        exchange(db, id, openLibrary(db, foldersFromEnv()), 'back', () => world);
         out(`It is the morning of day ${world.day} again.`);
+      });
+    case 'packs':
+      return withDb((db) => {
+        const library = openLibrary(db, foldersFromEnv());
+        const folder = join(dataDirFromEnv(), DELIVERIES);
+        for (const { what, folder: name, id, version, problems } of takeIn(db, library, folder)) {
+          if (what === 'new') out(`${id} ${version} has come.`);
+          if (what !== 'refused') continue;
+          out(`${name} stays outside:`);
+          for (const problem of problems) out(`- ${problem}`);
+        }
+        for (const line of aboutPacks(db, library)) out(line);
+        if (!library.kept.length) out(`No pack has come yet. Put the folder of one into ${folder}.`);
+      });
+    case 'give':
+      return withDb((db) => {
+        const [pack] = args;
+        const { id, name } = householdCalled(db, args[1]);
+        const library = openLibrary(db, foldersFromEnv());
+        const kept = library.kept.find((one) => one.id === pack);
+        if (!kept) throw new Error(`There is no pack "${pack ?? ''}" on this server. "packs" lists them.`);
+        const give = (world: World | null): World => {
+          // Where nobody has played yet it is there from the first morning on.
+          if (!world) return newWorld(library.volumeFor([kept.id]).content, randomInt(2 ** 31));
+          if (world.packs.includes(kept.id)) throw new Error(`"${name}" has "${kept.id}" already.`);
+          return world;
+        };
+        exchange(db, id, library, 'pack', give, [kept.id]);
+        out(`"${name}" has "${kept.id}" from now on.`);
       });
     case 'backup':
       return withDb((db) => {

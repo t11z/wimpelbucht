@@ -67,6 +67,67 @@
           "who": "norway",
           "mood": "happy"
         }
+      },
+      "neighbours": {
+        "begin": {
+          "who": "norway",
+          "mood": "thinking",
+          "noted": { "aunt": "has", "guestbook": "soon" },
+          "go": "lacks"
+        },
+        "has": {
+          "who": "norway",
+          "mood": "happy",
+          "ask": ["along", "bothers"]
+        },
+        "along": {
+          "who": "norway",
+          "go": "night"
+        },
+        "bothers": {
+          "who": "norway",
+          "mood": "caring",
+          "go": "night"
+        },
+        "night": {
+          "who": "norway",
+          "mood": "caring"
+        },
+        "soon": {
+          "who": "norway",
+          "mood": "thinking",
+          "ask": ["build", "large"]
+        },
+        "build": {
+          "who": "norway",
+          "mood": "amazed",
+          "go": "first"
+        },
+        "large": {
+          "who": "norway",
+          "go": "first"
+        },
+        "first": {
+          "who": "norway"
+        },
+        "lacks": {
+          "who": "norway",
+          "ask": ["whom", "me"]
+        },
+        "whom": {
+          "who": "norway",
+          "mood": "happy",
+          "go": "writes"
+        },
+        "me": {
+          "who": "norway",
+          "mood": "caring",
+          "go": "writes"
+        },
+        "writes": {
+          "who": "norway",
+          "mood": "thinking"
+        }
       }
     }
   },
@@ -106,7 +167,26 @@
         "letter.answer.2": "Nenn dich doch anders.",
         "letter.believe": "Der Hering hat den Brief hingebracht. Er sagt, die haben dort überall Berge und nirgends eine Klingel.",
         "letter.rename": "Das habe ich einen Nachmittag lang probiert. Ich hieß Heinz. Es kam keine Post.",
-        "letter.end": "Bei Leuten geht es doch auch. Da heißen manchmal zwei gleich und sind trotzdem beide echt."
+        "letter.end": "Bei Leuten geht es doch auch. Da heißen manchmal zwei gleich und sind trotzdem beide echt.",
+        "neighbours.begin": "Länder brauchen Nachbarn. Sonst weiß man ja nicht, wo man aufhört.",
+        "neighbours.has": "Jetzt weiß ich es genau: Hier höre ich auf, und da ist die Tante.",
+        "neighbours.has.1": "Vertragt ihr euch?",
+        "neighbours.has.2": "Stört sie dich?",
+        "neighbours.along": "Wir haben verhandelt. Sie bekommt morgens die Sonne und ich nachmittags. Der Hering hat unterschrieben.",
+        "neighbours.bothers": "Sie summt beim Schlafen. Davon bekomme ich Risse. Schöne.",
+        "neighbours.night": "Abends sagt sie Gute Nacht. Ein Ausland mit Manieren hatte ich noch nie.",
+        "neighbours.soon": "Die Tante will wiederkommen. Aber wohin? Quer vor dem Steg kann sie nicht wohnen.",
+        "neighbours.soon.1": "Bau doch an!",
+        "neighbours.soon.2": "Wie groß ist sie denn?",
+        "neighbours.build": "Ein Anbau! Der Hering hat ihn schon auf die Liste gesetzt. Ganz unten. Er heißt Dänemark.",
+        "neighbours.large": "Ungefähr wie ich, nur quer. Dänemark müsste reichen. Es steht ganz unten auf der Liste.",
+        "neighbours.first": "Erst anbauen, dann hoffen, sagt der Hering. In der Reihenfolge.",
+        "neighbours.lacks": "Bei mir hört es einfach auf, und dann ist da Wasser. Das ist kein Nachbar. Das ist nass.",
+        "neighbours.lacks.1": "Wen hättest du denn gern?",
+        "neighbours.lacks.2": "Ich bin doch da.",
+        "neighbours.whom": "Jemanden, der winkt. Groß darf er sein. Ich kann ja ein Stück rücken.",
+        "neighbours.me": "Du bist Besuch. Das ist besser. Aber von Besuch kann man sich keinen Zucker leihen.",
+        "neighbours.writes": "Vielleicht schreibt ja mal jemand. Ich sehe jeden Dienstag im Briefkasten nach."
       }
     }
   }

@@ -15,8 +15,8 @@ import { art } from '../packs/art.js';
 export const CRUISE = 5.2;
 export const [WEST, EAST] = [-Math.PI / 2, Math.PI / 2];
 
-/** The edges of the sheet. Home lies at 0/0. */
-export const WORLD = { left: -600, right: 600, top: -600, bottom: 360 };
+/** The edges of the sheet, which has grown wherever a pack needed room. Home lies at 0/0. */
+export const WORLD = content.sea.world;
 /** The small islands are strewn square by square. The oldest squares come first and keep what they have. */
 const SQUARE = 240;
 const OLDEST = [

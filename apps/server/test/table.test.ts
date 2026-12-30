@@ -3,7 +3,6 @@ import { chance, renew } from '@wimpelbucht/rules';
 import { describe, expect, it, vi } from 'vitest';
 import { Game, whim } from '../../../packages/rules/scripts/bots.ts';
 import { runCommand } from '../src/commands.ts';
-import { bind } from '../src/library.ts';
 import * as store from '../src/store.ts';
 import { PATIENCE, SAVE_AFTER } from '../src/table.ts';
 import { LOOK } from '../src/tables.ts';
@@ -236,7 +235,7 @@ describe('the world', () => {
     const { norway } = content.islands;
     if (!norway) throw new Error('No Norway.');
     const more = { ...content, islands: { ...content.islands, denmark: { ...norway, id: 'denmark' } } };
-    bench.volume = bind(more, 'rules-2');
+    Object.assign(bench, { game: more, rules: 'rules-2' });
     await bench.start();
     await mia.connect();
     expect(Object.keys(mia.whole.world.islands)).toEqual(['bay', 'norway', 'denmark']);
@@ -344,6 +343,6 @@ describe('four players with bad connections', () => {
     // Whatever is in the logbook leads to the same world from any morning on.
     const household = householdOf(bench);
     const [last] = store.listSnapshots(bench.db, household);
-    expect(store.presentWorld(bench.db, household, content)?.seq).toBeGreaterThanOrEqual(last?.seq ?? 0);
+    expect(store.presentWorld(bench.db, household, () => content)?.seq).toBeGreaterThanOrEqual(last?.seq ?? 0);
   });
 });

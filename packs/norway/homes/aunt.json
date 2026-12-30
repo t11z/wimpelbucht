@@ -1,0 +1,221 @@
+{
+  "id": "aunt",
+  "loves": ["redgrits", "rosehiptea", "blanket", "doughnut"],
+  "flower": "white",
+  "hello": {
+    "begin": {
+      "who": "norway",
+      "mood": "amazed",
+      "go": "here"
+    },
+    "here": {
+      "who": "aunt",
+      "mood": "happy",
+      "ask": ["stay", "leaflet"],
+      "cue": "arrive"
+    },
+    "stay": {
+      "who": "aunt",
+      "go": "waves"
+    },
+    "leaflet": {
+      "who": "aunt",
+      "mood": "thinking",
+      "go": "waves"
+    },
+    "waves": {
+      "who": "norway",
+      "mood": "caring",
+      "go": "end"
+    },
+    "end": {
+      "who": "aunt",
+      "mood": "happy"
+    }
+  },
+  "talks": {
+    "outside": {
+      "thursday": {
+        "begin": {
+          "who": "aunt",
+          "ask": ["soon", "cases"]
+        },
+        "soon": {
+          "who": "aunt",
+          "mood": "happy",
+          "go": "end"
+        },
+        "cases": {
+          "who": "aunt",
+          "mood": "thinking",
+          "go": "end"
+        },
+        "end": {
+          "who": "aunt",
+          "mood": "caring"
+        }
+      },
+      "nephew": {
+        "begin": {
+          "who": "aunt",
+          "mood": "thinking",
+          "ask": ["knows", "tell"]
+        },
+        "knows": {
+          "who": "aunt",
+          "mood": "happy",
+          "go": "end"
+        },
+        "tell": {
+          "who": "aunt",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "end": {
+          "who": "aunt",
+          "mood": "caring"
+        }
+      },
+      "countries": {
+        "begin": {
+          "who": "aunt",
+          "ask": ["why", "better"]
+        },
+        "why": {
+          "who": "aunt",
+          "go": "end"
+        },
+        "better": {
+          "who": "aunt",
+          "mood": "happy",
+          "go": "end"
+        },
+        "end": {
+          "who": "aunt",
+          "mood": "caring"
+        }
+      },
+      "law": {
+        "begin": {
+          "who": "aunt",
+          "mood": "thinking",
+          "ask": ["vote", "own"]
+        },
+        "vote": {
+          "who": "aunt",
+          "go": "end"
+        },
+        "own": {
+          "who": "aunt",
+          "go": "end"
+        },
+        "end": {
+          "who": "aunt",
+          "mood": "happy"
+        }
+      },
+      "hat": {
+        "begin": {
+          "who": "aunt",
+          "mood": "happy",
+          "ask": ["how", "why"]
+        },
+        "how": {
+          "who": "aunt",
+          "go": "end"
+        },
+        "why": {
+          "who": "aunt",
+          "mood": "thinking",
+          "go": "end"
+        },
+        "end": {
+          "who": "aunt",
+          "mood": "amazed"
+        }
+      },
+      "bells": {
+        "begin": {
+          "who": "aunt",
+          "mood": "thinking",
+          "ask": ["me", "herring"]
+        },
+        "me": {
+          "who": "aunt",
+          "mood": "happy",
+          "go": "end"
+        },
+        "herring": {
+          "who": "aunt",
+          "go": "end"
+        },
+        "end": {
+          "who": "aunt",
+          "mood": "caring"
+        }
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "loved": {
+        "redgrits": "Rote Grütze! Auf Dänisch kann man das nur mit vollem Mund richtig aussprechen.",
+        "rosehiptea": "Tee! Ich nehme ihn mit Salz. Das ist kein Geschmack, das ist das Meer.",
+        "blanket": "Noch eine Decke! Dänemark wächst. Nach oben ist ja noch Platz.",
+        "doughnut": "Rund, weich und innen Marmelade. So möchte ich auch mal beschrieben werden.",
+        "flower": "Weiß! Norwegen nimmt immer nur die roten. Zusammen sind wir eine Flagge."
+      },
+      "thanks": [
+        "Ein Mitbringsel! Sonst bin immer ich es, die etwas mitbringt.",
+        "Danke. Das bekommt einen Platz mit Aussicht auf mich."
+      ],
+      "later": "Bis morgen. Ich muss jetzt eine Stunde lang ausatmen.",
+      "lines": {
+        "hello.begin": "Hörst du das? In Dänemark schwappt es!",
+        "hello.here": "Weich, flach und mit eigener Küste. Genau so stand es im Prospekt.",
+        "hello.here.1": "Ziehst du hier ein?",
+        "hello.here.2": "Es gibt einen Prospekt?",
+        "hello.stay": "Ich habe geschrieben: Ich komme wieder. Von wieder gehen stand da nichts.",
+        "hello.leaflet": "Vom Hering. Er besteht aus einem einzigen Wort. Es hat mich sofort überzeugt.",
+        "hello.waves": "Jetzt habe ich Ausland, das zurückwinkt.",
+        "hello.end": "Eine Klingel habe ich nicht. Komm einfach vorbei und rede los.",
+        "thursday.begin": "Am Donnerstag reise ich ab.",
+        "thursday.begin.1": "So bald schon?",
+        "thursday.begin.2": "Wo sind denn deine Koffer?",
+        "thursday.soon": "Keine Sorge. Hier gab es bisher nur einen einzigen, und an dem bin ich gekommen.",
+        "thursday.cases": "Ein Hut und eine Perlenkette. Mehr braucht man nicht, wenn man überall nass ankommt.",
+        "thursday.end": "Und Norwegen hat mir versprochen: Hier wird es nie wieder Donnerstag.",
+        "nephew.begin": "Mein Neffe fragt da draußen alle nach dem Weg nach Norwegen. Seit elf Jahren.",
+        "nephew.begin.1": "Kennt er ihn denn nicht?",
+        "nephew.begin.2": "Soll ich ihm sagen, wo du wohnst?",
+        "nephew.knows": "Doch, ich habe ihm den Weg gezeigt. Aber er lernt dabei so nette Leute kennen.",
+        "nephew.tell": "Bloß nicht! Dann hat er nichts mehr zu fragen. Und er fragt so schön.",
+        "nephew.end": "Mich hat er auch gefragt. Ich sagte: immer der Nase nach. Da war er beleidigt. Wir haben ja keine.",
+        "countries.begin": "Ich habe beide Norwegens zum Tee eingeladen, damit sie sich mal sehen. Das große hat abgesagt.",
+        "countries.begin.1": "Warum denn?",
+        "countries.begin.2": "Welches gefällt dir besser?",
+        "countries.why": "Es passt nicht durch die Tür. Das kenne ich. Ich habe ihm geschrieben, es soll sich nichts draus machen.",
+        "countries.better": "Das hier. Im großen hat mich noch keiner gebeten, die Schuhe anzulassen.",
+        "countries.end": "Einundvierzig Länder habe ich gesehen. In vierzig musste ich draußen bleiben. Hier habt ihr angebaut.",
+        "law.begin": "Euer Gesetz gilt hier hinten nicht, hier ist Ausland. Ich halte mich trotzdem dran. Aus Höflichkeit.",
+        "law.begin.1": "Darfst du mit abstimmen?",
+        "law.begin.2": "Und was gilt in Dänemark?",
+        "law.vote": "Nein. Ausland darf sich nur wundern. Das mache ich jeden Morgen, gleich nach dem Auftauchen.",
+        "law.own": "Decken darf man nicht glatt ziehen. Das ist das ganze Gesetzbuch.",
+        "law.end": "Und wer winkt, dem wird zurückgewinkt. Das ist kein Gesetz. Das ist Nachbarschaft.",
+        "hat.begin": "Gefällt dir mein Hut? Er war schon in einundvierzig Ländern. In dreien davon ohne mich.",
+        "hat.begin.1": "Wie hat er das gemacht?",
+        "hat.begin.2": "Warum trägst du überhaupt einen?",
+        "hat.how": "Ich habe mich gefreut. Dann fliegt er. Einmal kam er erst mit der Post zurück.",
+        "hat.why": "Damit ich weiß, wo bei mir oben ist. Unter Wasser ist das nicht selbstverständlich.",
+        "hat.end": "Pass auf, ich freue mich mal kurz.",
+        "bells.begin": "Manchmal klingelt es oben achtmal, und dann kommt unten jemand an. Bist du das?",
+        "bells.begin.1": "Ja, auf dem Schlitten!",
+        "bells.begin.2": "Das war bestimmt der Hering.",
+        "bells.me": "Dachte ich mir. So klingelt sonst nur ein sehr kleiner Zug.",
+        "bells.herring": "Der klingelt nicht, der macht Blubb. Man gewöhnt sich daran, und dann fehlt es einem.",
+        "bells.end": "Ich würde ja auch mal rodeln. Aber danach wäre kein Berg mehr da."
+      }
+    }
+  }
+}

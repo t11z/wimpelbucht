@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import type { About, AppState, Change, End, Hear, Household, Member, Say, Whole } from '@wimpelbucht/protocol';
 import { Mirror } from '@wimpelbucht/protocol';
-import type { Action } from '@wimpelbucht/rules';
+import type { Action, Catalogue } from '@wimpelbucht/rules';
 import { readContent } from '@wimpelbucht/rules/files';
 import type { FastifyInstance, InjectOptions } from 'fastify';
 import { onTestFinished } from 'vitest';
@@ -13,7 +13,7 @@ import WebSocket from 'ws';
 import { buildApp } from '../src/app.ts';
 import type { Config } from '../src/config.ts';
 import { DB_FILE, type Db, migrate, openDb } from '../src/db.ts';
-import { bind, type Volume } from '../src/library.ts';
+import { bind, Shelves, type Volume } from '../src/library.ts';
 import * as store from '../src/store.ts';
 import type { Timers } from '../src/timers.ts';
 
@@ -67,7 +67,10 @@ export class Bench {
   readonly pages = new Set<Page>();
   app!: FastifyInstance;
   db!: Db;
-  volume: Volume = volume;
+  /** The game this server knows. An update brings another one. */
+  game: Catalogue = content;
+  rules = 'rules-1';
+  library!: Shelves;
   now = Date.UTC(2027, 0, 5, 12);
   #sequence = 0;
   readonly #pending = new Map<number, { due: number; callback: () => void }>();
@@ -93,10 +96,11 @@ export class Bench {
       },
       clear: (handle) => void this.#pending.delete(handle as number),
     };
+    this.library = new Shelves(this.db, this.game, this.rules);
     this.app = await buildApp({
       config: config(this.dataDir),
       db: this.db,
-      library: { volumeFor: () => this.volume },
+      library: this.library,
       build: 'build-1',
       now: () => this.now,
       timers,
@@ -115,6 +119,10 @@ export class Bench {
     await this.app.close().catch(() => {});
     await until(() => this.pages.size === 0);
     this.#pending.clear();
+  }
+  /** What somebody plays with who has no packs but those of the game. */
+  get volume(): Volume {
+    return this.library.volumeFor([]);
   }
   get address(): string {
     return `ws://127.0.0.1:${(this.app.server.address() as AddressInfo).port}`;
@@ -253,7 +261,8 @@ export class Page {
     if (message.t === 'world') {
       this.whole = message;
       this.members = message.members;
-      if (!this.mirror) this.mirror = new Mirror(this.browser.bench.volume.content, message, (say) => this.say(say));
+      const { content: ours } = this.browser.bench.library.volumeFor(message.world.packs);
+      if (!this.mirror) this.mirror = new Mirror(ours, message, (say) => this.say(say));
       else {
         this.mirror.hear(message);
         this.mirror.repeat();
