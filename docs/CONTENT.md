@@ -15,7 +15,7 @@ Goods, islands, characters, quests and stories are JSON files in `content/`. Nor
 | `outdoors.json` | what can be put up out of doors, what it costs, how many metres it takes, and what it says if it has come with a [pack](PACKS.md#something-for-out-of-doors) |
 | `houses.json` | houses to copy, as short texts |
 | `islands/*.json` | what lies around, who trades, the delivery lists, a map of the ground |
-| `cast/*.json` | voices, wishes for a house, morning gifts |
+| `cast/*.json` | [voices](#voices), wishes for a house, morning gifts |
 | `homes/*.json` | how somebody lives, their habits, what they talk about, which presents they love, what they wish for near their door, what one sees in their furniture, the book they have written |
 | `moved/*.json` | the same for [somebody who comes home](#whoever-comes-home) to another island |
 | `quests/*.json` | steps, what they need, all talks |
@@ -211,6 +211,10 @@ A talk is a set of bubbles. It starts at `begin`. A bubble goes on to the next o
 ```
 
 The lines stand apart from it, by language: `"begin"`, and its answers `"begin.1"` and `"begin.2"`. A bubble has at most 110 letters, an answer at most 48. Whatever somebody reads is plain text: `<`, `>` and `&` are refused everywhere, so that no pack can bring anything into the page but words.
+
+## Voices
+
+Nobody has a recorded voice. The page makes all of them itself, syllable by syllable: `voice` in `cast/*.json` says how high somebody speaks (`pitch`, in hertz), how fast (`pace`) and with which `timbre`, and the letters of a line give it its melody. So whatever is written can be said at once, and there is no audio file in this repository or in a pack.
 
 ## What is refused
 

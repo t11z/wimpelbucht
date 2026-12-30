@@ -6,6 +6,7 @@
 import { leapFrom, liftAt } from '@wimpelbucht/packs/leap';
 import * as rules from '@wimpelbucht/rules/play';
 import { ease, towards, wrap } from '../actors.js';
+import { wordStarts } from '../voice.js';
 import { seatOf } from './party.js';
 import { groundOf, Track } from './roads.js';
 import { content, store } from './store.js';
@@ -39,10 +40,21 @@ const ACTS = {
   marvel: [5, (a, n) => a.feel(n % 2 ? 'happy' : 'amazed', 3)],
   cosy: [9, (a, n) => a.feel(['happy', 'neutral', 'caring', 'neutral', 'thinking'][n % 5], 5)],
 };
-/** Whoever comes from Plauderkiste has brought their greeting along. */
-const HAILS = ['bolle', 'pixel', 'flora', 'hugo', 'bodo', 'funki', 'gigi', 'okto', 'mimi', 'theo', 'zipp', 'suri'];
-/** Everybody else calls something short in the voice they talk with. */
-const AHOY = [{ word: 'Ahoi!', start: 0, ms: 380 }];
+/** What they call when somebody comes near. It is never to be read, only its melody is heard. */
+const HAILS = {
+  bolle: 'Hohoho! Hey, hey!',
+  pixel: 'Bip-bip! Bip, hey!',
+  flora: 'Huhu! Huhu, hey!',
+  hugo: 'Hey! Hey hey! Hehe!',
+  bodo: 'Hoho! Hey hey!',
+  funki: 'Ro-ar! Hey hey!',
+  gigi: 'Hey... huhu!',
+  okto: 'Blubb blubb! Huhu!',
+  mimi: 'Oh... hihi... hey.',
+  theo: 'Ohoho... hey...',
+  zipp: 'Hey hey hey! Hui!',
+  suri: 'Aha! Hey! Hihi!',
+};
 /** How much room one leaves for whoever stands in the way. */
 const ROOM = 0.85;
 /** Whoever looks up looks there. */
@@ -366,17 +378,13 @@ export class Folk {
     return far < 4 && !one.leaves ? { ...one, far } : null;
   }
 
-  /**
-   * A sound of their own as a greeting, but never two of them at once. Whoever has none says something in their own voice,
-   * and does not cut in on anybody with it.
-   */
+  /** A greeting in the voice they talk with, but never two of them at once, and nobody cuts in on anybody with it. */
   hail(who) {
     const { sound, clock, talk } = this.game;
-    const own = HAILS.includes(who);
-    if (clock - (this.hailed ?? -9) < 4 || (!own && talk.bubble)) return;
+    const voice = content.cast[who]?.voice;
+    if (!voice || talk.bubble || clock - (this.hailed ?? -9) < 4) return;
     this.hailed = clock;
-    if (own) sound.emote(who, 'greet');
-    else if (content.cast[who]) sound.speak(AHOY, content.cast[who].voice, 0.6);
+    sound.speak(wordStarts(HAILS[who] ?? 'Ahoi!', 3), voice, 0.6);
   }
 
   /** Whoever is called waits a moment. */

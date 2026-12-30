@@ -33,7 +33,7 @@ The game knows the verbs, a pack brings the nouns. Ringing, swapping, delivering
 | `art/goods/`, `art/pieces/`, `art/crops/`, `art/crafts/`, `art/sources/`, `art/islands/`, `art/rooms/`, `art/slides/`, `art/scenes/`, `art/cast/`, `art/quests/`, `art/haunts/`, `art/creatures/` | What each of these looks like, in a file with its name |
 | `workshop/` | Scripts, sketches and notes. Never delivered |
 
-A file that is not in this table is refused. Garden flowers and paving are missing here because nothing in a pack can say yet what they look like. Models from files are planned (`"shape": "model"`) and cannot be read yet.
+A file that is not in this table is refused. That goes for recordings as well, because [the page makes every voice itself](CONTENT.md#voices). Garden flowers and paving are missing here because nothing in a pack can say yet what they look like. Models from files are planned (`"shape": "model"`) and cannot be read yet.
 
 Somebody who lives on an island is a thing that is alive, like the iceberg or the herring: a drawing whose joints are what they move. Or they have [arms and legs](#somebody-with-arms-and-legs) and go about like everybody else. A pack that ships with the game may also use one of its own figures by name. Either way `art/cast/<name>.json` has a `sign`, the picture of them on the maps and in every note about them. [Where one meets them](#somebody-who-lives-there) stands with the island. Whoever does nothing but write, from far away, has only a `pen`: the colour of their name and of what they say.
 

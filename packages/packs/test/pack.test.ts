@@ -48,6 +48,7 @@ describe('a pack', () => {
       'art/goods/deep/rope.json',
       'art/figures/bird.json',
       'calendar.json',
+      'sounds/bird/greet.mp3',
     ])
       expect(open({ ...files, [path]: '{}' }).problems, path).toEqual([`${path}: nobody knows what this is`]);
     expect(open({ ...files, 'art/things/__proto__.json': files['art/things/bell.json'] ?? '' }).problems).toHaveLength(
