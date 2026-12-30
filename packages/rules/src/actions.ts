@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { TONES } from './house/looks.ts';
-import { FEATS, idSchema as id } from './schemas.ts';
+import { FEATS, idSchema as id, playerIdSchema } from './schemas.ts';
 import { ROWS } from './world.ts';
 
 /*
@@ -9,6 +9,10 @@ import { ROWS } from './world.ts';
  */
 
 const plot = z.int().min(0).max(99);
+const row = z
+  .int()
+  .min(0)
+  .max(ROWS - 1);
 const bed = z.int().min(0).max(99);
 const times = z.int().min(1).max(99);
 const goods = z.record(id, z.int().min(1).max(9999));
@@ -31,6 +35,7 @@ export const actionSchema = z.discriminatedUnion('do', [
   z.strictObject({ do: z.literal('come') }),
   z.strictObject({ do: z.literal('leave') }),
   z.strictObject({ do: z.literal('sleep') }),
+  z.strictObject({ do: z.literal('wake') }),
   z.strictObject({ do: z.literal('rest'), until: z.enum(['evening', 'night']) }),
   // on land
   z.strictObject({ do: z.literal('gather'), source: id, spot: z.int().min(0).max(99) }),
@@ -39,16 +44,9 @@ export const actionSchema = z.discriminatedUnion('do', [
   z.strictObject({ do: z.literal('settle'), plot, house }),
   z.strictObject({ do: z.literal('clear'), plot }),
   z.strictObject({ do: z.literal('sow'), plot, crop: id }),
-  z.strictObject({
-    do: z.literal('water'),
-    plot,
-    row: z
-      .int()
-      .min(0)
-      .max(ROWS - 1),
-  }),
+  z.strictObject({ do: z.literal('water'), plot, row }),
   z.strictObject({ do: z.literal('feed'), plot }),
-  z.strictObject({ do: z.literal('harvest'), plot }),
+  z.strictObject({ do: z.literal('harvest'), plot, row }),
   z.strictObject({ do: z.literal('make'), plot, times }),
   z.strictObject({ do: z.literal('invite'), plot, who: id }),
   z.strictObject({ do: z.literal('draw'), house: house.nullable() }),
@@ -98,6 +96,8 @@ export const actionSchema = z.discriminatedUnion('do', [
   // at sea
   z.strictObject({ do: z.literal('load'), goods }),
   z.strictObject({ do: z.literal('unload'), goods }),
+  /** Gets into the boat of somebody else, or out of it again. */
+  z.strictObject({ do: z.literal('board'), boat: playerIdSchema.nullable() }),
   z.strictObject({ do: z.literal('sail'), crew: id.nullable() }),
   z.strictObject({ do: z.literal('listen') }),
   z.strictObject({ do: z.literal('catch'), find: id }),

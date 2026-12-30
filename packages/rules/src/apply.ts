@@ -2,7 +2,7 @@ import type { Action, ActionOf, Deed } from './actions.ts';
 import { fetch, flip, stash, tend } from './belongings.ts';
 import { pass, rest } from './calendar.ts';
 import type { Catalogue } from './catalogue.ts';
-import { come, leave, sleep } from './day.ts';
+import { come, leave, sleep, wake } from './day.ts';
 import { celebrate, prepare } from './feasts.ts';
 import { coax, portray } from './gallery.ts';
 import * as garden from './garden.ts';
@@ -20,13 +20,17 @@ import { freeLot, newPlayer, type World } from './world.ts';
 /** Whoever only does this has not lent a hand yet. */
 // biome-ignore format: one list
 const IDLE: readonly Deed[] = [
-  'come', 'leave', 'sleep', 'carry', 'eat', 'stash', 'fetch', 'flip', 'flick', 'tend', 'read',
+  'come', 'leave', 'sleep', 'wake', 'carry', 'eat', 'stash', 'fetch', 'flip', 'flick', 'tend', 'read', 'board',
 ];
+
+/** Whoever only does this stays where they are in the boat of somebody else, as long as it lies at the jetty. */
+const SEATED: readonly Deed[] = ['board', 'carry', 'eat'];
 
 const DEEDS: { [D in Deed]: (turn: Turn, action: ActionOf<D>) => void } = {
   come,
   leave,
   sleep,
+  wake,
   rest,
   gather: land.gather,
   dig: land.dig,
@@ -76,6 +80,7 @@ const DEEDS: { [D in Deed]: (turn: Turn, action: ActionOf<D>) => void } = {
   read,
   load: sea.load,
   unload: sea.unload,
+  board: sea.board,
   sail: sea.sail,
   listen: sea.listen,
   catch: sea.catchFind,
@@ -101,11 +106,12 @@ export function apply(content: Catalogue, before: World, by: string, action: Act
   }
   const player = world.players[by];
   if (!player) return { ok: false, reason: 'unknown' };
-  const turn: Turn = { content, world, by, player, news: [] };
+  const turn: Turn = { content, world, by, player, news: [], hands: 1 };
   try {
-    // Whoever does something has got up again.
-    player.resting = null;
+    if (!player.voyage && !SEATED.includes(action.do)) sea.stepOut(world, by);
     (DEEDS[action.do] as (turn: Turn, action: Action) => void)(turn, action);
+    // Whoever does something else has got up again.
+    if (action.do !== 'rest') player.resting = null;
     pass(turn, action);
     if (!IDLE.includes(action.do) && !world.today.includes(by)) world.today.push(by);
   } catch (error) {

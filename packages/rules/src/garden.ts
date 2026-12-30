@@ -8,7 +8,7 @@ import { inSeason, skyOver } from './calendar.ts';
 import type { Catalogue } from './catalogue.ts';
 import { chance, pick, seedOf } from './chance.ts';
 import type { Colour, Plant } from './schemas.ts';
-import { sum } from './stock.ts';
+import { type Stock, sum } from './stock.ts';
 import { atHome, bring, demand, pay, type Turn } from './turn.ts';
 import type { Bed, Garden, Player, World } from './world.ts';
 import type { Season } from './year.ts';
@@ -166,7 +166,8 @@ export function sprinkle(turn: Turn, { bed: n }: ActionOf<'sprinkle'>): void {
 }
 
 /** What can be picked. */
-const cropOf = (content: Catalogue, bed: Bed) =>
+/** What a bed gives right now. */
+export const cropOf = (content: Catalogue, bed: Bed): Stock =>
   blooms(content, bed) ? (plantOf(content, bed.plant)?.fruit ?? { [nameOf(bed.plant, bed.colour ?? '')]: 1 }) : {};
 
 export function pluck(turn: Turn, { bed: n }: ActionOf<'pluck'>): void {

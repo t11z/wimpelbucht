@@ -1,0 +1,312 @@
+[
+  {
+    "id": "mask-hase",
+    "price": 3,
+    "piece": "mask hase",
+    "texts": {
+      "de": {
+        "name": "Hasen­ohren"
+      }
+    }
+  },
+  {
+    "id": "mask-spitz",
+    "price": 3,
+    "piece": "mask spitz",
+    "texts": {
+      "de": {
+        "name": "Fuchs­ohren"
+      }
+    }
+  },
+  {
+    "id": "mask-fuehler",
+    "price": 2,
+    "piece": "mask fuehler",
+    "texts": {
+      "de": {
+        "name": "Fühler"
+      }
+    }
+  },
+  {
+    "id": "mask-kiemen",
+    "price": 4,
+    "piece": "mask kiemen",
+    "texts": {
+      "de": {
+        "name": "Kiemen"
+      }
+    }
+  },
+  {
+    "id": "mask-einhorn",
+    "price": 5,
+    "piece": "mask einhorn",
+    "texts": {
+      "de": {
+        "name": "Einhorn"
+      }
+    }
+  },
+  {
+    "id": "mask-geweih",
+    "price": 4,
+    "piece": "mask geweih",
+    "texts": {
+      "de": {
+        "name": "Geweih"
+      }
+    }
+  },
+  {
+    "id": "hat-papier",
+    "price": 1,
+    "piece": "hat papier",
+    "texts": {
+      "de": {
+        "name": "Papierhut"
+      }
+    }
+  },
+  {
+    "id": "hat-topf",
+    "price": 2,
+    "piece": "hat topf",
+    "texts": {
+      "de": {
+        "name": "Kochtopf"
+      }
+    }
+  },
+  {
+    "id": "hat-krone",
+    "price": 5,
+    "piece": "hat krone",
+    "texts": {
+      "de": {
+        "name": "Krone"
+      }
+    }
+  },
+  {
+    "id": "eyewear-klappe",
+    "price": 1,
+    "piece": "eyewear klappe",
+    "texts": {
+      "de": {
+        "name": "Augen­klappe"
+      }
+    }
+  },
+  {
+    "id": "eyewear-taucher",
+    "price": 2,
+    "piece": "eyewear taucher",
+    "texts": {
+      "de": {
+        "name": "Taucher­brille"
+      }
+    }
+  },
+  {
+    "id": "eyewear-stern",
+    "price": 3,
+    "piece": "eyewear stern",
+    "texts": {
+      "de": {
+        "name": "Stern­brille"
+      }
+    }
+  },
+  {
+    "id": "back-falter",
+    "price": 5,
+    "piece": "back falter",
+    "texts": {
+      "de": {
+        "name": "Falter­flügel"
+      }
+    }
+  },
+  {
+    "id": "back-federn",
+    "price": 5,
+    "piece": "back federn",
+    "texts": {
+      "de": {
+        "name": "Schwingen"
+      }
+    }
+  },
+  {
+    "id": "back-drache",
+    "price": 5,
+    "piece": "back drache",
+    "texts": {
+      "de": {
+        "name": "Drachen­flügel"
+      }
+    }
+  },
+  {
+    "id": "back-panzer",
+    "price": 4,
+    "piece": "back panzer",
+    "texts": {
+      "de": {
+        "name": "Panzer"
+      }
+    }
+  },
+  {
+    "id": "neck-umhang",
+    "price": 3,
+    "piece": "neck umhang",
+    "texts": {
+      "de": {
+        "name": "Umhang"
+      }
+    }
+  },
+  {
+    "id": "tail-busch",
+    "price": 3,
+    "piece": "tail busch",
+    "texts": {
+      "de": {
+        "name": "Fuchs­schwanz"
+      }
+    }
+  },
+  {
+    "id": "tail-stummel",
+    "price": 2,
+    "piece": "tail stummel",
+    "texts": {
+      "de": {
+        "name": "Puschel"
+      }
+    }
+  },
+  {
+    "id": "tail-drache",
+    "price": 4,
+    "piece": "tail drache",
+    "texts": {
+      "de": {
+        "name": "Drachen­schwanz"
+      }
+    }
+  },
+  {
+    "id": "tail-flosse",
+    "price": 4,
+    "piece": "tail flosse",
+    "texts": {
+      "de": {
+        "name": "Flosse"
+      }
+    }
+  },
+  {
+    "id": "bottom-tutu",
+    "price": 3,
+    "piece": "bottom tutu",
+    "texts": {
+      "de": {
+        "name": "Tutu"
+      }
+    }
+  },
+  {
+    "id": "shoes-hasen",
+    "price": 3,
+    "piece": "shoes hasen",
+    "texts": {
+      "de": {
+        "name": "Hasen­pantoffeln"
+      }
+    }
+  },
+  {
+    "id": "hull-wanne",
+    "price": 3,
+    "piece": "hull wanne",
+    "texts": {
+      "de": {
+        "name": "Badewanne"
+      }
+    }
+  },
+  {
+    "id": "hull-schuh",
+    "price": 4,
+    "piece": "hull schuh",
+    "texts": {
+      "de": {
+        "name": "Holzschuh"
+      }
+    }
+  },
+  {
+    "id": "hull-schirm",
+    "price": 5,
+    "piece": "hull schirm",
+    "texts": {
+      "de": {
+        "name": "Regenschirm"
+      }
+    }
+  },
+  {
+    "id": "sail-hemd",
+    "price": 2,
+    "piece": "sail hemd",
+    "texts": {
+      "de": {
+        "name": "Hemd"
+      }
+    }
+  },
+  {
+    "id": "sail-blatt",
+    "price": 2,
+    "piece": "sail blatt",
+    "texts": {
+      "de": {
+        "name": "Blatt"
+      }
+    }
+  },
+  {
+    "id": "bow-stern",
+    "price": 1,
+    "piece": "bow stern",
+    "texts": {
+      "de": {
+        "name": "Stern"
+      }
+    }
+  },
+  {
+    "id": "bow-ente",
+    "price": 2,
+    "piece": "bow ente",
+    "texts": {
+      "de": {
+        "name": "Ente"
+      }
+    }
+  },
+  {
+    "id": "bow-moewe",
+    "price": 2,
+    "piece": "bow moewe",
+    "texts": {
+      "de": {
+        "name": "Möwe"
+      }
+    }
+  }
+]

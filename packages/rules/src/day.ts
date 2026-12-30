@@ -1,6 +1,6 @@
 /* Coming, going, and the night in between. */
 
-import { morning, skyOver } from './calendar.ts';
+import { idle, morning, skyOver } from './calendar.ts';
 import { clearUp } from './feasts.ts';
 import { growAll } from './garden.ts';
 import { isWorkedOff, listAt } from './jetty.ts';
@@ -21,6 +21,7 @@ export function come(turn: Turn): void {
 export function leave(turn: Turn): void {
   Object.assign(turn.player, { present: false, asleep: false });
   endOfDay(turn);
+  idle(turn);
 }
 
 /** One sleeps wherever one is, but not at the helm. */
@@ -29,6 +30,13 @@ export function sleep(turn: Turn): void {
   demand(!turn.player.asleep, 'asleep');
   turn.player.asleep = true;
   endOfDay(turn);
+  idle(turn);
+}
+
+/** Whoever does not want to wait for the others any longer gets up again, out of bed or from a bench. */
+export function wake({ player }: Turn): void {
+  demand(player.asleep || player.resting, 'awake');
+  player.asleep = false;
 }
 
 /** The day waits until everybody who is there has gone to sleep. */

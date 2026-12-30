@@ -2,11 +2,13 @@
 export { type Action, type ActionOf, actionSchema, DEEDS, type Deed } from './actions.ts';
 export { apply, type Outcome, why } from './apply.ts';
 export { addressOf, contentsOf, movedAlong, roomIn } from './belongings.ts';
+export { type Brought, unboxed, worldSchema } from './box.ts';
 export { inSeason, morning, phaseOf, type Sky, skyOver } from './calendar.ts';
 export type { Catalogue } from './catalogue.ts';
 export { chance, pick, seedOf } from './chance.ts';
 export { type Edges, far, near } from './chart.ts';
 export { check } from './check.ts';
+export { farewell } from './farewell.ts';
 export {
   coloursOf,
   countsFor,
@@ -43,7 +45,7 @@ export * from './house/things.ts';
 export { isSame, partOf, towards } from './house/towards.ts';
 export { isMet, isWorkedOff, listAt, missingOf, newRun, stepOf, tradesLeft } from './jetty.ts';
 export { dishCalled, dishOf, guestsAtFire, hasStove } from './kitchen.ts';
-export { dryRows, goesLeft, harvestOf, isThere, spotsOf, suits, worthOf, yieldOf } from './land.ts';
+export { dryRows, goesLeft, harvestOf, isThere, ripeRows, spotsOf, suits, worthOf, yieldOf } from './land.ts';
 export { type Entry, replay, without } from './log.ts';
 export {
   canDraw,
@@ -66,7 +68,7 @@ export {
 export { homeTalk, SHELF, type Whereabouts, whereabouts } from './people.ts';
 export { renew } from './renew.ts';
 export * from './schemas.ts';
-export { seaTalk } from './sea.ts';
+export { hostOf, partyOf, seaTalk } from './sea.ts';
 export * from './stock.ts';
 export { after, type Heard, hear, longest, nextOf } from './talk.ts';
 export { cratesOf, inHand, type News, REASONS, type Reason, roomFor } from './turn.ts';

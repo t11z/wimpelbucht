@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Wimpelbucht</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6fbfff">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="stylesheet" href="/src/css/page.css">
+<link rel="stylesheet" href="/src/css/haus.css">
+<link rel="stylesheet" href="/src/css/reise.css">
+<link rel="stylesheet" href="/src/css/spiel.css">
+</head>
+<body>
+<main class="bay">
+  <canvas id="view" tabindex="0" aria-label="Die Wimpelbucht. Mit den Pfeiltasten oder WASD gehst du, mit der Eingabetaste tust du, was am Ort möglich ist, L zeigt dein Lager, K den Kalender und M die Landkarte. F benutzt, was du in der Hand hast, und Q steckt es weg."></canvas>
+  <div id="pops" class="pops" aria-hidden="true"></div>
+  <div id="way" class="way" aria-hidden="true" hidden></div>
+  <div id="bubbles"></div>
+  <div id="signs" class="signs"></div>
+  <p id="live" class="unseen" aria-live="polite"></p>
+
+  <header class="top">
+    <div class="noted"><div id="note" class="note" hidden></div><button type="button" id="fold" class="fold" aria-label="Zettel einklappen" title="Einklappen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 7-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <div id="tools" class="tools">
+      <div id="bag" class="tally" aria-hidden="true"></div>
+      <p id="stars" class="stars" title="Sterne, das Geld der Bucht"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.7 6.2 6.7.6-5.1 4.4 1.5 6.6-5.8-3.5-5.8 3.5 1.5-6.6-5.1-4.4 6.7-.6Z" fill="#FFD24A" stroke="#C88A14" stroke-width="1.5" stroke-linejoin="round"/></svg><b>0</b><span class="unseen">Sterne</span></p>
+      <button type="button" id="design" class="tool is-round" data-do="design" aria-label="Draußen gestalten" title="Draußen gestalten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 21V9.600L5.500 7l2 2.600V21ZM16.500 21V9.600L18.500 7l2 2.600V21Z" fill="#fff" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/><path d="M7.500 13h9M7.500 17.500h9M12 13V8.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><g fill="#E0527B" stroke="currentColor" stroke-width="1.300"><circle cx="12" cy="3.700" r="1.900"/><circle cx="14.200" cy="6" r="1.900"/><circle cx="9.800" cy="6" r="1.900"/></g><circle cx="12" cy="5.600" r="1.300" fill="#FFD24A"/></svg></button>
+      <button type="button" id="rebuild" class="tool is-round" data-do="build" aria-label="Umbauen" title="Umbauen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 11.500 8.500-7.500 8.500 7.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10.500V20h12v-9.500" fill="#FFD24A" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 12v5m-2.500-2.500h5" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg></button>
+      <button type="button" id="day" class="tool is-round is-day" data-do="day" aria-label="Kalender"></button>
+      <button type="button" id="crate" class="tool is-round" data-do="store" aria-label="Lager" title="Lager"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8 7 4.5h10L18.5 8" fill="#EBC493"/><path d="M3.5 8h17v12h-17Z" fill="#DDA56A"/><path d="M3.5 12h17M8.5 12v8m7-8v8"/></svg></button>
+      <button type="button" id="undo" class="tool is-round" aria-label="Rückgängig" title="Rückgängig"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5 4 10l5 5"/><path d="M4.5 10H14a5 5 0 0 1 0 10h-3"/></svg></button>
+      <button type="button" id="redo" class="tool is-round" aria-label="Wiederholen" title="Wiederholen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 5 5-5 5"/><path d="M19.500 10H10a5 5 0 0 0 0 10h3"/></svg></button>
+      <button type="button" id="dice" class="tool is-round" data-do="dice" aria-label="Würfeln" title="Würfeln"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="none" stroke="currentColor" stroke-width="2"/><g fill="#C63E68"><circle cx="8.3" cy="8.3" r="1.7"/><circle cx="15.7" cy="8.3" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="8.3" cy="15.7" r="1.7"/><circle cx="15.7" cy="15.7" r="1.7"/></g></svg></button>
+      <button type="button" id="gear" class="tool is-round" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 3.200v3M12 17.800v3M3.200 12h3M17.800 12h3M5.800 5.800l2 2M16.200 16.200l2 2M18.200 5.800l-2 2M7.800 16.200l-2 2" stroke-width="3.400"/><circle cx="12" cy="12" r="5.900" fill="#C9CFF2" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="#fff" stroke-width="2"/></svg></button>
+    </div>
+  </header>
+
+  <aside id="bench" class="bench" aria-label="Auswahl" hidden></aside>
+  <div id="answers" class="answers" role="group" aria-label="Antworten" hidden></div>
+  <div id="act" class="deed" hidden></div>
+  <button type="button" id="round" class="compass is-land" aria-label="Landkarte öffnen" title="Landkarte öffnen" hidden></button>
+  <button type="button" id="compass" class="compass" aria-label="Seekarte öffnen" title="Seekarte öffnen" hidden></button>
+  <button type="button" id="sails" class="tool is-round sails" aria-pressed="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.6 2v16"/><path class="up" d="M10.2 3.6v11.2H3.4Z" fill="#E0527B"/><path class="up" d="M13 5.4v9.4h7.2Z" fill="#FFD24A"/><path class="down" d="M4 14.6h15.4" stroke-width="3"/><path d="M2.8 17.6h18.4l-2.4 3.8H5.4Z" fill="#DDA56A"/></svg></button>
+  <div id="hand" class="in-hand" hidden></div>
+  <p id="hint" class="hint is-gone"></p>
+</main>
+<section id="atlas" class="atlas" role="dialog" aria-modal="true" aria-label="Seekarte" tabindex="-1" hidden></section>
+<section id="map" class="atlas is-land" role="dialog" aria-modal="true" aria-label="Landkarte" tabindex="-1" hidden></section>
+<section id="menu" class="menu" role="dialog" aria-modal="true" aria-labelledby="menu-title" tabindex="-1" hidden></section>
+<div id="night" class="night" hidden></div>
+
+<div id="loading" class="loading">
+  <p class="loading-name">Wimpelbucht</p>
+  <svg viewBox="0 0 320 60" aria-hidden="true"><path d="M4 6Q160 40 316 6" fill="none" stroke="#3A4390" stroke-width="3"/><path d="M28 11l30 5-18 24Z" fill="#FFD24A"/><path d="M74 18l30 4-17 25Z" fill="#E0527B"/><path d="M121 23l31 1-16 26Z" fill="#FFF8EC"/><path d="M168 24l31-1-15 27Z" fill="#27BFB0"/><path d="M216 22l30-4-13 28Z" fill="#8C9BF2"/><path d="M262 16l30-5-12 28Z" fill="#FFD24A"/></svg>
+  <p id="loading-text" role="status">Die Flut bringt etwas Neues</p>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -70,8 +70,8 @@ export function phaseOf({ calendar: { hours } }: Catalogue, { time }: World): Ph
 }
 
 /** What somebody does takes its time, and the less of it the more people are up. At night the clock stops. */
-export function pass({ content: { calendar }, world }: Turn, action: Action): void {
-  const minutes = (calendar.takes[action.do] ?? 0) * ('times' in action ? action.times : 1);
+export function pass({ content: { calendar }, world, hands }: Turn, action: Action): void {
+  const minutes = (calendar.takes[action.do] ?? 0) * ('times' in action ? action.times : 1) * hands;
   world.time = Math.min(
     world.time + Math.round(minutes / Math.max(1, awake(world).length)),
     calendar.hours.late * HOUR,
@@ -82,14 +82,20 @@ const awake = ({ players }: World) => Object.values(players).filter((player) => 
 
 /** Sits down and lets the time go by. It does so once everybody sits who is up. */
 export function rest(turn: Turn, { until }: ActionOf<'rest'>): void {
-  const { content, world, player, news } = turn;
+  const { content, world, player } = turn;
   ashore(turn);
   demand(PHASES.indexOf(phaseOf(content, world)) < PHASES.indexOf(until), 'over');
   player.resting = until;
-  const sitting = awake(world).flatMap(({ resting }) => resting ?? []);
-  if (sitting.length < awake(world).length) return;
+  idle(turn);
+}
+
+/** Somebody has sat down, gone to bed or left. If all who are still up are sitting, there is nothing left to wait for. */
+export function idle({ content, world, news }: Turn): void {
+  const up = awake(world);
+  const sitting = up.flatMap(({ resting }) => resting ?? []);
+  if (!up.length || sitting.length < up.length) return;
   const { evening, night } = content.calendar.hours;
   world.time = Math.max(world.time, (sitting.includes('evening') ? evening : night) * HOUR);
-  for (const other of awake(world)) other.resting = null;
+  for (const other of up) other.resting = null;
   news.push({ what: 'time', phase: phaseOf(content, world) });
 }

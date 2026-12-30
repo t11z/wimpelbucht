@@ -104,7 +104,7 @@ export function worthOf(use: NonNullable<Plot['use']>, { building, crafts, crops
   if (use.kind === 'home') return bill(houseOf(use.house), building);
   if (use.kind === 'workshop') return { ...crafts[use.craft]?.cost };
   const seed = use.crop === null ? undefined : crops[use.crop]?.seed;
-  return sum(start.field, seed ? { [seed]: 1 } : {}, use.fed ? start.feed : {});
+  return sum(start.field, seed ? { [seed]: 1 } : {}, use.fed && !use.reaped ? start.feed : {});
 }
 
 /* ------------------------------------------------------------------ fields */
@@ -133,6 +133,7 @@ export function sow(turn: Turn, { plot, crop: id }: ActionOf<'sow'>): void {
   if (crop.seed) pay(turn, { [crop.seed]: 1 });
   const before = field.crop === null ? undefined : turn.content.crops[field.crop]?.seed;
   Object.assign(field, { crop: id, grown: 0, tended: 0 });
+  delete field.reaped;
   if (before) bring(turn, { [before]: 1 });
 }
 
@@ -175,15 +176,35 @@ export function feed(turn: Turn, { plot }: ActionOf<'feed'>): void {
   field.fed = true;
 }
 
-/** What was sown stays in the ground and grows again. */
-export function harvest(turn: Turn, { plot }: ActionOf<'harvest'>): void {
+/** Reaps one row. What was sown stays in the ground, and grows again as soon as the last of them is done. */
+export function harvest(turn: Turn, { plot, row }: ActionOf<'harvest'>): void {
   const { field, crop, ripe } = sown(turn, plot);
   demand(ripe, 'unripe');
-  bring(turn, harvestOf(field, crop));
+  const { reaped = [] } = field;
+  demand(!reaped.includes(row), 'empty');
+  bring(turn, shareOf(harvestOf(field, crop), reaped.length));
+  if (reaped.length + 1 < ROWS) {
+    field.reaped = [...reaped, row];
+    return;
+  }
   Object.assign(field, { grown: 0, tended: 0, fed: false });
+  delete field.reaped;
 }
 
-/** What stands on a field. Those who were there while it grew count, not those who are there to cut it. */
+/** The rows of a field that are ripe and still standing. */
+export const ripeRows = ({ crops }: Catalogue, { crop, grown, reaped = [] }: Field): number[] =>
+  crop !== null && grown >= (crops[crop]?.days ?? Number.POSITIVE_INFINITY)
+    ? all.filter((row) => !reaped.includes(row))
+    : [];
+
+/** What the next row gives after so many others. The first ones give a little more if it does not come out even. */
+function shareOf(whole: Stock, done: number): Stock {
+  const upTo = (n: number, rows: number) => Math.ceil((n * rows) / ROWS);
+  const shares = Object.entries(whole).map(([good, n]) => [good, upTo(n, done + 1) - upTo(n, done)] as const);
+  return Object.fromEntries(shares.filter(([, n]) => n > 0));
+}
+
+/** What a whole field gives. Those who were there while it grew count, not those who are there to cut it. */
 export function harvestOf({ grown, tended, fed }: Field, { gives, fed: more }: Crop): Stock {
   const hands = grown ? tended / grown : 1;
   const each = Object.entries(fed ? more : gives);

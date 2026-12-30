@@ -42,6 +42,7 @@ import {
   type Plan,
   type Player,
   pack,
+  partyOf,
   pick,
   placeOf,
   plus,
@@ -65,7 +66,7 @@ import {
 /** Seconds a person needs, walking there included. Estimates, until somebody plays with a watch. */
 // biome-ignore format: one table
 const SECONDS: Partial<Record<Action['do'], number>> = {
-  gather: 3, water: 1.5, feed: 3, harvest: 3, sow: 4, dig: 8, install: 10, settle: 60, clear: 8, make: 5, load: 6, unload: 4,
+  gather: 3, water: 1.5, feed: 3, harvest: 1, sow: 4, dig: 8, install: 10, settle: 60, clear: 8, make: 5, load: 6, unload: 4,
   sail: 100, land: 20, catch: 4, meet: 30, trade: 6, deliver: 8, build: 45, invite: 20, hoist: 20, buy: 10, sleep: 6,
   greet: 12, give: 6, carry: 1, eat: 3,
   plant: 4, sprinkle: 1.5, pluck: 2, shift: 4, tint: 4, uproot: 4, show: 6, portray: 15,
@@ -164,7 +165,7 @@ export class Game {
   /** Harvests, waters and feeds everything on the island. */
   tend(): void {
     this.island.island.plots.forEach((_, plot) => {
-      this.try({ do: 'harvest', plot });
+      for (let row = 0; row < ROWS; row += 1) this.try({ do: 'harvest', plot, row });
       this.try({ do: 'feed', plot });
       for (let row = 0; row < ROWS; row += 1) this.try({ do: 'water', plot, row });
     });
@@ -334,7 +335,10 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
   const { content, me } = game;
   const { about, island } = game.island;
   if (me.voyage) {
-    const { finds } = me.voyage;
+    const [[helm = '', { voyage }] = ['', me]] = partyOf(game.world, game.by);
+    const finds = voyage?.finds ?? [];
+    // Whoever is not at the helm climbs over into the own boat now and then.
+    if (helm !== game.by && roll() < 0.1) return { do: 'board', boat: null };
     if (finds.length && roll() < 0.6) return { do: 'catch', find: pick(roll, finds) };
     if (roll() < 0.4) return game.meeting(pick(roll, content.sea.encounters).id);
     if (roll() < 0.3) return roll() < 0.1 ? { do: 'achieve', feat: pick(roll, FEATS) } : { do: 'listen' };
@@ -441,7 +445,7 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     water,
     water,
     () => ({ do: 'feed', plot }),
-    () => ({ do: 'harvest', plot }),
+    () => ({ do: 'harvest', plot, row: Math.floor(roll() * ROWS) }),
     () => ({ do: 'make', plot, times: 1 + Math.floor(roll() * 4) }),
     () => ({ do: 'make', plot, times: 1 }),
     () => ({ do: 'draw', house: roll() < 0.5 ? null : pick(roll, houses) }),
@@ -454,6 +458,7 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     () => ({ do: 'load', goods: some(island.store) }),
     () => ({ do: 'unload', goods: some(me.hold) }),
     () => ({ do: 'sail', crew: roll() < 0.3 ? null : pick(roll, Object.keys(content.cast)) }),
+    () => ({ do: 'board', boat: roll() < 0.2 ? null : pick(roll, Object.keys(game.world.players)) }),
     () => game.greeting(pick(roll, Object.keys(content.homes))),
     () => ({ do: 'give', who: pick(roll, Object.keys(content.homes)), good: pick(roll, Object.keys(content.goods)) }),
     () => ({ do: 'plant', bed: bed(), seed: pick(roll, content.garden.plants).seed }),
@@ -483,7 +488,7 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     put,
     paths,
     rearrange,
-    () => ({ do: roll() < 0.3 ? 'sleep' : 'hoist' }),
+    () => ({ do: roll() < 0.3 ? (me.asleep && roll() < 0.2 ? 'wake' : 'sleep') : 'hoist' }),
     () => ({ do: 'rest', until: roll() < 0.5 ? 'evening' : 'night' }),
   ];
   return pick(roll, wishes)();

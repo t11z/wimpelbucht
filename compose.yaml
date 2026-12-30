@@ -1,0 +1,57 @@
+# Wimpelbucht for your home.
+#
+#   cp .env.example .env     set PUBLIC_URL
+#   docker compose up -d
+#   docker compose logs wimpelbucht     shows the code for the first device
+#
+# Everything else is in docs/OPERATIONS.md.
+
+# The worlds are kept under this name, wherever this folder lies and whatever it is called.
+name: wimpelbucht
+
+services:
+  wimpelbucht:
+    image: wimpelbucht
+    # Built from this folder, and again whenever something in it is new.
+    build: .
+    pull_policy: build
+    restart: unless-stopped
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:?Set PUBLIC_URL in .env, for example http://192.168.1.20:8080}
+      TRUST_PROXY: ${TRUST_PROXY:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - data:/data
+    ports:
+      # Only this machine gets in, which is right for a reverse proxy. LISTEN=0.0.0.0 lets the whole home in.
+      - "${LISTEN:-127.0.0.1}:${PORT:-8080}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  # Fetches a certificate by itself. Only with: docker compose --profile caddy up -d
+  caddy:
+    profiles: [caddy]
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:?Set PUBLIC_URL in .env, for example https://bucht.example}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    depends_on:
+      - wimpelbucht
+
+volumes:
+  data:
+  caddy_data:
+  caddy_config:

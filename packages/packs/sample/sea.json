@@ -1,0 +1,16 @@
+{
+  "finds": [
+    {
+      "id": "sample.knot",
+      "gives": {
+        "sample.rope": 1
+      },
+      "texts": {
+        "de": {
+          "name": "Ein Knoten",
+          "note": "Er hält. Woran, weiß keiner mehr."
+        }
+      }
+    }
+  ]
+}

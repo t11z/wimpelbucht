@@ -1,0 +1,47 @@
+<!-- Fluffi: only what the 3D figure takes from a drawing, named like in the rigs of Plauderkiste -->
+<g class="rig-head">
+  <path d="M0,-378 C52,-378 96,-362 108,-322 C116,-290 104,-252 62,-240 C40,-234 20,-233 0,-233 C-20,-233 -40,-234 -62,-240 C-104,-252 -116,-290 -108,-322 C-96,-362 -52,-378 0,-378 Z" fill="#FFA6C4"/>
+  <path class="muzzle" d="M-92,-262 C-78,-287 -40,-292 0,-287 C40,-292 78,-287 92,-262 C80,-244 46,-228 0,-227 C-46,-228 -80,-244 -92,-262 Z" fill="#FFDCE7"/>
+  <g class="dots" fill="#A5E1F7">
+    <ellipse cx="-27" cy="-352" rx="6" ry="4.200"/><ellipse cx="-9" cy="-359" rx="3.600" ry="2.700"/><ellipse cx="13" cy="-353" rx="5" ry="3.600"/>
+    <ellipse cx="-3" cy="-343" rx="3" ry="2.300"/><ellipse cx="-88" cy="-339" rx="4.400" ry="5.600"/><ellipse cx="-97" cy="-322" rx="3" ry="4"/>
+    <ellipse cx="89" cy="-338" rx="4.400" ry="5.600"/><ellipse cx="98" cy="-321" rx="3" ry="4"/>
+  </g>
+  <ellipse class="blush" cx="-84" cy="-277" rx="16" ry="10" fill="#FF7BA0" opacity=".6"/>
+  <ellipse class="blush" cx="84" cy="-277" rx="16" ry="10" fill="#FF7BA0" opacity=".6"/>
+  <g class="nostrils" fill="#C9527A"><ellipse cx="-7.500" cy="-286" rx="2.700" ry="2"/><ellipse cx="7.500" cy="-286" rx="2.700" ry="2"/></g>
+  <g class="mouth" stroke-linecap="round" stroke-linejoin="round">
+    <path class="mo mo-smile" d="M-37,-273 Q-31,-270 -28,-265 Q0,-243 28,-265 Q31,-270 37,-273" fill="none" stroke="#7A2F4F" stroke-width="3.800"/>
+    <g class="mo mo-grin">
+      <path d="M-33,-269 Q0,-261 33,-269 Q27,-240 0,-238 Q-27,-240 -33,-269 Z" fill="#7A2440"/>
+      <path d="M-16,-246 Q0,-255 16,-246 Q9,-239 0,-238 Q-9,-239 -16,-246 Z" fill="#FF8FA8"/>
+      <path d="M-39,-272 Q-34,-271 -32,-267 M39,-272 Q34,-271 32,-267" fill="none" stroke="#7A2F4F" stroke-width="3.400"/>
+    </g>
+    <ellipse class="mo mo-o" cx="0" cy="-256" rx="8.500" ry="10" fill="#7A2440"/>
+    <path class="mo mo-hm" d="M-18,-257 Q2,-266 23,-254" fill="none" stroke="#7A2F4F" stroke-width="3.800"/>
+    <path class="mo mo-soft" d="M-23,-264 Q0,-249 23,-264" fill="none" stroke="#7A2F4F" stroke-width="3.800"/>
+    <ellipse class="mo mo-a" cx="0" cy="-257" rx="14" ry="7.500" fill="#7A2440"/>
+    <g class="mo mo-b">
+      <path d="M-21,-267 Q0,-271 21,-267 Q18,-246 0,-244 Q-18,-246 -21,-267 Z" fill="#7A2440"/>
+      <path d="M-11,-250 Q0,-257 11,-250 Q6,-245 0,-244 Q-6,-245 -11,-250 Z" fill="#FF8FA8"/>
+    </g>
+  </g>
+  <g class="eye eye-l">
+    <ellipse cx="-57" cy="-315" rx="19.500" ry="23" fill="#FFFFFF"/>
+    <g class="pupil"><circle cx="-57" cy="-313" r="15" fill="#7E5BD0"/><path d="M-70,-309 A14,14 0 0 0 -44,-309 A18,14 0 0 1 -70,-309 Z" fill="#B79BF0"/><circle cx="-57" cy="-313" r="9.200" fill="#24143F"/><circle cx="-62" cy="-319" r="5" fill="#FFFFFF"/><circle cx="-51.500" cy="-307" r="2.300" fill="#FFFFFF" opacity=".85"/></g>
+    <path class="m m-happy" d="M-79,-298 Q-57,-317 -35,-298 L-35,-288 L-79,-288 Z" fill="#FFA6C4"/>
+    <ellipse class="lid" cx="-57" cy="-315" rx="21.500" ry="25" fill="#FFA6C4"/>
+    <path d="M-78,-318 Q-60,-344 -37,-324" fill="none" stroke="#5A2447" stroke-width="4" stroke-linecap="round"/>
+    <path d="M-77,-320 l-10,-5 M-73,-327 l-8,-9 M-66,-333 l-4,-10" stroke="#5A2447" stroke-width="3.200" stroke-linecap="round"/>
+  </g>
+  <g class="eye eye-r">
+    <ellipse cx="57" cy="-315" rx="19.500" ry="23" fill="#FFFFFF"/>
+    <g class="pupil"><circle cx="57" cy="-313" r="15" fill="#7E5BD0"/><path d="M44,-309 A14,14 0 0 0 70,-309 A18,14 0 0 1 44,-309 Z" fill="#B79BF0"/><circle cx="57" cy="-313" r="9.200" fill="#24143F"/><circle cx="52" cy="-319" r="5" fill="#FFFFFF"/><circle cx="62.500" cy="-307" r="2.300" fill="#FFFFFF" opacity=".85"/></g>
+    <path class="m m-happy" d="M35,-298 Q57,-317 79,-298 L79,-288 L35,-288 Z" fill="#FFA6C4"/>
+    <ellipse class="lid" cx="57" cy="-315" rx="21.500" ry="25" fill="#FFA6C4"/>
+    <path d="M78,-318 Q60,-344 37,-324" fill="none" stroke="#5A2447" stroke-width="4" stroke-linecap="round"/>
+    <path d="M77,-320 l10,-5 M73,-327 l8,-9 M66,-333 l4,-10" stroke="#5A2447" stroke-width="3.200" stroke-linecap="round"/>
+  </g>
+  <path class="brow brow-l" d="M-76,-349 Q-60,-359 -42,-352" fill="none" stroke="#E0648F" stroke-width="5" stroke-linecap="round"/>
+  <path class="brow brow-r" d="M76,-349 Q60,-359 42,-352" fill="none" stroke="#E0648F" stroke-width="5" stroke-linecap="round"/>
+</g>

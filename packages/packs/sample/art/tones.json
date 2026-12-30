@@ -1,0 +1,60 @@
+{
+  "wood": {
+    "light": "#DDA56A",
+    "shade": "#C98A52"
+  },
+  "dark": {
+    "light": "#A56B42",
+    "shade": "#8A5633"
+  },
+  "rope": {
+    "light": "#E8C878",
+    "shade": "#CDA852"
+  },
+  "moss": {
+    "light": "#8CCB7A",
+    "shade": "#5FA45A"
+  },
+  "paper": {
+    "light": "#FFFDF4",
+    "shade": "#D8D0E6"
+  },
+  "red": {
+    "light": "#E2574C",
+    "shade": "#C03A38",
+    "shine": 0.4
+  },
+  "ink": {
+    "light": "#3A4390",
+    "shade": "#2C3370"
+  },
+  "snow": {
+    "light": "#FFFFFF",
+    "shade": "#D8E8FA",
+    "shine": 0.2
+  },
+  "floe": {
+    "light": "#F6FBFF",
+    "shade": "#CBE3F5"
+  },
+  "ice": {
+    "light": "#CDEBFA",
+    "shade": "#9CCBEA",
+    "shine": 0.3
+  },
+  "deep": {
+    "light": "#A9DAF0",
+    "shade": "#7DB9DC",
+    "shine": 0.2
+  },
+  "blue": {
+    "light": "#BFE4F6",
+    "shade": "#93C6E6",
+    "shine": 0.7
+  },
+  "lamp": {
+    "light": "#FFE9A8",
+    "shade": "#FFC95C",
+    "lamp": 0.9
+  }
+}

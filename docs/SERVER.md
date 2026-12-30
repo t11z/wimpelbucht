@@ -1,0 +1,76 @@
+# The server
+
+How one world is shared by the pages of a household. The code is in `apps/server`, the messages are in `packages/protocol`, and what the game does stands in [the rules](RULES.md). How to set one up and look after it is in [running a Wimpelbucht at home](OPERATIONS.md).
+
+## Who has the last word
+
+Every household has one world, and it lives on the server. It is always there, whoever comes first and whoever comes back after a month.
+
+A page never sends a state. It sends deeds, such as "gather what lies at spot 3", and both sides know the same rules:
+
+1. The page does the deed in its own copy of the world and shows it at once, however far away the server is.
+2. The server does it in the real one, writes it into the logbook and tells everybody, in the same order for all.
+3. If somebody else has been faster, the server says no and why. The page takes the deed back, as if it had never happened.
+
+Every answer carries a checksum of the world after the deed. A page that comes to another sum has lost the thread and asks for the whole world once more. If the connection breaks, the page tries again, sends what has not been answered yet, and nothing is done twice. After twelve seconds without a server the game waits, so nobody plays for an hour into the void.
+
+What the others look like and where they stand is no part of the world. It is passed on and forgotten:
+
+| Message | From | What it says |
+| --- | --- | --- |
+| `do` | page | a deed, with a number |
+| `done`, `refused` | server | what has happened and by whom, or why it has not |
+| `world`, `whole` | server, page | everything, and the wish for it |
+| `about` | both | name, look, voice, pennant and boat of a player |
+| `here`, `gone` | both, server | where somebody is, what they are doing, and that their page is closed |
+| `away` | page | nobody has touched it for four minutes, or somebody has again |
+| `notes` | page | what the page remembers for its player, such as which hints they have seen |
+| `beat`, `stop` | server | still there, and that this page has to end |
+
+Whoever travels in the boat of somebody else is where the page of the one who steers says that boat is. The same goes for the sea around it: what drifts by and where the whale comes up is part of that `here`, and so is the place that a passenger points at.
+
+A message that makes no sense is written into the log and ignored, so that an older page plays on.
+
+## Time
+
+The clock of the bay only moves with deeds. When nobody plays, nothing happens: no field dries out, no day goes by.
+
+The night comes when everybody who is there has gone to bed. Whoever closes the page counts as there for another minute, because a tablet that moves to another room should not miss the evening. Whoever does nothing for four minutes nods off where they stand, and the others need not wait for them.
+
+## What is written down
+
+Everything is in one file, `wimpelbucht.sqlite` in the data folder.
+
+- **The logbook** has every deed the moment it works. It knows the day of the game and not the time of day, because nobody needs to know who played at eleven in the evening.
+- **The world** follows a second later. After a crash the server takes the last one and does the deeds of the logbook since then.
+- **Every morning** is kept for sixty days of the game. `nights` lists them and `back <number>` goes back to one, even while somebody plays. The present is kept as well, so there is a way forward again.
+
+## Updates
+
+The server knows the rules and the content by their checksums. When one of them has changed, it does the following before anybody comes to play:
+
+1. It puts a copy of the whole database into the folder `backups`, because an older version may not understand what a newer one writes. The last five of them are kept, and `restore` takes one of them back.
+2. It keeps every world as it was among the mornings, and `renew()` adds whatever is new.
+
+The first message of every connection names the page and the content that belong to the server. A page that is open and has others says again what the server has not judged yet, and then loads itself anew. Before the shape of the database changes there is a copy as well.
+
+## Who may come in
+
+There are no accounts and no passwords. A device is let in with a code that works once, and from then on a cookie knows it.
+
+- The first code is printed when the server starts. The device that uses it is the host.
+- The host invites others, sees all devices and can send one away, or a player. Whatever belonged to that player goes to the store at home.
+- On the device one taps the figure one is. Everybody in a household trusts everybody else in it: a device may play any of its figures, but only one page at a time plays the same one.
+- `code` prints a new code for a host, in case the last device of a host is lost.
+
+## Moving in with a bay of one's own
+
+Whoever has played alone in the browser (`build:alone`) finds a removal box in the settings there: the whole bay as a text of a few kilobytes. At the entrance of a server on which nobody lives yet, the host can put it in, and the household goes on where that player has stopped.
+
+The rules trust every world they are given, so this one is looked at from all sides first (`unboxed()`): its shape, every name in it, every house, and one night on trial.
+
+## Several households
+
+One server can hold several households. They share nothing, not even a hint that there are others.
+
+The server only listens to pages it has delivered itself, which is why it has to know its address (`PUBLIC_URL`). Without encryption it only works for addresses within a home.

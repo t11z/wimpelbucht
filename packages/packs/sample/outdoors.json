@@ -1,0 +1,18 @@
+{
+  "pieces": [
+    {
+      "id": "sample.swing",
+      "size": [2, 1],
+      "cost": {
+        "plank": 2,
+        "sample.rope": 2
+      },
+      "on": "meadow",
+      "texts": {
+        "de": {
+          "name": "Schaukel"
+        }
+      }
+    }
+  ]
+}

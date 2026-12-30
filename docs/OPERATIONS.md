@@ -1,0 +1,221 @@
+# Running a Wimpelbucht at home
+
+For whoever looks after the server. How it works inside is in [the server](SERVER.md).
+
+All commands are typed in the folder with `compose.yaml`. Whoever runs the server without a container types `npm start -- backup` where this text says `docker compose exec wimpelbucht wimpelbucht backup`.
+
+## 1. What you need
+
+- A computer that is on whenever somebody wants to play, with Docker and Compose, on amd64 or arm64. A small one will do.
+- On the tablets and computers of the players nothing but a browser.
+
+There is no finished image yet. Docker builds it from this repository, which takes a minute or a few.
+
+## 2. Installation
+
+```sh
+git clone https://github.com/t11z/wimpelbucht.git && cd wimpelbucht
+cp .env.example .env
+```
+
+Then decide how the others get to it. The address you put into `.env` as `PUBLIC_URL` is the one everybody opens, the computer itself included. The server only listens to pages that come from there.
+
+**Only at home.** Give the computer a fixed address in your router, and write into `.env`:
+
+```sh
+PUBLIC_URL=http://192.168.1.20:8080
+LISTEN=0.0.0.0
+```
+
+This is not encrypted, so anybody in the same net could read along. For a game in the living room that is fine. Anywhere else the server refuses to start with such an address.
+
+**With a name and a certificate, by a reverse proxy you already have.** Set `PUBLIC_URL=https://bucht.example`, leave `LISTEN` alone and point the proxy at `127.0.0.1:8080`. It has to
+
+- serve the game at the root of a name, not below a path;
+- let WebSockets through, for the game keeps one connection open;
+- set `X-Forwarded-For`, because whoever guesses at codes is slowed down by address.
+
+Caddy does all of this with `reverse_proxy 127.0.0.1:8080`. For nginx:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+}
+```
+
+**With a name, and no proxy yet.** The Compose file brings a Caddy along that fetches the certificate by itself. The name has to point at this computer, and ports 80 and 443 have to be reachable from the internet.
+
+```sh
+docker compose --profile caddy up -d
+```
+
+### The first start
+
+```sh
+docker compose up -d
+docker compose logs wimpelbucht
+```
+
+The log shows an address and a code. Open the address on your own device and enter the code there: this device is the host. Whoever is the first to live there moves in, and the game begins.
+
+Everybody else is invited from within the game: the gear, "Haushalt", "Einladen". It shows a code, and a picture of it for the camera of the tablet. A code works once and for 15 minutes. After that the device is known, and nobody has to sign in anywhere.
+
+**On the home screen.** On an iPad choose "Add to Home Screen" under the share button of Safari, on an Android tablet "Add to home screen" in the menu of Chrome. The game then opens like an app, without the bars of the browser. Android only does so with an `https://` address. The browser may treat the icon as a device of its own, and then the entrance asks for a code once more.
+
+Whoever has played alone in the browser so far can bring that bay along. Its settings have a removal box at the very bottom, and the entrance of a new server asks for it as long as nobody lives there.
+
+## 3. Settings
+
+They are in `.env` and count from the next `docker compose up -d`.
+
+| Name | Meaning |
+| --- | --- |
+| `PUBLIC_URL` | The address the browser shows. Has to be set. `https://` and a name without a path, or `http://` and an address in your home. |
+| `LISTEN` | On which address of the computer the container listens. By itself `127.0.0.1`, where only this computer gets in. `0.0.0.0` lets the whole home in. |
+| `PORT` | The port on this computer, by itself 8080. |
+| `TRUST_PROXY` | Whether `X-Forwarded-For` is believed. By itself yes with `https://`, because then there is a proxy, and no with `http://`. |
+| `LOG_LEVEL` | How much is written into the log, by itself `info`. |
+
+## 4. Going back a day
+
+Every morning of the game is kept for sixty days of it, and so is the world as it was before an update, before somebody moved away and before somebody went back.
+
+```sh
+docker compose exec wimpelbucht wimpelbucht nights
+docker compose exec wimpelbucht wimpelbucht back 1840
+```
+
+The first command lists the mornings with their numbers, the second goes back to one. Everybody may go on playing meanwhile. If it was the wrong morning, the list has the way forward again.
+
+## 5. Copies
+
+The mornings are in the same file as everything else. If the disk breaks, they are gone with it.
+
+```sh
+docker compose exec wimpelbucht wimpelbucht backup
+docker compose cp wimpelbucht:/data/backups/manual-20270105T183614Z.sqlite .
+```
+
+The first command writes a copy while everybody goes on playing, the second brings it out of the volume. Do not copy the database itself while the server runs.
+
+For a copy every night, let cron of the computer do it and throw the old ones away:
+
+```sh
+docker compose exec -T wimpelbucht wimpelbucht backup
+docker compose exec -T wimpelbucht find /data/backups -name 'manual-*.sqlite' -mtime +14 -delete
+```
+
+### Putting a copy back
+
+```sh
+docker compose stop wimpelbucht
+docker compose run --rm wimpelbucht restore
+docker compose run --rm wimpelbucht restore manual-20270105T183614Z.sqlite
+docker compose up -d
+```
+
+Without a name, `restore` lists the copies there are. What was there until now becomes a copy as well, called `before-restore-…`.
+
+Devices that were let in after the copy are strangers again and need a new code.
+
+### Moving to another computer
+
+A copy is all it takes. Start the game on the new computer as in section 1, and put the copy into its volume before the server stops:
+
+```sh
+docker compose cp manual-20270105T183614Z.sqlite wimpelbucht:/data/backups/
+docker compose stop wimpelbucht
+docker compose run --rm wimpelbucht restore manual-20270105T183614Z.sqlite
+docker compose up -d
+```
+
+Everybody is there again, with all houses and all mornings. If the address stays the same, the devices do not notice. With a new address each of them needs a code once.
+
+## 6. Updates
+
+```sh
+git pull
+docker compose up -d
+```
+
+The image is built anew if anything has changed. Pages that are open load themselves again. If the rules or the content are new, the server first writes a copy `before-update-….sqlite` and then brings every world up to date. The log says so. It keeps the last five of these copies.
+
+Every update leaves the old image behind. `docker image prune` makes room.
+
+**Going back to an older version.** An older version may not understand what a newer one has written, so the data go back as well. What was played since then is lost.
+
+```sh
+docker compose stop wimpelbucht
+docker compose run --rm wimpelbucht restore before-update-20270105T183614Z.sqlite
+git checkout <the version from before>
+docker compose up -d
+```
+
+## 7. Commands
+
+```sh
+docker compose exec wimpelbucht wimpelbucht <command>
+```
+
+| Command | What it does |
+| --- | --- |
+| `code [household]` | Prints a code for a device that may invite others. |
+| `households` | Lists all households with their players, devices and days. |
+| `household <name>` | Makes room for another household, and prints its first code. |
+| `nights [household]` | Lists the mornings one can go back to. |
+| `back <number> [household]` | Goes back to one of them. |
+| `backup [file]` | Writes a copy of everything. |
+| `restore [file]` | Puts a copy back, or lists them. The server has to be stopped. |
+| `status` | Shows the version of the database and what is in it. |
+| `health` | Ends with 0 if the server answers. The container looks after itself with it. |
+
+## 8. Several households
+
+One server can hold several households, for the family and for the neighbours. Each has a world of its own, up to four players and its own hosts, and none of them learns that there are others.
+
+```sh
+docker compose exec wimpelbucht wimpelbucht household Nebenan
+```
+
+Commands that are about one household want its name as soon as there is more than one. The first is called "home".
+
+## 9. Devices, players and a new address
+
+**A tablet is lost.** Any device of a host shows all devices in the settings, under "Haushalt", and can send one away. It is out at once.
+
+**The last device of a host is lost.** `code` prints a new code for a host.
+
+**Somebody does not play any more.** A host can let a player move away, in the same place. The house is cleared, and whatever was in it goes to the store of the others. `back` undoes it.
+
+**A new address.** Change `PUBLIC_URL` and run `docker compose up -d`. For the browsers this is another server, so every device needs a new code. Players, houses and the world stay.
+
+Whoever can type commands on this computer can do everything. The codes protect against the network and not against the household.
+
+## 10. Data
+
+Everything is in the volume `wimpelbucht_data`, which the container sees as `/data`:
+
+| Path | What it is |
+| --- | --- |
+| `wimpelbucht.sqlite`, with `-wal` and `-shm` while the server runs | all households with their worlds, logbooks and mornings |
+| `backups/` | the copies |
+
+The server knows no names but those the players give their figures, no mail addresses and no passwords. The logbook says on which day of the game something was done, and not at what time somebody played. Of a device the server keeps what kind it is, such as "iPad, Safari", and when it was last here.
+
+Nothing leaves your home. The page loads everything from the server, and the server asks nobody on the internet for anything.
+
+## 11. When something does not work
+
+| What you see | What it is |
+| --- | --- |
+| The container starts again and again | The last line of `docker compose logs wimpelbucht` says why: `PUBLIC_URL` is missing, has a path or is not encrypted outside of your home, or the database is newer than the game (section 6). |
+| Nothing opens on the tablet, but on the computer itself it does | `LISTEN=0.0.0.0` is missing, or a firewall is in the way. |
+| "Diese Bucht hat eine andere Adresse" | The page was opened under another address than `PUBLIC_URL`. If the button leads nowhere, `PUBLIC_URL` is wrong. |
+| "Die Bucht ist gerade nicht zu erreichen", but the page itself has opened | The proxy does not let WebSockets through. |
+| "Das waren viele Versuche", and that for everybody at once | The proxy does not send `X-Forwarded-For`. |
+| "Dieser Code gilt nicht" | A code works once and for 15 minutes. The one from the log is another one after every start. |
+| No sound on a tablet | The browser waits for the first tap. If nothing comes after it, look at the switch for silence. |

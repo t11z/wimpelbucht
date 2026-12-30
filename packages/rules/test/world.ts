@@ -76,6 +76,10 @@ export class Table {
   water(plot: number, by = 'mia'): void {
     for (let row = 0; row < ROWS; row += 1) this.do({ do: 'water', plot, row }, by);
   }
+  /** Reaps it the same way. */
+  reap(plot: number, by = 'mia'): void {
+    for (let row = 0; row < ROWS; row += 1) this.do({ do: 'harvest', plot, row }, by);
+  }
   sleep(...names: string[]): News[] {
     return (names.length ? names : ['mia']).flatMap((name) => this.do({ do: 'sleep' }, name));
   }

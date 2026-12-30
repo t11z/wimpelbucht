@@ -3,8 +3,8 @@ import { tidied } from './outdoors.ts';
 import { type Field, newPlayer, newWorld, type Plot, ROWS, type World } from './world.ts';
 
 /**
- * A world that was saved a while ago gets everything that has come since: new islands, and new things to remember. If
- * the lie of the land has changed, whatever stands in the way now goes back into the store.
+ * A world that was saved a while ago gets everything that has come since: new islands, new plots on the old ones, and new
+ * things to remember. If the lie of the land has changed, whatever stands in the way now goes back into the store.
  */
 export function renew(content: Catalogue, saved: World): World {
   const fresh = newWorld(content, saved.seed);
@@ -20,10 +20,11 @@ export function renew(content: Catalogue, saved: World): World {
     // Before there were lots to choose from, everybody lived where they had arrived.
     players: all(saved.players, (_, n) => newPlayer(content, n)),
   };
-  const islands = Object.entries(world.islands).map(([id, island]) => [
-    id,
-    tidied(content, world, id, { ...island, plots: island.plots.map(withRows) }),
-  ]);
+  const islands = Object.entries(world.islands).map(([id, island]) => {
+    // An island may have grown.
+    const more = fresh.islands[id]?.plots.slice(island.plots.length) ?? [];
+    return [id, tidied(content, world, id, { ...island, plots: [...island.plots.map(withRows), ...more] })];
+  });
   return { ...world, islands: Object.fromEntries(islands) };
 }
 

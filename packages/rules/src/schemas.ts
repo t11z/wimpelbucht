@@ -19,17 +19,34 @@ export const MOODS = ['happy', 'thinking', 'caring', 'amazed'] as const;
 /** The timbres of the babble voices. */
 export const TIMBRES = ['bright', 'warm', 'soft', 'round', 'gruff', 'reedy', 'bubble', 'beep'] as const;
 
-/** Names of things. Words that every object in JavaScript answers to, such as "constructor", are none. */
-export const idSchema = z
+/** Words that every object in JavaScript answers to, such as "constructor", are no names. */
+const isFree = (text: string) => !(text in {});
+/** A name within one file: a bubble, a note, an order on a list. It has no full stop, because lines are called "begin.1". */
+export const wordSchema = z
   .string()
   .regex(/^[a-z][a-z0-9-]{0,30}$/)
-  .refine((text) => !(text in {}), 'is a reserved word');
+  .refine(isFree, 'is a reserved word');
+/** The name of a thing. What a content pack brings along has the name of the pack in front of its own: "treehouse.rope". */
+export const idSchema = z
+  .string()
+  .regex(/^(?:[a-z][a-z0-9]{1,15}\.)?[a-z][a-z0-9-]{0,30}$/)
+  .refine((text) => text.split('.').every(isFree), 'is a reserved word');
+const word = wordSchema;
 const id = idSchema;
-/** Something to read. It is shown on a page, so it must not hold anything that a page could take for more than text. */
-const plain = z
+/** Whoever plays. It is a key of the world, so it must not look like a number, or like something every object answers to. */
+export const playerIdSchema = z
+  .string()
+  .regex(/^[A-Za-z_-][A-Za-z0-9_-]{0,30}$/)
+  .refine(isFree, 'is a reserved word');
+/**
+ * Something to read. It is shown on a page and in the attributes of a page, so it must not hold anything that either
+ * could take for more than text. Who quotes somebody takes the marks of print: „so“.
+ */
+export const plainSchema = z
   .string()
   .trim()
-  .regex(/^[^<>&]*$/, 'holds markup');
+  .regex(/^[^<>&"\p{Cc}]*$/u, 'holds markup or a straight quotation mark');
+const plain = plainSchema;
 const name = plain.min(1).max(40);
 const bubble = plain.min(1).max(BUBBLE_MAX);
 const count = z.int().min(1).max(999);
@@ -268,21 +285,21 @@ const nodeSchema = z.strictObject({
   who: id,
   mood: z.enum(MOODS).optional(),
   /** Where each answer leads. */
-  ask: z.array(id).min(2).max(3).optional(),
+  ask: z.array(word).min(2).max(3).optional(),
   /** Where it goes if a note was taken earlier or a quest has left its trace here. The first that fits counts, else "go". */
-  noted: z.record(id, id).optional(),
-  go: id.optional(),
+  noted: z.record(id, word).optional(),
+  go: word.optional(),
   /** Remembered for the rest of the quest. */
-  note: id.optional(),
+  note: word.optional(),
   /** The talk breaks off here, and what it was about has not happened. */
   stop: z.literal(true).optional(),
   /** A cue for the stage: a bell, a gust, a leap. The picture knows what to do with it. */
-  cue: id.optional(),
+  cue: word.optional(),
 });
 export type TalkNode = z.infer<typeof nodeSchema>;
 
 /** Bubbles by id. A talk begins with "begin". What is said stands in the texts: "begin", and its answers "begin.1", "begin.2". */
-const talkSchema = z.record(id, nodeSchema);
+const talkSchema = z.record(word, nodeSchema);
 export type Talk = z.infer<typeof talkSchema>;
 const linesSchema = z.record(z.string().max(80), bubble);
 export type Lines = z.infer<typeof linesSchema>;
@@ -303,7 +320,7 @@ const sourceSchema = z.strictObject({
 export type Source = z.infer<typeof sourceSchema>;
 
 const tradeSchema = z.strictObject({
-  id,
+  id: word,
   /** Who trades, and what they say about it. */
   by: id,
   takes: someGoods,
@@ -315,14 +332,14 @@ const tradeSchema = z.strictObject({
 export type Trade = z.infer<typeof tradeSchema>;
 
 const orderSchema = z.strictObject({
-  id,
+  id: word,
   good: id,
   count,
   /** For everybody who brought a part of it. Sharing the work does not make the pay smaller. */
   stars: z.int().min(1).max(5),
   texts: perLanguage(z.strictObject({ text: bubble })),
 });
-const listSchema = z.strictObject({ id, orders: z.array(orderSchema).min(2).max(8) });
+const listSchema = z.strictObject({ id: word, orders: z.array(orderSchema).min(2).max(8) });
 export type Order = z.infer<typeof orderSchema>;
 export type DeliveryList = z.infer<typeof listSchema>;
 
@@ -431,7 +448,7 @@ export type Character = z.infer<typeof characterSchema>;
 
 /** Something somebody does out of doors, and what it takes. */
 const habitSchema = z.strictObject({
-  id,
+  id: word,
   /** The times of day at which they do it. */
   when: z.array(z.enum(PHASES)).min(1),
   /** In these seasons and in this weather only. In the rain nobody is out who does not ask for it. */
@@ -459,14 +476,14 @@ export const homeSchema = z.strictObject({
   /** What they would like to have near their door, and the stars for whoever puts it up. */
   yard: z.strictObject({ what: id, count: z.int().min(1).max(9), stars: z.int().min(1).max(3) }).optional(),
   /** What they talk about in their house and what they talk about out of doors. */
-  talks: z.strictObject({ inside: z.record(id, talkSchema).default({}), outside: z.record(id, talkSchema) }),
+  talks: z.strictObject({ inside: z.record(word, talkSchema).default({}), outside: z.record(word, talkSchema) }),
   texts: perLanguage(
     z.strictObject({
       /** The note on the door while they are somewhere on the island, and while they are gone for the day. */
       out: bubble.optional(),
       away: bubble.optional(),
       /** The note that belongs to a habit, by its id. Without one "out" has to do. */
-      habits: z.record(id, bubble).default({}),
+      habits: z.record(word, bubble).default({}),
       /** What they say to a present: a line for each they love, one for "flower", and one after the other for the rest. */
       loved: z.record(id, bubble),
       thanks: z.array(bubble).min(1).max(4),
@@ -491,7 +508,7 @@ const needSchema = z.union([
   /** So many nights have passed since the last step. */
   z.strictObject({ nights: z.int().min(1).max(5) }),
   /** This encounter at sea has happened since the last step. It has a talk of its own then. */
-  z.strictObject({ met: id, talk: id }),
+  z.strictObject({ met: id, talk: word }),
   /** This character came along in the boat. */
   z.strictObject({ crew: id }),
   /** The own house is like this. */
@@ -500,14 +517,14 @@ const needSchema = z.union([
 export type Need = z.infer<typeof needSchema>;
 
 const stepSchema = z.strictObject({
-  id,
+  id: word,
   /** The island on which it happens. Left out for the island of the quest. */
   at: id.optional(),
   needs: z.array(needSchema).max(3).default([]),
   takes: goods.default({}),
   /** What is said as the step is done, and what one hears before everything for it is there. */
-  talk: id,
-  wait: id.optional(),
+  talk: word,
+  wait: word.optional(),
 });
 export type Step = z.infer<typeof stepSchema>;
 
@@ -524,7 +541,7 @@ export const questSchema = z.strictObject({
   reward: z.strictObject({ stars: z.int().min(1).max(3), goods: goods.default({}) }),
   /** What stays on the island for good, for everybody to see. */
   leaves: id,
-  talks: z.record(id, talkSchema),
+  talks: z.record(word, talkSchema),
   /** Lines by talk and bubble: "letter.begin". */
   texts: perLanguage(z.strictObject({ title: name, lines: linesSchema })),
 });
@@ -557,7 +574,7 @@ const encounterSchema = z.strictObject({
   place: place.optional(),
   /** For every talk one has not heard before. */
   stars: z.int().min(0).max(3),
-  talks: z.record(id, talkSchema).refine((talks) => Object.keys(talks).length > 0, 'has nothing to say'),
+  talks: z.record(word, talkSchema).refine((talks) => Object.keys(talks).length > 0, 'has nothing to say'),
   texts: perLanguage(z.strictObject({ lines: linesSchema })),
 });
 export type Encounter = z.infer<typeof encounterSchema>;
@@ -595,6 +612,11 @@ export const wareSchema = z.strictObject({
   rows: z.int().min(1).max(4).optional(),
   /** A piece for out of doors that nobody can put up without its drawing. */
   draws: id.optional(),
+  /** Something to put on or a part of the boat: its place and what it is, like "hat krone". */
+  piece: z
+    .string()
+    .regex(/^[a-z]+ [a-z]+$/, 'names no piece')
+    .optional(),
   texts: perLanguage(z.strictObject({ name })),
 });
 export type Ware = z.infer<typeof wareSchema>;

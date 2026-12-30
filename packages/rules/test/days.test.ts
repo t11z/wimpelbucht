@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { builder, type Farm, Game, Household, lister, quester, wayTo, whim } from '../scripts/bots.ts';
 import {
+  type Action,
   actionSchema,
   addressOf,
   amount,
@@ -16,6 +17,7 @@ import {
   landOf,
   newWorld,
   pack,
+  partyOf,
   placeOf,
   plantOf,
   replay,
@@ -25,6 +27,7 @@ import {
   type World,
   whyNotThere,
   without,
+  worldSchema,
 } from '../src/index.ts';
 import { content } from './world.ts';
 
@@ -60,6 +63,14 @@ function expectSound(world: World): void {
       expect(bed.colour).toBe(colour);
     }
   }
+  // Nobody sits in two boats, or in one that is somewhere else.
+  const seated = Object.values(world.players).flatMap(({ guests }) => guests);
+  expect(new Set(seated).size).toBe(seated.length);
+  for (const { at, voyage, guests } of Object.values(world.players))
+    for (const guest of guests.map((id) => world.players[id])) {
+      expect(guest?.guests).toEqual([]);
+      expect([guest?.at, Boolean(guest?.voyage)]).toEqual([at, Boolean(voyage)]);
+    }
   for (const [id, { plots, outdoors }] of Object.entries(world.islands)) {
     const about = content.islands[id];
     expect(plots.length).toBeLessThanOrEqual((about?.plots ?? 0) + (about?.earned ?? 0));
@@ -71,7 +82,8 @@ function expectSound(world: World): void {
       ).toBe(null);
     for (const at of Object.keys(outdoors.paving)) expect(['house', null], at).not.toContain(land(...placeOf(at)));
   }
-  expect(JSON.parse(JSON.stringify(world))).toEqual(world);
+  // It can be sent, and whoever takes it along to another server finds it as it was.
+  expect(worldSchema.parse(JSON.parse(JSON.stringify(world)))).toEqual(world);
 }
 
 /** Days until the own pennant hangs over Norwegen. */
@@ -185,7 +197,8 @@ describe('somebody who presses everything', () => {
       expect(daysOf(lister, 2, game.world), `seed ${seed}`).toBeLessThanOrEqual(14);
     }
     const deeds = actionSchema.options.map((option) => option.shape.do.value);
-    expect(deeds.filter((deed) => !worked.has(deed))).toEqual(['come', 'leave']);
+    // On one's own there is nobody to get up again for, and no other boat.
+    expect(deeds.filter((deed) => !worked.has(deed))).toEqual(['come', 'leave', 'wake', 'board']);
   });
 });
 
@@ -195,17 +208,30 @@ describe('two at one table', () => {
     const mia = new Game(content, 'mia', newWorld(content, 21));
     const ben = new Game(content, 'ben', mia.world);
     let world = ben.world;
+    let woken = 0;
+    let together = 0;
     for (let n = 0; n < 12_000; n += 1) {
       const game = roll() < 0.5 ? mia : ben;
       game.world = world;
       const there = game.me.present;
       const goes = roll() < (there ? 0.002 : 0.05);
-      game.try(goes ? { do: there ? 'leave' : 'come' } : there ? whim(game, roll, HOUSES) : { do: 'leave' });
+      const action: Action = goes
+        ? { do: there ? 'leave' : 'come' }
+        : there
+          ? whim(game, roll, HOUSES)
+          : { do: 'leave' };
+      const party = action.do === 'land' ? partyOf(world, game.by).length : 0;
+      if (game.try(action)) {
+        if (action.do === 'wake') woken += 1;
+        if (party > 1) together += 1;
+      }
       world = game.world;
       if (n % 20 === 0) expectSound(world);
     }
     // Nobody waits for ever: the day has gone on although each of them was away now and then.
     expect(world.day).toBeGreaterThan(20);
+    expect(woken).toBeGreaterThan(0);
+    expect(together).toBeGreaterThan(0);
   });
 });
 

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "sample.plan",
+    "price": 4,
+    "draws": "sample.swing",
+    "texts": {
+      "de": {
+        "name": "Plan für eine Schaukel"
+      }
+    }
+  }
+]

@@ -199,6 +199,17 @@ describe('the clock', () => {
     table.do({ do: 'gather', source: 'driftwood', spot: 0 }, 'mia');
     expect(table.do({ do: 'rest', until: 'night' }, 'ben')).toEqual([]);
   });
+
+  it('lets go of whoever does not want to wait any longer', () => {
+    const table = new Table(['mia', 'ben']);
+    table.do({ do: 'rest', until: 'evening' }, 'mia');
+    expect(table.who('mia').resting).toBe('evening');
+    table.do({ do: 'wake' }, 'mia');
+    expect(table.who('mia').resting).toBeNull();
+    expect(table.why({ do: 'wake' }, 'mia')).toBe('awake');
+    // Nobody but ben is sitting now.
+    expect(table.do({ do: 'rest', until: 'evening' }, 'ben')).toEqual([]);
+  });
 });
 
 describe('a world that was saved a while ago', () => {

@@ -39,7 +39,7 @@ export function readContent(folder: string): Catalogue {
     goods: one(schemas.goodSchema, 'goods.json', 'flowers.json'),
     crops: one(schemas.cropSchema, 'crops.json'),
     crafts: one(schemas.craftSchema, 'crafts.json'),
-    shop: one(schemas.wareSchema, 'shop.json'),
+    shop: one(schemas.wareSchema, 'shop.json', 'looks.json'),
     houses: one(schemas.modelSchema, 'houses.json'),
     islands: many(schemas.islandSchema, 'islands'),
     cast: many(schemas.characterSchema, 'cast'),

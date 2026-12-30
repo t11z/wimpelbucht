@@ -1,0 +1,1380 @@
+/* The second draft: sewing room, boat, crossing. Colours, letters, bench and tiles come from page.css and haus.css. */
+:root {
+  --bench: 412px;
+}
+
+/* ------------------------------------------------------------------ the bar at the top */
+.top {
+  z-index: 5;
+}
+.steps {
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  background: var(--paper);
+  border-radius: 27px;
+  box-shadow: var(--edge);
+}
+.steps button {
+  min-height: 44px;
+  padding: 0 16px 1px 10px;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  font: 700 16px / 1 var(--display);
+  white-space: nowrap;
+}
+.steps button:hover {
+  background: var(--soft);
+}
+.steps button[aria-current="step"] {
+  background: var(--navy);
+  color: #fff;
+}
+.steps svg {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+.stars {
+  margin: 0;
+  min-height: 46px;
+  padding: 0 16px 1px 10px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  background: var(--paper);
+  border-radius: 23px;
+  box-shadow: var(--edge);
+  font: 800 19px / 1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.stars svg {
+  width: 28px;
+  height: 28px;
+}
+.stars.is-new svg {
+  animation: star 0.7s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+@keyframes star {
+  40% {
+    transform: scale(1.5) rotate(36deg);
+  }
+}
+
+/* ------------------------------------------------------------------ who talks */
+.is-fluffi {
+  --speaker: #b8397a;
+}
+.is-you {
+  --speaker: #3a55b8;
+}
+.is-gull {
+  --speaker: #54627e;
+}
+.is-norway {
+  --speaker: #24789e;
+}
+.bubble {
+  transition: opacity 0.15s;
+}
+.bubble.is-off::after {
+  opacity: 0;
+}
+.is-sewing .bubble {
+  max-width: min(330px, calc(100vw - 24px));
+}
+
+/* ------------------------------------------------------------------ the bench */
+.bench {
+  container-type: inline-size;
+}
+.rack {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  padding: 6px;
+  background: var(--soft);
+}
+.rack button {
+  flex: 1 1 44px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 4px 1px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  font: 700 15px / 1 var(--display);
+}
+.rack button span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.rack button:hover {
+  background: rgb(255 255 255 / 60%);
+}
+.rack button[aria-pressed="true"] {
+  flex: 0 0 auto;
+  padding: 0 12px 1px 8px;
+  background: #fff;
+  box-shadow: 0 3px 0 rgb(30 36 82 / 16%);
+}
+.rack button[aria-pressed="true"] span {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+}
+.rack svg {
+  width: 27px;
+  height: 27px;
+  flex: none;
+}
+.chips {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 16px 2px;
+}
+.chips button {
+  min-height: 38px;
+  padding: 0 14px 1px;
+  border: 0;
+  border-radius: 19px;
+  background: var(--soft);
+  font: 700 15px / 1 var(--display);
+}
+.chips button:hover {
+  background: #efdfc0;
+}
+.chips button[aria-pressed="true"] {
+  background: var(--navy);
+  color: #fff;
+}
+.card > :first-child {
+  margin-top: 0;
+}
+.card .lead {
+  margin-bottom: 14px;
+}
+
+.is-kind {
+  aspect-ratio: 1;
+  background-image: url(/img/kind.webp);
+  background-size: 1200% 1000%;
+}
+.tiles.is-kinds {
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 7px;
+}
+.is-kinds .tile {
+  position: relative;
+  padding: 3px 3px 7px;
+  font-size: 14px;
+  hyphens: manual;
+}
+.is-kinds .tile .pic {
+  margin-bottom: 5px;
+}
+.tiles.is-kinds.is-boats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.tiles.is-kinds.is-four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.is-boats .tile .pic {
+  background-color: #d9effc;
+}
+.price {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 3px 4px 3px 8px;
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 0 rgb(30 36 82 / 22%);
+  font: 800 14px / 1 var(--display);
+}
+.price svg {
+  width: 17px;
+  height: 17px;
+}
+.price.is-own {
+  padding: 4px 8px 5px;
+  background: var(--teal);
+  color: #fff;
+  font-size: 13px;
+}
+
+.swatch.is-mixed {
+  cursor: pointer;
+  background: conic-gradient(#e2574c, #ffd24a, #4baa6b, #4fa7e0, #a978e0, #e2574c);
+}
+.swatch.is-mixed::before {
+  content: "";
+  position: absolute;
+  inset: 11px;
+  border-radius: 50%;
+  background: var(--own);
+  box-shadow: 0 0 0 2px #fff;
+}
+.swatch.is-mixed.is-on::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 3px solid var(--berry);
+  border-radius: 50%;
+}
+.swatch.is-mixed input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.swatch.is-mixed:focus-within {
+  outline: 3px solid var(--navy);
+  outline-offset: 3px;
+}
+.patches {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+.swatch.is-patch {
+  width: auto;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 13px;
+  background: none;
+  box-shadow: none;
+}
+.swatch.is-patch[aria-pressed="true"]::after {
+  border-radius: 17px;
+}
+.patch {
+  display: block;
+  width: 100%;
+  border-radius: 13px;
+  box-shadow: inset 0 0 0 2px rgb(30 36 82 / 12%);
+}
+.scope {
+  margin: 16px 0 12px;
+}
+.scope button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.scope i {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px rgb(30 36 82 / 14%);
+}
+
+.slide {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 10px;
+  margin-top: 16px;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+.slide input {
+  grid-column: 1 / 3;
+  width: 100%;
+  height: 34px;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+}
+.slide span:last-child {
+  text-align: right;
+}
+.slide input::-webkit-slider-runnable-track {
+  height: 12px;
+  border-radius: 6px;
+  background: #ecdcbf;
+}
+.slide input::-moz-range-track {
+  height: 12px;
+  border-radius: 6px;
+  background: #ecdcbf;
+}
+.slide input::-webkit-slider-thumb {
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: var(--berry);
+  border: 4px solid #fff;
+  box-shadow: 0 3px 0 rgb(30 36 82 / 24%);
+}
+.slide input::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--berry);
+  border: 4px solid #fff;
+  box-shadow: 0 3px 0 rgb(30 36 82 / 24%);
+}
+.tones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.tones .act-button {
+  justify-content: center;
+  padding: 0 12px 1px;
+}
+.act-button[aria-pressed="true"] {
+  background: var(--navy);
+  color: #fff;
+}
+
+/* the own pennant */
+.name {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.name input {
+  flex: 1;
+  min-width: 0;
+  min-height: 50px;
+  padding: 0 16px;
+  border: 3px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  color: var(--ink);
+  font: 800 22px / 1 var(--display);
+}
+.name input:focus {
+  outline: 0;
+  border-color: var(--navy);
+}
+.name .tool {
+  box-shadow: 0 3px 0 rgb(30 36 82 / 16%);
+  background: #fff;
+  min-height: 50px;
+  width: 50px;
+}
+.marks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.card .is-second {
+  margin: 24px 0 12px;
+}
+.marks + .scope {
+  margin-top: 18px;
+}
+.marks button {
+  padding: 9px 9px 7px;
+  border: 3px solid transparent;
+  border-radius: 16px;
+  background: #fff;
+  font: 700 14px / 1.1 var(--display);
+}
+.marks button[aria-pressed="true"] {
+  border-color: var(--berry);
+}
+.marks .flag {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.25;
+  margin-bottom: 6px;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: var(--a);
+}
+.marks .flag svg {
+  display: block;
+  width: 44%;
+  margin: 0 auto;
+  padding-top: 7%;
+}
+
+/* the looks as a code */
+.code {
+  display: block;
+  margin: 0 0 12px;
+  padding: 13px 15px 14px;
+  border: 2px dashed #d3bf97;
+  border-radius: 14px;
+  background: #fff;
+  font:
+    700 18px / 1.5 ui-monospace,
+    "SF Mono",
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 0.04em;
+  white-space: normal;
+  word-break: keep-all;
+  user-select: all;
+  -webkit-user-select: all;
+}
+.name input.is-code {
+  min-height: 48px;
+  font:
+    700 17px / 1 ui-monospace,
+    "SF Mono",
+    Menlo,
+    Consolas,
+    monospace;
+}
+.name .act-button {
+  flex: none;
+  min-height: 48px;
+  padding: 0 16px 1px;
+}
+.card .is-wrong {
+  margin: 10px 0 0;
+  color: #a3274f;
+  font-weight: 700;
+}
+.is-pattern {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 52px;
+  border-radius: 26px;
+}
+.is-pattern svg {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  margin-left: -6px;
+}
+
+/* who comes along */
+.crew {
+  display: grid;
+  gap: 9px;
+  margin-top: 14px;
+}
+.crew button {
+  padding: 8px 14px 8px 8px;
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 14px;
+  align-items: center;
+  text-align: left;
+  border: 3px solid transparent;
+  border-radius: 22px;
+  background: #fff;
+}
+.crew button:hover {
+  border-color: #c9cff2;
+}
+.crew button[aria-pressed="true"] {
+  border-color: var(--berry);
+}
+.crew b {
+  display: block;
+  font: 800 20px / 1.2 var(--display);
+}
+.crew span {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 16px;
+  line-height: 1.35;
+}
+.crew .pic {
+  width: 84px;
+  border-radius: 16px;
+  background-color: #cfe8fb;
+}
+.is-crew {
+  aspect-ratio: 1;
+  background-image: url(/img/mitfahrer.webp);
+  background-size: 400% 100%;
+}
+.is-boot {
+  aspect-ratio: 1;
+  background-image: url(/img/boot.webp);
+  background-size: 500% 300%;
+}
+
+/* ------------------------------------------------------------------ the one thing to do next */
+.deed {
+  position: absolute;
+  z-index: 4;
+  left: calc((100vw - var(--bench) - 16px) / 2);
+  bottom: max(22px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100vw - var(--bench) - 40px);
+}
+.deed.is-middle {
+  left: 50vw;
+  max-width: calc(100vw - 24px);
+}
+.tried {
+  margin: 0;
+  min-height: 52px;
+  padding: 5px 6px 6px 18px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: var(--paper);
+  border-radius: 26px;
+  box-shadow: var(--edge);
+  font: 700 16px / 1.2 var(--display);
+}
+.tried .main-button {
+  min-height: 42px;
+  padding: 0 16px 1px 18px;
+  border-radius: 21px;
+  font-size: 16px;
+  background: var(--teal);
+  box-shadow: 0 3px 0 #0a5f58;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.tried .main-button:disabled {
+  background: #a9aecb;
+  box-shadow: 0 3px 0 #868cb0;
+}
+.tried svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ------------------------------------------------------------------ out at sea */
+.answers {
+  left: 50%;
+  bottom: max(26px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 24px));
+}
+.answers.is-wide {
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+.signs {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+.find {
+  position: absolute;
+  left: 50%;
+  top: max(84px, calc(env(safe-area-inset-top) + 74px));
+  width: max-content;
+  max-width: min(430px, calc(100vw - 24px));
+  padding: 13px 20px 14px 14px;
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  background: var(--paper);
+  border-radius: 20px;
+  box-shadow: 0 5px 0 rgb(30 36 82 / 20%);
+  font-size: 18px;
+  line-height: 1.35;
+  transform: translateX(-50%);
+  animation: found 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.find b {
+  display: block;
+  font: 800 19px / 1.2 var(--display);
+}
+.find em {
+  flex: none;
+  min-width: 52px;
+  height: 52px;
+  padding: 0 8px;
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 26px;
+  background: #fff3c4;
+  font: 800 20px / 1 var(--display);
+}
+.find em svg {
+  width: 24px;
+  height: 24px;
+}
+.find.is-gone {
+  opacity: 0;
+  transform: translate(-50%, -20px);
+  transition:
+    opacity 0.4s,
+    transform 0.4s;
+}
+@keyframes found {
+  from {
+    transform: translate(-50%, -34px);
+    opacity: 0;
+  }
+}
+.hint {
+  z-index: 3;
+}
+.is-sewing .hint,
+.is-mooring .hint {
+  max-width: min(340px, calc(50vw - var(--bench) / 2 - 100px));
+}
+.is-sailing .hint {
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  top: max(84px, calc(env(safe-area-inset-top) + 74px));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(460px, calc(100vw - 24px));
+  text-align: center;
+  text-wrap: balance;
+}
+.is-sailing .hint.is-gone {
+  transform: translate(-50%, -12px);
+}
+/* What somebody has found comes first, and a hint finds room below it. */
+.is-sailing .signs:has(.find:not(.is-gone)) ~ .hint {
+  top: max(192px, calc(env(safe-area-inset-top) + 182px));
+}
+.is-sailing #undo,
+.is-sailing #dice,
+.is-telling #undo,
+.is-telling #dice {
+  display: none;
+}
+
+.flash {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  animation: flash 0.65s ease-out;
+}
+@keyframes flash {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.92;
+  }
+  30% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.end {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(620px, calc(100vw - 24px));
+  padding: 20px 24px 22px;
+  background: var(--paper);
+  border-radius: 24px;
+  box-shadow: 0 6px 0 rgb(30 36 82 / 20%);
+  text-align: center;
+  animation: found-up 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+@keyframes found-up {
+  from {
+    transform: translate(-50%, 40px);
+    opacity: 0;
+  }
+}
+@keyframes found-in {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+.end h2 {
+  margin: 0;
+  font: 800 25px / 1.2 var(--display);
+}
+.end p {
+  margin: 8px 0 16px;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.end .row {
+  flex-wrap: wrap;
+}
+
+/* ------------------------------------------------------------------ compass and sails */
+.compass {
+  position: absolute;
+  z-index: 4;
+  --size: 164px;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  filter: drop-shadow(0 5px 0 rgb(30 36 82 / 20%));
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+}
+.compass canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.compass:hover {
+  transform: scale(1.03);
+}
+.compass:active {
+  transform: translateY(3px);
+}
+.compass:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 3px;
+}
+.compass-far {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 7px);
+  display: flex;
+  gap: 6px;
+  padding: 5px 12px 6px;
+  background: var(--paper);
+  border-radius: 15px;
+  box-shadow: 0 3px 0 rgb(30 36 82 / 18%);
+  font: 700 15px / 1.1 var(--display);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.compass-far b {
+  color: var(--ink);
+  font-weight: 800;
+}
+.compass-far:has(b:empty) {
+  display: none;
+}
+.tool.sails {
+  position: absolute;
+  z-index: 4;
+  left: calc(max(16px, env(safe-area-inset-left)) + 158px);
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 28px;
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+}
+.sails svg {
+  width: 36px;
+  height: 36px;
+}
+.sails .up {
+  transform-origin: 12px 15.2px;
+  transition: transform 0.3s;
+}
+.sails .down {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.sails[aria-pressed="false"] .up {
+  transform: scaleY(0.04);
+}
+.sails[aria-pressed="false"] .down {
+  opacity: 1;
+}
+.compass[hidden],
+.sails[hidden] {
+  display: none;
+}
+.is-telling .compass,
+.is-telling .sails {
+  opacity: 0;
+  transform: translateY(26px);
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 0.2s,
+    transform 0.25s,
+    visibility 0s 0.25s;
+}
+
+/* A wave of paint that hides the way one does not want to sail again. */
+.wash {
+  position: absolute;
+  inset: -4px;
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 0 12%, #9be0ec 18%, #58b8e0 30% 70%, #9be0ec 82%, transparent 88%);
+  background-size: 260% 100%;
+  animation: wash 1.25s cubic-bezier(0.45, 0.05, 0.55, 0.95) both;
+}
+@keyframes wash {
+  from {
+    background-position: 125% 0;
+  }
+  to {
+    background-position: -25% 0;
+  }
+}
+
+/* ------------------------------------------------------------------ the big chart */
+.atlas {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  background: #ad784d;
+  outline: 0;
+  animation: spread 0.28s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+.atlas[hidden] {
+  display: none;
+}
+@keyframes spread {
+  from {
+    transform: translateY(34px) scale(0.97);
+    opacity: 0;
+  }
+}
+.atlas canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.atlas canvas:active {
+  cursor: grabbing;
+}
+.atlas .tool {
+  position: relative;
+  width: 50px;
+  min-height: 50px;
+  border-radius: 25px;
+}
+.atlas .atlas-shut {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  top: max(14px, env(safe-area-inset-top));
+}
+.atlas-zoom {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  top: calc(max(14px, env(safe-area-inset-top)) + 66px);
+  display: grid;
+  gap: 9px;
+}
+.atlas-panel {
+  position: absolute;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(760px, calc(100vw - 24px));
+  padding: 14px 18px 16px;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  background: var(--paper);
+  border-radius: 24px;
+  box-shadow: 0 6px 0 rgb(70 32 10 / 34%);
+}
+.atlas-panel p {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+.atlas-panel p b {
+  font: 800 20px / 1.2 var(--display);
+}
+.atlas-do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  justify-content: center;
+}
+.atlas-do[hidden] {
+  display: none;
+}
+.atlas-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  justify-content: center;
+}
+.atlas-places button {
+  min-height: 44px;
+  padding: 0 16px 1px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--soft);
+  font: 700 16px / 1 var(--display);
+}
+.atlas-places button:hover {
+  background: #efdfc0;
+}
+.atlas-places button[aria-pressed="true"] {
+  background: var(--navy);
+  color: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas,
+  .wash {
+    animation: none;
+  }
+  .wash {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ smaller screens */
+@media (max-width: 1180px) {
+  :root {
+    --bench: 356px;
+  }
+  .steps button {
+    padding: 0 13px 1px 8px;
+  }
+}
+@media (max-width: 900px) and (min-height: 521px) {
+  :root {
+    --bench: 0px;
+    --low: 44dvh;
+  }
+  .deed {
+    left: auto;
+    right: 14px;
+    bottom: calc(var(--low) + 14px);
+    transform: none;
+  }
+  .deed.is-middle {
+    left: 50vw;
+    right: auto;
+    bottom: max(22px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+  }
+  .is-sewing .hint,
+  .is-mooring .hint {
+    left: 14px;
+    right: auto;
+    bottom: calc(var(--low) + 16px);
+    max-width: calc(100vw - 200px);
+  }
+  /* Beside the compass there is room for buttons only at the right. */
+  .is-sailing .deed.is-middle {
+    left: auto;
+    right: max(14px, env(safe-area-inset-right));
+    transform: none;
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: 10px;
+    max-width: calc(100vw - 240px);
+  }
+  .tiles.is-kinds {
+    grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  }
+  .crew {
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  .top {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .steps {
+    padding: 4px;
+    gap: 0;
+  }
+  .steps button {
+    min-height: 40px;
+    width: 42px;
+    padding: 0;
+    justify-content: center;
+  }
+  .steps button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .tools {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .tool.is-round,
+  .tools .tool {
+    width: 42px;
+    min-height: 44px;
+  }
+  .stars {
+    min-height: 44px;
+    padding: 0 11px 1px 6px;
+    font-size: 17px;
+  }
+  .stars svg {
+    width: 24px;
+    height: 24px;
+  }
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 10px 12px 2px;
+    scrollbar-width: none;
+  }
+  .chips button {
+    flex: none;
+  }
+  .card {
+    padding: 12px 12px max(20px, env(safe-area-inset-bottom));
+  }
+  .main-button {
+    min-height: 48px;
+    padding: 0 22px;
+    font-size: 18px;
+  }
+  .tried {
+    min-height: 48px;
+    font-size: 15px;
+    gap: 8px;
+    padding-left: 14px;
+  }
+  .deed {
+    gap: 8px;
+    max-width: calc(100vw - 20px);
+    right: 10px;
+  }
+  .is-pattern {
+    width: 48px;
+    min-height: 48px;
+    padding: 0;
+    justify-content: center;
+  }
+  .is-pattern svg {
+    margin: 0;
+  }
+  .is-pattern span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .tried + .is-pattern {
+    display: none;
+  }
+  .crew button {
+    grid-template-columns: 64px 1fr;
+    padding: 6px 12px 6px 6px;
+    gap: 12px;
+  }
+  .crew .pic {
+    width: 64px;
+  }
+  .is-sewing .bubble {
+    max-width: min(300px, calc(100vw - 24px));
+  }
+  .answers.is-wide {
+    grid-auto-flow: row;
+  }
+  .compass {
+    --size: 116px;
+    left: max(10px, env(safe-area-inset-left));
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .compass-far {
+    padding: 5px 11px 6px;
+    font-size: 14px;
+  }
+  .tool.sails {
+    left: calc(max(10px, env(safe-area-inset-left)) + 112px);
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: 50px;
+    height: 50px;
+  }
+  .sails svg {
+    width: 32px;
+    height: 32px;
+  }
+  .is-sailing .deed.is-middle {
+    right: 10px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    max-width: calc(100vw - 184px);
+  }
+  .is-sailing .deed button {
+    padding: 0 16px 1px;
+    font-size: 16px;
+    line-height: 1.15;
+    white-space: normal;
+  }
+  .atlas-panel {
+    padding: 11px 12px 13px;
+    gap: 9px;
+    width: calc(100vw - 20px);
+  }
+  .atlas-panel p {
+    font-size: 16px;
+  }
+  .atlas-panel p b {
+    font-size: 18px;
+  }
+  .atlas-places button {
+    padding: 0 13px 1px;
+    font-size: 15px;
+  }
+  .atlas-do {
+    gap: 7px;
+  }
+  .atlas .plain-button,
+  .atlas .main-button {
+    padding: 0 12px;
+    font-size: 15px;
+  }
+}
+@media (max-height: 520px) {
+  :root {
+    --bench: 330px;
+  }
+  .top {
+    padding-top: 8px;
+  }
+  .steps button {
+    width: 42px;
+    min-height: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+  .steps button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .tools {
+    flex-wrap: nowrap;
+  }
+  .bench {
+    top: 62px;
+    bottom: 62px;
+  }
+  .rack button {
+    min-height: 40px;
+  }
+  .chips {
+    padding: 8px 12px 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .chips button {
+    flex: none;
+    min-height: 34px;
+  }
+  .card {
+    padding: 10px 12px 14px;
+  }
+  .deed {
+    left: auto;
+    right: 16px;
+    bottom: 9px;
+    width: var(--bench);
+    max-width: none;
+    gap: 8px;
+    transform: none;
+  }
+  .deed.is-middle {
+    left: 50vw;
+    right: auto;
+    width: max-content;
+    transform: translateX(-50%);
+  }
+  .is-boats .tile {
+    font-size: 13px;
+  }
+  .deed .main-button,
+  .tried {
+    min-height: 44px;
+  }
+  .is-pattern {
+    flex: none;
+    width: 46px;
+    min-height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .is-pattern svg {
+    margin: 0;
+  }
+  .is-pattern span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .tried + .is-pattern {
+    display: none;
+  }
+  .is-sewing .bubble {
+    max-width: 290px;
+  }
+  .answers {
+    left: auto;
+    right: 14px;
+    transform: none;
+    bottom: 12px;
+    width: min(380px, 46vw);
+  }
+  .answers.is-wide {
+    grid-auto-flow: row;
+  }
+  .end {
+    left: auto;
+    right: 14px;
+    bottom: 12px;
+    transform: none;
+    width: min(380px, 46vw);
+    padding: 12px 16px 14px;
+    animation-name: found-in;
+  }
+  .end h2 {
+    font-size: 21px;
+  }
+  .end .main-button {
+    padding: 0 12px;
+    font-size: clamp(15px, 2.2vw, 18px);
+  }
+  .is-sailing .hint {
+    top: 66px;
+  }
+  .is-sailing .signs:has(.find:not(.is-gone)) ~ .hint {
+    left: 14px;
+    top: 66px;
+    max-width: calc(100vw - 390px);
+    transform: none;
+  }
+  .is-sewing .hint,
+  .is-mooring .hint {
+    left: 14px;
+    right: auto;
+    bottom: 12px;
+    max-width: calc(100vw - var(--bench) - 48px);
+  }
+  .end p {
+    margin: 4px 0 10px;
+    font-size: 16px;
+  }
+  .find {
+    left: auto;
+    right: 14px;
+    top: 64px;
+    max-width: 340px;
+    font-size: 16px;
+    padding: 8px 16px 9px 9px;
+    transform: none;
+    animation-name: found-in;
+  }
+  .find.is-gone {
+    transform: translateX(30px);
+  }
+  .compass {
+    --size: 104px;
+    left: max(12px, env(safe-area-inset-left));
+    bottom: 10px;
+  }
+  .compass-far {
+    left: calc(100% + 8px);
+    bottom: 62px;
+    font-size: 14px;
+  }
+  .tool.sails {
+    left: calc(max(12px, env(safe-area-inset-left)) + 112px);
+    bottom: 10px;
+    width: 46px;
+    height: 46px;
+    min-height: 0;
+  }
+  .sails svg {
+    width: 27px;
+    height: 27px;
+  }
+  .is-sailing .deed.is-middle {
+    left: auto;
+    right: max(14px, env(safe-area-inset-right));
+    bottom: 10px;
+    transform: none;
+    flex-direction: row;
+    max-width: calc(100vw - 210px);
+  }
+  .atlas .atlas-shut {
+    top: 10px;
+  }
+  .atlas-zoom {
+    top: 68px;
+  }
+  .atlas-panel {
+    left: max(12px, env(safe-area-inset-left));
+    bottom: 10px;
+    transform: none;
+    max-width: min(380px, 46vw);
+    padding: 10px 14px 12px;
+    gap: 8px;
+  }
+  .atlas-panel p {
+    font-size: 15px;
+  }
+  .atlas-places button {
+    min-height: 42px;
+    padding: 0 12px 1px;
+    font-size: 14px;
+  }
+  .atlas .plain-button,
+  .atlas .main-button {
+    min-height: 42px;
+    padding: 0 14px;
+    font-size: 15px;
+  }
+}

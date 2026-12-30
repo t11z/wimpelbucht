@@ -1,0 +1,16 @@
+**/node_modules
+**/dist
+**/dist-alone
+**/*.tsbuildinfo
+.git
+.github
+data
+deploy
+docs
+test-results
+playwright-report
+.env
+.env.*
+compose.yaml
+Dockerfile
+README.md
