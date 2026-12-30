@@ -919,7 +919,12 @@ export function voyage(game, { home, abroad }) {
   let wish = null;
   let asked = false;
   let shown = '';
-  /** A harbour close by that nobody is making for yet. */
+  /** Does the boat head for where it has cast off a moment ago? */
+  function comesBack() {
+    const { x, z } = chart.near(SITES[trip.away].berth, at);
+    return helm.sailed > 14 && Math.cos(Math.atan2(x - at.x, z - at.z) - helm.heading) > 0.6;
+  }
+  /** A harbour close by that nobody is making for yet. Whoever has just left is not asked to come back. */
   function port() {
     if (helm.way || helm.goal) return null;
     for (const id of ['home', ...abroad.keys()])
@@ -1300,9 +1305,8 @@ export function voyage(game, { home, abroad }) {
         await until(() => far(SITES.piano) > 76);
       }
     },
-    /** Back at the own jetty. Whatever was on board is carried into the store. */
+    /** Back at the own jetty, also for whoever turns round right after casting off. Whatever was on board is carried into the store. */
     async home() {
-      if (trip.from === 'bay') await until(() => far(SITES.home.berth) > 35);
       await until(() => helm.goal && helm.target === SITES.home);
       busy = true;
       await until(() => far(helm.goal) < 9);
@@ -1402,8 +1406,9 @@ export function voyage(game, { home, abroad }) {
   async function sighted(id) {
     const site = SITES[id];
     const there = abroad.get(id);
-    if (trip.from === id) await until(() => far(site) > 60);
     const lands = () => Boolean(helm.goal) && helm.target === site;
+    // Whoever has just left does not discover it. But they may think better of it, and turn round at once.
+    if (trip.from === id) await until(() => lands() || far(site) > 60);
     for (;;) {
       // Whoever has got there while others were still talking makes fast all the same.
       await until(() => lands() || (!busy && free() && far(site) < 88));
@@ -1726,7 +1731,7 @@ export function voyage(game, { home, abroad }) {
         else if (d > 22 && Math.cos(Math.atan2(thing.x - at.x, thing.z - at.z) - helm.heading) < -0.2) drop(thing);
       }
       people(dt);
-      if (trip.away === 'home' && far(SITES.home.berth) > 45) trip.away = null;
+      if (trip.away && (far(SITES[trip.away].berth) > 45 || comesBack())) trip.away = null;
       // The later it is, the longer somebody has been out. Whoever stays out sails into the night.
       trip.time += dt;
       if (!trip.over) store.afloat = Math.min(1, trip.time / 110);
