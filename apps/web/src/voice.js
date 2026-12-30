@@ -212,6 +212,7 @@ export class Sound {
     };
     this.rain = voice('highpass', 2600, 0.3);
     this.gale = voice('bandpass', 420, 1.1);
+    this.glide = voice('bandpass', 420, 0.8);
     const howl = ctx.createOscillator();
     howl.frequency.value = 0.21;
     const by = ctx.createGain();
@@ -238,6 +239,9 @@ export class Sound {
     const now = this.ctx.currentTime;
     level.gain.setTargetAtTime(speed * (0.05 + 0.05 * rough), now, 0.07);
     filter.frequency.setTargetAtTime(420 + 1500 * speed - 700 * rough * speed, now, 0.09);
+    // Whoever slides says so in every picture. While the menu is open nobody does, and it gets quiet by itself.
+    clearTimeout(this.fading);
+    if (speed) this.fading = setTimeout(() => this.slides(0), 300);
   }
 
   /** loud: 1 is as ever. */
