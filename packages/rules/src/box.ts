@@ -156,6 +156,8 @@ export const worldSchema: z.ZodType<World> = z.strictObject({
   day: whole.min(1),
   time: whole,
   packs: z.array(wordSchema).max(PACKS),
+  jars: table(z.strictObject({ price: whole, stars: stock })),
+  charts: table(stock),
   today: words,
   players: table(playerSchema),
   islands: table(islandSchema),

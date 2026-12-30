@@ -481,7 +481,7 @@ export function ashore(game, { isle, terrain, start, wake, own = {} }) {
       }
     },
     move(t, dt, { partner, here, busy }) {
-      const nearest = folk.move(t, dt, you, partner);
+      const nearest = folk.move(t, dt, you, partner, busy === 'panel');
       isle.move(t, dt, walk.at, game.stage.camera.position, game.wind);
       round.move(dt);
       can.move(dt);

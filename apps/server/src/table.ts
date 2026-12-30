@@ -49,6 +49,8 @@ export interface TableContext {
 export const PATIENCE = 60_000;
 /** After a deed the world is written down so much later at the latest. The logbook has the deed at once. */
 export const SAVE_AFTER = 1_000;
+/** So long everybody may look at a sea chart they have just bought. Then the pack comes, and all pages load themselves again. */
+export const UNROLLING = 10_000;
 
 /** Somebody has put another world in the place of this one while it was played, from the outside. */
 class Exchanged extends Error {}
@@ -69,6 +71,8 @@ export class Table {
   #epoch = 0;
   /** What is not written down yet waits for this. */
   #saving: unknown = null;
+  /** A pack whose chart they have bought waits for this. */
+  #unrolling: unknown = null;
 
   constructor(ctx: TableContext) {
     this.#ctx = ctx;
@@ -127,7 +131,7 @@ export class Table {
 
   /** Writes everything down and lets everybody go. Their pages come back as soon as there is a server again. */
   close(): void {
-    for (const handle of this.#leaving.values()) this.#ctx.timers.clear(handle);
+    for (const handle of [...this.#leaving.values(), this.#unrolling]) this.#ctx.timers.clear(handle);
     this.#leaving.clear();
     for (const seat of this.#seats.values()) {
       this.#keepNotes(seat);
@@ -262,6 +266,8 @@ export class Table {
     this.#tell(done);
     if (news.some(({ what }) => what === 'night')) this.#keepNight();
     else this.#saveSoon();
+    if (news.some(({ what }) => what === 'chart'))
+      this.#unrolling ??= this.#ctx.timers.set(() => this.refresh(), UNROLLING);
     return null;
   }
 
@@ -269,7 +275,7 @@ export class Table {
     const { db, household, library, onError } = this.#ctx;
     tx(db, () => {
       const row = store.presentWorld(db, household, (packs) => library.volumeFor(packs).content);
-      const packs = library.withGifts(row?.world.packs ?? []);
+      const packs = library.packsFor(row?.world);
       const volume = library.volumeFor(packs);
       const { content, version } = volume;
       if (!row) {
@@ -306,12 +312,14 @@ export class Table {
   refresh(): void {
     const { db, household, library } = this.#ctx;
     if (store.epochOf(db, household) === this.#epoch) {
-      if (library.volumeFor(library.withGifts(this.#world.packs)).id === this.#volume.id) return;
+      if (library.volumeFor(library.packsFor(this.#world)).id === this.#volume.id) return;
       // Whatever was done until now was done with the packs from before.
       this.#save();
     }
     this.#ctx.timers.clear(this.#saving);
+    this.#ctx.timers.clear(this.#unrolling);
     this.#saving = null;
+    this.#unrolling = null;
     this.#load();
     this.#regreet();
   }

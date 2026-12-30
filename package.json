@@ -23,7 +23,9 @@
     "format": "biome check --write .",
     "test": "npm run build:packages && npm run test --workspaces --if-present",
     "days": "node packages/rules/scripts/days.ts",
-    "check-pack": "node packages/packs/scripts/check.ts"
+    "check-pack": "node packages/packs/scripts/check.ts",
+    "release": "npm run -s build:packages && node packages/packs/scripts/release.ts",
+    "keys": "npm run -s build:packages && node packages/packs/scripts/keys.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

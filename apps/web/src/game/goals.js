@@ -7,6 +7,7 @@ import { unpack } from '../house/share.js';
 import { art } from '../packs/art.js';
 import { searching } from './cases.js';
 import { noticeOf } from './panels.js';
+import { hasNews } from './saving.js';
 import { content, homeNow, store } from './store.js';
 import { begun } from './tales.js';
 import { toBuild } from './where.js';
@@ -141,6 +142,9 @@ export function goal() {
     };
   const party = feastTonight();
   if (party) return party;
+  const isle = newIsland();
+  if (isle) return across(isle);
+  if (hasNews()) return { text: 'Auf Hugos Tisch am Steg liegt eine neue Seekarte.', at: 'charts' };
   if (me.drawing && !rules.isSame(rules.unpack(me.drawing), rules.unpack(me.house))) {
     const { due: missing } = due(me.house, me.drawing);
     const lacking = Object.keys(rules.lacking(store.reach, missing) ?? {});
@@ -222,6 +226,12 @@ export function goal() {
     };
   return [content.start.home, ...me.pennants].map(wished).find(Boolean) ?? null;
 }
+
+/** One has saved up for the way to an island, and has not been there yet. */
+const newIsland = () =>
+  content.start.charted.find(
+    (id) => Object.hasOwn(store.world.charts, id.split('.')[0]) && !store.me.routes.includes(id),
+  );
 
 /** How much there is to put in a pot, and how many dishes there are to put on the table. */
 const count = (ids) => ids.reduce((sum, id) => sum + (store.reach[id] ?? 0), 0);

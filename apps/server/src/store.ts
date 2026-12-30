@@ -298,6 +298,31 @@ export function keepPack(db: Db, { id, version, sum }: PackRow, files: Files): v
   ).run(id, version, sum, gzipSync(JSON.stringify(files)));
 }
 
+/** What the server has heard from somebody who hands out packs. */
+export interface PublisherRow {
+  /** The latest notice that counted, with every change of the keys that has led there. */
+  notice: string | null;
+  /** By address: when it was asked for the last time, and what it said. */
+  asked: Record<string, { at: number; said: string; isGood: boolean }>;
+  /** By the sum of a file: a pack that did not fit, which game it did not fit, and why. */
+  refused: Record<string, { game: string; problems: string[] }>;
+}
+export function readPublisher(db: Db, id: string): PublisherRow {
+  const row = db.prepare('SELECT notice, asked, refused FROM publishers WHERE id = ?').get(id) as
+    | Record<'notice' | 'asked' | 'refused', string>
+    | undefined;
+  if (!row) return { notice: null, asked: {}, refused: {} };
+  return { notice: row.notice, asked: JSON.parse(row.asked), refused: JSON.parse(row.refused) };
+}
+export function keepPublisher(db: Db, id: string, { notice, asked, refused }: PublisherRow): void {
+  db.prepare('INSERT OR REPLACE INTO publishers (id, notice, asked, refused) VALUES (?, ?, ?, ?)').run(
+    id,
+    notice,
+    JSON.stringify(asked),
+    JSON.stringify(refused),
+  );
+}
+
 /* ------------------------------------------------------------------ worlds */
 
 export interface WorldRow {
@@ -324,12 +349,12 @@ export function readWorld(db: Db, household: string): WorldRow | null {
 /** A world from before there were packs does not say that it has none. */
 const withPacks = (world: World): World => ({ ...world, packs: world.packs ?? [] });
 
-/** The packs of a world, or null if there is no world yet. Reading all of it would take a while. */
-export function packsOf(db: Db, household: string): string[] | null {
-  const row = db.prepare("SELECT world ->> '$.packs' AS packs FROM worlds WHERE household = ?").get(household) as
-    | { packs: string | null }
-    | undefined;
-  return row ? (JSON.parse(row.packs ?? '[]') as string[]) : null;
+/** What a world says about packs, or null if there is no world yet. Reading all of it would take a while. */
+export function claimsOf(db: Db, household: string): Pick<World, 'packs' | 'charts'> | null {
+  const row = db
+    .prepare("SELECT world ->> '$.packs' AS packs, world ->> '$.charts' AS charts FROM worlds WHERE household = ?")
+    .get(household) as { packs: string | null; charts: string | null } | undefined;
+  return row ? { packs: JSON.parse(row.packs ?? '[]'), charts: JSON.parse(row.charts ?? '{}') } : null;
 }
 
 /** How late it is in a world in which nobody plays right now, or null if there is none yet. */

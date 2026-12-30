@@ -45,6 +45,7 @@ export { pack, TASTES, unpack } from './house/share.ts';
 export { surprise } from './house/surprise.ts';
 export * from './house/things.ts';
 export { isSame, partOf, towards } from './house/towards.ts';
+export { chartsFor, priceOf, starsIn } from './jars.ts';
 export { isMet, isWorkedOff, listAt, missingOf, newRun, stepOf, tradesLeft } from './jetty.ts';
 export { dishCalled, dishOf, guestsAtFire, hasStove } from './kitchen.ts';
 export { dryRows, goesLeft, harvestOf, isThere, ripeRows, spotsOf, suits, worthOf, yieldOf } from './land.ts';

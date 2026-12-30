@@ -5,7 +5,7 @@
 
 import { Actor, clamp, wrap } from '../actors.js';
 import { Avatar } from '../avatar.js';
-import { leave, opened } from '../door/opened.js';
+import { leave, opened, placeKept } from '../door/opened.js';
 import { loadDrawing } from '../faces.js';
 import { suri, zipp } from '../figures/climbers.js';
 import * as figures from '../figures/figures.js';
@@ -35,11 +35,13 @@ import { abroad } from './abroad.js';
 import { ashore } from './ashore.js';
 import { boarding } from './boarding.js';
 import { builder } from './builder.js';
+import { charting } from './charting.js';
 import { curating } from './curating.js';
 import { designer } from './designing.js';
 import { Garden } from './garden.js';
 import { gardening } from './gardening.js';
 import { Gardens } from './gardens.js';
+import { goal } from './goals.js';
 import { guests } from './guests.js';
 import { Guide } from './guide.js';
 import { hall } from './hall.js';
@@ -702,6 +704,7 @@ async function setUp() {
     living(game, here),
     visitors(BAY.id, here),
     outdoors(game, here, { bay: true }),
+    charting(game, here),
     boarding(game, {
       island: BAY.id,
       chapter: here,
@@ -723,6 +726,21 @@ async function setUp() {
 
 /** Where the game goes on: out at sea, on the island where one was, or in front of the mirror. */
 const whereNow = () => (!store.self.ready ? 'sew' : store.me.voyage ? 'sail' : store.me.at);
+/** Whoever has only got something new goes on right where they stood. glide: the camera is there already, and stays. */
+function goesOn({ glide }) {
+  const at = whereNow();
+  const spot = placeKept();
+  if (spot?.at !== at) {
+    go(at, { glide });
+    return;
+  }
+  // On land something may stand there by now.
+  go(at, { from: { ...spot, ...chapters[at].terrain?.settle({ x: spot.x, z: spot.z }) } });
+  if (at === 'sail') return;
+  const idea = goal();
+  // Folded away, the note does not say where the new island lies.
+  if (spot.paid && store.self.folded && idea) game.hint(idea.text, 9);
+}
 
 /** Puts the recipe on. While one picture of it is being drawn, the newest change waits its turn. */
 let busy = false;
@@ -740,9 +758,9 @@ game.dress = async () => {
   busy = false;
 };
 
-store.on((action, news, _, by) => {
-  const bought = action.do === 'buy' && by === ME;
-  if (bought || news.some(({ what, who }) => what === 'stars' && who === ME)) game.hud?.stars(!bought);
+store.on((action, news, before, by) => {
+  const had = before.players[ME]?.stars;
+  if (store.me.stars !== had) game.hud?.stars(store.me.stars > had);
   if (by === ME) game.lessons?.did(action);
   game.hud?.recount();
   if (['sleep', 'land', 'rest'].includes(action.do)) game.weather?.look();
@@ -766,11 +784,10 @@ setUp()
     game.hud.stars();
     game.weather.look({ now: true });
     if (opened.link) game.household = new Household(game, { chapters, again: () => go(whereNow(), { fresh: true }) });
-    const here = whereNow();
     // From the title one walks right into the picture, as long as it goes on in the bay.
-    const near = opened.title && ['sew', content.start.home].includes(here);
+    const near = opened.title && ['sew', content.start.home].includes(whereNow());
     if (!near) document.body.classList.remove('has-view');
-    go(here, { glide: near });
+    goesOn({ glide: near });
     if (!near) eye.jump();
     // For the checks: the page can be driven step by step.
     window.spiel = {

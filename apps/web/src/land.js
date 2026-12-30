@@ -61,6 +61,8 @@ export const PLACES = {
   jetty: { x: -1.6, z: -8.6, length: 10.5, ramp: 2.3 },
   tower: { x: -13.2, z: -37.5 },
   bottle: { x: -2.15, z: 0.6 },
+  /** Hugo's table with the sea charts, on the beach beside the jetty. It looks at the way. */
+  charts: { x: 0.25, z: -11, turn: 0.75 },
   /** The signpost where one comes from the jetty. */
   sign: { x: 5.6, z: -6.2 },
   board: { x: 7, z: -20.4 },

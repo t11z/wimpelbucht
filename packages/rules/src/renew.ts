@@ -1,4 +1,5 @@
 import type { Catalogue } from './catalogue.ts';
+import { paidBack } from './jars.ts';
 import { renewed } from './law.ts';
 import { tidied } from './outdoors.ts';
 import { type Field, newPlayer, newWorld, type Plot, ROWS, type World } from './world.ts';
@@ -30,7 +31,7 @@ export function renew(content: Catalogue, saved: World): World {
     const plots = [...rest.plots.map(withRows), ...more];
     return [id, tidied(content, world, id, { ...rest, plots, ...(law ? { law } : {}) })];
   });
-  return { ...world, islands: Object.fromEntries(islands) };
+  return paidBack(content, { ...world, islands: Object.fromEntries(islands) });
 }
 
 /**

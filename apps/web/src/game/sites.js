@@ -218,7 +218,7 @@ export const BAY = {
   extras: EXTRAS.map(seen),
   /** Where the sea puts what it brings, and where it had better not. */
   wash: washedUp,
-  keep: [{ ...FIRE, r: 3.7 }, ...SAND.map((at) => ({ ...at, r: 1.1 }))],
+  keep: [{ ...FIRE, r: 3.7 }, { ...PLACES.charts, r: 1.7 }, ...SAND.map((at) => ({ ...at, r: 1.1 }))],
   /** Who does more than talk where they stand. */
   hosts: { gigi: atStand, okto: atOkto },
   /** Where one leaves things for them while they are out. */

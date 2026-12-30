@@ -2,12 +2,13 @@ import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } f
 import { join, resolve } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { BOX_SIGN } from '@wimpelbucht/protocol';
-import { newPlayer, newWorld } from '@wimpelbucht/rules';
+import { chartsFor, newPlayer, newWorld } from '@wimpelbucht/rules';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { runCommand } from '../src/commands.ts';
 import { DB_FILE, MIGRATIONS, migrate, openDb } from '../src/db.ts';
 import { DELIVERIES } from '../src/delivery.ts';
 import * as store from '../src/store.ts';
+import { UNROLLING } from '../src/table.ts';
 import { LOOK } from '../src/tables.ts';
 import { update } from '../src/update.ts';
 import { ABOUT, Bench, content, gather } from './bench.ts';
@@ -69,8 +70,8 @@ describe('a pack', { timeout: 30_000 }, () => {
     ]);
     // It has a price, so nobody gets it by themselves.
     await bench.advance(LOOK);
-    expect(mia.heard.filter(({ t }) => t === 'world')).toHaveLength(1);
-    expect(await host.household()).toEqual(before);
+    expect(mia.whole.world.packs).toEqual([]);
+    expect((await host.household()).looks).toEqual([]);
 
     expect(await type(bench, 'give', 'sample')).toEqual(['"home" has "sample" from now on.']);
     await bench.advance(LOOK);
@@ -333,6 +334,117 @@ describe('a pack', { timeout: 30_000 }, () => {
   });
 });
 
+describe('a sea chart', { timeout: 30_000 }, () => {
+  /** A table at the jetty with the chart of a pack on it, and two who have so many stars each. */
+  async function saving(mias: number, bens: number) {
+    const { bench, host, mia: first } = await played();
+    const second = await host.open(await host.newPlayer());
+    deliver(bench);
+    await type(bench, 'packs');
+    await bench.advance(LOOK);
+    const table = tableOf(bench);
+    const world = structuredClone(table.world);
+    const stars = { [first.player]: mias, [second.player]: bens };
+    for (const [who, count] of Object.entries(stars)) Object.assign(world.players[who] ?? {}, { stars: count });
+    table.exchange(world, 'brought');
+    const [mia, ben] = [await host.open(first.player), await host.open(second.player)];
+    return { bench, host, mia, ben };
+  }
+  const tableOf = (bench: Bench) => {
+    const table = bench.app.tables.peek(store.listHouseholds(bench.db)[0]?.id ?? '');
+    if (!table) throw new Error('Nobody plays.');
+    return table;
+  };
+  const some = (stars: number) => ({ do: 'pool', chart: 'sample', stars }) as const;
+
+  it('lies on the table as soon as its pack is there, and that is no other version of the game', async () => {
+    const { bench, host, mia } = await played();
+    const before = tableOf(bench).volume;
+    const mornings = await type(bench, 'nights');
+    deliver(bench);
+    await type(bench, 'packs');
+    await bench.advance(LOOK);
+    const { content: id } = await host.household();
+    expect(id).not.toBe(before.id);
+    expect(mia.whole.content).toBe(id);
+    const { charts } = JSON.parse(gunzipSync((await host.get(`/api/content/${id}`)).rawPayload).toString('utf8'));
+    expect(charts).toEqual([
+      { id: 'sample', stars: 12, texts: { de: expect.objectContaining({ name: 'Probierinsel' }) } },
+    ]);
+    expect(tableOf(bench).volume.version).toBe(before.version);
+    expect(await type(bench, 'nights')).toEqual(mornings);
+    expect(update(bench.db, bench.library, bench.app.tables, join(bench.dataDir, 'backups'), bench.now)).toBeNull();
+  });
+
+  it('brings its pack once two have filled the jar, and everybody has had a moment to look at it', async () => {
+    const { bench, host, mia, ben } = await saving(20, 6);
+    ben.do(some(5));
+    mia.do(some(6));
+    await bench.settle();
+    expect(mia.mirror.world.jars.sample).toEqual({ price: 12, stars: { [ben.player]: 5, [mia.player]: 6 } });
+    // Both throw in the last one at the same moment. Whoever comes second keeps it.
+    for (const page of [mia, ben]) expect(page.do(some(1)).ok).toBe(true);
+    await bench.settle();
+    const { world } = tableOf(bench);
+    const [first, second] = world.charts.sample?.[mia.player] === 7 ? [mia, ben] : [ben, mia];
+    const stars = [first, second].map(({ player }) => world.players[player]?.stars);
+    expect(stars).toEqual(first === mia ? [13, 1] : [0, 14]);
+    expect(second.heard.at(-1)).toMatchObject({ t: 'refused', reason: 'owned' });
+    expect(second.changes).toContainEqual(
+      expect.objectContaining({ what: 'deed', by: first.player, news: [{ what: 'chart', id: 'sample' }] }),
+    );
+    for (const page of [mia, ben]) expect(page.mirror.world).toEqual(world);
+
+    const heard = mia.heard.length;
+    await bench.advance(UNROLLING - 1);
+    expect(mia.whole.world.packs).toEqual([]);
+    expect(mia.heard.slice(heard).filter(({ t }) => t === 'world')).toEqual([]);
+    await bench.advance(1);
+    for (const page of [mia, ben]) expect(page.whole.world.packs).toEqual(['sample']);
+    const { content: id, looks } = await host.household();
+    expect(mia.whole.content).toBe(id);
+    expect(looks).toHaveLength(1);
+    // It is not for sale any more, but everybody still knows what it is called.
+    const { content: shelf } = tableOf(bench).volume;
+    expect(chartsFor(shelf, mia.whole.world)).toEqual([]);
+    expect(shelf.charts.map(({ id: chart }) => chart)).toEqual(['sample']);
+    const again = await host.open(ben.player);
+    again.do({ do: 'sail', crew: null });
+    again.do({ do: 'land', at: 'sample.isle' });
+    await bench.settle();
+    expect(tableOf(bench).world.players[ben.player]?.at).toBe('sample.isle');
+  });
+
+  it('brings its pack all the same if the server stops before that', async () => {
+    const { bench, host, mia } = await saving(20, 0);
+    mia.do(some(12));
+    await bench.settle();
+    await bench.kill();
+    await bench.start();
+    const again = await host.open(mia.player);
+    expect(again.whole.world).toMatchObject({ packs: ['sample'], jars: {}, charts: { sample: { [mia.player]: 12 } } });
+    expect(again.whole.world.players[mia.player]?.stars).toBe(8);
+  });
+
+  it('gives all stars back if the pack comes by hand, and the jar if a household goes back to the morning before', async () => {
+    const { bench, mia, ben } = await saving(20, 5);
+    mia.do(some(7));
+    ben.do(some(2));
+    await bench.settle();
+    await type(bench, 'give', 'sample');
+    await bench.advance(LOOK);
+    const { packs, jars, charts, players } = mia.whole.world;
+    expect({ packs, jars, charts }).toEqual({ packs: ['sample'], jars: {}, charts: {} });
+    expect([players[mia.player]?.stars, players[ben.player]?.stars]).toEqual([20, 5]);
+
+    const former = (await type(bench, 'nights')).findLast((line) => line.endsWith('around a pack that came')) ?? '';
+    await type(bench, 'back', former.split(':')[0] ?? '');
+    await bench.advance(LOOK);
+    expect(mia.whole.world).toMatchObject({ packs: [], jars: { sample: { price: 12 } } });
+    expect(mia.whole.world.players[mia.player]?.stars).toBe(13);
+  });
+});
+
 describe('a database from before there were packs', () => {
   it('keeps all of its mornings', () => {
     const db = openDb(':memory:');
@@ -344,7 +456,7 @@ describe('a database from before there were packs', () => {
     expect(store.listSnapshots(db, id)).toEqual([{ seq: 0, day: 1, why: 'begin' }]);
     expect(store.readWorld(db, id)?.world.packs).toEqual([]);
     expect(store.readSnapshot(db, id, 0)?.packs).toEqual([]);
-    expect(store.packsOf(db, id)).toEqual([]);
+    expect(store.claimsOf(db, id)).toEqual({ packs: [], charts: {} });
     store.writeSnapshot(db, id, { seq: 1, world: newWorld(content, 7), version: 'two' }, 'pack');
     db.close();
   });

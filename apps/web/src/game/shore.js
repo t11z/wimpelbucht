@@ -201,6 +201,7 @@ export const CLEAR = [
   { ...PLACES.gate, r: 1 },
   { ...PLACES.tower, r: 4 },
   { ...PLACES.board, r: 2 },
+  { ...PLACES.charts, r: 1.9 },
   { ...PLACES.sign, r: 1 },
   { ...CROSSING, r: 1 },
   { ...PLACES.tent, r: 4 },

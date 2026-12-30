@@ -9,9 +9,10 @@ import { sha256 } from './secrets.ts';
 import * as store from './store.ts';
 
 /*
- * How a pack gets onto a server: whoever runs it puts the folder of the pack beside the database. What fits is taken into
- * the database, and from then on nobody needs the folder any more. So a copy of the database holds everything that the
- * worlds in it need, and nobody can take an island away from a world by tidying up.
+ * How a pack gets onto a server: it comes by itself (postman.ts), or whoever runs the server puts the folder of the pack
+ * beside the database. What fits is taken into the database, and from then on nobody needs the folder any more. So a copy
+ * of the database holds everything that the worlds in it need, and nobody can take an island away from a world by tidying
+ * up.
  */
 
 /** Where packs are put, in the folder with the data. */
@@ -48,7 +49,11 @@ function accept(db: Db, shelves: Shelves, folder: string): Omit<Delivery, 'folde
   } catch (error) {
     return { id: null, version: null, what: 'refused', problems: [closed(error) ?? (error as Error).message] };
   }
-  if (!Object.keys(files).length) return null;
+  return Object.keys(files).length ? letIn(db, shelves, files) : null;
+}
+
+/** Looks whether a pack fits the game and everything else that is here, and keeps it if it does. */
+export function letIn(db: Db, shelves: Shelves, files: Files): Omit<Delivery, 'folder'> {
   const sum = sumOf(files);
   const same = shelves.kept.find((one) => one.sum === sum);
   if (same) return { id: same.id, version: same.version, what: 'here', problems: [] };

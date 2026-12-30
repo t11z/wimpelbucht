@@ -49,12 +49,32 @@ Everything is in one file, `wimpelbucht.sqlite` in the data folder.
 
 Every world has the content of the game and the packs that ship with it. Besides, a household can have [packs that came later](PACKS.md#two-ways-into-a-world), and others next door have others.
 
-- **The folder `packs`** beside the database is only a letter box. What lies there is looked at when the server starts and whenever somebody types `packs`: `open`, `check`, whether a newer version still has all that the older one had, and whether two islands lie in the same place. What fits is written into the database file by file. Everything else stays outside, and the log says why.
+- **They come by themselves.** The server [asks for them](#how-new-packs-get-here) once a day.
+- **The folder `packs`** beside the database is the other way in, for whoever would rather bring one by hand. What lies there is looked at when the server starts and whenever somebody types `packs`.
+- **Either way a pack is looked at first:** `open`, `check`, whether a newer version still has all that the older one had, and whether two islands lie in the same place. What fits is written into the database file by file. Everything else stays outside, and the log says why.
 - **The world itself** remembers its packs, in the order in which they came. Going back to a morning before a pack came takes it away again, and a world that moves somewhere else says what it needs.
-- **A pack without a price** goes to every world by itself. One with a price is given by whoever runs the server (`give`), as long as nobody can buy its sea chart in the game.
+- **A pack without a price** goes to every world by itself. One with a price lies as a sea chart on a table in every bay, until the household has [saved up for it](RULES.md#saving-up-for-an-island). Whoever runs the server may also give it away (`give`).
+- **After the last star** everybody has ten seconds to look at the chart they have bought. Then the pack comes, and the pages load themselves again. Whoever was on foot out of doors stands where they stood, and a boat at sea is where it was.
+- **What is on offer** is a part of the content, because the page has to show it. It has no say in the checksum that belongs to the logbook, so for a world one chart more on the table is no update. Pages that are open load themselves again once to show it.
 - **The page** hears at the entrance which content and which looks its household has (`/api/content/<sum>`, `/api/looks/<pack>/<sum>`), and fetches them before it draws anything. The sums are part of the address, so a browser keeps them for good.
 
 A pack that came to a world stays, even if a later version of the game finds something wrong with it. If it cannot be read at all, the worlds that have it are closed and wait, and all others go on.
+
+## How new packs get here
+
+Somebody has to say which packs there are, and that nobody has changed them on the way. Everything else can be exchanged. That is why no server depends on a single address, and none on a single key.
+
+**The notice.** At every address hangs a file `notice-1.json`, and beside it lies one file for each pack. The notice has a list of all packs, with the size and the checksum (sha256) of each file, and somebody has signed that list. It does not matter who keeps these files or how they got there: what is not on the list, or has another sum, counts for nothing. The signature is what `ssh-keygen -Y sign` makes, with an Ed25519 key that never leaves a YubiKey and wants a PIN and a touch every time. The server also understands passkeys, in case that ever has to change.
+
+**The keys.** The game brings the public halves of two keys along (`packages/packs/src/root.ts`), and each of them is enough. If none stand there, nobody is asked. The notice also has every change of the keys since then: each is a new list, signed by a key that counted until that moment and by every key that is new on it. A server that was off for years goes through them one after the other. Once a key has been struck off, nothing counts that was signed with it alone, not even another change from the day when it still counted: a server only ever goes on from the keys it knows of. So if one is lost, the other one strikes it off and takes in a new one. Should somebody steal one together with its PIN and be faster, an update of the game brings the keys of that day, and these come before everything a server has heard until then.
+
+**Asking.** The server goes once a day, and while somebody is playing it may wait for one more (`postman.ts`). It asks the addresses that stand in the last list, and those in the game only if none of these answers. As long as the first one answers, the others are asked once a week. The latest list with a valid signature counts, wherever it hangs, so an address that stands still or shows an old one does no harm. If nobody answers, everything stays as it is, and the server tries again six hours later.
+
+**No list runs out.** The price for that is known: whoever holds back all addresses can keep a server from learning that there is something new. They cannot give it anything else. With an end date every game would stop getting packs as soon as nobody signs any more, and that would be worse.
+
+**Looking at it.** All of this happens in a process of its own, because it takes a few seconds and nobody should stand still meanwhile. What has been refused is remembered until the game or the pack is another one, and not fetched every day. A pack that needs a later version of the game stays where it is, and its chart lies rolled up on the table.
+
+The table `publishers` keeps what was heard last. `fetch` asks at once, and `packs` tells when who has said what. `PACKS_FROM` names other addresses or switches all of it off ([settings](OPERATIONS.md#3-settings)). `PACKS_PUBLISHERS` is a file with other keys and addresses, for trying out how packs are [handed out](PACKS.md#handing-packs-out).
 
 ## Updates
 

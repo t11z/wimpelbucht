@@ -393,8 +393,8 @@ export class Folk {
     if (one) Object.assign(one, { waits: 6, stays: Math.max(6, one.stays ?? 0) });
   }
 
-  /** One goes on with what one does. far: how far away the child is. */
-  go(one, dt, child, far, busy) {
+  /** One goes on with what one does. far: how far away the child is. reads: see move. */
+  go(one, dt, child, far, busy, reads) {
     const { plan, actor } = one;
     const place = plan.places[one.n];
     if (plan.late && one.track) {
@@ -415,7 +415,8 @@ export class Folk {
       one.waits = busy ? 4 : Math.max(0, one.waits - dt);
       const blocked = this.swerve(one, dt, child);
       if (far > 5) one.greeted = false;
-      if (far < 2.5 && !one.greeted && !one.leaves && !one.called) Object.assign(one, { greeted: true, waits: 5 });
+      if (reads && !busy) one.waits = 0;
+      else if (far < 2.5 && !one.greeted && !one.leaves && !one.called) Object.assign(one, { greeted: true, waits: 5 });
       // Nobody stops in the air.
       const stops = !one.lift && (busy || blocked || (one.waits > 0 && far < 9));
       const left = one.track.length - one.s;
@@ -509,8 +510,11 @@ export class Folk {
     return Boolean(leap) && Math.hypot(leap.to.x - child.at.x, leap.to.z - child.at.z) < 0.7;
   }
 
-  /** child: who walks here. busy: who is being talked to right now. */
-  move(t, dt, child, busy = null) {
+  /**
+   * child: who walks here. busy: who is being talked to right now. reads: does the child look at a card? Then nobody stops
+   * for them, or they would stand in front of what it is about.
+   */
+  move(t, dt, child, busy = null, reads = false) {
     let nearest = null;
     const { you } = this.game.actors;
     for (const one of [...this.here.values()]) {
@@ -519,7 +523,7 @@ export class Folk {
       const { actor, plan } = one;
       const talks = busy === one.who;
       one.asleep = Boolean(plan.nods) && one.seat > 0.95;
-      this.go(one, dt, child, Math.hypot(one.x - child.at.x, one.z - child.at.z), talks);
+      this.go(one, dt, child, Math.hypot(one.x - child.at.x, one.z - child.at.z), talks, reads);
       if (!this.here.has(one.who)) continue;
       const place = plan.places[one.n];
       const off = this.toDoor(one);

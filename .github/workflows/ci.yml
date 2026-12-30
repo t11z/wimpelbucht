@@ -76,3 +76,51 @@ jobs:
           tell packs | grep 'sample 1 has come'
           tell give sample home
           tell packs | grep 'in 1 of 2 households'
+
+  signing:
+    name: Sign for a pack (${{ matrix.system }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # Whoever has the keys sits at a computer of their own, and that may well be one with Windows.
+        system: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.system }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: Two keys, a pack, and somebody who believes the first key
+        run: |
+          mkdir -p ~/.ssh ../trial/packs
+          for name in one two; do ssh-keygen -q -t ed25519 -N '' -f ~/.ssh/$name; done
+          cp -r packages/packs/story ../trial/packs/
+          cat > ../trusted.json << END
+          [{
+            "id": "trial",
+            "trust": { "number": 1, "keys": [
+              { "name": "one", "asks": "nothing", "ssh": "$(cut -d ' ' -f 1,2 ~/.ssh/one.pub)" }
+            ] },
+            "addresses": ["https://packs.example.org/"]
+          }]
+          END
+      - name: Look whether it could go out, typed in PowerShell
+        shell: pwsh
+        run: npm run release -- ../trial --publishers ../trusted.json --check
+      - name: Sign for it
+        run: |
+          release() { node packages/packs/scripts/release.ts ../trial --publishers ../trusted.json; }
+          echo 1 | release | grep 'List 1 is approved with "one"'
+          release | grep 'Nothing is new'
+      - name: Take in the second key and strike off the first
+        run: |
+          keys() { node packages/packs/scripts/keys.ts ../trial --publishers ../trusted.json "$@"; }
+          keys add two ~/.ssh/two.pub --nothing
+          keys strike one | grep 'List 3 of the keys'
+          keys | grep 'two, asks for nothing'
+          ! keys | grep 'one, asks for nothing'

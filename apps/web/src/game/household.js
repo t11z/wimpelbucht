@@ -2,7 +2,7 @@
  * Playing together: who is still up when one goes to bed, what the others do meanwhile, and what becomes of a page that
  * has lost its server. Whoever plays alone has none of this.
  */
-import { leave, opened } from '../door/opened.js';
+import { keepPlace, leave, opened } from '../door/opened.js';
 import { Others } from './others.js';
 import { ME, store } from './store.js';
 import { because, join, nameOf } from './words.js';
@@ -93,8 +93,31 @@ export class Household {
   /** The server has got a new game, and this page still plays the old one. What was done last is on its way there. */
   old() {
     this.leaving = true;
-    this.halt('Es gibt etwas Neues', 'Die Bucht lädt es gerade. Gleich geht es weiter.');
+    const { charts, packs } = store.world;
+    // A chart has been paid for, and this is its island.
+    const paid = Object.keys(charts).some((id) => !packs.includes(id));
+    this.stands(paid);
+    if (paid)
+      this.halt(
+        'Eine neue Insel',
+        `Die Bucht zeichnet sie gerade auf ${this.names().length ? 'eure' : 'deine'} Seekarte. Gleich geht es weiter.`,
+      );
+    else this.halt('Es gibt etwas Neues', 'Die Bucht lädt es gerade. Gleich geht es weiter.');
     setTimeout(() => location.reload(), RENEWED);
+  }
+  /**
+   * Keeps in mind where one stands, or where the own boat is, so that one is there again afterwards. Out of a house one
+   * comes through its door.
+   */
+  stands(paid) {
+    const { chapter, actors } = this.game;
+    if (!chapter?.outside) return;
+    if (!chapter.walk) {
+      if (chapter.spot) keepPlace({ at: 'sail', ...chapter.spot, paid });
+      return;
+    }
+    const { feet, angle } = chapter.walk;
+    keepPlace({ at: store.me.at, x: feet.x, z: feet.z, turn: actors.you.turn, yaw: angle.yaw, paid });
   }
   line({ state }) {
     if (this.leaving) return;

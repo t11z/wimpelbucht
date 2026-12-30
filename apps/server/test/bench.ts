@@ -97,7 +97,7 @@ export class Bench {
       },
       clear: (handle) => void this.#pending.delete(handle as number),
     };
-    this.library = new Shelves(this.db, this.game, this.rules);
+    this.library = new Shelves(this.db, this.game, { rules: this.rules });
     this.app = await buildApp({
       config: config(this.dataDir),
       db: this.db,

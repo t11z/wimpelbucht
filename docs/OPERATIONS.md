@@ -81,6 +81,7 @@ They are in `.env` and count from the next `docker compose up -d`.
 | `PORT` | The port on this computer, by itself 8080. |
 | `WIMPELBUCHT_VERSION` | Which version of the image, by itself `latest` (section 6). |
 | `TRUST_PROXY` | Whether `X-Forwarded-For` is believed. By itself yes with `https://`, because then there is a proxy, and no with `http://`. |
+| `PACKS_FROM` | Where the server asks for [new islands](#7-islands-that-come-later). By itself it knows where. Addresses that stand here are asked first, several of them with a space in between. `nowhere` switches it off. |
 | `LOG_LEVEL` | How much is written into the log, by itself `info`. |
 
 ## 4. Going back a day
@@ -162,19 +163,47 @@ Then put the version from before into `.env` as `WIMPELBUCHT_VERSION`, and start
 
 ## 7. Islands that come later
 
-New islands with their goods, quests and stories come as [content packs](PACKS.md). A pack is a folder of data and contains no program. Put it into the volume, take it in, and give it to the household:
+New islands with their goods, quests and stories come as [content packs](PACKS.md). A pack contains data and no program.
+
+### By themselves
+
+There is nothing to do. Once a day the server asks whether there is something new. A new island then lies as a sea chart on Hugo's table at the jetty of the bay, and the household saves up stars for it. Something small without a price, such as another story, just turns up.
+
+The server only takes what carries the signature of whoever makes the packs, so nobody else can slip anything in, not even at one of these addresses. [The server](SERVER.md#how-new-packs-get-here) says how that works.
+
+So far nobody hands out any packs, and until then the server asks nobody.
 
 ```sh
-docker compose cp treehouse wimpelbucht:/data/packs/
+docker compose exec wimpelbucht wimpelbucht fetch
 docker compose exec wimpelbucht wimpelbucht packs
-docker compose exec wimpelbucht wimpelbucht give treehouse
 ```
 
-The second command looks at everything in the pack and says what is wrong if it does not fit this version of the game. The third one gives it to the household, by the name that the second one has printed. All of this works while everybody goes on playing. Their pages load themselves again, and the island is on the sea chart.
+The first command asks at once. The second one lists the packs that are here, and says when the server has asked where, what it was told, and what it is still waiting for. If one of them "needs an update of the game", section 6 helps. Its chart lies on the table already, but rolled up.
+
+`PACKS_FROM=nowhere` in `.env` switches all of this off.
+
+### By hand
+
+Whoever has a pack as a folder puts it into the volume and has the server look at it:
+
+```sh
+docker compose cp cloudwatch wimpelbucht:/data/packs/
+docker compose exec wimpelbucht wimpelbucht packs
+```
+
+The second command says what is wrong if the pack does not fit this version of the game. Otherwise its chart lies on Hugo's table from now on. To give the island to the household without a single star:
+
+```sh
+docker compose exec wimpelbucht wimpelbucht give cloudwatch
+```
+
+All of this works while everybody goes on playing. Their pages load themselves again.
+
+### Afterwards
 
 A household keeps a pack for good. Houses may stand on that island and goods from it may lie in the store, so nothing takes it away again except going back to a morning before (section 4). A pack without a price comes to every household by itself as soon as it has been taken in.
 
-A newer version of a pack comes in the same way and takes the place of the older one, in every household that has it. Give its folder another name, such as `treehouse-2`. Copied over the old folder, the files of both versions would lie among each other.
+A newer version of a pack comes in the same way and takes the place of the older one, in every household that has it. Whoever brings it by hand gives its folder another name, such as `cloudwatch-2`. Copied over the old folder, the files of both versions would lie among each other.
 
 Once a pack has been taken in, nobody needs its folder any more, and it may just as well stay where it is. The packs are kept in the database, so every copy has them, and a copy that is put back on another computer brings its islands along.
 
@@ -193,7 +222,8 @@ docker compose exec wimpelbucht wimpelbucht <command>
 | `household <name>` | Makes room for another household, and prints its first code. |
 | `nights [household]` | Lists the mornings one can go back to. |
 | `back <number> [household]` | Goes back to one of them. |
-| `packs` | Takes in the packs from the folder `packs` and lists all there are. |
+| `packs` | Takes in the packs from the folder `packs`, lists all there are, and says where the server has asked for more. |
+| `fetch` | Asks now whether there are new packs. The server does that once a day by itself. |
 | `give <pack> [household]` | Gives a pack to a household, for good. |
 | `backup [file]` | Writes a copy of everything. |
 | `restore [file]` | Puts a copy back, or lists them. The server has to be stopped. |
@@ -238,18 +268,20 @@ Everything is in the volume `wimpelbucht_data`, which the container sees as `/da
 
 The server knows no names but those the players give their figures, no mail addresses and no passwords. Of a passkey it has only the public half, which opens nothing. The logbook says on which day of the game something was done, and not at what time somebody played. Of a device the server keeps what kind it is, such as "iPad, Safari", and when it was last here.
 
-Nothing leaves your home. The page loads everything from the server, and the server asks nobody on the internet for anything.
+Nothing about you leaves your home. The page loads everything from the server. The server itself asks nobody on the internet for anything but [new islands](#7-islands-that-come-later), once a day. It only fetches files and sends nothing along. Whoever keeps them sees from which address on the internet somebody has asked, as with every page one opens. `PACKS_FROM=nowhere` switches that off as well.
 
 ## 12. When something does not work
 
 | What you see | What it is |
 | --- | --- |
-| The container starts again and again | The last line of `docker compose logs wimpelbucht` says why: `PUBLIC_URL` is missing, has a path or is not encrypted outside of your home, or the database is newer than the game (section 6). |
+| The container starts again and again | The last line of `docker compose logs wimpelbucht` says why: `PUBLIC_URL` is missing, has a path or is not encrypted outside of your home, `PACKS_FROM` has an address without `https://`, or the database is newer than the game (section 6). |
 | Nothing opens on the tablet, but on the computer itself it does | `LISTEN=0.0.0.0` is missing, or a firewall is in the way. |
 | "Diese Bucht hat eine andere Adresse" | The page was opened under another address than `PUBLIC_URL`. If the button leads nowhere, `PUBLIC_URL` is wrong. |
 | "Die Bucht ist gerade nicht zu erreichen", but the page itself has opened | The proxy does not let WebSockets through. |
 | "Das waren viele Versuche", and that for everybody at once | The proxy does not send `X-Forwarded-For`. |
 | "In dieser Bucht liegt ein Content Pack, das der Server nicht lesen kann" | The game is older than the pack, or a file of it is broken. `packs` says what is wrong. Everybody who does not have this pack can play on. |
+| "Die Karte klemmt noch" on Hugo's table | The island needs a newer version of the game (section 6). It comes by itself afterwards. |
+| "the server has asked for new packs" as a warning in the log | None of the addresses has answered. The server tries again later, and nothing is missing meanwhile. |
 | "Dieser Code gilt nicht" | A code works once and for 15 minutes. The one from the log is another one after every start. |
 | "Dieser Passkey gehört nicht zu dieser Bucht" | It was made for another household, or it has been removed. A code opens the entrance as well. |
 | The settings do not speak of passkeys | The address has no `https://` or no name. Browsers make passkeys for nothing else. |

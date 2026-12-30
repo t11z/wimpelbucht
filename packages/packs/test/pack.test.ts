@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { filesOf, readPack, readShipped } from '../src/files.ts';
 import { check, FORMAT, LIMITS, open } from '../src/index.ts';
-import { base, changed, files, packOf, plain } from './sample.ts';
+import { base, changed, files, packOf, plain, story } from './sample.ts';
 
 const problemsOf = (...args: Parameters<typeof changed>) => open(changed(...args)).problems;
 
@@ -55,6 +55,12 @@ describe('a pack', () => {
       1,
     );
     expect(problemsOf('art/goods/rope.json', (rope) => Object.assign(rope, { script: 'alert(1)' }))).toHaveLength(1);
+  });
+
+  it('sells a sea chart only if that leads to an island', () => {
+    const sold = changed('pack.json', (about) => Object.assign(about, { chart: { stars: 5 } }), story);
+    expect(open(story).problems).toEqual([]);
+    expect(open(sold).problems).toEqual(['pack.json: a sea chart leads to an island, and there is none in this pack']);
   });
 
   it('has a size', () => {

@@ -136,6 +136,13 @@ export function noises(sound) {
     bubble: () =>
       sound.tone(260 + Math.random() * 240, { to: 520 + Math.random() * 300, seconds: 0.06, level: 0.035, type: tri }),
     lid: () => [1175, 1480].forEach((hz, n) => sound.bell(hz, n * 0.05, 0.03)),
+    /** A star falls into a glass jar. full: from 0 to 1, and the fuller it is the higher that sounds. */
+    clink(full) {
+      const step = Math.round(Math.min(1, Math.max(0, full)) * 10);
+      const hz = 659 * 2 ** ([0, 2, 4, 7, 9][step % 5] / 12 + Math.floor(step / 5));
+      sound.bell(hz, 0, 0.045);
+      sound.tone(hz * 2.76, { seconds: 0.05, level: 0.016 });
+    },
     /** One more plant is marked, and each of them sounds higher than the last one. */
     mark(n) {
       const step = Math.min(n, 14);

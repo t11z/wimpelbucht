@@ -20,7 +20,7 @@ The game knows the verbs, a pack brings the nouns. Ringing, swapping, delivering
 
 | Path | What it holds |
 | --- | --- |
-| `pack.json` | Format, id, version, the price of its sea chart, name and a sentence for the market |
+| `pack.json` | Format, id, version, the price of [its sea chart](#two-ways-into-a-world), name and a sentence that stands beside the chart |
 | `LICENSE.md` | What may be done with it. A pack with figures of Wimpelbucht refers to [their terms](../content/LICENSE.md) |
 | `goods.json`, `crops.json`, `crafts.json`, `shop.json`, `houses.json` | Lists in the shape of [`content/`](CONTENT.md) |
 | `islands/`, `quests/`, `chats/`, `cast/`, `homes/`, `moved/` | A file for each, also in the shape of `content/` |
@@ -385,11 +385,45 @@ A law holds on its island and in its rooms, for guests as well, and never at sea
 
 ## Two ways into a world
 
-**A pack ships with the game** if it lies in `packs/` in this repository. So far that is Norwegen. Every world has it, and the two of them change together, in the same commit. So the game may rely on it. What `join(game, shipped)` makes of them is the game from then on, and every other pack is checked against that. Such a pack has no price.
+**A pack ships with the game** if it lies in `packs/` in this repository, as Norwegen and the Baumhausinsel do. Every world has it, and the two of them change together, in the same commit. So the game may rely on it. What `join(game, shipped)` makes of them is the game from then on, and every other pack is checked against that. Such a pack has no price.
 
-**A pack comes later** if a world gets it by itself, together with its sea chart, and keeps it for good. A world remembers these packs in the order in which they came, and `join` takes them in that order. The game never needs anything out of one of them, because not every world has it. What a world does not have does not exist in it: no page in the cookbook, no name on the chart. A pack without a chart, such as one that has only a story, is a present: every world on the server gets it. How a pack gets there stands in [running a Wimpelbucht at home](OPERATIONS.md#7-islands-that-come-later).
+**A pack comes later** if a world gets it by itself, together with its sea chart, and keeps it for good. A world remembers these packs in the order in which they came, and `join` takes them in that order. The game never needs anything out of one of them, because not every world has it. What a world does not have does not exist in it: no page in the cookbook, no name on the chart. How a pack gets to a server stands [further down](#handing-packs-out).
+
+- **With a sea chart**, `"chart": { "stars": 15 }`, it is something to [save up for](RULES.md#saving-up-for-an-island). The chart lies on a table at the jetty of the bay, with a question mark where the island is. `name` and `about` of the pack stand beside it, and that is all somebody knows when they decide. So whatever is meant to be a surprise is not in there. A chart always leads to an island. A pack that has none cannot have one.
+- **Without a chart** it is a present, and every world on the server gets it. That is right for a pack with nothing but a story in it.
 
 Either way a pack only adds. A dish of a pack has to ask for something of its own, so every pot that worked before still gives the same dish. The chart grows by whole squares where an island needs room, and nothing on it moves.
+
+## Handing packs out
+
+Every server asks for new packs once a day by itself. [How that goes](SERVER.md#how-new-packs-get-here) and why it need not trust any address stands with the server. What counts is who has signed: the keys are on two YubiKeys, and the game knows the public half of each (`packages/packs/src/root.ts`). As long as none stands there, no server asks anybody.
+
+The packs that are handed out lie in a repository of their own, each in a folder below `packs/`. What hangs out for everybody is written to `post/` beside it: the notice, and one file for every pack.
+
+```sh
+npm run release -- ../wimpelbucht-packs
+```
+
+It takes the folder of the game with `npm ci` done in it, and works on Windows as well. There the command prompt is the better place to type it, because PowerShell does not start npm as long as it allows no scripts.
+
+1. It checks every pack against the game, against all the others and against its last version. If anything is wrong, nothing goes out.
+2. It puts everything that somebody will read in the game onto one page and opens it. Of a pack that has been out before it is only what is different now, and it says which other files are new.
+3. It asks whether all of that has been read and may go out. Then it wants a signature: the PIN and a touch.
+4. It writes `post/`, and reads all of it once more the way a server would.
+
+No text goes out that no human has read from beginning to end, whoever or whatever has written it. That is what the signature says.
+
+`--check` only looks whether all of it could go out, and signs nothing. `--without <pack>` stops handing one out, and then its folder has to go as well, or it is on the next list again. A server that has it already keeps it, with its chart on the table. Whoever wants to change something about it hands out a newer version, which takes the place of the older one everywhere.
+
+```sh
+npm run keys -- ../wimpelbucht-packs
+npm run keys -- ../wimpelbucht-packs add spare wimpelbucht-3.pub
+npm run keys -- ../wimpelbucht-packs strike lost
+```
+
+Keys do not last as long as a game. Any key that counts may take in another one or strike one off, and a new one signs as well, so that nobody takes in one that does not work. All of these changes stay in the notice, so a server that was off for years finds its way from the keys it knows to those of today.
+
+Whoever only wants to try this out writes keys and addresses into a file. `--publishers <file>` makes both commands use it, and `PACKS_PUBLISHERS=<file>` the server.
 
 ## What is checked
 
@@ -407,6 +441,7 @@ A pack with a problem is not delivered. `open` looks at each file, `check` at ho
 - The map of an island has room only where there is some: not beyond the rim, on a slope or a plot, where something stands or will stand one day, or where something is found. With something on every metre of it one still gets everywhere. If that is not so, the check prints the rows with which it would be.
 - One can do with a good in the hand what it says, the way it is held.
 - Every `cue` is one that the game knows there.
+- A sea chart leads to an island of the same pack.
 - Whoever lives there and has something to tell has one place where one can talk to them, and a picture for the map. Whoever comes to stay is on no picture of the island before that.
 - Somebody with arms and legs has a house on one of the islands. They stand on the ground, are between 0.7 and 1.9 metres tall and no wider than 1.6, their limbs hang where they turn, and their face lies on their head. One gets to every place where they do something, and nobody sits down where there is nothing to sit on. One of them may have 60,000 triangles, and all of them on an island 150,000.
 - Whoever comes along in a boat has legs, and there is a place for every stop of an island. One gets to all of them on foot.
@@ -430,3 +465,4 @@ Format 1 begins with the first pack that comes to a world by itself. As long as 
 - What a drawing means is fixed: outline, tones and place. How many triangles the game spends on it is not, and neither is how it walks with somebody's legs.
 - New shapes, moves, roles and fields make the number one higher. A game that does not know a number says that it needs an update and leaves the pack alone.
 - A pack that is there never loses anything. Its island stays where it is.
+- The same goes for [the notice](SERVER.md#how-new-packs-get-here) that lists the packs and for the way in which it is signed, because servers that nobody looks after any more read it too. Whatever they do not understand they pass over. If that is ever not enough, a second notice hangs beside the first.

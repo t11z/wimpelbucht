@@ -3,10 +3,12 @@ import { accessSync, constants, copyFileSync, existsSync, mkdirSync, readdirSync
 import { dirname, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { newWorld, received, type World } from '@wimpelbucht/rules';
-import { dataDirFromEnv, foldersFromEnv } from './config.ts';
+import { dataDirFromEnv, foldersFromEnv, postFromEnv } from './config.ts';
 import { backupName, backupTo, DB_FILE, type Db, LATEST_SCHEMA_VERSION, openDb, schemaVersion, tx } from './db.ts';
 import { DELIVERIES, takeIn } from './delivery.ts';
+import { heardBefore, isForLater } from './heard.ts';
 import { type Library, openLibrary, type Shelves } from './library.ts';
+import { goRound, type Round } from './postman.ts';
 import * as store from './store.ts';
 
 const USAGE = `Usage: wimpelbucht <command>
@@ -24,6 +26,7 @@ const USAGE = `Usage: wimpelbucht <command>
                                forward again. Works while the server runs.
   packs                        Take in the packs that lie in the folder "packs" beside the database, say what is wrong
                                with those that do not fit, and list all there are. Works while the server runs.
+  fetch                        Ask now whether there are new packs. The server does that once a day by itself.
   give <pack> [household]      Give a pack to a household, which keeps it for good. "back" is the only way back.
                                Packs without a price are there for everybody by themselves.
   backup [file]                Write a consistent copy of the database. Works while the server runs.
@@ -156,7 +159,7 @@ function exchange(
 
 /** What there is to say about the packs of this server. */
 function* aboutPacks(db: Db, library: Shelves): Generator<string> {
-  const homes = store.listHouseholds(db).map(({ id }) => library.withGifts(store.packsOf(db, id) ?? []));
+  const homes = store.listHouseholds(db).map(({ id }) => library.packsFor(store.claimsOf(db, id)));
   for (const kept of library.kept) {
     const { id, version, pack } = kept;
     if (!pack) yield `${id} ${version}: cannot be read by this version of the game. ${kept.problems.join(' ')}`;
@@ -169,8 +172,41 @@ function* aboutPacks(db: Db, library: Shelves): Generator<string> {
   }
 }
 
+/** Where packs come from, when the server has asked there, and what it still waits for. */
+function* aboutPost(db: Db, library: Shelves): Generator<string> {
+  for (const publisher of postFromEnv().publishers) {
+    const { notice, asked, refused } = store.readPublisher(db, publisher.id);
+    for (const [address, { at, said }] of Object.entries(asked))
+      yield `Asked on ${new Date(at).toISOString().slice(0, 10)}: ${address} ${said}`;
+    for (const parcel of heardBefore(notice, publisher)?.list.packs ?? []) {
+      const { id, version, sum } = parcel;
+      if (library.kept.some((kept) => kept.id === id && kept.version >= version)) continue;
+      if (isForLater(parcel)) yield `${id} ${version} needs an update of the game.`;
+      else if (refused[sum]) yield* outside(`${id} ${version}`, refused[sum].problems);
+    }
+  }
+}
+function* aboutRound({ asked, arrivals }: Round): Generator<string> {
+  for (const { address, said } of asked) yield `${address} ${said}`;
+  for (const { id, version, what, problems } of arrivals) {
+    if (what === 'new') yield `${id} ${version} has come.`;
+    else if (what === 'later') yield `${id} ${version} needs an update of the game.`;
+    else if (what === 'refused') yield* outside(`${id} ${version}`, problems);
+    else {
+      yield `${id} ${version} is on the list, and nobody has the file:`;
+      for (const problem of problems) yield `- ${problem}`;
+    }
+  }
+  if (!arrivals.length && asked.some(({ isGood }) => isGood)) yield 'There is nothing new.';
+}
+function* outside(what: string, problems: readonly string[]): Generator<string> {
+  yield `${what} stays outside:`;
+  for (const problem of problems) yield `- ${problem}`;
+}
+
 /** Runs an operator command and returns the exit code. */
 export async function runCommand(command: string, args: string[], out: Out = console.log): Promise<number> {
+  const libraryOf = (db: Db): Shelves => openLibrary(db, foldersFromEnv(), postFromEnv().publishers);
   const withDb = (use: (db: Db) => void): number => {
     const db = openExisting();
     try {
@@ -226,27 +262,42 @@ export async function runCommand(command: string, args: string[], out: Out = con
         const { id } = householdCalled(db, args[1]);
         const world = Number.isInteger(seq) ? store.readSnapshot(db, id, seq) : null;
         if (!world) throw new Error('There is no such morning. "nights" lists them with their numbers.');
-        exchange(db, id, openLibrary(db, foldersFromEnv()), 'back', () => world);
+        exchange(db, id, libraryOf(db), 'back', () => world);
         out(`It is the morning of day ${world.day} again.`);
       });
     case 'packs':
       return withDb((db) => {
-        const library = openLibrary(db, foldersFromEnv());
+        const library = libraryOf(db);
         const folder = join(dataDirFromEnv(), DELIVERIES);
         for (const { what, folder: name, id, version, problems } of takeIn(db, library, folder)) {
           if (what === 'new') out(`${id} ${version} has come.`);
-          if (what !== 'refused') continue;
-          out(`${name} stays outside:`);
-          for (const problem of problems) out(`- ${problem}`);
+          if (what === 'refused') for (const line of outside(name, problems)) out(line);
         }
         for (const line of aboutPacks(db, library)) out(line);
         if (!library.kept.length) out(`No pack has come yet. Put the folder of one into ${folder}.`);
+        for (const line of aboutPost(db, library)) out(line);
       });
+    case 'fetch': {
+      const post = postFromEnv();
+      if (!post.publishers.length) {
+        out('This server asks nobody for packs.');
+        return 0;
+      }
+      const db = openExisting();
+      try {
+        const shelves = libraryOf(db);
+        const round = await goRound({ db, shelves, post, now: Date.now(), daily: args[0] === '--daily' });
+        for (const line of aboutRound(round)) out(line);
+        return round.asked.some(({ isGood }) => isGood) ? 0 : 1;
+      } finally {
+        db.close();
+      }
+    }
     case 'give':
       return withDb((db) => {
         const [pack] = args;
         const { id, name } = householdCalled(db, args[1]);
-        const library = openLibrary(db, foldersFromEnv());
+        const library = libraryOf(db);
         const kept = library.kept.find((one) => one.id === pack);
         if (!kept) throw new Error(`There is no pack "${pack ?? ''}" on this server. "packs" lists them.`);
         const give = (world: World | null): World => {
