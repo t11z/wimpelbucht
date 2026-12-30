@@ -60,6 +60,8 @@ export function harbour(game) {
   game.scene.add(boat.group, tub);
   /** The boat and all who may be on it are shared with the crossing. */
   Object.assign(game, { boat, tub, spots, hold: new Hold(boat) });
+  // Its lamp burns wherever the page opens, and that may be an island, before the boat has been given its berth.
+  boat.set({ ...state.boat });
 
   const wooden = (x, z) => () => new THREE.Vector3(x, jettyHeight(PLACES.jetty.x - x), z);
   /** Where everybody waits on the jetty. */
