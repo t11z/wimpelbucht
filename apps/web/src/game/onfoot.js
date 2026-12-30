@@ -19,6 +19,7 @@
  *               call(): asks somebody to wait who is about to walk on
  *               at(p): says if p lies in it, for what is not round. look: true, or the point one looks at
  *               goes(deed): does this deed lead there by itself?
+ *               near: so close is close enough where something stands in the way. Everywhere else it is r
  *               stand(): where one has to stand for it, if any place within reach will not do
  *               idle: it is only for fun, so it steps back where there is something to do on the ground below
  *               patch: the name of the garden or the field it is part of, if there is something for a tool to do in it
@@ -279,7 +280,7 @@ export function onFoot(game, place) {
     }
     game.mark(one.body ?? one);
     if (spot) await walk.to(spot.x, spot.z);
-    if (far() > stop + 0.12 && !(await walk.to(one.x, one.z, stop)) && far() > (one.r ?? 1.5)) return;
+    if (far() > stop + 0.12 && !(await walk.to(one.x, one.z, stop)) && far() > (one.near ?? one.r ?? 1.5)) return;
     if (mine !== errand || busy || only) return;
     // It may have changed on the way there.
     const now = things().find(({ id }) => id === one.id) ?? one;

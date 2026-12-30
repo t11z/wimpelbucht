@@ -48,6 +48,8 @@ const LEAVES = {
     ['right', 'y', 1.9],
   ],
 };
+/** From so far away one still gets at a thing, for instance at the chair behind the table. */
+const NEAR = 2.2;
 /** Where one sits, in the frame of the thing. */
 const SEATS = {
   stuhl: [[0, 0.535, 0.03]],
@@ -403,8 +405,9 @@ export function furniture(game, chapterOf, { cook, gifts }) {
     herd: (thing, own) => (own ? cook(thing).buttons : [use(`lift:${thing.id}`, 'In den Topf gucken', 'pot')]),
     wanne: ({ id }) => [use(`nudge:${id}`, 'Ente anstupsen', 'duck')],
     klavier: ({ id }) => [use(`play:${id}`, 'Klavier spielen', 'keys')],
+    // One may still point at a lamp on the storey one has just left.
     lampe: (thing) => [
-      use(`light:${thing.id}`, find(thing.id).one.state === 'off' ? 'Licht anmachen' : 'Licht ausmachen', 'lamp'),
+      use(`light:${thing.id}`, find(thing.id)?.one.state === 'off' ? 'Licht anmachen' : 'Licht ausmachen', 'lamp'),
     ],
     pflanze: (thing, own) =>
       own && usedAt(thing).watered === store.world.day ? [] : [use(`pour:${thing.id}`, 'Gießen', 'drop')],
@@ -953,8 +956,8 @@ export function furniture(game, chapterOf, { cook, gifts }) {
     return still;
   }
 
-  /** To a book or to the stove one has to go first. */
-  const leads = (deed) => /^use:(?!read)/.test(deed);
+  /** These look for the best place by themselves. For everything else one has to go there first. */
+  const leads = (deed) => /^use:(keep|peep|play|lift|roll):/.test(deed);
   return {
     /** Everything here, as onfoot.js wants it. */
     *things() {
@@ -991,6 +994,7 @@ export function furniture(game, chapterOf, { cook, gifts }) {
           at: spot.at,
           body: { ...middle, r: 0.5, tall: top },
           goes: leads,
+          near: NEAR,
           offer: () => offerOf(spot),
         };
       }

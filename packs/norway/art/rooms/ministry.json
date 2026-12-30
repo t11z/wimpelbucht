@@ -54,7 +54,7 @@
     { "thing": "ministry-climb", "at": [0, 0] },
     { "thing": "ministry-uvula", "at": [0, 1.7] },
     { "thing": "ministry-desk", "at": [2.95, 1.05], "turn": 180 },
-    { "thing": "herring", "at": [2.95, 1.9], "turn": 180, "above": 0.34 },
+    { "thing": "herring", "at": [2.95, 1.9], "turn": 180, "above": 0.305 },
     { "thing": "ministry-files", "at": [3.05, 3.26], "turn": 180 },
     { "thing": "ministry-marks", "at": [1.45, 3.45], "turn": 180 },
     { "thing": "ministry-letter", "at": [-1.72, 3.44], "turn": 180, "above": 1.4 },
