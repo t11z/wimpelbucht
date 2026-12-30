@@ -7,6 +7,7 @@ import {
   flowerOf,
   goodSchema,
   islandSchema,
+  type Quest,
   questSchema,
   type Talk,
   unpack,
@@ -145,13 +146,22 @@ describe('the content', () => {
     const { stone } = content.goods;
     const { aunt } = content.quests;
     if (!stone || !aunt) throw new Error('No stone or no aunt.');
-    for (const many of ['<b>Steine</b>', 'Steine<img src=x onerror=alert(1)>', 'Stein&auml;', 'a > b']) {
+    for (const many of [
+      '<b>Steine</b>',
+      'Steine<img src=x onerror=alert(1)>',
+      'Stein&auml;',
+      'a > b',
+      'Steine" onfocus="alert(1)',
+      'Stei\u0000ne',
+    ]) {
       const german = { ...stone.texts.de, many };
       expect(goodSchema.safeParse({ ...stone, texts: { de: german } }).success, many).toBe(false);
       const letter = structuredClone(aunt);
       letter.texts.de.lines['letter.begin'] = many;
       expect(questSchema.safeParse(letter).success, many).toBe(false);
     }
+    const german = { ...stone.texts.de, many: '„Steine“, sagt Hugo' };
+    expect(goodSchema.safeParse({ ...stone, texts: { de: german } }).success).toBe(true);
   });
 
   it('knows no fields that the game does not know', () => {
@@ -165,6 +175,25 @@ describe('the content', () => {
     expect(goodSchema.safeParse(stone).success).toBe(true);
     for (const id of ['constructor', '__proto__', 'toString', 'valueOf', 'Stone', 'a b', ''])
       expect(goodSchema.safeParse({ ...stone, id }).success, id).toBe(false);
+  });
+
+  it('lets a pack put its name in front of a thing, and never of something inside a file', () => {
+    const { stone } = content.goods;
+    expect(goodSchema.safeParse({ ...stone, id: 'treehouse.rope' }).success).toBe(true);
+    for (const id of [
+      'tree.house.rope',
+      '.rope',
+      'treehouse.',
+      'tree-house.rope',
+      'constructor.rope',
+      'treehouse.valueOf',
+    ])
+      expect(goodSchema.safeParse({ ...stone, id }).success, id).toBe(false);
+    // Lines are called "letter.begin", so a talk or a bubble with a full stop in its name would be somebody else's line.
+    const quest = structuredClone(content.quests.aunt) as Quest;
+    expect(questSchema.safeParse(quest).success).toBe(true);
+    (quest.steps[0] as Quest['steps'][number]).talk = 'treehouse.letter';
+    expect(questSchema.safeParse(quest).success).toBe(false);
   });
 });
 

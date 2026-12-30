@@ -1,0 +1,44 @@
+{
+  "parts": [
+    {
+      "shape": "slab",
+      "size": [1.4, 0.06, 0.4],
+      "round": 0.02,
+      "edge": 0.012,
+      "fine": 2,
+      "bevel": 1,
+      "tone": "wood",
+      "at": [0, 0.42, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.08, 0.4, 0.34],
+      "round": 0.02,
+      "edge": 0.012,
+      "fine": 2,
+      "bevel": 1,
+      "tone": "dark",
+      "at": [-0.55, 0.2, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.08, 0.4, 0.34],
+      "round": 0.02,
+      "edge": 0.012,
+      "fine": 2,
+      "bevel": 1,
+      "tone": "dark",
+      "at": [0.55, 0.2, 0]
+    }
+  ],
+  "solid": {
+    "boxes": [
+      {
+        "x": 0,
+        "z": 0,
+        "w": 0.7,
+        "d": 0.2
+      }
+    ]
+  }
+}

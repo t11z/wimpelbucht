@@ -1,0 +1,21 @@
+[
+  {
+    "id": "sample.ropery",
+    "only": ["sample.isle"],
+    "cost": {
+      "plank": 6
+    },
+    "takes": {
+      "reed": 3
+    },
+    "gives": {
+      "sample.rope": 2
+    },
+    "perDay": 4,
+    "texts": {
+      "de": {
+        "name": "Seilerei"
+      }
+    }
+  }
+]

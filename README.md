@@ -12,6 +12,7 @@ The look and most of the characters come from [Plauderkiste](https://github.com/
 
 - [The rules](docs/RULES.md): what the game does, and how the code is put together
 - [The content](docs/CONTENT.md): how goods, islands, quests and talks are written
+- [Content packs](docs/PACKS.md): how islands and stories that come later are put together, and what they look like
 - [The server](docs/SERVER.md): how a household shares one world, what is kept, and who may come in
 - [Running a Wimpelbucht at home](docs/OPERATIONS.md): setting it up, copies, updates, and what to do when something does not work
 
@@ -45,6 +46,7 @@ The repository is an npm workspace.
 | Folder | What is in it |
 | --- | --- |
 | `packages/rules` | the rules of the game, which know no graphics, no clock and no network |
+| `packages/packs` | reads and checks content packs, and puts them together with the game |
 | `packages/protocol` | what a page and the server say to each other |
 | `apps/server` | the server of a household: Fastify, SQLite and a WebSocket |
 | `apps/web` | the page: three.js, no framework |
@@ -60,6 +62,7 @@ npm run build
 npm run dev:server   # the server, started again after every change
 npm run dev:web      # the page next to it, on port 5173
 npm run days         # lets a few simple players play and prints how long everything takes
+npm run check-pack packages/packs/sample   # says what is wrong with a content pack
 ```
 
 While the page runs on its own port, `PUBLIC_URL` has to be `http://localhost:5173`.

@@ -13,7 +13,7 @@
     "apps/*"
   ],
   "scripts": {
-    "build:packages": "npm run build -w @wimpelbucht/rules && npm run build -w @wimpelbucht/protocol",
+    "build:packages": "npm run build -w @wimpelbucht/rules && npm run build -w @wimpelbucht/packs && npm run build -w @wimpelbucht/protocol",
     "build": "npm run build:packages && npm run build -w @wimpelbucht/server && npm run build -w @wimpelbucht/web",
     "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env apps/server/dist/main.js",
     "dev:server": "npm run build:packages && node --watch --env-file-if-exists=.env apps/server/src/main.ts",
@@ -22,7 +22,8 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "test": "npm run build:packages && npm run test --workspaces --if-present",
-    "days": "node packages/rules/scripts/days.ts"
+    "days": "node packages/rules/scripts/days.ts",
+    "check-pack": "node packages/packs/scripts/check.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

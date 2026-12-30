@@ -1,0 +1,38 @@
+[
+  {
+    "id": "sample.rope",
+    "crate": 8,
+    "texts": {
+      "de": {
+        "one": "Seil",
+        "many": "Seile",
+        "from": "liegt auf der Probierinsel"
+      }
+    }
+  },
+  {
+    "id": "sample.moss",
+    "crate": 12,
+    "eaten": "bite",
+    "texts": {
+      "de": {
+        "one": "Moos",
+        "many": "Moos",
+        "name": "Büschel Moos",
+        "from": "wächst auf der Probierinsel"
+      }
+    }
+  },
+  {
+    "id": "sample.mosssoup",
+    "crate": 6,
+    "eaten": "spoon",
+    "texts": {
+      "de": {
+        "one": "Moossuppe",
+        "many": "Moossuppen",
+        "from": "kommt aus dem Topf"
+      }
+    }
+  }
+]
