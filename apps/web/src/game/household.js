@@ -161,8 +161,9 @@ export class Household {
     const { game } = this;
     this.others.all.get(by)?.got(news);
     if (by !== ME) this.follow(by, action, before);
-    if (news.some(night)) this.dawned();
-    else if (news.some(({ what }) => what === 'time')) {
+    if (news.some(night)) {
+      if (!before.players[ME].asleep) this.dawned();
+    } else if (news.some(({ what }) => what === 'time')) {
       game.weather.hurry = 2.4;
       game.wait(9).then(() => (game.weather.hurry = 1));
     } else if (action.do === 'sleep' && by !== ME) {
@@ -224,6 +225,8 @@ export class Household {
       const off = store.on((_, heard) => (heard.some(night) ? end(heard) : look()));
       this.vigil = { look };
       box.querySelector('button').addEventListener('click', () => {
+        // Whoever is not asleep is put to bed by look(), so that has to be over first.
+        off();
         store.act({ do: 'wake' });
         end(null);
       });

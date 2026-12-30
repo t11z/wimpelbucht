@@ -98,6 +98,8 @@ export function onFoot(game, place) {
   let panel = null;
   /** The card is drawn again when the world has changed. */
   let stale = true;
+  /** The world has changed during the night, and nobody has seen it yet. */
+  let missed = false;
   /** What the mouse points at right now. */
   let aimed = null;
 
@@ -437,6 +439,8 @@ export function onFoot(game, place) {
     return actor;
   }
   function finish() {
+    if (missed) place.refresh();
+    missed = false;
     busy = null;
     partner = null;
     place.walk.held = false;
@@ -601,6 +605,7 @@ export function onFoot(game, place) {
     const news = await game.nightfall(store.act({ do: 'sleep' }).news);
     wake();
     place.refresh();
+    missed = false;
     place.walk.look(0, { now: true });
     if (!news) {
       await game.dim(false);
@@ -758,7 +763,9 @@ export function onFoot(game, place) {
     },
     /** The world has changed. */
     changed() {
-      if (busy !== 'night') place.refresh();
+      // Whoever lies in bed or still reads what the night has brought sees it when they get up.
+      if (busy === 'night') missed = true;
+      else place.refresh();
       stale = true;
       hud.note(goal());
       if (panel) bench.show(panel.make());
