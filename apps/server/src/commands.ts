@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync } from 'node:fs';
+import { accessSync, constants, copyFileSync, existsSync, mkdirSync, readdirSync, renameSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { renew } from '@wimpelbucht/rules';
@@ -77,6 +77,12 @@ function versionOf(file: string): number {
 function restore(file: string, now: number): string | null {
   if (!existsSync(file))
     throw new Error(`There is no ${file}. Without a name this command lists the copies there are.`);
+  try {
+    accessSync(file, constants.R_OK);
+  } catch {
+    // What is copied into a container belongs to somebody else there.
+    throw new Error(`The server may not read ${file}. Let everybody read it (chmod a+r), and copy it there again.`);
+  }
   const version = versionOf(file);
   if (version < 1) throw new Error(`${file} is no copy of a Wimpelbucht.`);
   if (version > LATEST_SCHEMA_VERSION)

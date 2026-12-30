@@ -118,9 +118,22 @@ docker compose run --rm wimpelbucht restore manual-20270105T183614Z.sqlite
 docker compose up -d
 ```
 
-Without a name, `restore` lists the copies there are. What was there until now becomes a copy as well, called `before-restore-…`. A copy that is not in the volume any more gets there with `docker compose cp <file> wimpelbucht:/data/backups/` before the server stops.
+Without a name, `restore` lists the copies there are. What was there until now becomes a copy as well, called `before-restore-…`.
 
 Devices that were let in after the copy are strangers again and need a new code.
+
+### Moving to another computer
+
+A copy is all it takes. Start the game on the new computer as in section 1, and put the copy into its volume before the server stops:
+
+```sh
+docker compose cp manual-20270105T183614Z.sqlite wimpelbucht:/data/backups/
+docker compose stop wimpelbucht
+docker compose run --rm wimpelbucht restore manual-20270105T183614Z.sqlite
+docker compose up -d
+```
+
+Everybody is there again, with all houses and all mornings. If the address stays the same, the devices do not notice. With a new address each of them needs a code once.
 
 ## 6. Updates
 

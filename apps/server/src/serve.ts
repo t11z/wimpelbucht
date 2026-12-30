@@ -30,9 +30,10 @@ export function buildOf(webRoot: string | null): string | null {
 
 export async function serve(): Promise<void> {
   const config = loadConfig();
-  mkdirSync(config.dataDir, { recursive: true });
-  const db = openDb(join(config.dataDir, DB_FILE));
+  // The folder for copies is there from the first day on: one from another computer has to find its place in it.
   const backupDir = join(config.dataDir, 'backups');
+  mkdirSync(backupDir, { recursive: true });
+  const db = openDb(join(config.dataDir, DB_FILE));
   const migration = migrate(db, { backupDir });
   const library = openLibrary(config.contentDir);
   const app = await buildApp({ config, db, library, build: buildOf(config.webRoot), now: Date.now, logger: true });
