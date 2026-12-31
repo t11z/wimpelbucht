@@ -289,8 +289,8 @@ export class Folk {
     one.track = null;
     one.speed = 0;
     one.face = place.face ?? one.actor.turn;
-    /** From where they stand to what they sit on. */
-    one.behind = [Math.sin(one.face), Math.cos(one.face)].map((v) => -v * (place.back ?? 0));
+    /** From where they stand to what they sit on: that is behind them, or somewhere else beside them. */
+    one.behind = place.onto ?? [0, 0];
     const [a, b] = place.stay ?? [1e9, 1e9];
     one.stays = a + Math.random() * (b - a);
     one.acted = still ? Math.random() * 5 : 0.8;

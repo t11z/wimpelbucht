@@ -1,0 +1,422 @@
+{
+  "id": "sputnik",
+  "house": "AMA10E.AAAABAACCAAADAAEHAADGAAAIAABFAADKAFFLAFCKAOCLAOEKAXELAXB.HESIKEDBEEEBBNPBCNUANNSOAWDAMWYOFNDGIWZX",
+  "loves": ["cookies", "friedpotatoes", "coconut", "umbrella"],
+  "flower": "blue",
+  "habits": [
+    {
+      "id": "check",
+      "when": ["day"]
+    },
+    {
+      "id": "radio",
+      "when": ["evening"]
+    },
+    {
+      "id": "snow",
+      "when": ["day", "evening"],
+      "weathers": ["snow"]
+    }
+  ],
+  "talks": {
+    "inside": {
+      "crew": {
+        "begin": {
+          "who": "sputnik",
+          "ask": ["here", "guest"]
+        },
+        "here": {
+          "who": "sputnik",
+          "mood": "happy",
+          "go": "once"
+        },
+        "guest": {
+          "who": "sputnik",
+          "mood": "amazed",
+          "go": "once"
+        },
+        "once": {
+          "who": "sputnik",
+          "ask": ["who", "self"]
+        },
+        "who": {
+          "who": "sputnik",
+          "mood": "happy",
+          "go": "end"
+        },
+        "self": {
+          "who": "sputnik",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "end": {
+          "who": "sputnik"
+        }
+      },
+      "screws": {
+        "begin": {
+          "who": "sputnik",
+          "mood": "happy",
+          "ask": ["bad", "what"]
+        },
+        "bad": {
+          "who": "sputnik",
+          "go": "proof"
+        },
+        "what": {
+          "who": "sputnik",
+          "go": "proof"
+        },
+        "proof": {
+          "who": "sputnik",
+          "ask": ["more", "fits"]
+        },
+        "more": {
+          "who": "sputnik",
+          "go": "end"
+        },
+        "fits": {
+          "who": "sputnik",
+          "mood": "thinking",
+          "go": "end"
+        },
+        "end": {
+          "who": "sputnik"
+        }
+      },
+      "lamp": {
+        "begin": {
+          "who": "sputnik",
+          "ask": ["what", "same"]
+        },
+        "what": {
+          "who": "sputnik",
+          "go": "duck"
+        },
+        "same": {
+          "who": "sputnik",
+          "mood": "amazed",
+          "go": "duck"
+        },
+        "duck": {
+          "who": "sputnik",
+          "ask": ["glow", "dark"]
+        },
+        "glow": {
+          "who": "sputnik",
+          "mood": "caring",
+          "go": "end"
+        },
+        "dark": {
+          "who": "sputnik",
+          "go": "end"
+        },
+        "end": {
+          "who": "sputnik"
+        }
+      }
+    },
+    "outside": {
+      "rocket": {
+        "begin": {
+          "who": "sputnik",
+          "mood": "happy",
+          "ask": ["why", "fly"]
+        },
+        "why": {
+          "who": "sputnik",
+          "go": "others"
+        },
+        "fly": {
+          "who": "sputnik",
+          "go": "others"
+        },
+        "others": {
+          "who": "sputnik",
+          "ask": ["moon", "feels"]
+        },
+        "moon": {
+          "who": "sputnik",
+          "go": "end"
+        },
+        "feels": {
+          "who": "sputnik",
+          "mood": "caring",
+          "go": "end"
+        },
+        "end": {
+          "who": "sputnik"
+        }
+      },
+      "holes": {
+        "begin": {
+          "who": "sputnik",
+          "mood": "thinking",
+          "ask": ["lives", "look"]
+        },
+        "lives": {
+          "who": "sputnik",
+          "mood": "amazed",
+          "go": "luna"
+        },
+        "look": {
+          "who": "sputnik",
+          "go": "luna"
+        },
+        "luna": {
+          "who": "sputnik",
+          "ask": ["best", "planets"]
+        },
+        "best": {
+          "who": "sputnik",
+          "go": "end"
+        },
+        "planets": {
+          "who": "sputnik",
+          "mood": "happy",
+          "go": "end"
+        },
+        "end": {
+          "who": "sputnik"
+        }
+      },
+      "ball": {
+        "begin": {
+          "who": "sputnik",
+          "ask": ["up", "who"]
+        },
+        "up": {
+          "who": "sputnik",
+          "go": "wait"
+        },
+        "who": {
+          "who": "sputnik",
+          "go": "wait"
+        },
+        "wait": {
+          "who": "sputnik",
+          "ask": ["moon", "today"]
+        },
+        "moon": {
+          "who": "sputnik",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "today": {
+          "who": "sputnik",
+          "mood": "caring",
+          "go": "end"
+        },
+        "end": {
+          "who": "sputnik"
+        }
+      },
+      "breakfast": {
+        "begin": {
+          "who": "sputnik",
+          "noted": {
+            "sunrise": "full"
+          },
+          "go": "none"
+        },
+        "none": {
+          "who": "sputnik",
+          "ask": ["best", "noon"]
+        },
+        "best": {
+          "who": "sputnik",
+          "mood": "amazed",
+          "go": "luna"
+        },
+        "noon": {
+          "who": "sputnik",
+          "mood": "thinking",
+          "go": "luna"
+        },
+        "luna": {
+          "who": "sputnik",
+          "ask": ["owl", "morning"]
+        },
+        "owl": {
+          "who": "sputnik",
+          "go": "end"
+        },
+        "morning": {
+          "who": "sputnik",
+          "go": "end"
+        },
+        "end": {
+          "who": "sputnik"
+        },
+        "full": {
+          "who": "sputnik",
+          "mood": "happy",
+          "ask": ["lunch", "dishes"]
+        },
+        "lunch": {
+          "who": "sputnik",
+          "mood": "amazed",
+          "go": "late"
+        },
+        "dishes": {
+          "who": "sputnik",
+          "mood": "thinking",
+          "go": "late"
+        },
+        "late": {
+          "who": "sputnik",
+          "ask": ["keep", "empty"]
+        },
+        "keep": {
+          "who": "sputnik",
+          "mood": "happy",
+          "go": "done"
+        },
+        "empty": {
+          "who": "sputnik",
+          "mood": "caring",
+          "go": "done"
+        },
+        "done": {
+          "who": "sputnik"
+        }
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "out": "Außeneinsatz! Rückkehr: pünktlich. Wann pünktlich ist, gebe ich noch durch.",
+      "away": "Auf Mission. Zum Abendbrot zurück. Bis dahin hat die Badewanne das Kommando.",
+      "habits": {
+        "check": "Die Rakete wird geprüft. Teil elf von neunhundert. Bitte später noch einmal klopfen.",
+        "radio": "Funkdienst am Startplatz. Bisher hat nur das Meer geantwortet. Es sagt: Rauschen.",
+        "snow": "Schnee! Ich übe Fußspuren. Auf dem Mond sollen sie ordentlich aussehen."
+      },
+      "loved": {
+        "cookies": "Kekse! Mission erfüllt! Welche Mission? Ganz egal!",
+        "friedpotatoes": "Bratkartoffeln! Und warm! Im All kommt das alles aus der Tube.",
+        "coconut": "Ein fremder Himmelskörper! Behaart! Er gluckert! Ich taufe ihn … Gluckert.",
+        "umbrella": "Ein Fallschirm! Für sehr kurze Fälle!",
+        "flower": "Blau! So sieht die Erde von oben aus. Habe ich gelesen. Nachsehen steht noch auf der Liste."
+      },
+      "thanks": [
+        "Für die Mannschaft? … Nur für mich? Mein Schwanz freut sich schon. Ich komme gleich nach.",
+        "Lieferung eingegangen! Sie bekommt einen Platz im Regal. Mit Gurt!"
+      ],
+      "later": "Funkpause. Meine Ohren sind voll. Morgen wieder auf dieser Frequenz?",
+      "things": {
+        "shelf": "Schrauben, nach Missionen sortiert. Alle sind übrig geblieben. Geflogen ist es trotzdem.",
+        "chest": "Ausrüstung für draußen. Obendrauf liegt ein Quietscheball. Der ist auch Ausrüstung.",
+        "lamp": "Auf dem Schild steht: Positionslicht. Und darunter, ganz klein: Bitte nachts anlassen.",
+        "stove": "Triebwerk zwei. Es zündet nur, wenn es Suppe gibt.",
+        "table": "Das Kommandopult. Drei Knöpfe und ein Kekskrümel. Am Krümel steht: Nicht drücken.",
+        "chair": "Der Pilotensitz. Angeschnallt ist eine Stoffente.",
+        "clock": "Sie zählt rückwärts. Bei null gibt es Abendbrot.",
+        "bed": "Schlafkapsel. Vor dem Hinlegen bitte dreimal drehen. Das macht sie nicht selbst.",
+        "globe": "Auf dem Meer klebt ein Zettel: Hier wohnen wir. Und daneben einer: Hier war ich auch schon fast.",
+        "tub": "Landekapsel zum Üben. Sie landet immer auf dem Wasser."
+      },
+      "book": {
+        "title": "Bordbuch der Heimweh",
+        "pages": [
+          "Tag eins. Rakete fertig gebaut. Vier Schrauben übrig. Entweder habe ich etwas vergessen, oder ich war sehr gründlich. Ich tippe auf gründlich.",
+          "Tag zwei. Erster Start! Flughöhe: ein Meter. Flugdauer: ein Hüpfer. Luna hat geklatscht. Danach gab es Abendbrot.",
+          "Tag neun. Warum die Rakete Heimweh heißt: weil sie dann jedes Mal zurückkommt. Andere Raketen heißen Abenteuer oder Sturmvogel. Von denen hat man nie wieder etwas gehört.",
+          "Tag zehn. Heute habe ich nichts entdeckt. Dafür hat mich etwas entdeckt: eine Motte. Sie fand das Positionslicht sehr schön. Ich habe ihr nicht widersprochen.",
+          "Tag elf. Frage an die Basis: Wenn oben im All unten sein kann, wo fällt dann der Keks hin? Selbstversuch läuft. Bisher fällt er immer in mich."
+        ]
+      },
+      "lines": {
+        "crew.begin": "Halt! Erst die Kontrolle. Mannschaft vollzählig? Du?",
+        "crew.begin.1": "Da!",
+        "crew.begin.2": "Ich bin doch nur zu Besuch.",
+        "crew.here": "Roger! Mannschaft vollzählig! Das ist mir das Liebste am ganzen Flug.",
+        "crew.guest": "Besuch zählt doppelt! Dann sind wir ja schon drei!",
+        "crew.once": "Einmal hat einer gefehlt. Ich habe eine Stunde lang alles abgesucht. Sogar unter der Rakete.",
+        "crew.once.1": "Und wer war es?",
+        "crew.once.2": "Hattest du dich mitgezählt?",
+        "crew.who": "Ich! Ich hatte vergessen, mich mitzuzählen. Das war vielleicht ein Wiedersehen!",
+        "crew.self": "Woher weißt du das? Luna hat dafür eine halbe Nacht gebraucht!",
+        "crew.end": "Seitdem zähle ich immer laut. Eins. … Siehst du? Klappt!",
+        "screws.begin": "Fertig repariert! Und schau mal: vier Schrauben übrig!",
+        "screws.begin.1": "Ist das nicht schlimm?",
+        "screws.begin.2": "Was hast du denn repariert?",
+        "screws.bad": "Im Gegenteil! Stell dir vor, es hätten vier gefehlt!",
+        "screws.what": "Den Stuhl. Er wackelt jetzt nur noch, wenn jemand drauf sitzt.",
+        "screws.proof": "Ich baue etwas auseinander und wieder zusammen, und jedes Mal werden es mehr.",
+        "screws.proof.1": "Dann gehen sie ja nie aus.",
+        "screws.proof.2": "Und wenn mal alles passt?",
+        "screws.more": "Darum tausche ich sie ja. Sonst müsste ich anbauen. Und dabei bleiben auch wieder welche übrig!",
+        "screws.fits": "Das ist einmal passiert. Da habe ich alles wieder aufgemacht. Da stimmte doch was nicht.",
+        "screws.end": "Pilze gegen Schrauben, draußen am Tisch! Ein Pilz ist nämlich noch nie übrig geblieben.",
+        "lamp.begin": "Bitte nicht ausmachen! Das ist kein Nachtlicht. Das ist ein Positionslicht.",
+        "lamp.begin.1": "Wo ist da der Unterschied?",
+        "lamp.begin.2": "Ich habe auch so eins.",
+        "lamp.what": "Ein Nachtlicht ist für den, der drinnen liegt. Ein Positionslicht ist für alle, die ihn suchen.",
+        "lamp.same": "Dann können wir uns ja gar nicht verfehlen!",
+        "lamp.duck": "Ein Schiff hat drei davon. Ich habe eins und eine Stoffente.",
+        "lamp.duck.1": "Leuchtet die Ente auch?",
+        "lamp.duck.2": "Magst du das Dunkel nicht?",
+        "lamp.glow": "Nein. Aber sie ist da. Das ist fast dasselbe.",
+        "lamp.dark": "Doch! Im Dunkeln kann man bis zu den Sternen gucken. Im Hellen nur bis zum Nachbarn.",
+        "lamp.end": "Sputnik Ende. Und lass die Lampe bitte an, wenn du gehst.",
+        "rocket.begin": "Das ist die Heimweh! Höhe: fünf Meter. Farbe: weiß. Nase: rot. Laune: ausgezeichnet!",
+        "rocket.begin.1": "Warum heißt sie Heimweh?",
+        "rocket.begin.2": "Kann die wirklich fliegen?",
+        "rocket.why": "Weil sie dann jedes Mal zurückkommt.",
+        "rocket.fly": "Roger! Hoch konnte sie schon immer. Zurück kann sie erst, seit sie so heißt.",
+        "rocket.others": "Vorher hieß sie Abenteuer. Da mussten wir dauernd zu Fuß nach Hause.",
+        "rocket.others.1": "Vom Mond?",
+        "rocket.others.2": "Hat sie denn Heimweh?",
+        "rocket.moon": "Nein, vom Pilz da hinten. Aber im Dunkeln ist das auch weit.",
+        "rocket.feels": "Ein bisschen. Das hat jeder, der gern wegfliegt. Sonst wüsste er ja nicht, wohin zurück.",
+        "rocket.end": "Heute bleibt sie am Boden. Der Countdown hört immer bei vier auf. Vier Schrauben, vier … Moment!",
+        "holes.begin": "Funkspruch mit Frage: Was wäre, wenn Sterne Löcher sind, und dahinter ist Licht an?",
+        "holes.begin.1": "Dann wohnt da oben jemand.",
+        "holes.begin.2": "Dann muss man da durchgucken.",
+        "holes.lives": "Und lässt nachts das Licht an! Den würde ich gern mal kennenlernen!",
+        "holes.look": "Habe ich versucht. Das Loch ist zu klein, und ich bin zu weit weg. Sonst war alles richtig.",
+        "holes.luna": "Luna sagt, es sind lauter Sonnen, bloß sehr weit weg. Ganz sicher weiß ich es also nicht.",
+        "holes.luna.1": "Was gefällt dir besser?",
+        "holes.luna.2": "Dann haben die auch Planeten!",
+        "holes.best": "Beides! Ich fliege hin und sehe nach. Irgendein Teil von mir hat dann recht!",
+        "holes.planets": "Und auf jedem steht einer neben seiner Rakete und hat vier Schrauben übrig!",
+        "holes.end": "Frage gespeichert. Sputnik Ende. Also, die Frage ist zu Ende. Ich bin noch da.",
+        "ball.begin": "Suchmeldung! Gesucht wird ein Ball. Rot. Zuletzt gesehen: da oben.",
+        "ball.begin.1": "Wo da oben?",
+        "ball.begin.2": "Wer hat ihn denn geworfen?",
+        "ball.up": "Ganz oben. Er ist hochgeflogen und nicht wiedergekommen. Das war vor zwei Jahren.",
+        "ball.who": "Ich. Mit der Startrampe. Ich wollte nur sehen, ob sie funktioniert. Sie funktioniert.",
+        "ball.wait": "Seitdem stehe ich jeden Tag einmal mit offenen Pfoten hier. Falls er fällt.",
+        "ball.wait.1": "Vielleicht liegt er auf dem Mond.",
+        "ball.wait.2": "Und wenn er heute kommt?",
+        "ball.moon": "Der Mond! Der steht ja die ganze Zeit im Weg! Das ist eine heiße Spur!",
+        "ball.today": "Dann bin ich da. Das ist das Wichtigste, wenn jemand nach Hause kommt.",
+        "ball.end": "Wenn du etwas Rotes fallen siehst: fangen! Aber vorsichtig. Er war lange weg.",
+        "breakfast.begin": "Achtung, Lagebericht! Es geht um das Frühstück.",
+        "breakfast.none": "Frühstück: null. Abendbrot: drei. So kann das nicht weitergehen.",
+        "breakfast.none.1": "Was magst du denn am liebsten?",
+        "breakfast.none.2": "Frühstückt doch einfach mittags.",
+        "breakfast.best": "Woher soll ich das wissen? Ich hatte ja noch keins!",
+        "breakfast.noon": "Haben wir versucht. Es hat nach Mittag geschmeckt.",
+        "breakfast.luna": "Ich wollte Eier auf die Liste setzen. Da hat Luna sehr lange geguckt.",
+        "breakfast.luna.1": "Luna ist ja auch eine Eule.",
+        "breakfast.luna.2": "Und woher kommt der Morgen?",
+        "breakfast.owl": "Das hat sie auch gesagt. Und dann hat sie gefragt: Wessen? Da habe ich das Thema gewechselt.",
+        "breakfast.morning": "Den bauen wir selbst. Man braucht Stoff, ein Seil und sehr viel Zuversicht.",
+        "breakfast.end": "Das Frühstück hat drei Stufen. Wie jede gute Rakete.",
+        "breakfast.full": "Frühstück: ja! Abendbrot: auch! Und dazwischen soll noch etwas kommen, habe ich gehört?",
+        "breakfast.full.1": "Das Mittagessen.",
+        "breakfast.full.2": "Dazwischen kommt der Abwasch.",
+        "breakfast.lunch": "Noch eins? Da ist doch gar kein Platz! … Also, auf dem Tisch.",
+        "breakfast.dishes": "Der war bisher nicht aufgetaucht. … Er steht jetzt in der Badewanne. Er macht das selbst.",
+        "breakfast.late": "Die Nacht bekommt ihren Napf voll und wird trotzdem nie rechtzeitig wach. Was macht man da?",
+        "breakfast.late.1": "Man stellt ihn ihr hin.",
+        "breakfast.late.2": "Man isst ihn leer.",
+        "breakfast.keep": "Roger! Genau so. Abends war er leer. Und am Mond klebte Zucker.",
+        "breakfast.empty": "Das habe ich mich noch nie getraut. Sie ist sehr groß. Und abends war er sowieso leer.",
+        "breakfast.done": "Morgen gibt es wieder Frühstück! Ich sage das so gern. Morgen. Gibt es wieder. Frühstück."
+      }
+    }
+  }
+}

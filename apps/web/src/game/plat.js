@@ -11,6 +11,7 @@ import { R, spot } from '../house/shape.js';
 import { SHEETS } from '../house/sheets.js';
 import { fromShore, gardenAt, HOMES, heightAt, ISLAND, PATHS, PLACES, rim } from '../land.js';
 import { art } from '../packs/art.js';
+import { filled } from '../packs/land.js';
 import { GROUNDS } from '../packs/mapped.js';
 import { isPlanted } from '../packs/planted.js';
 import { toRim } from '../packs/rim.js';
@@ -1409,13 +1410,22 @@ const ROOM = { left: 15, right: 17.6, top: 23, bottom: 16.6 };
 /** At least so much there is around whatever is drawn on the water, such as a slide that goes all the way around. */
 const EDGE = 4;
 
+/** The sea on a sheet: far out, towards the shore, and its waves. Where it is always night, the stars lie in it as well. */
+const WATER = {
+  day: { open: '#A6DBEB', shoals: ['#B9E5F0', '#CFEFF4'], waves: ['#FFFFFF', '#6FB9D6'] },
+  night: { open: '#48549F', shoals: ['#5865B4', '#7280CA'], waves: ['#8F9ADC', '#37428A'], star: '#FFF3C4' },
+};
+
 /** What a pack says about an island, as a sheet. It counts from the middle of the island. */
 function charted(id) {
   const {
     ground,
+    night,
     places,
+    tones,
     paper: { land },
   } = art.islands[id];
+  const water = night ? WATER.night : WATER.day;
   const { x: X, z: Z, berth } = SITES[id];
   const about = content.islands[id];
   const inside = toRim(ground.rim);
@@ -1425,8 +1435,19 @@ function charted(id) {
   const far = sizeOf(land.ground ?? []);
   /** The pennant has the colour of whoever put it up there. */
   const pens = () => ({ ink: INK, pennant: store.me.pennants.includes(id) ? store.self.flag.a : '#E2574C' });
+  /** Is it to be seen today? Somebody may be out, and something may not have been brought yet. */
+  const isThere = ({ who, brought }) => {
+    if (who) {
+      const { island, place } = rules.whereabouts(content, store.world, who) ?? {};
+      return island === id && place !== 'away';
+    }
+    const list = brought && about.lists.find((one) => one.id === brought.list);
+    const order = list?.orders.find((one) => one.id === brought.order);
+    return !list || filled(store.world.islands[id], about, list, order);
+  };
+  const shown = () => land.stands.filter(isThere);
   const NAMES = {
-    bell: { name: nameOf(about.host) },
+    bell: { name: signsOf(id).called ?? nameOf(about.host) },
     swap: { name: signsOf(id).swap },
     list: { name: 'Liste' },
     mail: { name: 'Briefkasten', minor: true },
@@ -1440,34 +1461,62 @@ function charted(id) {
       top: Z + Math.min(Math.min(...zs) - ROOM.top, far.top - EDGE),
       bottom: Z + Math.max(Math.max(...zs) + ROOM.bottom, far.bottom + EDGE),
     },
+    water,
     notes: notesAt({ x: X, z: Z }, land.notes ?? []),
     lines() {
-      const net = netOf(this.sheet, 0.75, (x, z) => inside(x - X, z - Z));
       const own = new DOMMatrix([1, 0, 0, 1, -X, -Z]);
-      return [drawn.sea, drawn.land].map((levels) =>
+      const paths = (net, levels) =>
         levels.map((level) => {
           const path = new Path2D();
           path.addPath(smooth(contours(net, level)), own);
           return path;
-        }),
-      );
+        });
+      const net = netOf(this.sheet, 0.75, (x, z) => inside(x - X, z - Z));
+      const lines = { sea: paths(net, drawn.sea), land: paths(net, drawn.land), up: [], down: [] };
+      const hills = drawn.hills?.(ground);
+      if (!hills) return lines;
+      const high = netOf(this.sheet, 0.75, (x, z) => hills.at([x - X, z - Z]));
+      const deep = { ...high, net: high.net.map((v) => -v) };
+      return {
+        ...lines,
+        up: paths(high, hills.up),
+        down: paths(
+          deep,
+          hills.down.map((v) => -v),
+        ),
+      };
     },
-    ground(ctx, [sea, shore], year) {
+    ground(ctx, { sea, land: shore, up, down }, year) {
       ctx.save();
       ctx.translate(X, Z);
-      sea.forEach((line, n) => fill(ctx, line, ['#B9E5F0', '#CFEFF4'][n]));
-      drawn.paint(ctx, shore, { ground, year });
+      sea.forEach((line, n) => fill(ctx, line, water.shoals[n]));
+      drawn.paint(ctx, shore, { ground, year, up, down, tone: (name) => tones[name].light });
       if (land.ground) sketch(ctx, land.ground, pens());
       ctx.restore();
     },
+    /** In one word, for whoever keeps a picture of it. */
+    there: () => land.stands.map((one) => Number(isThere(one))).join(''),
     standing: () =>
-      land.stands.map(({ at, sketch: shapes }) => [X + at[0], Z + at[1], (ctx) => sketch(ctx, shapes, pens())]),
+      shown().map(({ at, sketch: shapes }) => [X + at[0], Z + at[1], (ctx) => sketch(ctx, shapes, pens())]),
+    /** Whose picture is on it, so that nobody has to look for their sign. */
+    drawn: () => new Set(shown().flatMap(({ who }) => who ?? [])),
     flat: (ctx) => boatAt(ctx, berth, '#E0527B'),
     places: () => [
-      ...land.stands
-        .filter(({ of }) => NAMES[of])
-        .map(({ of, at, sketch: shapes }) => {
-          const up = 0.2 - sizeOf(shapes).top;
+      ...shown()
+        .filter(({ of, who }, n, all) => NAMES[of] || (who && all.findIndex((one) => one.who === who) === n))
+        .map(({ of, who, at, sketch: shapes }) => {
+          const { top, bottom } = sizeOf(shapes);
+          const up = 0.2 - top;
+          if (who)
+            return {
+              id: `person ${who}`,
+              name: nameOf(who),
+              x: X + at[0],
+              z: Z + at[1],
+              up,
+              low: bottom + 1.3,
+              half: 5,
+            };
           // Whatever is as tall as a mountain has its name well below its foot.
           return { id: of, ...NAMES[of], x: X + at[0], z: Z + places[of].body.at[1], up, low: up > 9 ? 2.9 : 0.6 };
         }),
@@ -1500,6 +1549,9 @@ export class Plat {
   get notes() {
     return this.land.notes;
   }
+  get water() {
+    return this.land.water ?? WATER.day;
+  }
   /** Is it dark out there, so that there is light in the windows? */
   get dark() {
     return this.game.shore.dusk > 0.7;
@@ -1520,6 +1572,7 @@ export class Plat {
       this.dark,
       isle.state.plots,
       isle.state.outdoors,
+      this.land.there?.(),
       mine,
       [...isle.doors].map(([who, { home, awake }]) => [who, home, awake]),
     ]);
@@ -1556,7 +1609,7 @@ export class Plat {
     ctx.clip();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.fillStyle = '#A6DBEB';
+    ctx.fillStyle = this.water.open;
     ctx.fillRect(left, top, right - left, bottom - top);
     this.#waves(ctx);
     this.land.ground(ctx, this.#lines, this.year);
@@ -1574,7 +1627,10 @@ export class Plat {
   }
   /** Water, as one draws it who has no more time for it. */
   #waves(ctx) {
-    const { left, right, top, bottom } = this.sheet;
+    const {
+      sheet: { left, right, top, bottom },
+      water: { star, waves },
+    } = this;
     const s = this.isle.id === 'bay' ? 1 : 0.5;
     const cell = 13 * s;
     ctx.lineWidth = 0.34 * s;
@@ -1582,11 +1638,16 @@ export class Plat {
       for (let b = 0; top + b * cell < bottom; b += 1) {
         if (hash(a, b, 7) < 0.45) continue;
         const [x, z] = [left + (a + 0.2 + 0.6 * hash(a, b, 8)) * cell, top + (b + 0.2 + 0.6 * hash(a, b, 9)) * cell];
+        if (star && hash(a, b, 11) > 0.6) {
+          const r = 0.12 + 0.16 * hash(a, b, 12);
+          disc(ctx, x, z, r, r, star);
+          continue;
+        }
         ctx.beginPath();
         ctx.moveTo(x - 1.9 * s, z);
         ctx.quadraticCurveTo(x - 0.95 * s, z - 1.1 * s, x, z);
         ctx.quadraticCurveTo(x + 0.95 * s, z + 1.1 * s, x + 1.9 * s, z);
-        ctx.strokeStyle = hash(a, b, 10) > 0.35 ? '#FFFFFF' : '#6FB9D6';
+        ctx.strokeStyle = waves[hash(a, b, 10) > 0.35 ? 0 : 1];
         ctx.stroke();
       }
   }
@@ -1616,12 +1677,16 @@ export class Plat {
   /** What the round map shows, with more water around it than there is on the sheet. */
   around(ctx) {
     const { left, right, top, bottom } = this.sheet;
-    ctx.fillStyle = '#A6DBEB';
+    ctx.fillStyle = this.water.open;
     ctx.fillRect(left - 90, top - 90, right - left + 180, bottom - top + 180);
     ctx.drawImage(this.small, left, top, right - left, bottom - top);
   }
 
-  /** All that has a name: { id, name, x, z, up, low?, minor?, who? }. */
+  /** Whose picture is on it. */
+  get drawn() {
+    return this.land.drawn?.() ?? new Set();
+  }
+  /** All that has a name: { id, name, x, z, up, low?, half?, minor?, who? }. half: half as wide as its picture. */
   get places() {
     const { isle } = this;
     const all = [...this.land.places()];

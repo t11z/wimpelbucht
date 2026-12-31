@@ -11,6 +11,9 @@ export const files: Files = filesOf(folder('../sample'));
 /** The island with the tree, which ships with the game, and the game without it. People live there in houses. */
 export const tree: Files = filesOf(folder('../../../packs/treehouse'));
 export const treeless: Catalogue = gather(folder('../../../content'), folder('../../../packs'), 'treehouse');
+/** The island where the Night sleeps by day, which ships with the game too, and the game without it. */
+export const dark: Files = filesOf(folder('../../../packs/nightisle'));
+export const nightless: Catalogue = gather(folder('../../../content'), folder('../../../packs'), 'nightisle');
 /** A story that happens on an island of the game, and all packs which ship with it. */
 export const story: Files = filesOf(folder('../story'));
 export const ships: readonly Pack[] = readShipped(folder('../../../packs'));

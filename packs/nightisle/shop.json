@@ -1,0 +1,13 @@
+[
+  {
+    "id": "bowlantern",
+    "price": 4,
+    "gear": "bow",
+    "texts": {
+      "de": {
+        "name": "Buglaterne",
+        "note": "Leuchtet voraus. Und im Dunkeln sieht man damit auch dich."
+      }
+    }
+  }
+]

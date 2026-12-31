@@ -8,6 +8,11 @@ const about = (...changes: [string, Change | null][]) =>
 
 /** As many lamps as one thing may have. */
 const lit: Change = (one) => Object.assign(one, { lamps: Array(4).fill({ at: [0, 1, 0], r: 3 }) });
+/** Eleven more of something that stands there already. */
+const many =
+  (thing: string): Change =>
+  (one) =>
+    one.stands.push(...Array(11).fill(one.stands.find((stand: { thing: string }) => stand.thing === thing)));
 
 /** One thing that was brought stands on another one, and lies in the snow as long as that is missing. */
 const puts =
@@ -153,7 +158,7 @@ describe('the check of a pack', { timeout: 30_000 }, () => {
         'has a quest, and nobody lives there',
         ['islands/isle.json', (one) => ['host', 'talks'].forEach((what) => void Reflect.deleteProperty(one, what))],
       ],
-      ['and only 5 can be lit', ['art/things/bell.json', lit], ['art/things/hill.json', lit]],
+      ['lamps, and 40 are enough', ['art/things/hill.json', lit], ['art/islands/isle.json', many('hill')]],
       ['nobody knows "ghost"', ['art/islands/isle.json', (one) => Object.assign(one.paper.notes[0], { by: 'ghost' })]],
       [
         'its map shows "mast", and there is no such place',
@@ -161,6 +166,7 @@ describe('the check of a pack', { timeout: 30_000 }, () => {
         ['art/islands/isle.json', (one) => Reflect.deleteProperty(one.places, 'mast')],
       ],
       ['shows 0 plots and has 1', ['art/islands/isle.json', (one) => one.plots.pop()]],
+      ['its night ends over its shore', ['art/islands/isle.json', (one) => Object.assign(one, { night: { r: 20 } })]],
       [
         'has 1 places for source "sample.coil" and needs 2',
         ['art/islands/isle.json', (one) => one.spots['sample.coil'].pop()],

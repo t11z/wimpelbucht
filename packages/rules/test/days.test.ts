@@ -186,10 +186,12 @@ describe('somebody who presses everything', () => {
       if (seed % 2)
         for (const { store } of Object.values(game.world.islands))
           for (const good of Object.keys(content.goods)) store[good] = 400;
-      // Every third one comes when everything has been brought. Some things only begin after that.
-      if (seed % 3 === 0)
+      // Every third one comes when everything has been brought, and with all there is for a boat. Some things only begin then.
+      if (seed % 3 === 0) {
         for (const [id, island] of Object.entries(game.world.islands))
           island.list = content.islands[id]?.lists.length ?? 0;
+        game.me.owned.push(...Object.keys(content.shop).filter((id) => content.shop[id]?.gear));
+      }
       for (let n = 0; n < 5000; n += 1) {
         const action = whim(game, roll, HOUSES);
         if (!game.try(action)) continue;

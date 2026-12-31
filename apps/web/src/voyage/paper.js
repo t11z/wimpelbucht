@@ -5,7 +5,7 @@
 import { HOME } from '../game/mine.js';
 import { fromShore, HOMES, ISLAND, PATHS, PLACES, PLOTS } from '../land.js';
 import { art } from '../packs/art.js';
-import { sketch } from '../packs/sketch.js';
+import { sizeOf, sketch } from '../packs/sketch.js';
 import { SITES, WORLD } from './chart.js';
 import { layersOf } from './signs.js';
 
@@ -36,6 +36,9 @@ export const notesAt = ({ x, z }, notes) =>
     lines: lines.de,
   }));
 const charted = Object.entries(art.islands).filter(([id]) => SITES[id]);
+/** So far the picture of a place reaches to all sides of it. */
+const reaches = new Map(charted.map(([id, { paper }]) => [id, sizeOf(paper.chart)]));
+const REACH = { left: -100, right: 100, top: -100, bottom: 100 };
 
 /* ------------------------------------------------------------------ small drawings, in metres around 0,0 */
 
@@ -707,7 +710,14 @@ export class Paper {
     const { left, top } = this.chart.world;
     const [x0, z0] = [left + i * TILE, top + k * TILE];
     const here = Object.entries(SITES)
-      .filter(([id, { x, z }]) => x > x0 && x < x0 + TILE && z > z0 && z < z0 + TILE && this.met(id))
+      .filter(([id, { x, z }]) => {
+        const far = reaches.get(id) ?? REACH;
+        const [across, down] = [
+          x + far.right > x0 && x + far.left < x0 + TILE,
+          z + far.bottom > z0 && z + far.top < z0 + TILE,
+        ];
+        return across && down && this.met(id);
+      })
       .map(([id]) => id);
     const key = `${i},${k}`;
     const last = this.#tiles.get(key);

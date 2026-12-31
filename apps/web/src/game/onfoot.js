@@ -45,6 +45,7 @@
  */
 import * as rules from '@wimpelbucht/rules/play';
 import { towards } from '../actors.js';
+import { gearOf } from '../voyage/boat.js';
 import { aboardOf } from '../voyage/crew.js';
 import { Drawn } from './drawn.js';
 import { Flights } from './flights.js';
@@ -551,7 +552,7 @@ export function onFoot(game, place) {
    * happens gets next(seconds, verbs): what one does next, or null once the time is up, with 'tap', 'drag' and
    * 'keys' for what is no button; show(html): the card meanwhile; each(fn): what moves, until it is called off;
    * letters(map): keys of the keyboard, and what each of them does; drag(fn): what comes of it when a finger moves, so
-   * that it does not count as something one does.
+   * that it does not count as something one does; looks(at): where the child looks meanwhile.
    */
   async function play(look, happens) {
     place.jobs?.finish();
@@ -562,7 +563,7 @@ export function onFoot(game, place) {
     place.walk.stop();
     place.walk.held = true;
     game.stageTalk(look);
-    playing = { waits: null, moves: new Set(), letters: {}, stopped: false, drags: null };
+    playing = { waits: null, moves: new Set(), letters: {}, stopped: false, drags: null, looks: null };
     const mine = playing;
     await happens({
       next: (seconds, verbs) =>
@@ -585,6 +586,9 @@ export function onFoot(game, place) {
       },
       drag(fn) {
         mine.drags = fn;
+      },
+      looks(at) {
+        mine.looks = at;
       },
     });
     document.body.classList.remove('is-hot', 'is-fresh');
@@ -752,6 +756,8 @@ export function onFoot(game, place) {
       clear();
       await game.dim(true);
       await store.probe(on === 'on');
+      // Over there one owns something else for the bow, and nobody goes by way of the harbour.
+      game.boat.set({ ...game.state.boat }, gearOf(store.me.owned));
       game.go(store.me.at, { fresh: true });
       game.weather.look({ now: true });
       await game.dim(false);
@@ -942,7 +948,7 @@ export function onFoot(game, place) {
         z: nearest.actor.at.z,
       };
       const thing = here?.look === true ? { x: here.x, y: you.at.y + 1.3, z: here.z } : here?.look;
-      walk.pose(dt, game.hand.look ?? eyes ?? thing ?? null);
+      walk.pose(dt, playing?.looks ?? game.hand.look ?? eyes ?? thing ?? null);
       game.hand.move(dt);
       place.jobs?.move(dt);
       flights.move(dt);

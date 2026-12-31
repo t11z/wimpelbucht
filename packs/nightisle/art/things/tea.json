@@ -1,0 +1,191 @@
+{
+  "parts": [
+    {
+      "shape": "group",
+      "at": [-0.93, 0.778, 0.02],
+      "turn": [0, -58, 0],
+      "parts": [
+        {
+          "shape": "ball",
+          "r": [0.122, 0.105, 0.122],
+          "fine": 18,
+          "tone": "enamel",
+          "at": [0, 0.112, 0]
+        },
+        {
+          "shape": "turned",
+          "profile": [[0.07, 0], [0.078, 0.03]],
+          "fine": 14,
+          "tone": "enamel"
+        },
+        {
+          "shape": "sweep",
+          "path": [[0.08, 0.07, 0], [0.15, 0.1, 0], [0.18, 0.17, 0], [0.215, 0.195, 0]],
+          "r": [0.026, 0.016],
+          "fine": 8,
+          "rows": 7,
+          "open": true,
+          "tone": "enamel"
+        },
+        {
+          "shape": "ring",
+          "r": 0.066,
+          "thick": 0.013,
+          "fine": 14,
+          "sides": 6,
+          "tone": "enamel-pale",
+          "at": [-0.13, 0.12, 0]
+        },
+        {
+          "shape": "ball",
+          "r": [0.07, 0.022, 0.07],
+          "fine": 12,
+          "tone": "enamel-pale",
+          "at": [0, 0.208, 0]
+        },
+        {
+          "shape": "ball",
+          "r": 0.02,
+          "fine": 8,
+          "tone": "gold",
+          "at": [0, 0.24, 0]
+        },
+        {
+          "shape": "ball",
+          "r": 0.011,
+          "fine": 5,
+          "tone": "star",
+          "at": [-0.066, 0.1, 0.098]
+        },
+        {
+          "shape": "ball",
+          "r": 0.011,
+          "fine": 5,
+          "tone": "star",
+          "at": [0.025, 0.13, 0.115]
+        },
+        {
+          "shape": "ball",
+          "r": 0.011,
+          "fine": 5,
+          "tone": "star",
+          "at": [0.093, 0.1, 0.073]
+        }
+      ]
+    },
+    {
+      "shape": "group",
+      "at": [-0.405, 0.778, 0.4],
+      "parts": [
+        {
+          "shape": "turned",
+          "profile": [[0.028, 0], [0.044, 0.056], [0.039, 0.057], [0.036, 0.04]],
+          "fine": 12,
+          "tone": "enamel-pale"
+        },
+        {
+          "shape": "turned",
+          "profile": [[0.04, 0.044], [0, 0.044]],
+          "fine": 12,
+          "tone": "tea"
+        }
+      ]
+    },
+    {
+      "shape": "group",
+      "at": [-0.405, 0.778, -0.4],
+      "parts": [
+        {
+          "shape": "turned",
+          "profile": [[0.028, 0], [0.044, 0.056], [0.039, 0.057], [0.036, 0.04]],
+          "fine": 12,
+          "tone": "enamel"
+        },
+        {
+          "shape": "turned",
+          "profile": [[0.04, 0.044], [0, 0.044]],
+          "fine": 12,
+          "tone": "tea"
+        }
+      ]
+    },
+    {
+      "shape": "group",
+      "at": [0.295, 0.778, 0.4],
+      "parts": [
+        {
+          "shape": "turned",
+          "profile": [[0.028, 0], [0.044, 0.056], [0.039, 0.057], [0.036, 0.04]],
+          "fine": 12,
+          "tone": "enamel"
+        },
+        {
+          "shape": "turned",
+          "profile": [[0.04, 0.044], [0, 0.044]],
+          "fine": 12,
+          "tone": "tea"
+        }
+      ]
+    },
+    {
+      "shape": "group",
+      "at": [0.295, 0.778, -0.4],
+      "parts": [
+        {
+          "shape": "turned",
+          "profile": [[0.028, 0], [0.044, 0.056], [0.039, 0.057], [0.036, 0.04]],
+          "fine": 12,
+          "tone": "enamel-pale"
+        },
+        {
+          "shape": "turned",
+          "profile": [[0.04, 0.044], [0, 0.044]],
+          "fine": 12,
+          "tone": "tea"
+        }
+      ]
+    },
+    {
+      "shape": "group",
+      "at": [1.035, 0.778, 0.4],
+      "parts": [
+        {
+          "shape": "turned",
+          "profile": [[0.028, 0], [0.044, 0.056], [0.039, 0.057], [0.036, 0.04]],
+          "fine": 12,
+          "tone": "enamel-pale"
+        },
+        {
+          "shape": "turned",
+          "profile": [[0.04, 0.044], [0, 0.044]],
+          "fine": 12,
+          "tone": "tea"
+        }
+      ]
+    },
+    {
+      "shape": "group",
+      "at": [1.035, 0.778, -0.4],
+      "parts": [
+        {
+          "shape": "turned",
+          "profile": [[0.028, 0], [0.044, 0.056], [0.039, 0.057], [0.036, 0.04]],
+          "fine": 12,
+          "tone": "enamel"
+        },
+        {
+          "shape": "turned",
+          "profile": [[0.04, 0.044], [0, 0.044]],
+          "fine": 12,
+          "tone": "tea"
+        }
+      ]
+    }
+  ],
+  "smoke": [
+    {
+      "at": [-0.82, 1.02, 0.15],
+      "size": 0.16
+    }
+  ]
+}

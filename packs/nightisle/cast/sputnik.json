@@ -1,0 +1,74 @@
+{
+  "id": "sputnik",
+  "voice": {
+    "pitch": 294,
+    "pace": 1.05,
+    "timbre": "bright"
+  },
+  "lives": "nightisle",
+  "sails": true,
+  "texts": {
+    "de": {
+      "name": "Sputnik",
+      "aboard": {
+        "why": "Testet, ob ein Boot auch eine Rakete ist, nur langsamer.",
+        "off": "Boot an Basis: Drei, zwei, eins, Leinen los! … Wir schweben! Ach nein. Wir schwimmen.",
+        "find": [
+          "Unbekanntes Objekt geborgen! Es tropft. Aber es ist freundlich.",
+          "Fundstück an Bord! Schnall dich an, Fundstück.",
+          "Ich hab’s! Aus der Tiefe! Das ist wie Weltraum, nur andersherum."
+        ],
+        "see": "Funksignal voraus! Es klingt wie … Klavier. Ich wiederhole: Klavier. Das glaubt mir Luna nie.",
+        "after": "Kontakt zu einer Möwe hergestellt! Sie spricht Musik. Ich habe mit dem Schwanz geantwortet.",
+        "passed": "Klavier im Rückspiegel! … Wir haben gar keinen Rückspiegel. Notiert für die nächste Mission.",
+        "around": "Einmal um den ganzen Planeten! Damit sind wir ganz offiziell ein Satellit!",
+        "round": "Umlaufbahn um die Bucht geschafft! Mir ist auch nur ein kleines bisschen schwindlig.",
+        "stop": "Triebwerk aus. Jetzt könnte ich mich endlich mal kratzen. … Der Anzug ist im Weg.",
+        "shore": "Wir haben aufgesetzt! Etwas unsanft. Auf dem Mond wäre das eine sehr gute Landung.",
+        "there": "Zielpunkt erreicht. Hier ist nichts. So viel Nichts gibt es sonst nur im All.",
+        "lost": "Kein Ziel an Bord. Das nennt man Forschungsreise. Da darf man überall ankommen.",
+        "whale": "Ein Planet taucht auf! … Er hat Augen. Er blinzelt! Basis, der Planet blinzelt!",
+        "haven": "Heimatbasis in Sicht! Alle noch da? Du: da. Ich: da. Mannschaft vollzählig!",
+        "home": "Gelandet, alle heil! Ich erkunde jetzt die Umgebung. Zuerst alles, was gut riecht.",
+        "yields": "Roger, zu wenig Sitze. Ich halte Funkkontakt vom Land aus. Ohne Funkgerät. Ich belle einfach.",
+        "gone": "Sputnik ist im Morgengrauen gestartet. Ziel: nach Hause. Treibstoff: ein Stück Kuchen.",
+        "sight": "Unbekannter Planet voraus! Also, eine Insel. Also, ein Planet mit Wasser drum herum.",
+        "ashore": "Das ist ein kleiner Schritt für mich. … Ich mache noch einen. Der war wirklich sehr klein.",
+        "leaving": "Ich habe etwas dagelassen: Pfotenabdrücke. Das macht man so, wenn man irgendwo als Erster war.",
+        "islands": {
+          "nightisle": {
+            "sight": "Da ist die Basis! Mein Positionslicht brennt noch. Darum findet man auch immer heim.",
+            "leaving": "Luna hat das Kommando. Sie hat schon angefangen zu nicken. Gleich ist sie damit fertig."
+          },
+          "norway": {
+            "sight": "Ein eiskalter Planet mit Haustür! Außentemperatur: gemein. Anzug: hält!",
+            "ashore": "Boden: glatt. Luft: kalt. Bewohner: sehr höflich. Wie auf dem Mond, nur mit Hering.",
+            "leaving": "Mein Schwanz ist zwischendurch eingefroren. Mitten im Wedeln. Sah sehr freundlich aus."
+          },
+          "treehouse": {
+            "sight": "Ein Startturm! Aus Holz! Mit Blättern! Da fehlt oben nur noch die Rakete.",
+            "ashore": "Zipp hat eine eigene Seilbahn. Warum habe ich keine Seilbahn? Wird notiert.",
+            "leaving": "Da liegen überall Stöckchen herum. Ich habe mich zusammengerissen. Außer zweimal."
+          },
+          "bay": {
+            "ashore": "Ich bleibe bis morgen früh. Mission: Sonnenaufgang ansehen! Zu Hause haben wir ja keinen echten.",
+            "at": {
+              "jetty": "Eine Andockstation, ganz aus Holz! Klug. Im All ist Holz sehr schwer zu bekommen.",
+              "sign": "Endlich schildert mal jemand die Ziele aus. Im All muss man sich immer durchfragen.",
+              "fire": "Ein Triebwerk, das nach oben zeigt! So kommt ihr nie los. … Ach so. Ihr wollt gar nicht weg.",
+              "oven": "Die Luke geht auf, und alles wird warm und riecht gut. So muss sich Landen anfühlen.",
+              "stall": "Ich habe Gigi gefragt, was auf dem Mond wächst. Geduld, sagt Gigi. Davon nehme ich zwei Tüten.",
+              "board": "Eine Kommandotafel! Und die Kreide liegt auch schon da. Ich fasse nichts an. … Einen Punkt.",
+              "tent": "Eine Kapsel für eine Person! Und man stolpert über die Schnüre. Genau wie bei mir.",
+              "tower": "Das größte Positionslicht, das ich je gesehen habe. Und keiner sagt Nachtlicht dazu.",
+              "house": "Dein Haus! Fenster: dicht. Tür: dicht. Startklar ist es. Es müsste nur wollen.",
+              "lime": "Ich habe den Schatten vom Baum untersucht. Er ist kühl und geht nicht ab.",
+              "gallery": "Lauter Leute an der Wand, und alle vollzählig! Ich habe zweimal durchgezählt.",
+              "beach": "Sand! Wie auf dem Mond, nur nass. Ich habe einen Abdruck gemacht. Für die Geschichtsbücher."
+            }
+          }
+        }
+      }
+    }
+  }
+}

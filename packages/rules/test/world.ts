@@ -84,6 +84,12 @@ export class Table {
   sleep(...names: string[]): News[] {
     return (names.length ? names : ['mia']).flatMap((name) => this.do({ do: 'sleep' }, name));
   }
+  /** Gives somebody what it takes to find an island that hides. */
+  equip(to: string, by = 'mia'): this {
+    const { needs } = this.content.islands[to] ?? {};
+    if (needs) this.who(by).owned.push(needs.gear);
+    return this;
+  }
   sail(to: string, by = 'mia', crew: string | null = null): void {
     this.do({ do: 'sail', crew }, by);
     this.do({ do: 'land', at: to }, by);

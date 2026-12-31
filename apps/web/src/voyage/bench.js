@@ -144,6 +144,11 @@ export class Bench {
     this.view = view;
     if (key) root.querySelector(`[data-do="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
   }
+  /** Shows what is at the very end of the card, which may be further down than one sees. */
+  end() {
+    const card = this.root.querySelector('.card');
+    card.scrollTop = card.scrollHeight;
+  }
   hide() {
     this.root.hidden = true;
     this.view = null;

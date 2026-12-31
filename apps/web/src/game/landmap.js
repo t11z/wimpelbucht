@@ -190,7 +190,11 @@ export class LandMap extends Tabletop {
       if (size * k < 8) continue;
       const [px, py] = this.page({ x, z });
       lines.forEach((line, i) =>
-        write(line, px, py + (i - (lines.length - 1) / 2) * size * k * 1.18, size * k, HANDS[by], { turn }),
+        write(line, px, py + (i - (lines.length - 1) / 2) * size * k * 1.18, size * k, HANDS[by], {
+          turn,
+          // Nobody can read ink on dark water.
+          halo: plat.water.star ? size * k * 0.3 : 0,
+        }),
       );
     }
     if (target) this.#dashes(ctx, pen, from, target);
@@ -216,8 +220,9 @@ export class LandMap extends Tabletop {
     taken.push([mx - 13, my - 13, mx + 13, my + 13]);
 
     // People, wherever they are at the moment. A resident who is at home is not to be seen.
+    const { drawn } = plat;
     for (const { who, x, z, plays } of guide.people) {
-      if (aim?.who === who) continue;
+      if (aim?.who === who || drawn.has(who)) continue;
       const [px, py] = this.page({ x, z });
       const size = clamp(20 + k * 1.6, 25, 38);
       // Two who stand together step aside a little.
@@ -299,12 +304,13 @@ export class LandMap extends Tabletop {
     const places = this.plat.places
       .filter(({ minor, id }) => !minor || k > 3.3 || id === aim?.id)
       .sort((a, b) => rank(a) - rank(b) || a.z - b.z);
-    const half = 2.7 * k;
     const lines = places.map((place) => {
+      const half = (place.half ?? 2.7) * k;
       const [px, foot] = this.page({ x: place.x, z: place.z + (place.low ?? 0.6) });
       const [, roof] = this.page({ x: place.x, z: place.z - Math.min(place.up, 7) });
       return {
         ...place,
+        half,
         px,
         foot,
         roof,
@@ -312,7 +318,7 @@ export class LandMap extends Tabletop {
         wide: ctx.measureText(place.name).width,
       };
     });
-    for (const { id, name, own, wide, px, foot, roof, picture } of lines) {
+    for (const { id, name, own, wide, half, px, foot, roof, picture } of lines) {
       // The picture itself can be tapped as well, wherever its name has found room: below it, above it or beside it.
       this.#hits.unshift({ box: picture, aim: { id } });
       if (picture[2] < 0 || picture[0] > w || picture[3] < 0 || picture[1] > h) continue;

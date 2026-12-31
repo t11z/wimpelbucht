@@ -215,6 +215,15 @@ export function achieve(turn: Turn, { feat }: ActionOf<'achieve'>): void {
   earnStars(turn, turn.by, turn.content.sea.feats[feat].stars);
 }
 
+/**
+ * Whether somebody can steer a boat to an island: some of them only show themselves to whoever has the gear for it. It is
+ * enough if it hangs on one of the boats that travel together, whichever that is.
+ */
+export function findsIt(content: Catalogue, world: World, who: string, at: string): boolean {
+  const needs = content.islands[at]?.needs;
+  return !needs || partyOf(world, who).some(([, { owned }]) => owned.includes(needs.gear));
+}
+
 /** Makes fast at a jetty, with everybody who is on board. Whatever was towed is left there. */
 export function land(turn: Turn, { at }: ActionOf<'land'>): void {
   atSea(turn);
@@ -223,6 +232,8 @@ export function land(turn: Turn, { at }: ActionOf<'land'>): void {
   const island = world.islands[at];
   demand(island && (at === home || charted.includes(at)), 'unknown');
   demand(!hostOf(world, by), 'steered');
+  // Whoever has just cast off there knows where it is, and may turn round.
+  demand(at === turn.player.at || findsIt(turn.content, world, by, at), 'gear');
   const party = partyOf(world, by);
   turn.hands = party.filter(([, { present }]) => present).length;
   for (const [who, player] of party) {

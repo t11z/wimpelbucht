@@ -10,6 +10,7 @@ import { ashore, demand, type Turn } from './turn.ts';
 import type { World } from './world.ts';
 import { PHASES, type Phase, SEASONS, type Season, WEATHERS, type Weather } from './year.ts';
 
+type Shares = Partial<Record<Weather, number>>;
 export interface Sky {
   season: Season;
   /** The day of the season, from 1. */
@@ -18,13 +19,21 @@ export interface Sky {
   weather: Weather;
 }
 
+/** What weather there is at all on an island in a season, as shares. What an island is spared never comes there. */
+export function skiesOf({ calendar, islands }: Catalogue, island: string, season: Season): Shares {
+  const spared: readonly string[] = islands[island]?.spared ?? [];
+  return Object.fromEntries(Object.entries(calendar.weather[season]).filter(([kind]) => !spared.includes(kind)));
+}
+
 /** What it is like on an island today, or so many days from now. */
-export function skyOver({ calendar, islands }: Catalogue, { seed, day }: World, island: string, ahead = 0): Sky {
+export function skyOver(content: Catalogue, { seed, day }: World, island: string, ahead = 0): Sky {
+  const { calendar, islands } = content;
   const n = day - 1 + ahead;
   const part = Math.floor(n / calendar.season);
   const date = n % calendar.season;
   const season = islands[island]?.climate ?? SEASONS[part % SEASONS.length] ?? 'spring';
-  const weather = weatherOf(calendar.weather[season], calendar.season, part, seedOf(seed, 'weather', island, part));
+  const shares = skiesOf(content, island, season);
+  const weather = weatherOf(shares, calendar.season, part, seedOf(seed, 'weather', island, part));
   return { season, date: date + 1, year: Math.floor(part / SEASONS.length) + 1, weather: weather[date] ?? 'sun' };
 }
 
@@ -32,7 +41,7 @@ export function skyOver({ calendar, islands }: Catalogue, { seed, day }: World, 
  * The weather of a whole season. It is dealt out like a pack of cards, so every season has as many days
  * of each kind as it should: whoever waits for rain knows that it will come. The very first day is sunny.
  */
-function weatherOf(shares: Partial<Record<Weather, number>>, days: number, part: number, seed: number): Weather[] {
+function weatherOf(shares: Shares, days: number, part: number, seed: number): Weather[] {
   const all = WEATHERS.reduce((sum, kind) => sum + (shares[kind] ?? 0), 0);
   const cards: Weather[] = [];
   let upTo = 0;

@@ -206,6 +206,13 @@ const KINDS = {
     make: (id) => workshop(id, { climate: 'summer' }).group,
   },
   piece: { size: [192, 192], from: [28, 14], sun: [-37, 47], full: 0.9, make: standing },
+  gear: {
+    size: [192, 192],
+    from: [62, 6],
+    sun: [20, 50],
+    full: 0.9,
+    make: (id) => body(art.gear[id], { material: SHARED }).group,
+  },
   house: { size: [288, 232], from: [32, 15], sun: [-35, 47], full: 0.92, make: houseOf },
   gone: { size: [192, 192], from: [24, 16], sun: [-12, 50], full: 0.9, make: goneOf },
   suspect: { size: [208, 208], from: [8, 5], sun: [-34, 44], full: 0.68, make: tenantOf },
@@ -256,9 +263,9 @@ function take(kind, id) {
 
 const taken = new Map();
 /**
- * The picture of a "good", a "craft", a "piece" for out of doors, a ready "house", of what has "gone" from an island and a
- * "suspect" who may have it, or of somebody from the "wild" as Okto paints them, as { canvas, url }. wide: how many metres it
- * shows from left to right, and foot: where in it the thing stands, as shares from its upper left corner.
+ * The picture of a "good", a "craft", a "piece" for out of doors, "gear" for a boat, a ready "house", of what has "gone" from
+ * an island and a "suspect" who may have it, or of somebody from the "wild" as Okto paints them, as { canvas, url }. wide: how
+ * many metres it shows from left to right, and foot: where in it the thing stands, as shares from its upper left corner.
  */
 export function shot(kind, id) {
   const key = `${kind} ${id}`;

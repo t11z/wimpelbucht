@@ -18,9 +18,9 @@ interface Role {
 }
 
 /** What moves by itself, all the time or now and then. */
-const LOOSE = ['look', 'sway', 'wag', 'drip', 'flick'] as const;
-/** What only somebody does: they talk, and leap for joy. */
-export const LIVELY = ['speak', 'hop'] as const;
+const LOOSE = ['look', 'sway', 'wag', 'drip', 'flick', 'breathe'] as const;
+/** What only somebody does: they talk, leap for joy, and have to sneeze. */
+export const LIVELY = ['speak', 'hop', 'sneeze'] as const;
 /** What is poured into something larger is only made of shapes. */
 const SHAPES: Role = {};
 const ROLES = {
@@ -30,12 +30,17 @@ const ROLES = {
   craft: { does: ['work'], words: true, matter: true },
   /** Whoever nudges it hears what it has to say. */
   piece: { does: [...LOOSE, ...LIVELY, 'swing'], lids: true, words: true, matter: true },
-  /** Something that stands on an island. It swings as soon as somebody rings, and there one waits for a letter. */
-  thing: { does: [...LOOSE, 'swing', 'raise'], lids: true, words: true, matter: true },
+  /**
+   * Something that stands on an island. It swings as soon as somebody rings, there one waits for a letter, it may leave, or
+   * hang on a rope that somebody pulls.
+   */
+  thing: { does: [...LOOSE, 'swing', 'raise', 'leave', 'rise'], lids: true, words: true, matter: true },
   /** Something that stands in a room, where no wind blows and no snow falls. */
   inside: { does: LOOSE, lids: true, words: true },
   /** What one rides on, and what a rope runs over. Nothing of it moves by itself. */
   ridden: { does: [], words: true, matter: true },
+  /** What hangs on a boat. The waves see to it that it never hangs still. */
+  aboard: { does: ['sway'] },
   /** What everybody wears because of a law. */
   worn: SHAPES,
   /** What is around a hole that one can look into. */
@@ -48,7 +53,7 @@ const ROLES = {
   wild: { does: [...LOOSE, ...LIVELY, 'flap'], lids: true },
   /** The box in which a scene is played, and whoever has a part in it. No wind blows in there, and nobody rings a bell. */
   walls: { words: true },
-  played: { does: ['speak', 'look', 'sway', 'wag', 'hop', 'drip', 'flick'], lids: true, words: true },
+  played: { does: [...LOOSE, ...LIVELY], lids: true, words: true },
 } satisfies Record<string, Role>;
 export type RoleName = keyof typeof ROLES;
 

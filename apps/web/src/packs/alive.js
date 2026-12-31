@@ -11,6 +11,17 @@ const DEG = Math.PI / 180;
 const LIDS = { happy: 0.12, amazed: -0.2, caring: 0.1, thinking: 0.15 };
 /** Seconds from one drop to the next. Whoever is moved lets them follow each other. */
 const every = ({ mood }) => (mood === 'caring' ? 0.9 : 3.4);
+/** Seconds from one breath to the next: in, out, and a rest after that. */
+const [BREATH, IN, OUT] = [6.4, 0.34, 0.86];
+/** So many seconds it takes until whoever leaves has become air. */
+export const LEAVES = 8;
+/** Whoever has got so far with leaving shuts their eyes. What turns to air looks at nobody. */
+const DREAMS = 0.08;
+/** Whoever only wants to see what is going on does not open an eye any farther than this. */
+const HEAVY = 0.34;
+/** So many seconds somebody large draws breath for a sneeze. */
+export const ITCHES = 2.1;
+const glide = (k) => k * k * (3 - 2 * k);
 
 /**
  * What each of them does right now: how much of its way and of its turn has been made, for all three axes at once or
@@ -46,6 +57,22 @@ const DOES = {
     return { way: k, turn: k };
   },
   step: ({ step }) => ({ way: step, turn: step }),
+  breathe({ t, joy }) {
+    const k = (t % BREATH) / BREATH;
+    const air = k < IN ? glide(k / IN) : k < OUT ? 1 - glide((k - IN) / (OUT - IN)) : 0;
+    // Whoever is stroked breathes more deeply.
+    return { way: air * (1 + 0.7 * joy), turn: air };
+  },
+  sneeze({ t, itches }) {
+    const k = (t - itches) / ITCHES;
+    if (k < 0 || k > 2.4) return { way: 0, turn: 0 };
+    // Three times it nearly comes, and then it does.
+    const v = k < 1 ? k * (0.8 + 0.2 * Math.cos(k * 19)) : -1.15 * Math.exp(-3.4 * (k - 1)) * Math.cos((k - 1) * 8.5);
+    return { way: v, turn: v };
+  },
+  // Slowly at first, like everybody who has just got up.
+  leave: ({ gone }) => ({ way: gone ** 2.4, turn: glide(gone) }),
+  rise: ({ risen }) => ({ way: risen, turn: risen }),
   // Wings are folded on whoever sits. In the air they beat all the way up, and only half of it down.
   flap({ t, air }) {
     const k = air * (0.66 + 0.34 * Math.sin(t * 31));
@@ -77,13 +104,26 @@ export const CALM = {
   apart: -99,
   parts: 0,
   ajar: 0,
-  /** Until then it keeps its eyes shut. */
+  /** Until then it keeps its eyes shut, and until then only one of them. */
   dark: -9,
+  peeks: -9,
   /** The leg that is in front right now, from -1 to 1, and 0 for whoever stands. */
   step: 0,
   /** Whether it flies, and how far its wings are open. */
   flies: false,
   air: 0,
+  /** When it leaves, and how much of that has been done. */
+  leaves: Number.POSITIVE_INFINITY,
+  gone: 0,
+  /** All its lids are down, and behind them there is nothing to be seen. */
+  blind: false,
+  /** How far somebody has pulled it up. */
+  risen: 0,
+  /** Since when it has had to sneeze. */
+  itches: -99,
+  /** It is being stroked until then, and how much one sees of that. */
+  stroked: -9,
+  joy: 0,
 };
 /** How far a mouth is open: all the time that somebody talks, and in some moods. */
 export const opens = ({ t, talks, mood }) =>
@@ -118,16 +158,23 @@ export function movers(joints, moves, now, unit = 1) {
       joint.group.traverse((o) => {
         o.castShadow = false;
       });
-    return own.length ? [{ ...joint, n, size: joint.group.scale.clone(), moves: own }] : [];
+    const looks = own.some(({ does }) => does === 'look');
+    return own.length ? [{ ...joint, n, looks, size: joint.group.scale.clone(), moves: own }] : [];
   });
-  const [way, turn, spin] = [new THREE.Vector3(), new THREE.Euler(), new THREE.Quaternion()];
+  const [way, turn, spin, grows] = [
+    new THREE.Vector3(),
+    new THREE.Euler(),
+    new THREE.Quaternion(),
+    new THREE.Vector3(),
+  ];
   function put() {
-    for (const { group: one, at, turn: rests, size, moves: own, n } of all) {
+    for (const { group: one, at, turn: rests, size, moves: own, looks, n } of all) {
       way.set(0, 0, 0);
       turn.set(0, 0, 0);
+      grows.set(1, 1, 1);
       let k = 1;
       for (const move of own) {
-        const { slide = NONE, turn: wide = NONE } = move;
+        const { slide = NONE, turn: wide = NONE, swell = NONE } = move;
         const { way: far, turn: round, size: grown = 1 } = DOES[move.does](now, move, n);
         way.x += slide[0] * unit * on(far, 0);
         way.y += slide[1] * unit * on(far, 1);
@@ -135,12 +182,18 @@ export function movers(joints, moves, now, unit = 1) {
         turn.x += wide[0] * DEG * on(round, 0);
         turn.y += wide[1] * DEG * on(round, 1);
         turn.z += wide[2] * DEG * on(round, 2);
+        grows.x *= 1 + swell[0] * on(far, 0);
+        grows.y *= 1 + swell[1] * on(far, 1);
+        grows.z *= 1 + swell[2] * on(far, 2);
         k *= grown;
       }
       one.position.copy(way.applyQuaternion(rests)).add(at);
       one.quaternion.copy(rests).multiply(spin.setFromEuler(turn));
-      one.visible = k > 0;
-      one.scale.copy(size).multiplyScalar(k || 1);
+      one.visible = k > 0 && !(looks && now.blind);
+      one.scale
+        .copy(size)
+        .multiply(grows)
+        .multiplyScalar(k || 1);
     }
   }
   return { all, put };
@@ -155,7 +208,7 @@ export function alive({ group, joints, lids }, moves = []) {
   const { all, put } = movers(joints, moves, now);
   const way = new THREE.Vector3();
   for (const lid of lids) lid.share = lid.shut;
-  const eyes = all.filter(({ moves: own }) => own.some(({ does }) => does === 'look'));
+  const eyes = all.filter(({ looks }) => looks);
   /** How high up its eyes are, in its own frame. */
   let brow = null;
   /** Looks to somebody in the world: as far to the side as it can if they are nine metres beside it, and rather down than up. */
@@ -172,15 +225,22 @@ export function alive({ group, joints, lids }, moves = []) {
   function blink(dt) {
     const { t } = now;
     if (t > now.blink + 0.3) now.blink = t + 2.4 + Math.random() * 3.5;
-    const shuts = t < now.dark ? 1 : t > now.blink ? Math.sin(clamp((t - now.blink) / 0.3, 0, 1) * Math.PI) : 0;
-    for (const lid of lids) {
+    const shuts =
+      t < now.dark || now.gone > DREAMS
+        ? 1
+        : t > now.blink
+          ? Math.sin(clamp((t - now.blink) / 0.3, 0, 1) * Math.PI)
+          : 0;
+    for (const [n, lid] of lids.entries()) {
+      const peeks = !n && t < now.peeks;
       const rest = clamp(lid.shut + (LIDS[now.mood] ?? 0), 0, 1);
-      const want = rest + (1 - rest) * shuts;
-      lid.share += (want - lid.share) * ease(shuts ? 40 : 9, dt);
+      const want = peeks ? Math.max(rest, HEAVY) : rest + (1 - rest) * shuts;
+      lid.share += (want - lid.share) * ease(peeks ? 2.2 : shuts ? 40 : 9, dt);
       if (Math.abs(lid.share - (lid.drawn ?? -1)) < 0.004) continue;
       drape(lid, lid.share);
       lid.drawn = lid.share;
     }
+    now.blind = lids.length > 0 && lids.every(({ share }) => share > 0.985);
   }
   return {
     group,
@@ -197,6 +257,24 @@ export function alive({ group, joints, lids }, moves = []) {
     gape: (k) => (now.gape = k),
     /** Shuts its eyes for so many seconds. */
     doze: (seconds) => (now.dark = now.t + seconds),
+    /** Opens one eye for so many seconds, while the others go on sleeping. */
+    peek: (seconds) => (now.peeks = now.t + seconds),
+    /** Whether it has a way of its own to leave, how far it has got with that, and when it begins: so many seconds from now. */
+    leaves: moves.some(({ does }) => does === 'leave'),
+    leave: (after = 0) => (now.leaves = now.t + after),
+    get gone() {
+      return now.gone;
+    },
+    /** Hangs on a rope, and somebody has pulled it up as far as this: 1 is all the way. */
+    rises: moves.some(({ does }) => does === 'rise'),
+    rise: (k) => (now.risen = k),
+    /** Has to sneeze: ITCHES seconds later it bursts out. */
+    sneeze: () => (now.itches = now.t),
+    /** Somebody strokes it for so many seconds. joy: how much one sees of that. */
+    stroke: (seconds) => (now.stroked = now.t + seconds),
+    get joy() {
+      return now.joy;
+    },
     /** Something waits to be fetched, or it does no longer. */
     raise: (high) => (now.high = high),
     /** Somebody has run through it, or it is whole again. */
@@ -224,6 +302,8 @@ export function alive({ group, joints, lids }, moves = []) {
       now.up += ((now.high ? 1 : 0) - now.up) * Math.min(1, dt * 6);
       now.parts += ((now.torn ? 1 : 0) - now.parts) * ease(now.torn ? 9 : 3, dt);
       now.air += ((now.flies ? 1 : 0) - now.air) * ease(now.flies ? 14 : 9, dt);
+      now.joy += ((now.t < now.stroked ? 1 : 0) - now.joy) * ease(1.6, dt);
+      now.gone = clamp((now.t - now.leaves) / LEAVES, 0, 1);
       watch(look, dt);
       blink(dt);
       put();

@@ -1,0 +1,74 @@
+{
+  "id": "luna",
+  "voice": {
+    "pitch": 262,
+    "pace": 0.82,
+    "timbre": "round"
+  },
+  "lives": "nightisle",
+  "sails": true,
+  "texts": {
+    "de": {
+      "name": "Luna",
+      "aboard": {
+        "why": "Möchte sehen, was die Wellen machen, wenn keiner hinsieht.",
+        "off": "Leinen los. Ganz langsam, bitte. Sonst merkt der Steg, dass wir gehen.",
+        "find": [
+          "Das Meer hat uns etwas hingelegt. Und es hat nicht einmal geklopft.",
+          "Wer hat das wohl zuletzt in der Hand gehabt? Und hat er ihm nachgewinkt?",
+          "Ich halte es mal ans Ohr. … Es erzählt von unten."
+        ],
+        "see": "Da vorn spielt jemand Klavier. Fahren wir hin? Aus der Nähe ist Musik viel runder.",
+        "after": "Manche Lieder hören gar nicht auf. Man fährt nur von ihnen weg.",
+        "passed": "Das Lied ist noch ein Stück neben uns hergeschwommen. Hast du es gesehen?",
+        "around": "Einmal um die ganze Welt. Und der Mond ist die ganze Zeit mitgekommen. Zu Fuß, glaube ich.",
+        "round": "Von hinten sieht die Bucht aus, als würde sie schlafen. Ich habe ganz leise geguckt.",
+        "stop": "Wie still das Meer ist, wenn man gerade nichts von ihm will.",
+        "shore": "Wir haben die Insel angestupst. Ganz sanft. Ich glaube, sie hat nichts gemerkt.",
+        "there": "Hier ist nichts, so weit man sieht. Aber ein besonders schönes Nichts.",
+        "lost": "Wir wissen nicht, wohin. Das wissen die Sterne auch nicht. Und die sind schon viel länger unterwegs.",
+        "whale": "So groß und so leise. Ob er weiß, dass man ihn vom Mond aus sehen kann?",
+        "haven": "Da ist die Bucht. Hinter jedem Fenster wohnt jemand, den du kennst.",
+        "home": "Ich gehe ein bisschen herum. Man kann ja so weit gucken, wenn es hell ist.",
+        "yields": "Ihr seid zu viele für ein Boot. Fahrt nur. Ich fliege später, dann habe ich den Wind für mich.",
+        "gone": "Luna ist vor Sonnenaufgang heimgeflogen. Der Mond ist mitgegangen, damit keiner allein war.",
+        "sight": "Eine Insel, auf der ich noch nie war. Und sie hat die ganze Zeit hier gewartet.",
+        "ashore": "Geh ruhig vor. Ich höre erst einmal, wie die Insel klingt.",
+        "leaving": "Auf Wiedersehen, Insel. … Sie sagt nichts. Aber sehr freundlich.",
+        "islands": {
+          "nightisle": {
+            "sight": "Siehst du, wie dunkel es da vorn ist? Da bin ich zu Hause.",
+            "leaving": "Sputnik passt solange auf sie auf. Er hat versprochen, keinen Countdown zu machen."
+          },
+          "norway": {
+            "sight": "Der Eisberg leuchtet von innen. Wie ein Kühlschrank, in dem jemand noch etwas sucht.",
+            "ashore": "Hier ist die Stille gefroren. Hörst du? Wenn man drauftritt, knirscht sie.",
+            "leaving": "Das meiste von ihm ist unter Wasser. Ob er dort auch so viel zu sagen hat?"
+          },
+          "treehouse": {
+            "sight": "So viele Blätter, und jedes hält sich nur an einem einzigen Stiel fest. Sehr mutig.",
+            "ashore": "Endlich einmal eine Insel, auf der man sitzt, wie es sich gehört: auf einem Ast.",
+            "leaving": "Ich habe den Baum gefragt, wie alt er ist. Er überlegt noch."
+          },
+          "bay": {
+            "ashore": "Ich bleibe bis morgen früh. Dann sehe ich einmal, wie die Nacht nach Hause geht.",
+            "at": {
+              "jetty": "Unter dem Steg gluckst das Wasser. Als hätte ihm jemand einen Witz erzählt.",
+              "sign": "So viele Pfeile, und keiner zeigt nach oben. Dabei ist da der meiste Platz.",
+              "fire": "Ein Feuer ist ein kleiner Stern, den man füttern muss.",
+              "oven": "Bolle sagt, hier wird es schon um fünf Uhr hell. Im Ofen. Hier riecht es nach morgen.",
+              "stall": "Man legt etwas Kleines ins Dunkle und wartet. So mache ich es mit meinen Fragen auch.",
+              "board": "Jemand hat die Tafel abgewischt. Wohin die Wörter dann wohl gehen?",
+              "tent": "Ein Zelt ist ein Haus, das zuhört.",
+              "tower": "Der Leuchtturm ist auch die ganze Nacht wach. Wir haben uns nur kurz zugenickt.",
+              "house": "Das ist also dein Haus. Aus dem Fenster dort sieht man bestimmt den Großen Löffel.",
+              "lime": "Unter dem Baum liegt mittags ein kleines Stück Nacht. Das hat sie wohl vergessen.",
+              "gallery": "Sie sehen mich alle an und sagen nichts. Ich habe mich eine Weile dazugestellt.",
+              "beach": "Ich habe angefangen, die Sandkörner zu zählen. Das wird eine gute Nacht."
+            }
+          }
+        }
+      }
+    }
+  }
+}

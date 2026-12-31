@@ -18,6 +18,8 @@ export const MOST = {
   thing: 60_000,
   /** Something that a garden may be full of. The game draws it with fewer corners than anything else. */
   piece: 12_000,
+  /** What hangs on a boat. Every boat of a household may have the same, and all of them may be in sight. */
+  gear: 6_000,
   /** Everything that ever stands on an island at the same time. */
   island: 250_000,
   /** What a story leaves behind on an island of another pack. It is not the last one that is told there. */
@@ -38,8 +40,8 @@ export const MOST = {
 } as const;
 /** Rows of a field, whatever grows in them. */
 export const ROWS = 5;
-/** Lights that an island can have after dusk. There are six in all, and the boat keeps one of them. */
-export const LAMPS = 5;
+/** Lights that an island can have after dusk. The game lights the five of them that are nearest to somebody. */
+export const LAMPS = 40;
 /** Inside there is no boat. */
 export const ROOM_LAMPS = 6;
 

@@ -207,6 +207,39 @@
 .is-boats .tile .pic {
   background-color: #d9effc;
 }
+/* What does something at the boat gets a whole row, and says what that is. */
+.tiles.is-gears {
+  grid-template-columns: 1fr;
+}
+.is-gears .tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 0 12px;
+  align-items: center;
+  padding: 3px 12px 3px 3px;
+  text-align: left;
+}
+.is-gears .tile .pic {
+  margin: 0;
+  background-color: #d9effc;
+}
+.is-gears small,
+.is-gears b {
+  display: block;
+  margin-top: 5px;
+  font: 400 15px / 1.35 var(--text);
+}
+.is-gears b {
+  color: var(--berry-deep);
+  font-weight: 700;
+}
+.is-gears .tile > span {
+  padding: 8px 0;
+}
+.is-gear {
+  aspect-ratio: 1;
+}
 .price {
   position: absolute;
   top: 6px;
@@ -1235,7 +1268,7 @@
     left: auto;
     right: 16px;
     bottom: 9px;
-    width: var(--bench);
+    min-width: var(--bench);
     max-width: none;
     gap: 8px;
     transform: none;
@@ -1243,7 +1276,7 @@
   .deed.is-middle {
     left: 50vw;
     right: auto;
-    width: max-content;
+    min-width: 0;
     transform: translateX(-50%);
   }
   .is-boats .tile {

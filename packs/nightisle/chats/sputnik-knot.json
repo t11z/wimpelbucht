@@ -1,0 +1,92 @@
+{
+  "id": "sputnik-knot",
+  "who": "sputnik",
+  "talks": {
+    "one": {
+      "begin": {
+        "who": "sputnik",
+        "ask": ["sea", "roger"]
+      },
+      "sea": {
+        "who": "sputnik",
+        "go": "knot"
+      },
+      "roger": {
+        "who": "sputnik",
+        "mood": "amazed",
+        "go": "knot"
+      },
+      "knot": {
+        "who": "sputnik",
+        "ask": ["where", "good"]
+      },
+      "good": {
+        "who": "sputnik",
+        "go": "where"
+      },
+      "where": {
+        "who": "sputnik",
+        "mood": "thinking"
+      }
+    },
+    "two": {
+      "begin": {
+        "who": "sputnik",
+        "ask": ["yes", "luna"]
+      },
+      "yes": {
+        "who": "sputnik",
+        "go": "new"
+      },
+      "luna": {
+        "who": "sputnik",
+        "go": "new"
+      },
+      "new": {
+        "who": "sputnik",
+        "mood": "amazed",
+        "ask": ["tell", "deed"]
+      },
+      "tell": {
+        "who": "sputnik",
+        "go": "end"
+      },
+      "deed": {
+        "who": "sputnik",
+        "mood": "thinking",
+        "go": "end"
+      },
+      "end": {
+        "who": "sputnik",
+        "mood": "caring"
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "lines": {
+        "one.begin": "Boot an Mannschaft. Ich muss etwas gestehen. Ist die Leitung sicher?",
+        "one.begin.1": "Es hört nur das Meer zu.",
+        "one.begin.2": "Roger.",
+        "one.sea": "Gut. Das rauscht sowieso die ganze Zeit.",
+        "one.roger": "Du hast Roger gesagt! Dann kann ich dir alles erzählen.",
+        "one.knot": "Ich habe einmal einen Knoten gemacht. Den besten Knoten der Welt. Nur an der falschen Stelle.",
+        "one.knot.1": "Wo denn?",
+        "one.knot.2": "Was war so gut daran?",
+        "one.good": "Er ging nicht auf. Das ist bei Knoten das Wichtigste. Und genau das war dann das Problem.",
+        "one.where": "Am Mond. Es war windig, und er hat so gewackelt. Ich wollte ihn nur sichern.",
+        "two.begin": "Noch mal wegen dem Mond. Abends sollte er starten. Und er startete nicht.",
+        "two.begin.1": "Dein Knoten!",
+        "two.begin.2": "Was hat Luna gesagt?",
+        "two.yes": "Leise! … Drei Stunden hat sie gezogen. Ich stand daneben und habe laut die Sterne gelobt.",
+        "two.luna": "Nichts. Sie hat gezogen. Drei Stunden. Ich habe solange laut die Sterne gelobt.",
+        "two.new": "Und dann fanden es alle schön! Seitdem hat der Mond einmal im Monat frei. Wegen mir!",
+        "two.new.1": "Hast du es Luna erzählt?",
+        "two.new.2": "Dann war es eine gute Tat.",
+        "two.tell": "Nein. Sie sucht den, der es war. Sie will sich bedanken. Das halte ich nicht aus.",
+        "two.deed": "Aber eine aus Versehen. Zählt das? Ganz sicher weiß ich es nicht.",
+        "two.end": "Den Knoten mache ich immer noch, einmal im Monat. Einer muss es ja tun. Nicht weitersagen. Ende."
+      }
+    }
+  }
+}

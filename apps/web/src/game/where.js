@@ -128,7 +128,7 @@ export function search(good, place, { want = 1, deep = 3 } = {}) {
   const inTime = ({ gives, seasons }, id) =>
     gives[good] && rules.inSeason(seasons, rules.skyOver(content, world, id).season);
   const boat = thing(isle.id === 'bay' ? 'jetty' : 'quay');
-  const toBoat = (far) => `Dein Boot liegt ${isle.id === 'bay' ? 'am Steg' : 'an der Kante'}, ${away(far)}.`;
+  const toBoat = (far) => `Dein Boot liegt ${isle.id === 'bay' ? 'am Steg' : 'bereit'}, ${away(far)}.`;
   const across = (say) =>
     boat
       ? found([boat], (far) => `${say}${toBoat(far)}`, { boat: true, called: 'Boot' })

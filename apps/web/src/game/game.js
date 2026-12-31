@@ -17,6 +17,7 @@ import { okto } from '../figures/okto.js';
 import { world } from '../kit.js';
 import { PATHS } from '../land.js';
 import { art } from '../packs/art.js';
+import { Dark } from '../packs/dark.js';
 import { figureOf } from '../packs/figure.js';
 import { pick, plainer, shadows } from '../plainer.js';
 import { covered, eye, raise, sound, stage, step } from '../scenery.js';
@@ -276,8 +277,9 @@ export const game = {
       void box.offsetWidth;
     }
     box.classList.toggle('is-on', on);
+    // Somebody may have thought better of it in the meantime.
     return game.wait(on ? 0.9 : 0.7).then(() => {
-      box.hidden = !on;
+      box.hidden = !box.classList.contains('is-on');
     });
   },
   /** One has gone to bed. Returns the news of the night once the last one sleeps, or null for whoever gets up again. */
@@ -607,6 +609,7 @@ async function setUp() {
   game.laws = new Laws();
   talk.manner = () => game.laws.manner;
   game.weather = new Weather(game, scene);
+  game.dark = new Dark(scene);
   game.splash = splashes(scene);
   await step('Die Bewohner räumen auf');
   const garden = new Garden(game, { parent: game.shore.land });

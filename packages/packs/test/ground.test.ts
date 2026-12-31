@@ -1,18 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { type Footing, footingOf, type Ground, groundSchema, type Obstacle, reach, type Spot } from '../src/index.ts';
+import { drownedAt } from '../src/ground.ts';
+import {
+  type Footing,
+  footingOf,
+  type Ground,
+  groundSchema,
+  type Land,
+  type Obstacle,
+  reach,
+  type Spot,
+} from '../src/index.ts';
 
 const RAD = Math.PI / 180;
 const at = (turn: number, far: number): Spot => [Math.sin(turn * RAD) * far, Math.cos(turn * RAD) * far];
-const tones = {
+const wood = {
   earth: 'earth',
-  bark: 'bark',
-  groove: 'groove',
   planks: ['plank'],
   beam: 'beam',
   post: 'post',
   rope: 'rope',
   lantern: 'lantern',
 };
+const tones = { ...wood, bark: 'bark', groove: 'groove' };
 /** A meadow in the south, stairs that wind up to the east and the north, and two decks: one beside the stairs, one on top. */
 const tree = groundSchema.parse({
   kind: 'tree',
@@ -45,6 +54,20 @@ const tree = groundSchema.parse({
   }),
   tones,
 });
+/** Open land: a hill in the west that is level on top, a hollow in the east, a beach in the south and a jetty beside it. */
+const open = {
+  kind: 'land',
+  high: [0.6, 1.4],
+  rim: Array.from({ length: 36 }, (_, n) => at(n * 10, 24)),
+  middle: [0, 0],
+  beach: [[0, 24, 6]],
+  hills: [
+    { at: [-10, 0], r: 10, flat: 4, high: 3 },
+    { at: [9, -4], r: 7, flat: 3, high: -0.8 },
+  ],
+  bridges: [{ from: [12, 0.62, 20], to: [16, 0.62, 29], wide: 2, rails: false }],
+  tones: wood,
+};
 const goes = (ground: Footing, from: Spot, more: Obstacle[] = []) =>
   reach(
     { inside: ground.inside, away: ground.rim, floor: ground.high },
@@ -115,6 +138,57 @@ describe('the ground of an island', () => {
     it('is wide enough where a bridge leads onto a deck, and ends at its sides', () => {
       for (let far = 7; far < 17; far += 0.1) expect(ground.inside(at(87.5, far))).toBeGreaterThan(0.55);
       expect(ground.inside(at(100, 10))).toBeLessThan(0);
+    });
+  });
+
+  describe('of open land', () => {
+    const land = groundSchema.parse(open) as Land;
+    const ground = footingOf(land);
+
+    it('rises on its hills, sinks in its hollows, and is level where they are', () => {
+      expect(ground.high([0, 0])).toBeCloseTo(1.4, 5);
+      for (const spot of [[-10, 0], [-7, 1], [-12, -3]] as Spot[]) expect(ground.high(spot)).toBeCloseTo(4.4, 5); // biome-ignore format: spots
+      for (const spot of [[9, -4], [10, -6]] as Spot[]) expect(ground.high(spot)).toBeCloseTo(0.6, 5); // biome-ignore format: spots
+      expect(ground.sole([-10, 0])).toBeNull();
+      expect(ground.level([-10, 0])).toBeCloseTo(4.4, 5);
+    });
+
+    it('is nowhere too steep to walk on', () => {
+      let steep = 0;
+      for (let x = -22; x < 22; x += 0.5)
+        for (let z = -22; z < 16; z += 0.5) {
+          if (ground.inside([x, z]) < 1) continue;
+          steep = Math.max(steep, Math.abs(ground.high([x + 0.1, z]) - ground.high([x, z])) / 0.1);
+        }
+      expect(steep).toBeGreaterThan(0.5);
+      // The hem of the meadow rises as well, and both add up.
+      expect(steep).toBeLessThan(0.9);
+    });
+
+    it('lets one walk up the hill and out onto the jetty', () => {
+      const gets = goes(ground, [0, 10]);
+      expect(gets([-10, 0])).toBe(true);
+      expect(gets([9, -4])).toBe(true);
+      expect(gets([14, 24.5])).toBe(true);
+      expect(gets([0, 30])).toBe(false);
+      expect(ground.sole([15, 26.7])).toBeCloseTo(0.12, 5);
+    });
+
+    it('stays above the water everywhere but on its beach', () => {
+      expect(drownedAt(land)).toBeUndefined();
+      const [, hollow] = land.hills;
+      const deep = { ...land, hills: [{ ...(hollow as (typeof land.hills)[number]), high: -1.3 }] };
+      const spot = drownedAt(deep) as Spot;
+      expect(Math.hypot(spot[0] - 9, spot[1] + 4)).toBeLessThan(5);
+    });
+
+    it('refuses hills that nobody can walk on', () => {
+      const hill = (more: object) =>
+        groundSchema.safeParse({ ...land, hills: [{ at: [0, 0], r: 10, flat: 4, high: 3, ...more }] }).success;
+      expect(hill({})).toBe(true);
+      expect(hill({ flat: 8 })).toBe(false);
+      expect(hill({ high: -3.5 })).toBe(false);
+      expect(hill({ flat: 10, high: 0 })).toBe(false);
     });
   });
 

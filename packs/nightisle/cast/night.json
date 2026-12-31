@@ -1,0 +1,18 @@
+{
+  "id": "night",
+  "voice": {
+    "pitch": 110,
+    "pace": 0.6,
+    "timbre": "round"
+  },
+  "lives": "nightisle",
+  "texts": {
+    "de": {
+      "name": "Die Nacht",
+      "calls": {
+        "is": "die Nacht",
+        "to": "der Nacht"
+      }
+    }
+  }
+}

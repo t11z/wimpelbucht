@@ -16,6 +16,8 @@ const [CELL, WIDE] = [0.25, 2 ** 16];
 export interface Obstacle {
   stand: Pick<Stand, 'at' | 'turn'>;
   solid: Solid;
+  /** How high it stands above the floor that everything stands on: on a hill, on a deck, or on something else. */
+  foot?: number;
 }
 
 /** How high one stands at a place, above the floor that everything stands on. */
@@ -24,7 +26,7 @@ const level: Floor = () => 0;
 
 const waysOf = (turn: number) => ({ c: Math.cos((turn * Math.PI) / 180), s: Math.sin((turn * Math.PI) / 180) });
 /** Something one bumps into, with all that is the same for every place one asks about. far: nothing of it is farther away. */
-function firm({ stand: { at, turn = 0 }, solid }: Obstacle) {
+function firm({ stand: { at, turn = 0 }, solid, foot = 0 }: Obstacle) {
   const { round } = solid;
   // Below a roof there is room.
   const boxes = solid.boxes.filter(({ low }) => low === undefined).map((one) => ({ ...one, ...waysOf(one.turn ?? 0) }));
@@ -32,21 +34,21 @@ function firm({ stand: { at, turn = 0 }, solid }: Obstacle) {
     ...round.map(({ x, z, r }) => Math.hypot(x, z) + r),
     ...boxes.map(({ x, z, w, d }) => Math.hypot(x, z) + Math.hypot(w, d)),
   ];
-  return { x: at[0], z: at[1], ...waysOf(turn), round, boxes, far: Math.max(...far) };
+  return { x: at[0], z: at[1], foot, ...waysOf(turn), round, boxes, far: Math.max(...far) };
 }
 /** Tells of any place whether there is room for somebody, next to everything that stands around. */
 function freeOf(obstacles: readonly Obstacle[], floor: Floor): (spot: Spot, room: number) => boolean {
   const all = obstacles.map(firm);
   return (spot, room) => {
-    /** Whoever is above a thing is not in its way. */
-    const over = ({ high }: { high?: number | undefined }) => high !== undefined && floor(spot) >= high;
-    return all.every(({ x, z, c, s, round, boxes, far }) => {
+    return all.every(({ x, z, c, s, foot, round, boxes, far }) => {
       const dx = spot[0] - x;
       const dz = spot[1] - z;
       // The room around a corner has a corner as well.
       if (Math.hypot(dx, dz) > far + Math.abs(room) * Math.SQRT2) return true;
       const u = dx * c - dz * s;
       const v = dx * s + dz * c;
+      /** Whoever is above a thing is not in its way. */
+      const over = ({ high }: { high?: number | undefined }) => high !== undefined && floor(spot) >= foot + high;
       return (
         round.every((one) => Math.hypot(u - one.x, v - one.z) >= one.r + room || over(one)) &&
         boxes.every((one) => {

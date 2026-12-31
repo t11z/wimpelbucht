@@ -28,25 +28,30 @@ export const bringerOf = (who) =>
 
 /**
  * What somebody does on an island they have come to, as folk.js wants it. mate: where they get off the boat. bed: where they
- * spend the night. stops: where there is something to see, by the names the content gives it. yours: only for whoever has
- * brought them has it anything to do with it. Whoever has nothing to say about any of them stays where they are.
+ * spend the night. stops: where there is something to see, by the names the content gives it. when: it is only there at these
+ * times of day. yours: only for whoever has brought them has it anything to do with it. Whoever has nothing to say about any
+ * of them stays where they are.
  */
 export function visit(who, island, { mate, bed = mate, stops }) {
   const { seed, day } = store.world;
   const from = mate;
   const { nocturnal } = rules.homeNow(content, store.world, who) ?? {};
   const { pace, acts = [] } = art.cast[who]?.visits ?? WAYS[who] ?? {};
-  if (rules.phaseOf(content, store.world) === 'night' && !nocturnal)
+  const phase = rules.phaseOf(content, store.world);
+  if (phase === 'night' && !nocturnal)
     return { habit: 'nods', from, pace, nods: true, places: [{ ...bed, seat: DOWN }] };
   const { at: says } = thoughtsOf(who, island);
-  const seen = content.islands[island].stops.filter((stop) => stops[stop] && says[stop]);
+  const seen = content.islands[island].stops.filter(
+    (stop) => stops[stop] && says[stop] && (stops[stop].when?.includes(phase) ?? true),
+  );
   const first = Math.floor(rules.chance(rules.seedOf(seed, 'visit', who, day))() * seen.length);
   const round = [...seen.slice(first), ...seen.slice(0, first)].map((stop, n) => {
-    const { act, ...place } = stops[stop];
+    const { act, when, ...place } = stops[stop];
     // By turns one does what everybody does there, and what one always does.
     return { ...place, stop, act: n % 2 ? (acts[(n >> 1) % acts.length] ?? act) : (act ?? acts[0]) };
   });
-  return { habit: 'visit', from, pace, places: [{ ...mate, stay: FIRST }, ...round] };
+  // As soon as there is something else to be seen one begins anew.
+  return { habit: ['visit', ...seen].join(' '), from, pace, places: [{ ...mate, stay: FIRST }, ...round] };
 }
 
 /** What whoever is here for a visit has to say, and whether they sleep. A part of a chapter. */

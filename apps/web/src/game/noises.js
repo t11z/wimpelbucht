@@ -196,6 +196,57 @@ export function noises(sound) {
       sound.tone(1900, { to: 260, at, seconds: 0.1, level: 0.05, type: 'square' });
       sound.tone(420, { to: 170, at: at + 0.06, seconds: 0.24, level: 0.09, type: tri });
     },
+    /** Somebody as large as a house is stroked: it hums in the ground, in and out. */
+    purr(seconds) {
+      for (let at = 0; at < seconds; at += 0.052) {
+        const k = Math.sin(((at % 1.6) / 1.6) * Math.PI);
+        sound.tone(46 + 9 * k, { to: 40, at, seconds: 0.046, level: 0.05 * (0.35 + 0.65 * k), type: tri });
+      }
+    },
+    /** And has to sneeze, after so many seconds of drawing breath. */
+    greatSneeze(after) {
+      [0, 0.34, 0.68].forEach((k, n) =>
+        sound.tone(120 + n * 36, {
+          to: 168 + n * 52,
+          at: after * k,
+          seconds: 0.42,
+          level: 0.05 + n * 0.012,
+          type: tri,
+        }),
+      );
+      sound.tone(760, { to: 90, at: after, seconds: 0.22, level: 0.09, type: 'square' });
+      sound.tone(190, { to: 48, at: after + 0.05, seconds: 0.7, level: 0.16, type: tri });
+      [2093, 2637, 3136, 2349, 2794, 3520].forEach((hz, n) => sound.bell(hz, after + 0.3 + n * 0.13, 0.016));
+    },
+    /** A yawn that goes on for a while. */
+    yawn() {
+      sound.tone(150, { to: 262, seconds: 0.9, level: 0.05, type: tri, hold: 0.7 });
+      sound.tone(262, { to: 98, at: 0.8, seconds: 1.3, level: 0.06, type: tri, hold: 0.6 });
+    },
+    /** Somebody turns to air: one star after the other is where it belongs. */
+    skyward: () =>
+      [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24].forEach((step, n) =>
+        sound.bell(392 * 2 ** (step / 12), 0.5 + n * 0.62, 0.03),
+      ),
+    /** A rooster who is made of screws. He has the tune, and something in his neck is loose. near: 1 for whoever is below him. */
+    crow(near = 1) {
+      for (const [from, to, at, seconds] of [
+        [587, 660, 0, 0.11],
+        [784, 880, 0.15, 0.11],
+        [698, 740, 0.31, 0.13],
+        [988, 720, 0.49, 0.66],
+      ]) {
+        sound.tone(from, { to, at, seconds, level: 0.034 * near, type: 'sawtooth', hold: 0.6 });
+        sound.tone(from * 2.01, { to: to * 2.01, at, seconds, level: 0.011 * near, type: 'square', hold: 0.5 });
+      }
+      for (const at of [0.12, 0.28, 0.46, 1.2, 1.29])
+        sound.tone(2100, { to: 1400, at, seconds: 0.02, level: 0.022 * near, type: 'square' });
+    },
+    /** It gets light where that has never happened before. */
+    daybreak: (near = 1) =>
+      [196, 294, 392, 494, 587, 784].forEach((hz, n) =>
+        sound.tone(hz, { at: 1.1 + n * 0.17, seconds: 2.6 - n * 0.17, level: 0.026 * near, type: tri, hold: 0.3 }),
+      ),
     sniff: () =>
       [0, 0.3].forEach((at, n) => sound.tone(1500 + n * 200, { to: 2500 + n * 300, at, seconds: 0.2, level: 0.012 })),
     /** The same as under the sand, behind the bark of a tree. */
@@ -263,6 +314,15 @@ export function noises(sound) {
       thud(open ? 210 : 160, open ? 0.09 : 0.12);
     },
     patter: () => sound.tone(1500 + Math.random() * 1700, { to: 800, seconds: 0.02, level: 0.012, type: 'square' }),
+    /** Somebody presses a button far away and begins to speak. */
+    radio: () =>
+      [
+        [1180, 0, 0.05],
+        [2300, 0.06, 0.03],
+        [1700, 0.1, 0.025],
+        [2600, 0.14, 0.03],
+        [1480, 0.2, 0.07],
+      ].forEach(([hz, at, seconds]) => sound.tone(hz, { to: hz * 0.93, at, seconds, level: 0.016, type: 'square' })),
     gust() {
       sound.tone(170, { to: 470, seconds: 0.55, level: 0.02, type: 'sawtooth' });
       sound.tone(470, { to: 200, at: 0.5, seconds: 0.6, level: 0.016, type: 'sawtooth' });

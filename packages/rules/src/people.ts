@@ -45,9 +45,11 @@ export function whereabouts(content: Catalogue, world: World, who: string): Wher
   if ((home.island === start || content.cast[who]?.lives === start) && feastOn(content, world))
     return { ...at, island: start, plot: home.island === start ? home.plot : null, place: 'outside', habit: FEAST };
   const habit = habitOf(content, world, who, home.island);
-  const { house, nocturnal = false } = homeNow(content, world, who) ?? {};
-  if (home.plot === null && house === undefined) return { ...at, place: 'outside', habit };
+  const { house, nocturnal = false, there } = homeNow(content, world, who) ?? {};
   const phase = phaseOf(content, world);
+  // Whoever has no roof is always somewhere out there, or not there at all at this time of day.
+  if (home.plot === null && house === undefined)
+    return there && !there.includes(phase) ? { ...at, place: 'away' } : { ...at, place: 'outside', habit };
   if (phase === 'night') {
     if (nocturnal && habit) return { ...at, place: 'outside', habit };
     return { ...at, place: 'inside', asleep: !nocturnal };

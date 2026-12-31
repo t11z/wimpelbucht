@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import { grid, Kit } from '../kit.js';
 import { toneOf } from './draw.js';
 import { hall } from './hall.js';
+import { land } from './meadow.js';
 import { toRim } from './rim.js';
 import { tree } from './tree.js';
 
@@ -78,7 +79,7 @@ function floe({ rim: given, middle: [mx, mz], high, tones }, toned) {
   return { kit, inside, height: (x, z) => (inside(x, z) > 0 ? high : BELOW), level: () => high };
 }
 
-const KINDS = { floe, hall, tree };
+const KINDS = { floe, hall, land, tree };
 
 /** one: what a pack says about an island, or about a room on one. place: where that lies in the world. */
 export function groundOf(one, place = { x: 0, z: 0 }) {

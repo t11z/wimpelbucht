@@ -9,7 +9,7 @@ const roaming = sea.encounters.filter(({ place }) => !place).map(({ id }) => id)
 /** Says something to somebody at sea and answers whatever leads on. */
 const meet = (table: Table, who: string) =>
   table.do({ do: 'meet', who, answers: answersFor(seaTalk(content, table.who(), who)?.talk ?? {}) });
-const cast = (table: Table) => table.do({ do: 'sail', crew: null });
+const cast = (table: Table, by = 'mia') => table.do({ do: 'sail', crew: null }, by);
 
 describe('the chart', () => {
   const { world } = sea;
@@ -76,6 +76,62 @@ describe('the boat', () => {
     cast(table);
     expect(table.why({ do: 'land', at: 'norway' })).toBe('unknown');
     expect(table.why({ do: 'land', at: 'bay' })).toBeNull();
+  });
+});
+
+describe('an island that is hard to find', () => {
+  const { norway, bay } = content.islands;
+  if (!norway || !bay) throw new Error('No islands.');
+  const bell = {
+    id: 'bell',
+    price: 3,
+    gear: 'bow' as const,
+    texts: { de: { name: 'Glocke', note: 'Läutet, bevor man da ist.' } },
+  };
+  const hidden = {
+    ...content,
+    islands: { ...content.islands, norway: { ...norway, needs: { gear: 'bell', says: 'norway' } } },
+    shop: { ...content.shop, bell },
+  };
+
+  it('shows itself to whoever has the gear for it', () => {
+    const table = new Table(['mia'], hidden);
+    cast(table);
+    expect(table.why({ do: 'land', at: 'norway' })).toBe('gear');
+    // Nobody is lost at sea because of that.
+    table.do({ do: 'land', at: 'bay' });
+    expect(table.why({ do: 'buy', ware: 'bell' })).toBe('stars');
+    table.who().stars = bell.price;
+    table.do({ do: 'buy', ware: 'bell' });
+    expect(table.who()).toMatchObject({ stars: 0, owned: ['bell'] });
+    table.sail('norway');
+    expect(table.who().at).toBe('norway');
+  });
+
+  it('shows itself to a whole company as soon as one of them has it', () => {
+    const table = new Table(['mia', 'ben'], hidden);
+    table.who().owned.push('bell');
+    table.do({ do: 'board', boat: 'mia' }, 'ben');
+    table.sail('norway');
+    expect(table.who('ben').at).toBe('norway');
+    // Now Ben is at the helm, and the bell rings on the boat in tow.
+    table.do({ do: 'board', boat: 'ben' });
+    table.sail('bay', 'ben');
+    table.do({ do: 'board', boat: 'ben' });
+    table.sail('norway', 'ben');
+    expect(table.who().at).toBe('norway');
+  });
+
+  it('lets everybody go, and turn round', () => {
+    const table = new Table(['mia', 'ben'], hidden);
+    table.who().owned.push('bell');
+    table.do({ do: 'board', boat: 'mia' }, 'ben');
+    table.sail('norway');
+    // Ben has been taken along, and gets home without them, even if it takes two attempts.
+    table.sail('norway', 'ben');
+    table.sail('bay', 'ben');
+    cast(table, 'ben');
+    expect(table.why({ do: 'land', at: 'norway' }, 'ben')).toBe('gear');
   });
 });
 

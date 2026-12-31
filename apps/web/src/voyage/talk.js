@@ -83,6 +83,8 @@ export class Talk {
         '<svg class="more" viewBox="0 0 20 24" aria-hidden="true"><path d="M2 2h16L10 22Z"/></svg>',
       );
     this.bubbles.replaceChildren(element);
+    // Not even the shortest word is narrower than the name above it, which would stick out over the edge of the page.
+    element.style.minWidth = `${label.offsetWidth + 2 * label.offsetLeft + 6}px`;
     this.live.textContent = `${name}: ${text}`;
     this.bubble = {
       id,

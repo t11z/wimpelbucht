@@ -12,6 +12,7 @@ const KINDS = [
   'crafts',
   'sources',
   'pieces',
+  'gear',
   'islands',
   'rooms',
   'slides',

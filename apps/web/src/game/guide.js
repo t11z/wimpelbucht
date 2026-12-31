@@ -336,8 +336,10 @@ export class Guide {
             small: 9,
             icon: (ctx, size) => disc(ctx, 0, 0, size / 2, size / 2, '#FFD24A', INK, 1.4),
           });
+    const { drawn } = this.plat;
     for (const { who, x, z } of this.people)
-      marks.push({ id: who, x, z, stays: true, small: 19, icon: (ctx, size) => face(ctx, who, size) });
+      if (!drawn.has(who))
+        marks.push({ id: who, x, z, stays: true, small: 19, icon: (ctx, size) => face(ctx, who, size) });
     // The way home is always there, on a foreign island it is the boat.
     if (isle.home) marks.push({ id: 'home', x: isle.home.door.at.x, z: isle.home.door.at.z });
     else if (!(target ?? idea)?.boat)

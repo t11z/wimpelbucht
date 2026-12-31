@@ -3,7 +3,7 @@
  * what the island is missing, swaps things, and hoists the own pennant at the mast. Which of that there is, where it is
  * and what it is called comes with the island. How it is done is written here, and it is the same everywhere.
  */
-import { BEFORE, beforeSeat } from '@wimpelbucht/packs/ground';
+import { beforeSeat } from '@wimpelbucht/packs/ground';
 import { isPerch, seatOn } from '@wimpelbucht/packs/haunts';
 import * as rules from '@wimpelbucht/rules/play';
 import * as THREE from 'three';
@@ -20,6 +20,7 @@ import { ballot } from './ballot.js';
 import { boarding } from './boarding.js';
 import { cargo } from './cargo.js';
 import { cheering } from './cheers.js';
+import { dawning } from './dawning.js';
 import { seen } from './drawn.js';
 import { hole, perch, RESTS, guests as wild } from './guests.js';
 import { WIDE } from './hall.js';
@@ -340,9 +341,11 @@ export function abroad(game, id) {
       host?.feel('happy', 4);
     },
   };
-  /** One of the talks that belong to the island itself. */
-  const chat = (key) =>
-    tell(game, {
+  /** One of the talks that belong to the island itself. From the evening on it may be another one. */
+  const chat = (of) => {
+    const dark = `${of}-dark`;
+    const key = about.talks[dark] && rules.phaseOf(content, store.world) !== 'day' ? dark : of;
+    return tell(game, {
       talk: about.talks[key],
       lines,
       key,
@@ -350,6 +353,7 @@ export function abroad(game, id) {
       known: store.isle.traces,
       before: ({ cue }) => cues[cue]?.(),
     });
+  };
   /** Who has come running to the mailbox, and whose voice comes out of it meanwhile, with what they were before. */
   const [called, voices] = [new Set(), new Map()];
   /** Whoever is not there and has something to say all the same is heard out of the mailbox. */
@@ -707,12 +711,12 @@ export function abroad(game, id) {
       look: true,
       offer() {
         const inside = waysIn();
-        if (!inside.length) return button('ring', 'Klingeln', 'door');
+        if (!inside.length) return button('ring', signs.ring, 'door');
         // Whoever is waited for rings first.
         const first = Boolean(running('bell')?.ready);
         return {
           buttons: [
-            { act: 'ring', label: 'Klingeln', icon: 'talk', main: first },
+            { act: 'ring', label: signs.ring, icon: 'talk', main: first },
             ...inside.map((room, n) => enters(room, !first && !n)),
           ],
         };
@@ -783,21 +787,26 @@ export function abroad(game, id) {
     Object.fromEntries(Object.entries(table).map(([kind, list]) => [kind, list.map(land.spot)]));
   const goods = at.swap && { ...at.swap.body, y: level(at.swap.body) + places.swap.high };
   /** Where somebody stays for a while, and what they do there, as folk.js wants it. */
-  const stays = ({ at: place, turn, seat, act = null, stay }) => ({
-    // What one sits on is in the way. So one stops in front of it, turns around and sits down behind oneself.
-    ...land.spot(seat ? beforeSeat({ at: place, turn }) : place),
-    face: turn * DEG,
-    ...(seat && { seat: seat - SEAT, back: BEFORE }),
-    act,
-    stay,
-  });
+  const stays = ({ at: place, turn, seat, from, act = null, stay }) => {
+    // What one sits on is in the way. So one stops in front of it or beside it, turns around and sits down from there.
+    const stops = seat ? beforeSeat({ at: place, turn, from }) : place;
+    return {
+      ...land.spot(stops),
+      face: turn * DEG,
+      ...(seat && { seat: seat - SEAT, onto: place.map((v, n) => v - stops[n]) }),
+      act,
+      stay,
+    };
+  };
   /** What somebody does out of doors who has a house there. */
   const habits = (who, habit) => {
     const one = homes[who]?.habits[habit];
     return one ? { ...one, places: one.places.map(stays) } : null;
   };
   /** What somebody looks at who is only here for a visit. An island without any stops is seen from the quay. */
-  const stops = Object.fromEntries(Object.entries(art.islands[id].stops).map(([stop, one]) => [stop, stays(one)]));
+  const stops = Object.fromEntries(
+    Object.entries(art.islands[id].stops).map(([stop, one]) => [stop, { ...stays(one), when: one.when }]),
+  );
   const looksAround = Object.keys(stops).length ? (who) => visit(who, id, { mate, stops }) : null;
   /** Somebody has come along because of whom one had to fetch them. They run ahead as soon as they are ashore. */
   function awaits(who) {
@@ -869,6 +878,7 @@ export function abroad(game, id) {
   land.terrain.put('holes', { circles: bases, boxes: [] });
   const whereabouts = (haunt, n) => wilds[haunt]?.[n] ?? null;
 
+  const mornings = dawning(game, { isle: id, land, chapter: () => chapter, stand, stays });
   const settled = residents(game, {
     isle: id,
     land,
@@ -876,9 +886,9 @@ export function abroad(game, id) {
     atHost: atBell,
     taken: (who) => all((show) => Boolean(show.has?.(who))).includes(true),
   });
-  /** What everybody there wants to see or hear once: who has come to stay, and which law holds. */
+  /** What everybody there wants to see or hear once: that it is morning, who has come to stay, and which law holds. */
   async function herald() {
-    const { news } = settled;
+    const news = mornings.news ?? settled.news;
     if (news) await chapter.scene(news.look, news.tell);
     else if (isNews()) await chapter.scene(atBell, proclaim);
     else return;
@@ -898,6 +908,7 @@ export function abroad(game, id) {
     },
     own: together(
       settled,
+      mornings,
       wild(game, { island: id, parent: isle.root, places: whereabouts, chapter: () => chapter }),
       ancestors(game, { island: id, land, chapter: () => chapter }),
       outdoors(game, () => chapter),
@@ -926,7 +937,10 @@ export function abroad(game, id) {
         },
         refresh() {
           for (const show of shows.values()) show.refresh();
-          land.refresh(store.world.islands[id], { mail: Boolean(waiting()) });
+          land.refresh(store.world.islands[id], {
+            mail: Boolean(waiting()),
+            phase: rules.phaseOf(content, store.world),
+          });
           records();
           polls?.refresh();
           if (!mast || hoisting || hoisted() === land.flies) return;
@@ -940,12 +954,13 @@ export function abroad(game, id) {
           if (wet) game.tub.position.set(wet.x, level(wet), wet.z);
           const [gaze = { x: you.at.x, y: you.at.y + 1.2, z: you.at.z }] = all(({ gaze: one }) => one);
           chapter.live(t, dt, gaze);
-          game.shore.lamp(0, game.boat.lantern, 5.5);
+          game.shore.lamp(0, ...game.boat.light);
           chapter.light(dt);
           tapes.move(dt);
           const { leaps: done } = chapter.walk;
           if (done !== leaps && done.many && done.many % ROW === 0) cheers.leapt();
           leaps = done;
+          game.laws.hush = settled.hush(you.at);
           if (!busy) chapter.walk.face(land.fronts);
           quiet = busy ? Math.min(quiet, 0) : quiet + dt;
           if (quiet > SOON) herald();
@@ -955,6 +970,8 @@ export function abroad(game, id) {
   });
   /** Where the boat lies while something else needs its room. */
   Object.defineProperty(chapter, 'berth', { get: () => all((show) => show.berth(berth))[0] ?? null });
+  /** What the pages of the others are told besides where one is: how far up one keeps the sun, and that one pulls at it. */
+  for (const what of ['sees', 'hauls']) Object.defineProperty(chapter, what, { get: () => mornings[what] });
   Object.defineProperty(chapter, 'visible', {
     get: () => land.visible,
     set(on) {
@@ -996,8 +1013,10 @@ export function abroad(game, id) {
     /** Whatever goes on there by itself, also while one looks at it from the boat. gaze: whom those with eyes look at. */
     live(t, dt, gaze) {
       for (const show of shows.values()) show.move(t, dt);
+      mornings.live(dt);
       settled.live(dt, gaze);
       land.move(t, dt, gaze, game.wind);
+      game.dark.moored.set(id, land.moored);
     },
     /** Where one stands in front of the door of a room. */
     porch: (room) => rooms.get(room).way[0],

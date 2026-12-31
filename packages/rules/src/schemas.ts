@@ -327,8 +327,8 @@ const nodeSchema = z.strictObject({
   /** Where each answer leads. */
   ask: z.array(word).min(2).max(3).optional(),
   /**
-   * Where it goes if a note was taken earlier, a quest has left its trace here, or somebody has come to stay. The first that
-   * fits counts, else "go".
+   * Where it goes if a note was taken earlier, a quest or a morning has left its trace here, or somebody has come to stay.
+   * The first that fits counts, else "go".
    */
   noted: z.record(id, word).optional(),
   go: word.optional(),
@@ -631,6 +631,12 @@ export const islandSchema = z.strictObject({
   place,
   /** The season it has all year round. Left out if the seasons come and go there. */
   climate: z.enum(SEASONS).optional(),
+  /** The weather that never comes there. No island is spared the sun, however little one may see of it. */
+  spared: z
+    .array(z.enum(WEATHERS).exclude(['sun']))
+    .min(1)
+    .max(5)
+    .optional(),
   /** Plots that are there from the start and belong to everybody. */
   plots: z.int().min(0).max(12),
   /** Plots that come with a pennant, one for each until the island is full. */
@@ -659,8 +665,20 @@ export const islandSchema = z.strictObject({
     .default([]),
   cases: casesSchema.optional(),
   /**
+   * What must hang on one of the boats that go there together to find it, and who tells them so over the radio. Without it
+   * one comes out again on the other side. Nobody needs it to get away from there.
+   */
+  needs: z.strictObject({ gear: id, says: id }).optional(),
+  /**
+   * Where it never gets light, one may pull up a morning. after: the list without which there is nothing to pull at. leaves:
+   * what the talks know it by once somebody has done that, like whatever a quest leaves behind. pulls: who counts along.
+   * up: who has something to say about every morning but the first. down: who says something once it is over.
+   */
+  dawn: z.strictObject({ after: id, leaves: id, pulls: id, up: id, down: id }).optional(),
+  /**
    * What is said there: on the first visit, as long as nothing has been lived, once the pennant may go up,
-   * under it, and ever after. The home island needs none of it.
+   * under it, and ever after. The home island needs none of it. Where the evening changes everything, "-dark" is what is
+   * said from then on. dawn: on the first morning that somebody has pulled up.
    */
   talks: z
     .strictObject({
@@ -669,6 +687,12 @@ export const islandSchema = z.strictObject({
       lived: talkSchema,
       hoisted: talkSchema,
       again: talkSchema,
+      'hello-dark': talkSchema.optional(),
+      'still-dark': talkSchema.optional(),
+      'lived-dark': talkSchema.optional(),
+      'hoisted-dark': talkSchema.optional(),
+      'again-dark': talkSchema.optional(),
+      dawn: talkSchema.optional(),
     })
     .optional(),
   texts: perLanguage(
@@ -679,6 +703,8 @@ export const islandSchema = z.strictObject({
       lines: linesSchema.default({}),
       /** What is still missing there, as an idea for somebody who sits at home. */
       wants: bubble.optional(),
+      /** What some weather is called there, and what it means for whoever gets up. The game has words for each, which will do. */
+      skies: z.partialRecord(z.enum(WEATHERS), z.strictObject({ name, text: bubble })).optional(),
       /** Where one looks for whoever turns up there: a few words for every kind of place. */
       haunts: z.record(id, plain.min(3).max(60)).default({}),
       /**
@@ -694,6 +720,11 @@ export const islandSchema = z.strictObject({
       /** What the things in it are called, and what they say. The game has a word for each, which will do. */
       signs: z
         .strictObject({
+          /** What there is instead of a bell, as long as nobody has rung yet, and what one does with it. */
+          bell: bubble,
+          ring: name,
+          /** What that is called on the map. Without it the place bears the name of the host. */
+          called: name,
           /** An empty mailbox. */
           empty: bubble,
           /** Where things are swapped, and how one asks for the way there. */
@@ -726,6 +757,34 @@ export const islandSchema = z.strictObject({
        * news: said once, as soon as there is something else to be seen in there than before.
        */
       peeps: z.record(word, z.strictObject({ name, lines: linesSchema, news: bubble.optional() })).default({}),
+      /** What one does with the morning, and why not as soon as it is dark everywhere. */
+      dawn: z
+        .strictObject({
+          name,
+          wait: bubble,
+          /** Said one after the other while one pulls, the last one just before the top. */
+          pulls: z.array(bubble).length(4),
+          /** On every morning but the first, by turns. */
+          up: z.array(bubble).min(1).max(8),
+          /** Once one is over, by turns. The first of them belongs to the first morning. */
+          down: z.array(bubble).min(1).max(8),
+        })
+        .optional(),
+      /** What is said over the radio to whoever is on the way there. */
+      needs: z
+        .strictObject({
+          /** They have missed it for the first time: one after the other. */
+          lost: z.array(bubble).min(1).max(4),
+          /** They have missed it once more, by turns. */
+          again: z.array(bubble).min(1).max(6),
+          /** The same from whoever would have been at the radio, and sits in the boat. */
+          aboard: bubble,
+          /** They have what they need, and get there for the first time. */
+          found: bubble,
+          /** What stands on the note at home once somebody has missed it, so that they know what to buy. */
+          goal: bubble,
+        })
+        .optional(),
       /** What there is to read and to hear about its laws. */
       laws: z
         .strictObject({
@@ -874,6 +933,10 @@ const homeTexts = z.strictObject({
   later: bubble,
   /** What they wish for near their door, how the player notes that down, and what they say once it is there. */
   yard: z.strictObject({ wish: bubble, note: plain.min(3).max(60), glad: bubble }).optional(),
+  /** What else one can do with them, by the name that the drawing of the island knows, and what they say to it by turns. */
+  touches: z.record(word, z.strictObject({ name, lines: z.array(bubble).min(1).max(6) })).default({}),
+  /** What they say in passing when it is time to go, one after the other from day to day. */
+  goes: z.array(bubble).min(1).max(6).optional(),
   /** What one sees when one looks more closely at their furniture. */
   things: z.partialRecord(z.enum(FURNITURE_IDS), bubble).default({}),
   /** A book of their own. */
@@ -900,10 +963,14 @@ export const homeSchema = z.strictObject({
   habits: z.array(habitSchema).max(12).default([]),
   /** Up and about while everybody else is asleep. */
   nocturnal: z.boolean().default(false),
+  /** The times of day at which they are there at all, for whoever has no house. Without it they are never gone. */
+  there: z.array(z.enum(PHASES)).min(1).max(2).optional(),
   /** What they would like to have near their door, and the stars for whoever puts it up. */
   yard: z.strictObject({ what: id, count: z.int().min(1).max(9), stars: z.int().min(1).max(3) }).optional(),
   /** Said once, to everybody who meets them there for the first time. */
   hello: talkSchema.optional(),
+  /** Said once as well: to whoever is there for the first time when they leave, see "there". After that "goes" will do. */
+  parting: talkSchema.optional(),
   /** What they talk about in their house and what they talk about out of doors. */
   talks: z.strictObject({ inside: z.record(word, talkSchema).default({}), outside: z.record(word, talkSchema) }),
   texts: perLanguage(homeTexts),
@@ -1051,22 +1118,28 @@ export type Sea = z.infer<typeof seaSchema>;
 
 /* ------------------------------------------------------------------ the shop, the house, the start */
 
+/** Where on a boat there is room for gear. Whoever has several things for one place shows the last one they have bought. */
+export const GEAR = ['bow'] as const;
+
 export const wareSchema = z.strictObject({
   id,
   /** In stars. The price never changes, and what is bought stays. */
   price: z.int().min(1).max(99),
-  /** More room in the boat. Everything else is for looks and makes nothing easier. */
+  /** More room in the boat. */
   crates: z.int().min(1).max(4).optional(),
+  /** Something for the boat without which one does not find every island, and where it is made fast. */
+  gear: z.enum(GEAR).optional(),
   /** More rows of beds in the garden. */
   rows: z.int().min(1).max(4).optional(),
   /** A piece for out of doors that nobody can put up without its drawing. */
   draws: id.optional(),
-  /** Something to put on or a part of the boat: its place and what it is, like "hat krone". */
+  /** Something to put on or a part of the boat: its place and what it is, like "hat krone". It makes nothing easier. */
   piece: z
     .string()
     .regex(/^[a-z]+ [a-z]+$/, 'names no piece')
     .optional(),
-  texts: perLanguage(z.strictObject({ name })),
+  /** note: what it is good for, where one cannot see that. */
+  texts: perLanguage(z.strictObject({ name, note: bubble.optional() })),
 });
 export type Ware = z.infer<typeof wareSchema>;
 

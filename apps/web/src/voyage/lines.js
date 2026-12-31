@@ -245,6 +245,12 @@ export const BOAT_LINES = {
   'bow ente': 'Eine Ente. Sie führt. Keiner weiß, wohin.',
   'bow stern': 'Ein Stern. Navigation nach den Sternen: erledigt.',
   'bow moewe': 'Eine Möwe aus Holz. Sie klaut 100 Prozent weniger Brötchen.',
+  'fit *': [
+    'Ausrüstung. Im Prüfbericht bekommt sie eine eigene Zeile.',
+    'Hält. Ich habe 3 mal daran gezogen. Einmal davon mit Absicht.',
+  ],
+  here: 'Dir fehlt 1 {ware}. Hier ist 1. Ich habe schon Staub gewischt.',
+  sought: 'Dir fehlt 1 {ware}. Zu finden unter „Boot“ beim Bug. Ich habe schon Staub gewischt.',
   'paint *': [
     'Farbe erfasst. Die Fische sehen davon nur die Unterseite.',
     'Schön. Schneller wird es davon nicht. Ich habe das gemessen.',

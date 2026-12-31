@@ -1,6 +1,6 @@
 # Content packs
 
-A pack adds islands, goods, quests and stories to a world that is already there. It is a folder of data and can never run anything. `packages/packs` reads packs, checks them and puts them together with the game. `packages/packs/sample` is a complete pack with one small island: copy it to begin a new one. `packages/packs/story` has no island at all, only [a story that happens in Norwegen](#a-story-on-another-island). `packs/norway` and `packs/treehouse` are large ones: Norwegen and the Baumhausinsel are nothing but these folders.
+A pack adds islands, goods, quests and stories to a world that is already there. It is a folder of data and can never run anything. `packages/packs` reads packs, checks them and puts them together with the game. `packages/packs/sample` is a complete pack with one small island: copy it to begin a new one. `packages/packs/story` has no island at all, only [a story that happens in Norwegen](#a-story-on-another-island). `packs/norway`, `packs/treehouse` and `packs/nightisle` are large ones: Norwegen, the Baumhausinsel and the Nachtinsel are nothing but these folders.
 
 ```sh
 npm run build:packages
@@ -8,13 +8,14 @@ npm run check-pack packages/packs/sample
 npm run check-pack packages/packs/story
 npm run check-pack packs/norway
 npm run check-pack packs/treehouse
+npm run check-pack packs/nightisle
 ```
 
 **The format is provisional.** It carries `"format": 0`. As long as it reads 0, it may change without notice. What will count from 1 on stands [below](#what-format-1-will-promise).
 
 ## Who does what
 
-The game knows the verbs, a pack brings the nouns. Ringing, swapping, delivering, planting, hoisting a pennant and every other thing one can do are part of the game. A pack says where that happens, with whom, what it takes, what it gives and what it looks like. If a pack needs a new verb, the game has to learn it, in an update that arrives together with the pack. [Rooms](#a-room), [slides](#a-slide), [laws](#a-law-for-every-day) and [people who come to stay](#somebody-who-lives-there) began that way, for Norwegen, and [trees](#a-tree), [swings](#something-to-sit-on), [holes to look into](#a-hole-to-look-into) and [birds that want their song back](#somebody-wild) for the Baumhausinsel. The game got to know each of them as such, and whatever makes it Norwegen stands in the pack. So the next island has all of them without a line of code.
+The game knows the verbs, a pack brings the nouns. Ringing, swapping, delivering, planting, hoisting a pennant and every other thing one can do are part of the game. A pack says where that happens, with whom, what it takes, what it gives and what it looks like. If a pack needs a new verb, the game has to learn it, in an update that arrives together with the pack. [Rooms](#a-room), [slides](#a-slide), [laws](#a-law-for-every-day) and [people who come to stay](#somebody-who-lives-there) began that way, for Norwegen, and [trees](#a-tree), [swings](#something-to-sit-on), [holes to look into](#a-hole-to-look-into) and [birds that want their song back](#somebody-wild) for the Baumhausinsel. For the Nachtinsel it learned what [open land](#open-land) is, that it can be [dark at noon](#a-night-of-its-own), how one [pulls up a morning](#a-morning-to-pull-up) there, what else than a sail [hangs on a boat](#something-for-the-bow), and that [somebody may have to leave in the evening](#somebody-who-is-not-always-there). The game got to know each of them as such, and whatever makes it Norwegen stands in the pack. So the next island has all of them without a line of code.
 
 ## The folder
 
@@ -30,7 +31,7 @@ The game knows the verbs, a pack brings the nouns. Ringing, swapping, delivering
 | `gallery.json` | `haunts` and `creatures` to add: [who lives there in the wild](#somebody-wild) |
 | `art/tones.json` | The colours, by name |
 | `art/things/` | Everything that just stands around, by name |
-| `art/goods/`, `art/pieces/`, `art/crops/`, `art/crafts/`, `art/sources/`, `art/islands/`, `art/rooms/`, `art/slides/`, `art/scenes/`, `art/cast/`, `art/quests/`, `art/haunts/`, `art/creatures/` | What each of these looks like, in a file with its name |
+| `art/goods/`, `art/pieces/`, `art/gear/`, `art/crops/`, `art/crafts/`, `art/sources/`, `art/islands/`, `art/rooms/`, `art/slides/`, `art/scenes/`, `art/cast/`, `art/quests/`, `art/haunts/`, `art/creatures/` | What each of these looks like, in a file with its name |
 | `workshop/` | Scripts, sketches and notes. Never delivered |
 
 A file that is not in this table is refused. That goes for recordings as well, because [the page makes every voice itself](CONTENT.md#voices). Garden flowers and paving are missing here because nothing in a pack can say yet what they look like. Models from files are planned (`"shape": "model"`) and cannot be read yet.
@@ -70,7 +71,7 @@ A drawing is a list of parts. Each part is a shape that the game knows how to bu
 - **Tones:** a colour in the light and one in the shade, how much it shines, and whether it glows always or after dusk. A pack uses its own tones only, so it looks the same whatever happens to the rest of the game.
 - **Several tones on one part:** `{ "along": "y", "tones": ["red", "paper"], "at": [0.2] }` is red up to 0.2 and paper above that. `{ "checks": ["red", "paper"], "size": 0.05 }` has checks on every side. Each tone ends exactly there, whatever the shape is. That costs triangles, the more of them the smaller the checks are, and the check counts them.
 - **Matter:** what the wind and the year do to a part. A `leaf` sways a little, turns in autumn and has snow on it in winter. A `needle` hardly sways, stays green and carries snow. `grass` waves and turns with the year. Everything else stays as it is drawn, and snow lies on it in winter. On an island with a `climate` it is that season all year round, also for whatever somebody puts up there. The pack draws the snow on everything plain itself there, because it knows where it lies.
-- **Moves:** `speak`, `look`, `swing`, `work`, `raise`, `sway`, `wag`, `hop`, `drip`, `flick`, `step` and `part`. The game knows how each of them goes. A drawing says which joint does it and how far. What goes with every `step` needs legs, and what comes `part` is one half of [a ribbon](#something-to-leap-over-and-to-run-through).
+- **Moves:** `speak`, `look`, `swing`, `work`, `raise`, `sway`, `wag`, `hop`, `drip`, `flick`, `breathe`, `sneeze`, `step`, `part`, `leave` and `rise`. The game knows how each of them goes. A drawing says which joint does it and how far at most: by so many degrees (`turn`), so many metres (`slide`), or so much of its own size (`swell`, where 0.1 makes it a tenth longer along that axis). What goes with every `step` needs legs, and what comes `part` is one half of [a ribbon](#something-to-leap-over-and-to-run-through). Whoever has to `sneeze` takes a long breath and then bursts forward. What does `leave` is there [at some times of the day only](#somebody-who-is-not-always-there), and what does `rise` hangs on [a rope that somebody pulls](#a-morning-to-pull-up).
 - **Solid:** what one bumps into, and how far it hides what lies behind it from the camera. `high` says up to where: whoever stands above that, on stairs or on a gallery, is not in its way.
 - **Lamps** and **smoke:** where it shines after dusk, and where it smokes.
 - **Wears:** where on something alive a hat goes, and a moustache. Somebody may [make a law of it](#a-law-for-every-day).
@@ -92,13 +93,14 @@ What the game makes of a drawing depends on what it is a picture of. Whatever it
 | --- | --- |
 | a good, a plant, a find, [what has gone](#something-has-gone) | Nothing. It becomes a part of something larger. Only a good that one can light (`shine`) has one lamp, its flame |
 | a workshop | Letters, leaves, `solid`, and joints that `work` |
-| something that stands on an island | Everything except joints that `work` or go with a `step`. Only somebody has joints that `speak` and `hop`. A joint that does `raise` waits for a letter, so there has to be a mailbox |
-| something that stands in a room | The same without leaves and without `raise`: no wind blows in there, no snow falls, and no letter comes. It swings only for whoever touches it, or gets that high on a swing. Nobody runs in there, so there are no hurdles and no ribbons |
-| something for out of doors | Everything but `raise`, `smoke`, `wears`, and joints that `work` or go with a `step` |
+| something that stands on an island | Everything except joints that `work` or go with a `step`. Only somebody has joints that `speak`, `hop` and `sneeze`. A joint that does `raise` waits for a letter, so there has to be a mailbox |
+| something that stands in a room | The same without leaves and without `raise`, `leave` and `rise`: no wind blows in there, no snow falls, no letter comes, and one does not see the sky. It swings only for whoever touches it, or gets that high on a swing. Nobody runs in there, so there are no hurdles and no ribbons |
+| something for out of doors | Everything but `raise`, `leave`, `rise`, `smoke`, `wears`, and joints that `work` or go with a `step` |
+| [something for the bow](#something-for-the-bow) | One lamp, and joints that `sway` |
 | what one slides on, and what a rope runs over | Letters and leaves. Nothing of it moves by itself |
 | what is around [a hole to look into](#a-hole-to-look-into) | The same |
 | [a trace, and the sign beside it](#something-has-gone) | The same |
-| whoever has a part in what is to be seen in there | Letters, lamps, eyelids, and joints that `speak`, `look`, `sway`, `wag`, `hop`, `drip` or `flick` |
+| whoever has a part in what is to be seen in there | Letters, lamps, eyelids, and joints that `speak`, `look`, `sway`, `wag`, `hop`, `drip`, `flick`, `breathe` or `sneeze` |
 | what everybody wears because of a law | Nothing |
 
 Nobody draws a second, small picture of anything. The game takes one of every good, workshop, house and piece of a pack by itself, for the store, the bills and the maps.
@@ -119,39 +121,76 @@ Every piece does something:
 
 Nobody knows what is going to stand beside it. So a piece keeps to its metres: up to a height of 2 metres it sticks out by 15 cm at most, above that by a metre, and whoever swings there gets no farther than 15 cm either. What one bumps into stays inside, and there is a way from the meadow to each of its seats. A garden may be full of them, so the game draws them with fewer corners than anything else.
 
+## Something for the bow
+
+Most of what the shop has for a boat is there to be looked at. A ware with `"gear": "bow"` is of use: [an island may ask for it](#a-night-of-its-own), and without it nobody gets there. Its `note` says what it is good for, because one cannot see that. One buys it once, at the own jetty, where it can be hung on before that to see what it looks like. From then on it stays there, whatever else becomes of the boat.
+
+`art/gear/<name>.json` is the drawing. Its middle is where it is made fast, and its front looks away from the boat. Nobody knows which hull it is going to hang on. So the game puts a post below it that is as long as it has to be, and the drawing keeps to what is free at the bow of all of them: 40 cm to both sides, 1.4 m up, 15 cm down, 1.2 m ahead and 30 cm back. If it has a lamp, that one shines instead of the small one at the mast, which gets five and a half metres far. Its joints `sway` with the waves.
+
 ## An island
 
 `art/islands/<name>.json` says what an island looks like as a whole: its ground, what stands on it, and where one does what. Everything is counted from the middle of the island, x to the east and z to the south, heights from the ground.
 
-- **`ground`** has a kind: a `floe`, or a [`tree`](#a-tree).
+- **`ground`** has a kind: a `floe`, [open `land`](#open-land), or a [`tree`](#a-tree).
+- **`stands`** are all things that are there from the start, up to 300 of them. Whatever is not there all the time says `when` it is.
 - **`places`** are where one stands to do something, by role: `quay` and `mate` always, `bell`, `mail`, `list`, `swap`, `mast` and `law` if the content needs them.
 - **Room for what players put up** is not in the drawing but in the rules, as the [map of the island](CONTENT.md#the-map-of-an-island), metre by metre. It has to fit the drawing, so the check counts both out against each other.
 - **`plots`**, **`spots`** and **`haunts`** are the places that the content counts. Whoever is [wild](#somebody-wild) may turn up at any height, and has a place for a portrait under `portraits`.
-- **`stops`** are where [somebody who has come along](CONTENT.md#whoever-comes-along) goes to see something, each by the name it has in the content: `at` and `turn`, how long they `stay` there, and what they do meanwhile (`act`). They have to get there on foot.
+- **`stops`** are where [somebody who has come along](CONTENT.md#whoever-comes-along) goes to see something, each by the name it has in the content: `at` and `turn`, how long they `stay` there, and what they do meanwhile (`act`). They have to get there on foot. With `when` they only go there at those times of the day, because nobody marvels at an empty hollow.
 - **`people`** are those who [live there](#somebody-who-lives-there) out of doors.
+- **`night`** and **`dawn`** are for an island where it is [always dark](#a-night-of-its-own).
 - **`peeps`** are [holes one can look into](#a-hole-to-look-into).
 - **`cases`** are the traces of [something that has gone](#something-has-gone).
 - **`brought`** is what stands there once an order has been delivered, by the list and the order on it. Some of it belongs on something else that was ordered, like a bowl on a table. Then `on` names that order and says where the thing lies `until` the other one has arrived.
 - **`front`**, on anything that stands there or was brought, is for what looks to the north. The camera looks from the south, so one would only ever see its back. Whoever steps into this circle gets to see it from the other side (`turn`), and once they have left, the camera goes back.
 - **`sea`** is where a boat gets through and where it is made fast.
-- **`paper`** is what the island looks like on the sea chart and on its own map: areas, ovals and lines, and what somebody has written beside them. The sheet of that map is as large as whatever is drawn on it.
+- **`paper`** is what the island looks like on the sea chart and on its own map: areas, ovals and lines, and what somebody has written beside them. The sheet of that map is as large as whatever is drawn on it. What stands on it can be the picture of a place (`of` and its role) or of somebody whom one always meets in the same spot (`who`). Then the name stands beside it, one can tap on it to be led there, and somebody who is gone is gone from the map as well. With `brought` it only appears once that has been delivered. The notes on the sea chart can be read before anybody has been there, so that is where a hint belongs.
+
+An island may have forty lamps, everything counted that will ever stand there. The five that are nearest to somebody shine for them, and none of them goes on or out all of a sudden.
 
 What is said on the way there, on arrival, at the workshop and when the pennant goes up belongs to the content and stands in `islands/<name>.json`, next to the names of the places.
 
-## A tree
+## Open land
 
-A floe is one piece of ground. A `tree` has many: a meadow at its foot, `stairs` that wind around the trunk, `decks` on its branches, and `bridges` that lead there. The trunk stands in the middle of the island.
-
-**Every place has one height, as on a map.** Where two of these lie above each other, one walks on the upper one, and nobody gets below it. So decks belong beside the meadow, out over the water, and only the top one lies on the trunk itself.
+A floe is flat and made of ice. `land` is a meadow with hills and hollows. On the Nachtinsel somebody lives on a hill, because the stars are three metres closer there, and somebody very large sleeps in a hollow.
 
 - **`rim`** has the corners of the meadow, and `high` says how high it lies above the water: at its rim, and nine metres and more away from it. Within a `beach` it ends in sand. `paths` are where so many have walked that no grass grows any more, and nothing should stand there.
+- **`hills`** are round: so `high` in the middle, level there as far as `flat` reaches, and gone at `r`. Below zero it is a hollow. Where two of them meet they add up. None is so steep that nobody would want to walk there, and no hollow is so deep that the sea would come in.
+- **`decks`** have straight sides, and `r` reaches from their middle to the middle of a side. **`bridges`** may lead up or down, and `sags` is how far they hang through. One without `rails` is a jetty. Railings come by themselves wherever one could fall, and now and then there is a lantern on a post, on top of the lamps an island may have. Whatever leaves a deck through the air, like a [slide](#a-slide), needs a circle under `open`, where there is no railing.
+- **`tones`** are those of the earth below the grass and of the wood. The meadow looks like the season. An island may bring `grass` of its own instead, in two tones, with a `hem`, a `path` and `sand` that go with it, and with `glimmer`: little dots in the grass that shine in the dark.
+
+```json
+"hills": [{ "at": [-20, -7], "r": 13.6, "flat": 7.6, "high": 2.9 }, { "at": [0, -14.5], "r": 10.4, "flat": 6, "high": -1.2 }]
+```
+
+**Every place has one height, as on a map.** Where a deck lies above something else, one walks on the deck, and nobody gets below it. Whatever stands on it is put there like anywhere else, with x and z, and its height is counted from the planks.
+
+## A tree
+
+A `tree` has a meadow at its foot, with `decks` and `bridges` like any [open land](#open-land), and no hills. Its trunk stands in the middle of the island. Since nobody gets below a deck, all of them belong beside the meadow, out over the water, and only the top one lies on the trunk itself. The branches that carry them come by themselves.
+
 - **`trunk`** is as thick as a list of radii says, evenly spread from the water to its top. It has `roots` as well, and one bumps into them.
 - **`stairs`** lead from place to place: degrees around the trunk (0 is south of it, 90 is east) and metres above the water. Between two places that are as high as each other one walks on the level. That is where a bridge begins.
-- **`decks`** have straight sides, and `r` reaches from their middle to the middle of a side. **`bridges`** may lead up or down, and `sags` is how far they hang through. One without `rails` is a jetty.
 
-The branches below the decks come by themselves, and so do railings wherever one could fall. Whatever leaves a deck through the air, like a [slide](#a-slide), needs a circle under `open`, where there is no railing. Now and then there is a lantern on a post. Five lamps can shine on an island at a time, and the things that stand there may not have more than that altogether. The lanterns are extra: of all of them, the five that are nearest to somebody shine for them.
+The camera walks around the trunk with whoever climbs it.
 
-Whatever stands on a deck is put there like anywhere else, with x and z, and its height is counted from the planks. The camera walks around the trunk with whoever climbs it.
+## A night of its own
+
+On the Nachtinsel it is dark at noon as well. `night` in the art of an island says how many metres around its middle (`r`), and that has to be twelve more than what it takes up on the chart. From the sea it is a dome with stars in it. Whoever sails in goes through an evening on the way, and outside it goes on being day.
+
+- **`moon`** names a thing on the island that is the moon. It is there [at some times of the day only](#somebody-who-is-not-always-there), and as long as it is, there is none in the sky. When its time is over it goes up, and is the one that everybody sees.
+- **When the evening comes everywhere else** there are other things to talk about. So each talk with the host can have a second one from then on: `hello-dark`, `still-dark`, `lived-dark`, `hoisted-dark`, `again-dark`.
+- **The weather** may leave the island in peace. `spared` in `islands/<name>.json` has every kind that never comes there, and the days are dealt out among those that do. Nobody is spared the sun. `skies` in the texts says what a kind is called there and what it is like, because a sunny day may be a starry one.
+- **Whoever rings** may do something else instead, such as blinking with a lamp. `signs` in the texts have a word for what is there (`bell`), for what one does with it (`ring`), and for its place on the map (`called`).
+- **Its maps** are dark, with stars among the waves. What is drawn on them has to be light enough for that.
+
+**Nobody finds it without a light.** With `needs` in `islands/<name>.json` one comes out on the other side of the dark again, without having seen anything:
+
+```json
+"needs": { "gear": "bowlantern", "says": "sputnik" }
+```
+
+`gear` is [what has to hang at the bow](#something-for-the-bow). It is enough if one of the boats that travel together has it, and nobody needs it to get away, or to turn round again right after that. Whoever `says` something about it does so over the radio: `lost` has what they say the first time, one after the other, `again` what they say from then on, and `found` what they say to whoever gets there at last. `aboard` is for the case that they are sitting in the boat themselves. `goal` stands on the note at home afterwards, so nobody has to remember what was missing.
 
 ## Something to sit on
 
@@ -294,6 +333,37 @@ Their arrival leaves a trace on the island under their id, as a quest does. So e
 
 The knot on the sample island is a small one who does all of that.
 
+## Somebody who is not always there
+
+Not everybody has a house. The Night sleeps in a hollow on the Nachtinsel by day, and in the evening she is needed everywhere else. In the morning she lies there again.
+
+**The content** says in `homes/<name>.json` when they are `there`: at one or two times of the day. They have no house, and nobody asks what they do otherwise. `parting` is a talk for whoever is there for the first time when they leave. It has two cues of its own: with `yawn` they open their eyes, and with `leave` they go. After that `goes` has a word for every other evening, and they say it in passing.
+
+**Things** can come and go as well. Whatever stands on the island may have `when` it is there, and `dozes` if it keeps its eyes shut for as long, which takes eyelids. Joints that do `leave` go as far as their move says, more and more quickly, and turn to air on the way. What glows is seen longest, so of a night with stars in her fur the stars are left over. Something without such a joint is simply gone.
+
+**The art of the island** has under `people` what one can do with them:
+
+- `dozes`: they keep their eyes shut, and open one of them for whoever talks to them.
+- `hush`: within so many metres everybody whispers, whoever lives there and whoever has only come along.
+- `touches`: what one can do besides talking and giving, by its name in the content, which has the word for it and up to six `lines`. The game knows what comes of it: whoever is stroked does `purr`, and whoever is tickled has to `sneeze`, which takes a joint that does it and blows whoever has asked for it a few steps back. If one has to stand somewhere else for it than for talking, `place` says where.
+- `parting`: what one sees while they say goodbye (`view`), what one looks after when they are gone (`sky`, which may look up), and where everybody else stands who has something to say to that (`comes`).
+
+```json
+"touches": { "tickle": { "does": "sneeze", "place": { "at": [-1.5, -8.9], "reach": 1.3, "body": { "at": [-1.4, -9.5], "r": 0.4, "tall": 0.6, "above": 1.4 } } } }
+```
+
+## A morning to pull up
+
+Where it is [always dark](#a-night-of-its-own) nobody has ever had breakfast. So one may pull up a morning there: a sun, a rooster, or whatever else the pack thinks of. The game knows how one pulls at a rope, with the mouse, with a finger or with the keys, and how it gets light with every bit of it. When it is up, everybody comes to the table. After a while it goes down again by itself.
+
+- **`dawn`** in `islands/<name>.json` says after which list it can be done (`after`) and which trace the first one leaves (`leaves`), so that all talks can know about it. `pulls`, `up` and `down` name who counts along, who has something to say once it is up, and who does once it is over.
+- **What they say** stands in the texts under `dawn`: four times something while one pulls, and up to eight sentences each for `up` and `down`, by turns. The first `down` belongs to the first morning. `name` is what one does there, and `wait` is why it cannot be done in the evening, when it would only be in the way of the real one.
+- **The first morning** has a talk of its own, `dawn`. There somebody can fall asleep (`"cue": "nod"`) and open one eye again (`peek`).
+- **`dawn`** in the art of the island says where one stands for it, where one gets hold of the rope (`grip`), what one sees while one pulls (`view`), of the first morning as a whole (`up`) and of whoever speaks (`close`), and who sits down where (`comes`). `sits` is where one has breakfast oneself, on the free seat nearest to it.
+- **What goes up** has come with that list, and has a joint that does `rise`. It goes as far as somebody pulls, and comes down when they let go.
+
+It costs nothing, takes no time and gives nothing, so nobody has to do it on any day. Whoever plays together sees it together.
+
 ## Somebody with arms and legs
 
 Whoever has arms and legs is drawn once: as they stand there, with their arms down. Everything else is up to the game. They walk, wave, blink, talk, sit down, sleep in their bed, hop when a law says so, and wear whatever it wants on their head. So a pack never says how somebody moves, and everybody does it alike. Everything is counted from the ground between their feet, and "right" is the right side of the picture.
@@ -336,7 +406,7 @@ Whoever has arms and legs is drawn once: as they stand there, with their arms do
 - **`face`** is painted by the game, because that is where one reads whether somebody is happy, amazed, thoughtful, caring or asleep. The pack says where the eyes are, their shape (`round`, `cat`, `almond`, `button`, `sleepy`) and their colour, and whether there are brows, a mouth, teeth, cheeks, and `marks` that never move, such as a stripe. Whoever has a beak leaves out the mouth and has a joint that does `speak`.
 - **`moves`** is for what else they have: a tail that does `wag`, ears that `flick` now and then, something that swings along with every `step`.
 
-They live in a house of their own. `homes/<name>.json` has the house and [says when they do what](CONTENT.md), and `homes` in `art/islands/<name>.json` where it stands, the tone of the pennant beside its door, and where they go for each of their `habits`. If a place has a `seat`, they sit down there: `at` is the middle of what they sit on, `seat` how high that is, and `turn` where they look. They stop in front of it, turn around and sit down, so there has to be room in front of it.
+They live in a house of their own. `homes/<name>.json` has the house and [says when they do what](CONTENT.md), and `homes` in `art/islands/<name>.json` where it stands, the tone of the pennant beside its door, and where they go for each of their `habits`. If a place has a `seat`, they sit down there: `at` is the middle of what they sit on, `seat` how high that is, and `turn` where they look. They stop in front of it, turn around and sit down, so there has to be room in front of it. At a table there is none. Then `from` says where they stop instead, at the end of the bench, no farther than 1.2 m away.
 
 With `sails` in their `cast/` file they can be asked along in a boat and [look around](CONTENT.md#whoever-comes-along) wherever it lands, on the islands of the game as well. `visits` beside the body says how fast they walk there (`pace`, in metres per second) and what they do again and again (`acts`). Whoever has no legs stays at home.
 
@@ -385,7 +455,7 @@ A law holds on its island and in its rooms, for guests as well, and never at sea
 
 ## Two ways into a world
 
-**A pack ships with the game** if it lies in `packs/` in this repository. So far that is Norwegen. Every world has it, and the two of them change together, in the same commit. So the game may rely on it. What `join(game, shipped)` makes of them is the game from then on, and every other pack is checked against that. Such a pack has no price.
+**A pack ships with the game** if it lies in `packs/` in this repository. So far those are Norwegen, the Baumhausinsel and the Nachtinsel. Every world has them, and they and the game change together, in the same commit. So the game may rely on them. What `join(game, shipped)` makes of them is the game from then on, and every other pack is checked against that. Such a pack has no price.
 
 **A pack comes later** if a world gets it by itself, together with its sea chart, and keeps it for good. A world remembers these packs in the order in which they came, and `join` takes them in that order. The game never needs anything out of one of them, because not every world has it. What a world does not have does not exist in it: no page in the cookbook, no name on the chart. A pack without a chart, such as one that has only a story, is a present: every world on the server gets it. How a pack gets there stands in [running a Wimpelbucht at home](OPERATIONS.md#7-islands-that-come-later).
 
@@ -402,12 +472,18 @@ A pack with a problem is not delivered. `open` looks at each file, `check` at ho
 - Nothing in a drawing is there for nothing, see [what things look like](#what-things-look-like).
 - Nothing is too heavy. Triangles are counted from the numbers, without building anything. One good may have 12,000, something for out of doors as many, a field 75,000, a thing 60,000 and an island 250,000. What lies around because of [a case](#something-has-gone) comes on top of that, with 8,000 for the three signs and the three heaviest traces.
 - Something for out of doors [keeps to its metres](#something-for-out-of-doors), and its rules and its drawing agree on what it can do.
+- Something for the bow [has room there](#something-for-the-bow) on every boat, and the shop says what it is good for. What an island asks for can be bought, and whoever misses it is told so. It may have 6,000 triangles.
 - Nothing hangs in the air, not even by a hand's breadth. A thing stands on the ground, or it touches another thing, a wall, a trunk or a house, and each of its parts touches the rest of it. A gap of 3 cm is all right. Every shape is measured where the game puts its corners. What seems to lie on a rock from the front has to lie there from the side as well. Whatever comes later may rest on what is there for certain by then: on all that has always been there, on what earlier lists have brought, and on the order that it waits for with `on`. What one takes into one's hand, puts on or rides hangs together as a whole. A plant stands in the earth of its row and looks out of it. The message says where the loose part is, in the numbers of the drawing.
 - On an island one gets to every place on foot, starting at the jetty, with everything standing there that ever will. The same goes for a room, from its door.
+- No ground lies below the water, and no hill is too steep to walk on.
+- An island that is always dark is so far beyond its shore as well. The moon in it leaves in the evening.
 - The map of an island has room only where there is some: not beyond the rim, on a slope or a plot, where something stands or will stand one day, or where something is found. With something on every metre of it one still gets everywhere. If that is not so, the check prints the rows with which it would be.
 - One can do with a good in the hand what it says, the way it is held.
 - Every `cue` is one that the game knows there.
-- Whoever lives there and has something to tell has one place where one can talk to them, and a picture for the map. Whoever comes to stay is on no picture of the island before that.
+- Whoever is not always there says goodbye, has something that leaves, and there is a picture of it. What keeps its eyes shut has lids, and opens them one day. What one can do with somebody has a name, words, and a joint that does it.
+- A morning can be pulled up: something goes up that has come with the list it waits for, there is a night around it, and whoever speaks is there. Whoever falls asleep over it sits, and whoever opens one eye has been asleep.
+- No source, no habit and no word waits for a kind of weather that never comes to that island.
+- Whoever lives there and has something to tell has one place where one can talk to them, and a picture for the map. Whoever comes to stay is on no picture of the island before that. What the map shows of somebody, or of something that has been brought, is there.
 - Somebody with arms and legs has a house on one of the islands. They stand on the ground, are between 0.7 and 1.9 metres tall and no wider than 1.6, their limbs hang where they turn, and their face lies on their head. One gets to every place where they do something, and nobody sits down where there is nothing to sit on. One of them may have 60,000 triangles, and all of them on an island 150,000.
 - Whoever comes along in a boat has legs, and there is a place for every stop of an island. One gets to all of them on foot.
 - What a story leaves on an island of another pack stands on level ground there, neither in the air nor in the water. It touches nothing, not even what has yet to be delivered, and one gets everywhere all the same.

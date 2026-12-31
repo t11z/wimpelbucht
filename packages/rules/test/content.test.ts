@@ -112,6 +112,21 @@ describe('the content', () => {
       ['nothing notes "uncle"', at('homes/norway/talks/outside/neighbours/begin/noted', { uncle: 'has' })],
       ['says "hello" more than once', at('homes/aunt/talks/outside/hello', content.homes.aunt?.hello)],
       ['is missing', at('homes/aunt/texts/de/lines/hello.begin')],
+      // whoever is only there at some times of the day
+      ['has a house, and is not there at all', at('homes/bodo/there', ['day'])],
+      ['has an island, and nobody answers the bell', at('islands/nightisle/host', 'night')],
+      ['leaves without a word', at('homes/night/parting')],
+      ['takes leave and never goes', at('homes/night/there')],
+      ['leaves without a word (de)', at('homes/night/texts/de/goes')],
+      ['says "parting" more than once', at('homes/night/talks/outside/parting', content.homes.night?.parting)],
+      ['is missing', at('homes/night/texts/de/lines/parting.go')],
+      // whatever one needs to find an island
+      ['needs "bowlantern", and nobody sells that for a boat', at('shop/bowlantern')],
+      ['needs "crate-five", and nobody sells that for a boat', at('islands/nightisle/needs/gear', 'crate-five')],
+      ['there is no character "nobody"', at('islands/nightisle/needs/says', 'nobody')],
+      ['never says what one needs to find it', at('islands/nightisle/texts/de/needs')],
+      ['says what one needs to find it, and needs nothing', at('islands/nightisle/needs')],
+      ['ware bowlantern: does not say what it is good for', at('shop/bowlantern/texts/de/note')],
       // whoever comes home
       ['moved flora: there is no island "sweden"', at('moved/flora/island', 'sweden')],
       ['has been at home there all the time', at('moved/flora/island', 'bay')],
@@ -139,6 +154,11 @@ describe('the content', () => {
       ['"garden" needs a garden, and "norway" has none', at('islands/norway/haunts', { garden: 1 })],
       ['"redfish" never turns up', at('islands/norway/haunts', {})],
       ['"snail" never turns up', at('gallery/creatures/20/weather', ['snow'])],
+      // what an island is spared
+      ['"driftwood" waits for weather that never comes', at('islands/bay/spared', ['wind'])],
+      ['home fluffi: habit "rain" waits for a day that never comes', at('islands/bay/spared', ['rain'])],
+      ['home luna: habit "snow" waits for a day that never comes', at('islands/nightisle/spared', ['snow'])],
+      ['has a word for "wind", which never comes there', at('islands/nightisle/spared', ['wind'])],
       ['paints everybody and does not live on the home island', at('gallery/by', 'norway')],
       ['never gets round to the player', at('gallery/you', 99)],
       ['"cuckoo" turns up where one sings, and has no song', at(`${cuckoo}/song`), at(`${cuckoo}/texts/de/song`)],

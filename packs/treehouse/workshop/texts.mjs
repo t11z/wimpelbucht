@@ -3,12 +3,21 @@
  * cast, chats, and the talks of the island and of its quests. Whatever else stands in those files stays as it is.
  *
  *   node packs/treehouse/workshop/texts.mjs && npx biome check --write packs/treehouse
+ *
+ * Another pack that has its texts in the same form is named behind it: "texts.mjs packs/nightisle".
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { pack } from '../../../apps/web/src/house/share.js';
-import { HOUSES } from './homes.mjs';
 
-const at = (path) => new URL(`../${path}.json`, import.meta.url);
+const [, , folder] = process.argv;
+/** The folder of the pack. */
+const HERE = folder ? pathToFileURL(`${folder}/`) : new URL('../', import.meta.url);
+const { HOUSES } = await import(new URL('workshop/homes.mjs', HERE).href);
+/** Where those live who have a home in here. */
+const HOME = JSON.parse(readFileSync(new URL('pack.json', HERE), 'utf8')).id;
+
+const at = (path) => new URL(`${path}.json`, HERE);
 const read = (path) => (existsSync(at(path)) ? JSON.parse(readFileSync(at(path), 'utf8')) : {});
 const write = (path, data) => {
   mkdirSync(new URL('.', at(path)), { recursive: true });
@@ -121,13 +130,28 @@ const amountsOf = (words) =>
   Object.fromEntries(words.map((one) => one.split(/[=:]/)).map(([good, n]) => [good, Number(n)]));
 
 const BLOCKS = {
-  /** What is said on the island, and what its things and its guests say. Its prices and orders stay as they are. */
+  /**
+   * What is said on the island, and what its things and its guests say. Its prices and orders stay as they are. "dawn name",
+   * "dawn wait", "dawn pulls", "dawn up" and "dawn down": all about the morning that one can pull up there. "needs lost",
+   * "needs again", "needs aboard" and "needs found": what is said to whoever does or does not have what it takes to find it,
+   * and "needs goal" for the note at home. "sky sun Sternklar: <words>": what some weather is called there, and the words for it.
+   */
   island(id, fields, talks, host) {
     const about = read(`islands/${id}`);
     const { all, lines } = talksOf(talks, host);
-    const [signs, crew, cheers, haunts, portraits] = [{}, {}, {}, {}, {}];
+    const [signs, crew, cheers, haunts, portraits, dawn, needs, skies] = [{}, {}, {}, {}, {}, {}, {}, {}];
     for (const [key, rest] of fields) {
       const [what, words] = pair(rest);
+      if (key === 'dawn') {
+        if (['name', 'wait'].includes(what)) dawn[what] = fits(words, what === 'name' ? 40 : 110);
+        else dawn[what] = [...(dawn[what] ?? []), words];
+      }
+      if (key === 'needs')
+        needs[what] = ['lost', 'again'].includes(what) ? [...(needs[what] ?? []), fits(words, 110)] : fits(words, 110);
+      if (key === 'sky') {
+        const cut = words.indexOf(': ');
+        skies[what] = { name: fits(words.slice(0, cut), 40), text: words.slice(cut + 2) };
+      }
       if (key === 'sign') signs[what] = words;
       if (key === 'haunt') haunts[what] = words;
       if (key === 'portraits') portraits[what] = fits(words, what === 'hall' ? 40 : 110);
@@ -142,46 +166,96 @@ const BLOCKS = {
       host,
       stops: stops.split(' '),
       talks: all,
-      texts: { de: { ...about.texts.de, wants: fits(wants, 110), signs, haunts, portraits, crew, cheers, lines } },
+      texts: {
+        de: {
+          ...about.texts.de,
+          wants: fits(wants, 110),
+          signs,
+          ...(Object.keys(skies).length && { skies }),
+          haunts,
+          ...(portraits.hall && { portraits }),
+          crew,
+          cheers,
+          ...(needs.found && { needs }),
+          ...(dawn.name && { dawn }),
+          lines,
+        },
+      },
     });
   },
+  /**
+   * Whoever has a house in homes.mjs gets it. Somebody without one may be there at some times of the day only: "there day",
+   * with a talk "#parting" for the first time they leave and "goes <words>" for all the others. "touch <name> <label>" is what
+   * else one can do with them, and "touched <name> <words>" what they say to it.
+   */
   home(id, fields, talks) {
     const all = (key) => fields.filter(([one]) => one === key).map(([, words]) => words);
     const one = (key) => all(key)[0];
+    const said = (key) => (one(key) ? { [key]: fits(one(key), 110) } : {});
     const [pitch, pace, timbre] = one('voice').split(' ');
     const cast = read(`cast/${id}`);
+    const { aboard } = aboardOf(fields);
     write(`cast/${id}`, {
       ...cast,
       id,
       voice: { pitch: Number(pitch), pace: Number(pace), timbre },
-      lives: 'treehouse',
-      sails: true,
-      texts: { de: { name: id[0].toUpperCase() + id.slice(1), ...aboardOf(fields) } },
+      lives: HOME,
+      ...(aboard && { sails: true }),
+      texts: {
+        de: {
+          name: one('name') ?? id[0].toUpperCase() + id.slice(1),
+          ...(one('is') && { calls: { is: one('is'), to: one('to') } }),
+          ...(aboard && { aboard }),
+        },
+      },
     });
     const habits = all('does').map(habitOf);
     const loved = Object.fromEntries(all('loves').map(pair));
     const [flower, about] = pair(one('flower'));
     const [inside, outside] = heardAt(talks, id);
+    const goodbye = talks.find(([what]) => what === 'parting');
+    const parting = goodbye && talkOf(goodbye.at(-1), id);
+    const touched = all('touched').map(pair);
+    const goes = all('goes').map((text) => fits(text, 110));
     write(`homes/${id}`, {
       id,
-      house: pack(HOUSES[id]),
+      ...(HOUSES[id] && { house: pack(HOUSES[id]) }),
       loves: Object.keys(loved),
       flower,
+      ...(one('nocturnal') && { nocturnal: true }),
+      ...(one('there') && { there: one('there').split(',') }),
       habits: habits.map(({ habit }) => habit),
+      ...(parting && { parting: parting.nodes }),
       talks: { inside: inside.all, outside: outside.all },
       texts: {
         de: {
-          out: fits(one('out'), 110),
-          away: fits(one('away'), 110),
+          ...said('out'),
+          ...said('away'),
           habits: Object.fromEntries(
             habits.filter(({ note }) => note).map(({ habit, note }) => [habit.id, fits(note, 110)]),
           ),
           loved: { ...loved, flower: about },
           thanks: all('thanks').map((text) => fits(text, 110)),
           later: fits(one('later'), 110),
+          ...(touched.length && {
+            touches: Object.fromEntries(
+              all('touch')
+                .map(pair)
+                .map(([what, name]) => [
+                  what,
+                  { name: fits(name, 40), lines: touched.filter(([it]) => it === what).map(([, words]) => words) },
+                ]),
+            ),
+          }),
+          ...(goes.length && { goes }),
           things: Object.fromEntries(all('thing').map(pair)),
-          book: { title: one('book'), pages: all('page').map((text) => fits(text, 220)) },
-          lines: { ...inside.lines, ...outside.lines },
+          ...(one('book') && { book: { title: one('book'), pages: all('page').map((text) => fits(text, 220)) } }),
+          lines: {
+            ...inside.lines,
+            ...outside.lines,
+            ...(parting &&
+              Object.fromEntries(Object.entries(parting.lines).map(([bubble, text]) => [`parting.${bubble}`, text]))),
+          },
         },
       },
     });
@@ -371,7 +445,7 @@ const BLOCKS = {
   },
 };
 
-const text = readFileSync(new URL('texts.txt', import.meta.url), 'utf8');
+const text = readFileSync(new URL('workshop/texts.txt', HERE), 'utf8');
 for (const block of text.split(/^@/m).slice(1)) {
   const [head, ...rows] = block.split('\n').filter((row) => row.trim());
   const [kind, id, , ...more] = head.split(' ');

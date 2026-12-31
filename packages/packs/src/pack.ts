@@ -5,7 +5,9 @@ import {
   type CropArt,
   craftArtSchema,
   cropArtSchema,
+  type GearArt,
   type GoodArt,
+  gearArtSchema,
   goodArtSchema,
   type PieceArt,
   pieceArtSchema,
@@ -55,6 +57,7 @@ export interface Art {
   things: Record<string, Thing>;
   goods: Record<string, GoodArt>;
   pieces: Record<string, PieceArt>;
+  gear: Record<string, GearArt>;
   crops: Record<string, CropArt>;
   crafts: Record<string, CraftArt>;
   sources: Record<string, SourceArt>;
@@ -86,6 +89,7 @@ const ART = {
   things: thingSchema,
   goods: goodArtSchema,
   pieces: pieceArtSchema,
+  gear: gearArtSchema,
   crops: cropArtSchema,
   crafts: craftArtSchema,
   sources: sourceArtSchema,

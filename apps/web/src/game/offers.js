@@ -226,13 +226,14 @@ export const atSleeper = (who, { guest = false } = {}) => ({
   title: `${nameOf(who)} schläft.`,
   buttons: !guest && givesTo(who) ? [{ act: `gift:${who}`, label: 'Etwas dalassen', icon: 'gift', main: true }] : [],
 });
-/** fresh: they have something to tell that has not been heard today. guest: they do not live here. */
-export function atPerson(who, { fresh = true, trade = null, guest = false } = {}) {
+/** fresh: they have something to tell that has not been heard today. guest: they do not live here. more: what else one can do. */
+export function atPerson(who, { fresh = true, trade = null, guest = false, more = [] } = {}) {
   const gifts = !guest && givesTo(who);
   const buttons = [
     { act: `talk:${who}`, label: `Mit ${toWhom(who)} reden`, say: 'Reden', icon: 'talk', main: fresh || !trade },
   ];
   if (trade) buttons.push(trade);
+  buttons.push(...more);
   if (gifts) buttons.push({ act: `gift:${who}`, label: 'Etwas schenken', say: 'Schenken', icon: 'gift', plain: true });
   return { buttons };
 }

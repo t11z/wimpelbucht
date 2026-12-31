@@ -8,7 +8,10 @@ import * as THREE from 'three';
 import { dice, picture, sheet, write } from '../bay.js';
 import { content } from '../content.js';
 import { clothMaterial, deep, dyeWith, Pieces } from '../dye.js';
-import { ball, grid, Kit, limb, plate, ring, slab, sweep, through, toon, turned } from '../kit.js';
+import { ball, grid, Kit, limb, plate, ring, SHARED, slab, sweep, through, toon, turned } from '../kit.js';
+import { alive } from '../packs/alive.js';
+import { art } from '../packs/art.js';
+import { body } from '../packs/draw.js';
 
 const TAU = Math.PI * 2;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -795,6 +798,11 @@ const fitting = (recipe) => ({
   bow: known(BOWS, 'bow', recipe),
 });
 
+/** What somebody owns that hangs at the bow of their boat: the last they have bought, or nothing. */
+export const gearOf = (owned) => owned.findLast((id) => content.shop[id]?.gear === 'bow') ?? null;
+/** So far behind the figurehead it is made fast, on a post that is twice as thick as this. */
+const [FAST, POST] = [0.25, 0.05];
+
 export class Boat {
   constructor() {
     this.group = new THREE.Group();
@@ -803,8 +811,9 @@ export class Boat {
     this.rig = new THREE.Group();
     this.top = new THREE.Group();
     this.prow = new THREE.Group();
+    this.fore = new THREE.Group();
     this.group.add(this.hull);
-    this.hull.add(this.rig, this.top, this.prow);
+    this.hull.add(this.rig, this.top, this.prow, this.fore);
     this.paint = clothMaterial();
     this.cloth = clothMaterial();
     this.keys = {};
@@ -817,12 +826,26 @@ export class Boat {
     this.keys[name] = key;
     for (const old of this.parts[name] ?? []) {
       old.removeFromParent();
-      old.geometry?.dispose();
+      old.traverse(({ geometry }) => geometry?.dispose());
     }
     this.parts[name] = make().filter(Boolean);
     for (const mesh of this.parts[name]) parent.add(mesh);
   }
-  set(wanted) {
+  /** So far below a place on board there is something that carries a post as thick as this. */
+  #under({ x, y, z }, r) {
+    this.hull.updateWorldMatrix(true, true);
+    const far = [V(0, 0, 0), V(r, 0, 0), V(-r, 0, 0), V(0, 0, r), V(0, 0, -r)].map((aside) => {
+      const from = this.hull.localToWorld(V(x, y, z).add(aside));
+      const down = this.hull
+        .localToWorld(V(x, y - 1, z).add(aside))
+        .sub(from)
+        .normalize();
+      return new THREE.Raycaster(from, down).intersectObjects(this.parts.hull)[0]?.distance ?? 0;
+    });
+    return Math.min(...far);
+  }
+  /** gear: what hangs at the bow besides, by the name of its ware. It is no part of the recipe, because it does something. */
+  set(wanted, gear = null) {
     const recipe = fitting(wanted);
     this.recipe = recipe;
     this.swap('hull', recipe.hull, this.hull, () => {
@@ -898,6 +921,7 @@ export class Boat {
     this.rig.position.set(0, deck, mast);
     this.top.position.set(0, deck + MAST - 0.06, mast);
     this.prow.position.set(0, bow[0], bow[1]);
+    this.fore.position.set(0, bow[0], bow[1] - FAST);
     this.swap('sail', recipe.sail, this.rig, () => {
       const [kit, dyed] = [new Kit(), new Pieces()];
       SAILS[recipe.sail].build(kit, dyed);
@@ -910,6 +934,16 @@ export class Boat {
       const kit = new Kit();
       BOWS[recipe.bow].build(kit);
       return [kit.mesh()];
+    });
+    this.gear = art.gear[gear] ?? null;
+    this.swap('gear', this.gear && `${gear} ${recipe.hull}`, this.fore, () => {
+      this.lives = null;
+      if (!this.gear) return [];
+      const made = body(this.gear, { material: SHARED });
+      this.lives = alive(made, this.gear.moves);
+      // It stands on a post, for hardly any hull goes on right below it.
+      const low = 0.01 - this.#under(this.fore.position, POST);
+      return [made.group, new Kit().add(limb([0, low, 0], [0, 0, 0], POST, POST * 0.85, 10), TIMBER).mesh()];
     });
     const { a, b, c, d, print } = recipe;
     dyeWith(this.paint, [a, b, deep(a, 2), b, '#FFF8EC', '#3A3350', a]);
@@ -937,8 +971,12 @@ export class Boat {
   get middle() {
     return this.hull.localToWorld(V(0, this.plan.deck + 0.1, this.plan.mast + 0.35));
   }
-  get lantern() {
-    return this.hull.localToWorld(V(-0.33, this.plan.deck + 1.62, this.plan.mast));
+  /** Its light, as a place in the world and how far that shines: the lamp at the mast, or a larger one at the bow. */
+  get light() {
+    const [lamp] = this.gear?.lamps ?? [];
+    return lamp
+      ? [this.fore.localToWorld(V(...lamp.at)), lamp.r]
+      : [this.hull.localToWorld(V(-0.33, this.plan.deck + 1.62, this.plan.mast)), 5.5];
   }
   /** Waves, wind in the sail, and leaning into a turn. */
   move(t, dt, { speed = 0, lean = 0, wind = 1, sails = true } = {}) {
@@ -959,5 +997,6 @@ export class Boat {
     this.sail.scale.set(triangle ? puff * (0.45 + 0.55 * this.hoisted) : 1, high, triangle ? 1 : 0.5 + puff * 0.5);
     this.sail.position.y = (triangle ? FOOT + 0.06 : TOP - 0.16) * (1 - high);
     this.flag?.userData.flutter(t * 1.4, 0.5 + go * 0.7);
+    this.lives?.move(dt);
   }
 }

@@ -1,0 +1,46 @@
+{
+  "parts": [
+    {
+      "shape": "slab",
+      "size": [0.7, 0.1, 0.5],
+      "round": 0.08,
+      "edge": 0.05,
+      "fine": 3,
+      "bevel": 3,
+      "tone": "quilt",
+      "at": [0, 0.05, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.68, 0.09, 0.48],
+      "round": 0.08,
+      "edge": 0.05,
+      "fine": 3,
+      "bevel": 3,
+      "tone": "sheet",
+      "at": [0.01, 0.13, 0],
+      "turn": [0, 3, 0]
+    },
+    {
+      "shape": "slab",
+      "size": [0.66, 0.09, 0.47],
+      "round": 0.08,
+      "edge": 0.05,
+      "fine": 3,
+      "bevel": 3,
+      "tone": "quilt",
+      "at": [0, 0.21, 0.01]
+    },
+    {
+      "shape": "slab",
+      "size": [0.46, 0.13, 0.34],
+      "round": 0.08,
+      "edge": 0.05,
+      "fine": 3,
+      "bevel": 3,
+      "tone": "pillow",
+      "at": [0, 0.31, 0],
+      "turn": [0, -9, 0]
+    }
+  ]
+}

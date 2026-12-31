@@ -1,0 +1,563 @@
+{
+  "earth": {
+    "light": "#8576B8",
+    "shade": "#5E4E93"
+  },
+  "grass": {
+    "light": "#86DCC4",
+    "shade": "#55A9AE"
+  },
+  "grass-deep": {
+    "light": "#74CDBF",
+    "shade": "#4A98A8"
+  },
+  "hem": {
+    "light": "#57ABB2",
+    "shade": "#3C7F98"
+  },
+  "path": {
+    "light": "#DCCBF6",
+    "shade": "#AE97DA"
+  },
+  "sand": {
+    "light": "#E6D8FB",
+    "shade": "#B9A5E3"
+  },
+  "glimmer": {
+    "light": "#D8FFF2",
+    "shade": "#A8F0E0",
+    "glow": 1
+  },
+  "stem": {
+    "light": "#EFE8FF",
+    "shade": "#BFB0EC",
+    "glow": 0.16
+  },
+  "stem-pale": {
+    "light": "#FFFDFF",
+    "shade": "#D8CCF6",
+    "glow": 0.24
+  },
+  "gill": {
+    "light": "#FFF6E0",
+    "shade": "#FFD9A8",
+    "glow": 0.86
+  },
+  "gill-deep": {
+    "light": "#F2B98C",
+    "shade": "#E09A78",
+    "glow": 0.62
+  },
+  "spot": {
+    "light": "#FFFFFF",
+    "shade": "#F1ECFF",
+    "glow": 0.92
+  },
+  "cap-rose": {
+    "light": "#FF93CC",
+    "shade": "#D568BE",
+    "glow": 0.5
+  },
+  "cap-rose-hem": {
+    "light": "#FFB9DE",
+    "shade": "#EC8ACB",
+    "glow": 0.68
+  },
+  "cap-mint": {
+    "light": "#7CF0D4",
+    "shade": "#3FB9BC",
+    "glow": 0.5
+  },
+  "cap-mint-hem": {
+    "light": "#B4FCE8",
+    "shade": "#6FDACF",
+    "glow": 0.68
+  },
+  "cap-violet": {
+    "light": "#B696FF",
+    "shade": "#8663E0",
+    "glow": 0.5
+  },
+  "cap-violet-hem": {
+    "light": "#D3BEFF",
+    "shade": "#A585EE",
+    "glow": 0.68
+  },
+  "cap-gold": {
+    "light": "#FFD774",
+    "shade": "#F2A64C",
+    "glow": 0.56
+  },
+  "cap-gold-hem": {
+    "light": "#FFEBB0",
+    "shade": "#FFC673",
+    "glow": 0.72
+  },
+  "fern": {
+    "light": "#5CC6B4",
+    "shade": "#358B98"
+  },
+  "fern-pale": {
+    "light": "#7ADCC4",
+    "shade": "#4AA5A8"
+  },
+  "blade": {
+    "light": "#A4F0D6",
+    "shade": "#5DB8B4",
+    "glow": 0.18
+  },
+  "moonflower": {
+    "light": "#FFFFFF",
+    "shade": "#D9DCFF",
+    "glow": 0.6
+  },
+  "stone": {
+    "light": "#A39CDA",
+    "shade": "#7068B0"
+  },
+  "stone-pale": {
+    "light": "#BDB6EA",
+    "shade": "#857CC4"
+  },
+  "star": {
+    "light": "#FFF7CE",
+    "shade": "#FFE58A",
+    "glow": 1
+  },
+  "plank": {
+    "light": "#E8BC82",
+    "shade": "#CC9660"
+  },
+  "plank-warm": {
+    "light": "#DFAE72",
+    "shade": "#C08A56"
+  },
+  "plank-pale": {
+    "light": "#F0CB96",
+    "shade": "#D4A470"
+  },
+  "beam": {
+    "light": "#9C6643",
+    "shade": "#7A4D36"
+  },
+  "post": {
+    "light": "#B97C4E",
+    "shade": "#935E3C"
+  },
+  "rope": {
+    "light": "#F0DCAE",
+    "shade": "#CDB383"
+  },
+  "lantern": {
+    "light": "#FFE9A8",
+    "shade": "#FFC95C",
+    "glow": 0.95
+  },
+  "feather": {
+    "light": "#5A5FB4",
+    "shade": "#3A3D80"
+  },
+  "wing": {
+    "light": "#4B4F9C",
+    "shade": "#33366F"
+  },
+  "wing-dark": {
+    "light": "#3F4390",
+    "shade": "#2C2F66"
+  },
+  "feather-blue": {
+    "light": "#7D82D6",
+    "shade": "#6C71C4"
+  },
+  "cream": {
+    "light": "#F6EEDF",
+    "shade": "#E4D6C4"
+  },
+  "feather-line": {
+    "light": "#C7B39B",
+    "shade": "#B7A38B"
+  },
+  "foot": {
+    "light": "#F2A33A",
+    "shade": "#E08E28"
+  },
+  "claw": {
+    "light": "#6B4430",
+    "shade": "#5B3524"
+  },
+  "beak": {
+    "light": "#F2A33A",
+    "shade": "#E08E28"
+  },
+  "beak-low": {
+    "light": "#E08E28",
+    "shade": "#C97A1E"
+  },
+  "glasses": {
+    "light": "#E0527B",
+    "shade": "#B63C63",
+    "shine": 0.5
+  },
+  "paper": {
+    "light": "#FFF8EC",
+    "shade": "#E9DEC9"
+  },
+  "chart": {
+    "light": "#34489C",
+    "shade": "#263777"
+  },
+  "suit": {
+    "light": "#F4F6FA",
+    "shade": "#D3DAE8"
+  },
+  "seam": {
+    "light": "#B9C2D4",
+    "shade": "#A3ADC2"
+  },
+  "red": {
+    "light": "#E0527B",
+    "shade": "#C8436B"
+  },
+  "navy": {
+    "light": "#2E3A59",
+    "shade": "#232C46"
+  },
+  "glove": {
+    "light": "#35426A",
+    "shade": "#232C46"
+  },
+  "sole": {
+    "light": "#8791AB",
+    "shade": "#737D97"
+  },
+  "gold": {
+    "light": "#F2B92E",
+    "shade": "#C99A24",
+    "shine": 0.8
+  },
+  "screen": {
+    "light": "#8FE3D0",
+    "shade": "#74CDBA",
+    "glow": 0.7
+  },
+  "screen-line": {
+    "light": "#1F7F70",
+    "shade": "#1F7F70",
+    "glow": 0.5
+  },
+  "red-lamp": {
+    "light": "#F0648C",
+    "shade": "#E0527B",
+    "glow": 0.5
+  },
+  "gold-lamp": {
+    "light": "#FFD24A",
+    "shade": "#F2B92E",
+    "glow": 0.5
+  },
+  "blue": {
+    "light": "#6C8DFF",
+    "shade": "#5573DE"
+  },
+  "pack": {
+    "light": "#B9C2D4",
+    "shade": "#97A2BA"
+  },
+  "pack-dark": {
+    "light": "#A3ADC2",
+    "shade": "#828DA8"
+  },
+  "helmet": {
+    "light": "#E3E8F1",
+    "shade": "#C5CDDC",
+    "shine": 0.8
+  },
+  "steel": {
+    "light": "#6D779A",
+    "shade": "#5B6480",
+    "shine": 0.4
+  },
+  "fur": {
+    "light": "#D39A5B",
+    "shade": "#BC8448"
+  },
+  "fur-light": {
+    "light": "#FFF8EC",
+    "shade": "#EADFD2"
+  },
+  "ear": {
+    "light": "#8A5A33",
+    "shade": "#6B4526"
+  },
+  "ear-dark": {
+    "light": "#7A4E2B",
+    "shade": "#5E3C20"
+  },
+  "ear-line": {
+    "light": "#6B4526",
+    "shade": "#553619"
+  },
+  "nose": {
+    "light": "#2B2330",
+    "shade": "#1D1722",
+    "shine": 0.8
+  },
+  "ink": {
+    "light": "#2B2147",
+    "shade": "#221A3A"
+  },
+  "glass": {
+    "light": "#BFE9FF",
+    "shade": "#93CDF0",
+    "shine": 1,
+    "glow": 0.4
+  },
+  "cap-glow": {
+    "light": "#C8FBFF",
+    "shade": "#7FE6F5",
+    "glow": 1
+  },
+  "cap-glow-hem": {
+    "light": "#F2FFFF",
+    "shade": "#BFF4FF",
+    "glow": 1
+  },
+  "drift": {
+    "light": "#C9BBA8",
+    "shade": "#8F8AA6"
+  },
+  "drift-pale": {
+    "light": "#E0D5C4",
+    "shade": "#A7A0B8"
+  },
+  "drift-deep": {
+    "light": "#9C8F86",
+    "shade": "#6B6688"
+  },
+  "quilt": {
+    "light": "#5A62C9",
+    "shade": "#3B3F96"
+  },
+  "sheet": {
+    "light": "#F6F1FF",
+    "shade": "#B9B4E4"
+  },
+  "pillow": {
+    "light": "#FFE9B8",
+    "shade": "#C9A6C4"
+  },
+  "moss": {
+    "light": "#5FA889",
+    "shade": "#3B7080"
+  },
+  "night": {
+    "light": "#4F55C4",
+    "shade": "#31348F",
+    "glow": 0.35
+  },
+  "night-soft": {
+    "light": "#8286EA",
+    "shade": "#5C60C6",
+    "glow": 0.35
+  },
+  "night-lid": {
+    "light": "#5D5CD2",
+    "shade": "#4240A2",
+    "glow": 0.38
+  },
+  "night-blush": {
+    "light": "#A774E4",
+    "shade": "#8657C6",
+    "glow": 0.5
+  },
+  "night-nose": {
+    "light": "#FFA6CB",
+    "shade": "#E67BB0",
+    "glow": 0.42,
+    "shine": 0.6
+  },
+  "night-mouth": {
+    "light": "#241E66",
+    "shade": "#1A1650",
+    "glow": 0.2
+  },
+  "night-tongue": {
+    "light": "#FF93B8",
+    "shade": "#E2709C",
+    "glow": 0.4
+  },
+  "night-line": {
+    "light": "#34389A",
+    "shade": "#24276F",
+    "glow": 0.2
+  },
+  "night-pupil": {
+    "light": "#1D1850",
+    "shade": "#140F3C",
+    "shine": 0.4
+  },
+  "moon-eye": {
+    "light": "#FFEFA6",
+    "shade": "#FFD968",
+    "glow": 0.9
+  },
+  "star-line": {
+    "light": "#D9DEFF",
+    "shade": "#B6BEFF",
+    "glow": 1
+  },
+  "dawn": {
+    "light": "#FFE3A6",
+    "shade": "#FFC77E",
+    "glow": 0.9
+  },
+  "dawn-peach": {
+    "light": "#FFBE93",
+    "shade": "#FF9E84",
+    "glow": 0.8
+  },
+  "dawn-rose": {
+    "light": "#FF93B4",
+    "shade": "#EC719F",
+    "glow": 0.7
+  },
+  "dawn-violet": {
+    "light": "#A872E6",
+    "shade": "#8652C6",
+    "glow": 0.5
+  },
+  "moon": {
+    "light": "#FFF1B8",
+    "shade": "#EFCB86",
+    "glow": 0.86
+  },
+  "moon-pale": {
+    "light": "#FFF9DA",
+    "shade": "#F7DDA2",
+    "glow": 0.92
+  },
+  "moon-deep": {
+    "light": "#F0D48E",
+    "shade": "#D9AE6C",
+    "glow": 0.84
+  },
+  "moon-lid": {
+    "light": "#FAE3A2",
+    "shade": "#E4BC78",
+    "glow": 0.6
+  },
+  "moon-line": {
+    "light": "#94643A",
+    "shade": "#7A4E30",
+    "glow": 0.4
+  },
+  "moon-blush": {
+    "light": "#FFC59A",
+    "shade": "#F2A583",
+    "glow": 0.6
+  },
+  "moon-pupil": {
+    "light": "#2E3A73",
+    "shade": "#222B5C",
+    "glow": 0.3,
+    "shine": 0.4
+  },
+  "clay": {
+    "light": "#E58A5E",
+    "shade": "#A85B55"
+  },
+  "clay-pale": {
+    "light": "#F2A67A",
+    "shade": "#BC7064"
+  },
+  "clay-dark": {
+    "light": "#B9624A",
+    "shade": "#7E4350"
+  },
+  "dough": {
+    "light": "#E9A858",
+    "shade": "#B4763F"
+  },
+  "dough-pale": {
+    "light": "#FFE2AC",
+    "shade": "#DDB483"
+  },
+  "sugar": {
+    "light": "#FFFFFF",
+    "shade": "#DCD6F4"
+  },
+  "jam": {
+    "light": "#E0355A",
+    "shade": "#A6264C"
+  },
+  "iron": {
+    "light": "#5C6280",
+    "shade": "#3A3F5A"
+  },
+  "potato": {
+    "light": "#FFD978",
+    "shade": "#D6A04A"
+  },
+  "potato-brown": {
+    "light": "#E3A24B",
+    "shade": "#AF7336"
+  },
+  "chive": {
+    "light": "#7BD59A",
+    "shade": "#469A84"
+  },
+  "enamel": {
+    "light": "#4FB7AE",
+    "shade": "#2F7F8C"
+  },
+  "enamel-pale": {
+    "light": "#8FE0D2",
+    "shade": "#55A9AE"
+  },
+  "sun": {
+    "light": "#FFD84F",
+    "shade": "#F0A838",
+    "glow": 0.34
+  },
+  "sun-warm": {
+    "light": "#FFC23F",
+    "shade": "#E58F35",
+    "glow": 0.3
+  },
+  "sun-pale": {
+    "light": "#FFE88C",
+    "shade": "#F4BE58",
+    "glow": 0.38
+  },
+  "sun-seam": {
+    "light": "#D9822B",
+    "shade": "#A9602B"
+  },
+  "sun-ray": {
+    "light": "#FF9F45",
+    "shade": "#D97238",
+    "glow": 0.26
+  },
+  "sun-face": {
+    "light": "#A9552A",
+    "shade": "#7E3E2C"
+  },
+  "screw": {
+    "light": "#C6CEE0",
+    "shade": "#8E98B6"
+  },
+  "screw-dark": {
+    "light": "#98A3BE",
+    "shade": "#6A7492"
+  },
+  "tea": {
+    "light": "#8CF0BE",
+    "shade": "#4DB592",
+    "glow": 0.5
+  },
+  "ship-lamp": {
+    "light": "#FFE9A0",
+    "shade": "#FFD24A",
+    "lamp": 1
+  }
+}

@@ -123,7 +123,9 @@ const fence = (a: Vec, b: Vec, below: number, above: number): Skin => [
 ];
 /** What belongs to the ground of an island and stands upright on it, or sticks out of it. */
 function grownOn(ground: Ground): Skin[] {
-  if (ground.kind !== 'tree') return [];
+  if (ground.kind === 'floe') return [];
+  const rails = railsOf(ground).flatMap((run) => run.slice(1).map((to, n) => fence(run[n] as Vec, to, 0.28, RAILING)));
+  if (ground.kind === 'land') return rails;
   const { trunk } = ground;
   const bark: Part = {
     shape: 'turned',
@@ -131,7 +133,6 @@ function grownOn(ground: Ground): Skin[] {
     ...PLAIN,
   };
   const lines = [...trunk.roots.map((root) => rootOf(ground, root)), ...branchesOf(ground).flat()];
-  const rails = railsOf(ground).flatMap((run) => run.slice(1).map((to, n) => fence(run[n] as Vec, to, 0.28, RAILING)));
   return [...skinsOf([bark, ...lines.map(hose)]), ...rails];
 }
 
