@@ -27,6 +27,8 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: npm
+      - name: No recordings, because the page makes every voice itself
+        run: "! git ls-files | grep -iE '[.](aac|aiff?|flac|m4a|mp3|oga|ogg|opus|wav|weba|webm)$'"
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck

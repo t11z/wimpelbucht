@@ -133,7 +133,6 @@ export class Sound {
   /** How loud everything is, from 0 to 1. */
   much = 1;
   ctx = null;
-  buffers = new Map();
 
   /** A browser stays silent until the page has been touched. */
   unlock() {
@@ -369,26 +368,5 @@ export class Sound {
       this.tone(hz, { type: 'triangle', at: i * 0.11, seconds: i === 2 ? 0.24 : 0.15, level: 0.07 }),
     );
     [1046.5, 1318.5, 1568].forEach((hz, i) => this.bell(hz, 0.42 + i * 0.2));
-  }
-  /** One of the recorded sounds of a character, such as a laugh. */
-  async emote(id, name) {
-    if (!this.ready) return;
-    const url = `sounds/${id}/${name}.mp3`;
-    if (!this.buffers.has(url))
-      this.buffers.set(
-        url,
-        fetch(url)
-          .then((r) => r.arrayBuffer())
-          .then((b) => this.ctx.decodeAudioData(b))
-          .catch(() => null),
-      );
-    const buffer = await this.buffers.get(url);
-    if (!buffer || !this.ready) return;
-    const source = this.ctx.createBufferSource();
-    source.buffer = buffer;
-    const amp = this.ctx.createGain();
-    amp.gain.value = 0.7;
-    source.connect(amp).connect(this.out);
-    source.start();
   }
 }
