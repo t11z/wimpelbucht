@@ -241,7 +241,9 @@ One household shares one world, and there is room in it for four players. The da
 
 The world is plain data. `apply(content, world, by, action)` returns the world after one action, or the reason why nothing happened, and never changes the world it was given. There is no other way to change anything. The browser asks first and shows the answer at once, the server asks again and has the last word.
 
-A world that was saved a while ago goes through `renew()` first, which gives it whatever has been added since.
+A world that was saved a while ago goes through `renew()` first, which gives it whatever has been added since. What was in it stays in it.
+
+`npm run upgrades` sees to that. It takes every version that is out, plays a few worlds with its rules and its islands, brings them up to date and plays on. Then it says what of them is gone or is something else. It also says what is missing that such a world counts on: a name, a step of a story, a place in one of the lists that houses are written down with, or a migration of the database that is not what it was. If something has to go after all, `renew()` says what becomes of it, and the script that it is meant.
 
 Chance only ever comes from seeds. The same world and the same actions lead to the same place, so a list of actions is a logbook, and `without()` can take one of them back and say what no longer works without it.
 

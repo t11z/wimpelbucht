@@ -35,6 +35,21 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  upgrades:
+    name: Whoever has a bay keeps it
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # With the tags of all versions that are out.
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run upgrades
+
   image:
     name: Container builds and starts
     runs-on: ubuntu-latest

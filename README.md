@@ -63,6 +63,7 @@ npm run build
 npm run dev:server   # the server, started again after every change
 npm run dev:web      # the page next to it, on port 5173
 npm run days         # lets a few simple players play and prints how long everything takes
+npm run upgrades     # goes on here with worlds from every version that is out, and says what they lose
 npm run check-pack packages/packs/sample   # says what is wrong with a content pack
 ```
 
