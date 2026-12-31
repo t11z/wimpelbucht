@@ -1,0 +1,715 @@
+{
+  "id": "nightisle",
+  "place": {
+    "x": 330,
+    "z": -300
+  },
+  "spared": ["cloud", "rain", "fog"],
+  "plots": 0,
+  "earned": 2,
+  "full": {
+    "glowcap": 8
+  },
+  "sources": [
+    {
+      "id": "glowcaps",
+      "gives": {
+        "glowcap": 2
+      },
+      "spots": 8,
+      "every": 1,
+      "texts": {
+        "de": {
+          "alike": "Sputnik gibt Schrauben für Pilze. Die leuchten heute"
+        }
+      }
+    }
+  ],
+  "trades": [
+    {
+      "id": "screw",
+      "by": "sputnik",
+      "takes": {
+        "glowcap": 3
+      },
+      "gives": {
+        "screw": 4
+      },
+      "perDay": 2,
+      "texts": {
+        "de": {
+          "text": "Drei Pilze, vier Schrauben. Die sind übrig geblieben. Und morgen baue ich gleich noch etwas zusammen."
+        }
+      }
+    }
+  ],
+  "lists": [
+    {
+      "id": "table",
+      "orders": [
+        {
+          "id": "table",
+          "good": "plank",
+          "count": 5,
+          "stars": 1,
+          "texts": {
+            "de": {
+              "text": "Stufe eins: ein Tisch. Fünf Bretter. Bisher halten wir alles in der Hand. Auch die Suppe. Sputnik"
+            }
+          }
+        },
+        {
+          "id": "benches",
+          "good": "driftwood",
+          "count": 6,
+          "stars": 1,
+          "texts": {
+            "de": {
+              "text": "Sechsmal Treibholz für zwei Bänke. Die Mannschaft soll sitzen! Das ist ein Befehl und eine Bitte."
+            }
+          }
+        },
+        {
+          "id": "cloth",
+          "good": "blanket",
+          "count": 2,
+          "stars": 2,
+          "texts": {
+            "de": {
+              "text": "Zwei Decken für den Tisch. Zugedeckt schläft er besser. Luna"
+            }
+          }
+        },
+        {
+          "id": "lamps",
+          "good": "glass",
+          "count": 3,
+          "stars": 2,
+          "texts": {
+            "de": {
+              "text": "Drei Gläser für Lampen. Die Pilze haben schon gesagt, dass sie mitmachen."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "food",
+      "orders": [
+        {
+          "id": "plates",
+          "good": "tile",
+          "count": 4,
+          "stars": 1,
+          "texts": {
+            "de": {
+              "text": "Stufe zwei: vier Ziegel. Das werden Teller. Falls einer runterfällt: Er ist das gewohnt."
+            }
+          }
+        },
+        {
+          "id": "doughnuts",
+          "good": "doughnut",
+          "count": 4,
+          "stars": 2,
+          "texts": {
+            "de": {
+              "text": "Vier Krapfen. Fast wie Monde. Aber mit Marmelade drin. Das prüfe ich beim Mond noch nach."
+            }
+          }
+        },
+        {
+          "id": "potatoes",
+          "good": "friedpotatoes",
+          "count": 2,
+          "stars": 2,
+          "texts": {
+            "de": {
+              "text": "Zwei Pfannen Bratkartoffeln. Erst wollten wir Eier. Aber dann hat Luna so geguckt."
+            }
+          }
+        },
+        {
+          "id": "tea",
+          "good": "meltwater",
+          "count": 2,
+          "stars": 1,
+          "texts": {
+            "de": {
+              "text": "Zwei Eimer Schmelzwasser für Tee. Der Tee selbst wächst hier. Er heißt Moos. Luna"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "morning",
+      "orders": [
+        {
+          "id": "pole",
+          "good": "beam",
+          "count": 2,
+          "stars": 2,
+          "texts": {
+            "de": {
+              "text": "Stufe drei: der Morgen. Dafür zwei Balken, hoch und gerade. Er soll ja von oben kommen."
+            }
+          }
+        },
+        {
+          "id": "rope",
+          "good": "flax",
+          "count": 5,
+          "stars": 1,
+          "texts": {
+            "de": {
+              "text": "Fünf Bündel Flachs für ein Seil. Einen Morgen muss man hochziehen. Von allein passiert hier nichts."
+            }
+          }
+        },
+        {
+          "id": "sun",
+          "good": "blanket",
+          "count": 3,
+          "stars": 2,
+          "texts": {
+            "de": {
+              "text": "Drei Decken für die Sonne. Gelb färben wir sie selbst. Rund wird sie, wenn man dran glaubt."
+            }
+          }
+        },
+        {
+          "id": "rooster",
+          "good": "screw",
+          "count": 8,
+          "stars": 2,
+          "texts": {
+            "de": {
+              "text": "Acht Schrauben für einen Hahn. Ja, ich habe selbst welche. Aber die hier sollen mal nicht übrig bleiben."
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "dawn": {
+    "after": "morning",
+    "leaves": "sunrise",
+    "pulls": "sputnik",
+    "up": "sputnik",
+    "down": "luna"
+  },
+  "needs": {
+    "gear": "bowlantern",
+    "says": "sputnik"
+  },
+  "texts": {
+    "de": {
+      "name": "Nachtinsel",
+      "calls": {
+        "is": "die Nachtinsel",
+        "in": "auf der Nachtinsel",
+        "to": "zur Nachtinsel",
+        "from": "von der Nachtinsel"
+      },
+      "wants": "Unter dem goldenen Pilz hängt eine Liste. Ganz oben steht: Frühstück.",
+      "signs": {
+        "bell": "Statt einer Klingel gibt es hier eine Lampe, die blinkt.",
+        "ring": "Blinken",
+        "called": "Blinklampe",
+        "empty": "Leer. Nur ein bisschen Sternenstaub. … Nein. Kekskrümel.",
+        "swap": "Schraubentisch",
+        "way": "Zum Schraubentisch",
+        "bare": "Ein Mast ohne Wimpel",
+        "how": "Hier hisst, wer auf der Nachtinsel etwas erlebt hat. Eine Lieferung unterm goldenen Pilz genügt.",
+        "plot": "Der Platz gehört nur dir. Er ist sehr ruhig. Nebenan schläft tagsüber jemand."
+      },
+      "haunts": {},
+      "crew": {
+        "bolle": {
+          "sight": "Stockdunkel, mitten am Tag. Das kenne ich. So sieht mein Ofen von innen aus, wenn er aus ist.",
+          "ashore": "Ich bleibe lieber am Steg. Wenn ich auf Zehenspitzen gehe, wackelt die ganze Insel.",
+          "leaving": "So spät war ich noch nie auf. Und dabei ist noch nicht mal Kaffeezeit.",
+          "at": {
+            "list": "Frühstück! Da steht es, schwarz auf weiß! Ich helfe sofort. Gegessen habe ich zum Glück schon.",
+            "hollow": "Rund, warm, und sie geht ganz langsam auf. Wie mein Hefeteig. Da macht man auch die Tür leise zu.",
+            "rocket": "Fliegt die wirklich? Dann brauchen die da oben Brötchen. Und jemanden, der die Krümel einfängt.",
+            "telescope": "Ich sehe einen Stern! Ganz nah! … Ach. Da klebt ein Krümel dran."
+          }
+        },
+        "pixel": {
+          "sight": "Uhrzeit: Mittag. Helligkeit: null. Einer von uns beiden geht falsch. Ich prüfe mich zuerst.",
+          "ashore": "Ich schalte in den Nachtmodus. … Ich hatte gar keinen. Jetzt habe ich einen.",
+          "leaving": "Sterne gezählt: 6.214. Einer hat mir zugeblinkt. Den habe ich zweimal gezählt, aus Freundschaft.",
+          "at": {
+            "list": "Drei Stufen zu je vier Punkten. Von oben nach unten sortiert. … Ich möchte hier wohnen.",
+            "hollow": "Sehr großes Wesen im Energiesparmodus. Ich gehe leise vorbei. Ich weiß, wie wichtig das ist.",
+            "screws": "Vier Schrauben übrig. Ich habe bei mir nachgesehen. Mir fehlt keine. … Ich sehe noch mal nach.",
+            "rocket": "Ein Loch, mit einem Keks verklebt. Hält. Ich verstehe nicht, warum. Aber es hält."
+          }
+        },
+        "flora": {
+          "sight": "Eine dunkle Stelle im Meer! Die steht auf keiner Karte. Oder meine Karte war da gerade zugeklappt.",
+          "ashore": "Herrlich, ich sehe überhaupt nichts! Da kann ich ja alles noch einmal entdecken.",
+          "leaving": "Im Dunkeln verlaufe ich mich viel besser als im Hellen. Das muss ich mir merken.",
+          "at": {
+            "hollow": "Die Nacht! Der bin ich schon oft begegnet. Meistens kurz nachdem ich mich verlaufen hatte.",
+            "rocket": "Zum Mond und zurück. Zurück ist ja immer der schwierige Teil.",
+            "telescope": "So viel Platz da oben, und kein einziger Wegweiser! … Wo war gleich noch mal unten?"
+          }
+        },
+        "fluffi": {
+          "sight": "Samt! Ein ganzer Ballen nachtblauer Samt, mitten auf dem Meer ausgerollt!",
+          "ashore": "Dunkelblau steht einfach jedem, Liebes. Sogar einer Insel.",
+          "leaving": "Wo es morgens hell wird, ist der Nacht der Saum ausgefranst. Das nähe ich ihr beim nächsten Mal.",
+          "at": {
+            "hollow": "So ein Fell! Und lauter Pailletten! Ich wecke sie nicht, ich sehe mir nur die Nähte an.",
+            "screws": "Schrauben, sagt er. Knöpfe, sage ich. Man muss sie nur annähen, Liebes.",
+            "telescope": "Lauter Knöpfe da oben, und kein einziges Knopfloch. Wer macht denn so was?"
+          }
+        },
+        "zipp": {
+          "sight": "Da ist ja schon Nacht! Wir haben den Tag überholt! Neuer Rekord!",
+          "ashore": "Leise rennen! Das ist eine ganz eigene Sportart! … Au. Das war ein Pilz.",
+          "leaving": "Die schläft den ganzen Tag durch, ohne Pause! Das ist Ausdauer! Da fehlt noch ein Pokal!",
+          "at": {
+            "hollow": "Stillliegen, und das seit heute früh! Gegen die Nacht trete ich nicht an. Die ist Profi.",
+            "rocket": "Einmal zum Mond! Und wer als Erster wieder hier ist … Moment. Fahren wir da zusammen?",
+            "shore": "Ein Steg im Dunkeln! Wer bremst, weiß nicht mal, wofür! Ich bremse trotzdem."
+          }
+        },
+        "suri": {
+          "sight": "Eine Insel, die im Dunkeln liegt. Mit Absicht, wie ich höre. Das wird ja immer besser.",
+          "ashore": "Endlich ein Ort, an dem man meine Taschenlampe ernst nimmt.",
+          "leaving": "Jeden Morgen geht das Licht an. Jetzt weiß ich, wer vorher den Raum verlässt. Akte ergänzt.",
+          "at": {
+            "hollow": "Sie schläft. Tagsüber. Ein besseres Alibi habe ich noch nie gesehen.",
+            "screws": "Übrige Schrauben. Irgendwo wackelt also gerade etwas. Ich setze mich heute nirgends hin.",
+            "telescope": "Damit sieht man, was die Sterne machen. Sie tun ganz unauffällig. Alle gleichzeitig."
+          }
+        }
+      },
+      "cheers": {},
+      "lines": {
+        "hello.begin": "Leise, bitte. Sie schläft gerade.",
+        "hello.begin.1": "Wer denn?",
+        "hello.begin.2": "Ich habe doch bloß geblinkt.",
+        "hello.blink": "Das war auch richtig so. Einmal hat jemand geklingelt. Da war auf der ganzen Welt mittags Nacht.",
+        "hello.who": "Die Nacht. Dort hinten in der Mulde. Irgendwo muss sie ja bleiben, wenn bei euch Tag ist.",
+        "hello.goes": "Abends steht sie auf und geht hinaus. Morgens kommt sie zurück und ist sehr müde.",
+        "hello.goes.1": "Und du passt auf sie auf?",
+        "hello.goes.2": "Darf man sie streicheln?",
+        "hello.watch": "Ja. Seit elf Jahren schon.",
+        "hello.awake": "Müde bin ich dabei noch nie geworden. Es wird hier ja nicht später.",
+        "hello.pet": "Am Rücken ja. Nur nicht an der Nase, da ist sie kitzlig. Und dann niest sie Sterne.",
+        "hello.food": "Nur eines fehlt uns. Weil es hier nie Morgen wird, hat noch nie jemand gefrühstückt.",
+        "hello.food.1": "Noch nie?",
+        "hello.food.2": "Was esst ihr denn dann?",
+        "hello.never": "Kein einziges Mal. Sputnik ist es zuerst aufgefallen. Sein Magen hat es ihm gesagt.",
+        "hello.eat": "Abendbrot. Dreimal am Tag.",
+        "hello.list": "Er hat eine Liste geschrieben. Sie hängt unter dem goldenen Pilz. Er nennt das eine Mission.",
+        "hello.slept": "Einmal bin ich dabei eingeschlafen. Da war hier Morgen. Das war ich nicht gewohnt.",
+        "hello.meal": "Seitdem gibt es bei uns Frühstück. Der Morgen hängt am Seil, gleich neben dem Tisch.",
+        "hello.meal.1": "Ein Morgen? An einem Seil?",
+        "hello.meal.2": "Und was gibt es zu essen?",
+        "hello.rope": "Sputnik hat ihn aus Decken genäht. Er ist ein bisschen krumm geworden. Das sind die schönsten.",
+        "hello.menu": "Krapfen. Danach Krapfen. Sputnik hat die Reihenfolge festgelegt.",
+        "hello.more": "Seine Liste hängt unter dem goldenen Pilz. Ist sie fertig, fängt er wieder oben an. Zur Sicherheit.",
+        "hello-dark.begin": "Du kannst ruhig laut sein. Sie ist gerade bei euch.",
+        "hello-dark.begin.1": "Wer denn?",
+        "hello-dark.begin.2": "Bei uns?",
+        "hello-dark.us": "Ja, und überall sonst auch. Erst morgens kommt sie nach Hause und schläft sich aus.",
+        "hello-dark.who": "Die Nacht. Tagsüber liegt sie dort hinten in der Mulde. Irgendwo muss sie ja bleiben, wenn Tag ist.",
+        "hello-dark.watch": "Seit elf Jahren passe ich auf sie auf. Müde bin ich noch nie geworden. Es wird hier ja nicht später.",
+        "hello-dark.watch.1": "Gibt es hier denn nie einen Tag?",
+        "hello-dark.watch.2": "Hast du nie geschlafen?",
+        "hello-dark.sleep": "Ich wollte immer noch eben den einen Stern zu Ende ansehen.",
+        "hello-dark.food": "Es wird hier nie Morgen. Darum hat auch noch nie jemand gefrühstückt.",
+        "hello-dark.food.1": "Noch nie?",
+        "hello-dark.food.2": "Was esst ihr denn dann?",
+        "hello-dark.never": "Kein einziges Mal. Sputnik ist es zuerst aufgefallen. Sein Magen hat es ihm gesagt.",
+        "hello-dark.eat": "Abendbrot. Dreimal am Tag.",
+        "hello-dark.list": "Er hat eine Liste geschrieben. Sie hängt unter dem goldenen Pilz. Er nennt das eine Mission.",
+        "hello-dark.slept": "Ich passe dann auf sie auf. Einmal bin ich dabei eingeschlafen. Da war hier Morgen.",
+        "hello-dark.meal": "Seitdem gibt es bei uns Frühstück. Der Morgen hängt am Seil, gleich neben dem Tisch.",
+        "hello-dark.meal.1": "Ein Morgen? An einem Seil?",
+        "hello-dark.meal.2": "Und was gibt es zu essen?",
+        "hello-dark.rope": "Sputnik hat ihn aus Decken genäht. Er ist ein bisschen krumm geworden. Das sind die schönsten.",
+        "hello-dark.menu": "Krapfen. Danach Krapfen. Sputnik hat die Reihenfolge festgelegt.",
+        "hello-dark.more": "Seine Liste hängt unter dem goldenen Pilz. Ist sie fertig, fängt er wieder oben an. Zur Sicherheit.",
+        "still.begin": "Ich habe dich gleich am Blinken erkannt. Niemand sonst winkt dabei mit der anderen Hand.",
+        "still.begin.1": "Was fehlt noch fürs Frühstück?",
+        "still.begin.2": "Schläft sie gut?",
+        "still.list": "Das steht unterm goldenen Pilz. Sputnik hat vorsichtshalber alles zweimal gezählt.",
+        "still.sleep": "Sehr gut. Eben hat sie gelächelt. Da macht bestimmt irgendwo jemand einen Mittagsschlaf.",
+        "still-dark.begin": "Du musst gar nicht blinken. Sie ist unterwegs, da darf man hier auch rufen.",
+        "still-dark.begin.1": "Was fehlt noch fürs Frühstück?",
+        "still-dark.begin.2": "Wo ist sie jetzt?",
+        "still-dark.list": "Das steht unterm goldenen Pilz. Sputnik hat vorsichtshalber alles zweimal gezählt.",
+        "still-dark.where": "Überall gleichzeitig. Ich weiß nicht, wie sie das macht. Ich bin meistens nur an einer Stelle.",
+        "lived.begin": "Jetzt gehörst du ein bisschen dazu. Unten am Ufer steht ein Mast. Er wartet auf etwas, das weht.",
+        "hoisted.begin": "Da weht er. Und der Mond guckt ganz genau hin. Das macht er sonst nur bei Ebbe und Flut.",
+        "hoisted.plots": "Zwei Plätze am Ufer sind noch frei. Einer davon gehört jetzt dir. Man hört dort die Pilze wachsen.",
+        "hoisted.rule": "Und wenn du einmal nicht schlafen kannst, dann komm vorbei. Ich bin wach.",
+        "again.begin": "Schön, dass du da bist. Ich mache gerade nichts. Zu zweit geht das noch besser.",
+        "again.begin.1": "Gibt es etwas Neues?",
+        "again.begin.2": "Schläft sie noch?",
+        "again.news": "Ein Pilz ist umgefallen. Ganz langsam. Ich habe den halben Tag dabei zugesehen.",
+        "again.sleep": "Sie hat sich vorhin umgedreht. Von der einen Hälfte der Welt auf die andere.",
+        "again.end": "Bleib, solange du magst. Später als jetzt wird es hier nicht.",
+        "again-dark.begin": "Jetzt darfst du laut sein. Sie ist unterwegs, und die Mulde ist noch warm.",
+        "again-dark.begin.1": "Darf man sich da reinlegen?",
+        "again-dark.begin.2": "Und was machst du so lange?",
+        "again-dark.lie": "Aber ja. Alle schlafen darin sofort ein. Nur ich nicht. Ich liege dann da und finde es gemütlich.",
+        "again-dark.do": "Ich zähle nach, ob alle Sterne mitgegangen sind. Einer trödelt immer.",
+        "again-dark.end": "Sei ruhig ein bisschen laut. Das tut der Insel gut. Tagsüber kommt sie ja nicht dazu.",
+        "dawn.begin": "Null! Basis an alle: Es ist Morgen! Ich wiederhole: Es ist Morgen!",
+        "dawn.begin.1": "Guten Morgen!",
+        "dawn.begin.2": "Und jetzt wird gefrühstückt.",
+        "dawn.good": "Das sagt man wirklich? Guten Morgen! Guten Morgen! … Das nutzt sich ja gar nicht ab!",
+        "dawn.eat": "Roger! Reihenfolge: Krapfen. Danach Krapfen. Dann sehen wir weiter.",
+        "dawn.green": "Hier ist ja alles grün. Das hat mir in elf Jahren niemand gesagt.",
+        "dawn.bright": "… Was ist denn das Helle da? …",
+        "dawn.bright.1": "Das ist der Morgen.",
+        "dawn.bright.2": "Das Frühstück ist fertig.",
+        "dawn.sees": "… So sieht der also aus. … Ich habe ihn mir immer kleiner vorgestellt. …",
+        "dawn.ready": "… Fertig? … Und ich bin noch da? … Das gab es noch nie. …",
+        "dawn.bowl": "Das da ist dein Napf! Mit deinem Namen drauf! Eine höhere Auszeichnung kenne ich nicht.",
+        "dawn.name": "… Mein Name. … Auf einer Schüssel. … Sonst steht er immer nur in Gedichten. …",
+        "dawn.later": "Elf Jahre war ich nicht müde. Es wurde hier ja nie später. Und jetzt ist es auf einmal …",
+        "dawn.end": "Sie schläft! … Leise. … Mannschaft vollzählig. Davon eine schnarchend."
+      },
+      "dawn": {
+        "name": "Die Sonne hochziehen",
+        "wait": "Abends bleibt sie unten. Sonst wüsste die Nacht nicht, ob sie kommen oder gehen soll.",
+        "pulls": ["Vier!", "Drei!", "Zwei!", "Eins! So weit bin ich noch nie gekommen!"],
+        "up": [
+          "Guten Morgen! Ich übe das jetzt jeden Tag.",
+          "Frühstück an alle! Luna: schläft. Nacht: schläft. Dann bleibt mehr für uns.",
+          "Kikeriki heißt übrigens Guten Morgen. Auf Schraubisch."
+        ],
+        "down": [
+          "… später geworden. … Huch. Habe ich etwas verpasst?",
+          "Ich habe geträumt, es wäre hell. So ein schöner Unsinn.",
+          "Elf Jahre wach, und dann das. Jetzt fange ich wieder bei null an.",
+          "Da fehlt ein Krapfen. Den hat bestimmt der Morgen mitgenommen."
+        ]
+      },
+      "needs": {
+        "lost": [
+          "Basis an Boot: Ihr seid vorbei. Ich habe gewinkt. Im Dunkeln bringt das wenig.",
+          "Euch fehlt eine Laterne vorn am Bug. Die am Mast leuchtet nur dem Mast.",
+          "Buglaternen gibt es bei euch am Steg. Ich bleibe so lange wach. Das ist hier leicht."
+        ],
+        "again": [
+          "Basis an Boot: Wieder vorbei. Ihr klingt aber nett, so im Vorbeifahren.",
+          "Boot, hier Basis. Ich höre euch. Ich sehe euch nicht. Laterne an den Bug, bitte!",
+          "Wer kein Licht hat, den sehen wir nicht. Und wen wir nicht sehen, dem leuchten wir auch nicht."
+        ],
+        "aboard": "Vorbei! Uns fehlt vorn die Laterne. Sonst hätte ich euch jetzt angefunkt. Aber ich sitze ja hier.",
+        "found": "Basis an Boot: Ich sehe euch! Haltet auf die Laterne zu. Auf eure, ihr habt sie ja dabei.",
+        "goal": "Zur Nachtinsel findet nur, wer vorn am Boot eine Laterne hat. Die gibt es am Steg, beim Bug."
+      },
+      "skies": {
+        "sun": {
+          "name": "Sternklar",
+          "text": "Alle Sterne sind da. Luna hat nachgezählt."
+        },
+        "wind": {
+          "name": "Wind",
+          "text": "Es weht. Die Sterne flackern ein bisschen, aber keiner geht aus."
+        },
+        "snow": {
+          "name": "Schnee",
+          "text": "Es schneit, und man hört es nicht. Genau so mag es die Nacht."
+        }
+      }
+    }
+  },
+  "host": "luna",
+  "stops": ["shore", "list", "hollow", "screws", "rocket", "telescope"],
+  "talks": {
+    "hello": {
+      "begin": {
+        "who": "luna",
+        "mood": "caring",
+        "ask": ["who", "blink"]
+      },
+      "blink": {
+        "who": "luna",
+        "go": "who"
+      },
+      "who": {
+        "who": "luna",
+        "go": "goes"
+      },
+      "goes": {
+        "who": "luna",
+        "mood": "thinking",
+        "ask": ["watch", "pet"]
+      },
+      "watch": {
+        "who": "luna",
+        "noted": {
+          "sunrise": "slept"
+        },
+        "go": "awake"
+      },
+      "awake": {
+        "who": "luna",
+        "go": "food"
+      },
+      "pet": {
+        "who": "luna",
+        "noted": {
+          "sunrise": "meal"
+        },
+        "mood": "caring",
+        "go": "food"
+      },
+      "food": {
+        "who": "luna",
+        "ask": ["never", "eat"]
+      },
+      "never": {
+        "who": "luna",
+        "mood": "amazed",
+        "go": "list"
+      },
+      "eat": {
+        "who": "luna",
+        "go": "list"
+      },
+      "list": {
+        "who": "luna",
+        "mood": "happy"
+      },
+      "slept": {
+        "who": "luna",
+        "go": "meal"
+      },
+      "meal": {
+        "who": "luna",
+        "mood": "happy",
+        "ask": ["rope", "menu"]
+      },
+      "rope": {
+        "who": "luna",
+        "go": "more"
+      },
+      "menu": {
+        "who": "luna",
+        "go": "more"
+      },
+      "more": {
+        "who": "luna"
+      }
+    },
+    "hello-dark": {
+      "begin": {
+        "who": "luna",
+        "mood": "happy",
+        "ask": ["who", "us"]
+      },
+      "us": {
+        "who": "luna",
+        "go": "who"
+      },
+      "who": {
+        "who": "luna",
+        "noted": {
+          "sunrise": "slept"
+        },
+        "go": "watch"
+      },
+      "watch": {
+        "who": "luna",
+        "mood": "thinking",
+        "ask": ["food", "sleep"]
+      },
+      "sleep": {
+        "who": "luna",
+        "go": "food"
+      },
+      "food": {
+        "who": "luna",
+        "ask": ["never", "eat"]
+      },
+      "never": {
+        "who": "luna",
+        "mood": "amazed",
+        "go": "list"
+      },
+      "eat": {
+        "who": "luna",
+        "go": "list"
+      },
+      "list": {
+        "who": "luna",
+        "mood": "happy"
+      },
+      "slept": {
+        "who": "luna",
+        "go": "meal"
+      },
+      "meal": {
+        "who": "luna",
+        "mood": "happy",
+        "ask": ["rope", "menu"]
+      },
+      "rope": {
+        "who": "luna",
+        "go": "more"
+      },
+      "menu": {
+        "who": "luna",
+        "go": "more"
+      },
+      "more": {
+        "who": "luna"
+      }
+    },
+    "still": {
+      "begin": {
+        "who": "luna",
+        "mood": "happy",
+        "ask": ["list", "sleep"]
+      },
+      "list": {
+        "who": "luna"
+      },
+      "sleep": {
+        "who": "luna",
+        "mood": "caring"
+      }
+    },
+    "still-dark": {
+      "begin": {
+        "who": "luna",
+        "mood": "happy",
+        "ask": ["list", "where"]
+      },
+      "list": {
+        "who": "luna"
+      },
+      "where": {
+        "who": "luna",
+        "mood": "thinking"
+      }
+    },
+    "lived": {
+      "begin": {
+        "who": "luna",
+        "mood": "happy"
+      }
+    },
+    "hoisted": {
+      "begin": {
+        "who": "luna",
+        "mood": "amazed",
+        "go": "plots"
+      },
+      "plots": {
+        "who": "luna",
+        "go": "rule"
+      },
+      "rule": {
+        "who": "luna",
+        "mood": "caring"
+      }
+    },
+    "again": {
+      "begin": {
+        "who": "luna",
+        "mood": "happy",
+        "ask": ["news", "sleep"]
+      },
+      "news": {
+        "who": "luna",
+        "go": "end"
+      },
+      "sleep": {
+        "who": "luna",
+        "go": "end"
+      },
+      "end": {
+        "who": "luna",
+        "mood": "caring"
+      }
+    },
+    "again-dark": {
+      "begin": {
+        "who": "luna",
+        "mood": "happy",
+        "ask": ["lie", "do"]
+      },
+      "lie": {
+        "who": "luna",
+        "go": "end"
+      },
+      "do": {
+        "who": "luna",
+        "go": "end"
+      },
+      "end": {
+        "who": "luna"
+      }
+    },
+    "dawn": {
+      "begin": {
+        "who": "sputnik",
+        "mood": "amazed",
+        "ask": ["good", "eat"]
+      },
+      "good": {
+        "who": "sputnik",
+        "mood": "happy",
+        "go": "green"
+      },
+      "eat": {
+        "who": "sputnik",
+        "mood": "happy",
+        "go": "green"
+      },
+      "green": {
+        "who": "luna",
+        "mood": "amazed",
+        "go": "bright"
+      },
+      "bright": {
+        "who": "night",
+        "cue": "peek",
+        "ask": ["sees", "ready"]
+      },
+      "sees": {
+        "who": "night",
+        "go": "bowl"
+      },
+      "ready": {
+        "who": "night",
+        "mood": "amazed",
+        "go": "bowl"
+      },
+      "bowl": {
+        "who": "sputnik",
+        "mood": "happy",
+        "go": "name"
+      },
+      "name": {
+        "who": "night",
+        "mood": "caring",
+        "go": "later"
+      },
+      "later": {
+        "who": "luna",
+        "mood": "thinking",
+        "cue": "nod",
+        "go": "end"
+      },
+      "end": {
+        "who": "sputnik",
+        "mood": "caring"
+      }
+    }
+  }
+}

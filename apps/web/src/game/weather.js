@@ -85,10 +85,14 @@ export class Weather {
     // Where the law says so it looks as late as it wants, whatever the clock says.
     const { laws } = game;
     const own = lightAt(this.shown + this.ahead);
-    const light = own + (lightAt(laws.hour * 60) - own) * laws.late;
+    const hour = own + (lightAt(laws.hour * 60) - own) * laws.late;
+    // Where the Night sleeps by day it is dark at noon as well.
+    const light = game.dark.move(hour, eye.now.at, Boolean(game.outside));
+    const { morning } = game.dark;
     const { weather } = game.stage;
     if (
       this.stale ||
+      morning !== game.stage.morning ||
       Math.abs(light - (this.light ?? 9)) > 0.004 ||
       Math.abs(before - (now.grey + now.fog * 3 + now.rain * 7)) > 1e-5 ||
       weather.season !== this.season
@@ -96,6 +100,7 @@ export class Weather {
       Object.assign(weather, { grey: now.grey, fog: now.fog, rain: now.rain * this.open, season: this.season });
       this.light = light;
       this.stale = false;
+      game.stage.rouse(morning);
       game.daylight(light);
     }
     const outside = Boolean(game.outside);

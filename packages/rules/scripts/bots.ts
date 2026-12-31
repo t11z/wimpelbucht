@@ -69,7 +69,7 @@ const SECONDS: Partial<Record<Action['do'], number>> = {
   gather: 3, water: 1.5, feed: 3, harvest: 1, sow: 4, dig: 8, install: 10, settle: 60, clear: 8, make: 5, load: 6, unload: 4,
   sail: 100, land: 20, catch: 4, meet: 30, trade: 6, deliver: 8, build: 45, invite: 20, hoist: 20, buy: 10, sleep: 6,
   greet: 12, give: 6, carry: 1, eat: 3,
-  plant: 4, sprinkle: 1.5, pluck: 2, shift: 4, tint: 4, uproot: 4, show: 6, portray: 15, slide: 35, solve: 120,
+  plant: 4, sprinkle: 1.5, pluck: 2, shift: 4, tint: 4, uproot: 4, show: 6, portray: 15, slide: 35, solve: 120, dawn: 40,
 };
 /** Meeting somebody takes longer or shorter, by the way it is done. */
 const SECONDS_TO_MEET = { lure: 14, still: 10, knock: 8, sing: 15 };
@@ -453,6 +453,7 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     // Abroad there is less to do, and most of it at the jetty.
     ...(game.isHome ? [] : [deliver, deliver, deliver, deliver, step]),
     ...(about.cases ? [solve, solve, solve] : []),
+    ...(about.dawn ? [(): Action => ({ do: 'dawn' })] : []),
     gather,
     gather,
     gather,

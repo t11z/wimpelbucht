@@ -27,6 +27,8 @@ export const callsOf = (island) => text(content.islands[island]).calls;
 export const alike = (source) => (source?.texts ? text(source).alike : undefined);
 /** What the things on an island are called, and what they say. Not every island has words of its own for all of them. */
 export const signsOf = (island) => ({
+  bell: 'Hier gibt es eine Klingel.',
+  ring: 'Klingeln',
   empty: 'Leer. Vielleicht ist morgen etwas drin.',
   swap: 'Tauschplatz',
   way: 'Zum Tauschplatz',
@@ -95,6 +97,7 @@ const GENERAL = {
   full: 'Alle vier Grundstücke der Bucht sind vergeben.',
   inedible: 'Das kann man nicht essen. Es wurde schon versucht.',
   steered: 'Anlegen kann nur, wer am Steuer steht.',
+  gear: 'Dafür fehlt deinem Boot noch etwas.',
 };
 
 /** Why something does not work, as a sentence. outcome: {reason, goods} from the rules. */
@@ -150,7 +153,11 @@ export const doubled = (island, weather) =>
     .filter(({ more }) => more === weather)
     .map((source) => text(source).more)
     .join(' ');
-export const weatherWords = (island, weather) => [SKIES[weather], doubled(island, weather)].filter(Boolean).join(' ');
+/** What some weather is called on an island, which may have a word of its own for it. */
+export const weatherName = (island, weather) => skyThere(island, weather)?.name ?? WEATHERS[weather];
+export const weatherWords = (island, weather) =>
+  [skyThere(island, weather)?.text ?? SKIES[weather], doubled(island, weather)].filter(Boolean).join(' ');
+const skyThere = (island, weather) => text(content.islands[island]).skies?.[weather];
 /** The time of day, as one would say it. */
 export function hourWords(minutes) {
   const names = [

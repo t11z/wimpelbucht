@@ -29,6 +29,11 @@ const leaf = (tone) =>
     )
     .geometry();
 const round = (r) => (tone) => new Kit().add(ball(r, r, r, 7), tone).geometry();
+/** Five soft points, a hand wide. */
+const STAR = `${Array.from({ length: 10 }, (_, n) => {
+  const [a, r] = [(n * Math.PI) / 5, n % 2 ? 0.042 : 0.088];
+  return `${n ? 'L' : 'M'}${(Math.sin(a) * r).toFixed(3)},${(-Math.cos(a) * r).toFixed(3)}`;
+}).join(' ')} Z`;
 /**
  * What each kind is like. pull: how fast it falls, drag: how soon the air stops it, sway: how much it drifts from side to
  * side, spin: turns in a second, seconds: how long it lasts, tone: its colour if nobody names another.
@@ -93,6 +98,17 @@ const KINDS = {
     spin: 0,
     seconds: 1.5,
     tone: ['#FFC24A', '#FF8A2B', 0, 1],
+  },
+  /** From the fur of whoever has the whole sky on it. They float, and shine in the dark. */
+  star: {
+    shape: (tone) => new Kit().add(plate(STAR, 0.02, 0.006, 3), tone).geometry(),
+    material: PLAIN,
+    pull: 0.34,
+    drag: 1.15,
+    sway: 0.34,
+    spin: 0.35,
+    seconds: 3.4,
+    tone: ['#FFF3C4', '#FFD98A', 0, 1],
   },
   drop: {
     shape: (tone) => new Kit().add(ball(0.018, 0.026, 0.018, 6), tone).geometry(),

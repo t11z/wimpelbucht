@@ -1,0 +1,469 @@
+{
+  "id": "luna",
+  "house": "AZAUhv.AAAFBAAACAABDAADHAAAGAADIAACFAADFAOCKAEFLAEBKAFELAFFKAGDLAGBKAOELAOA.FDAGFDCGDDGNOETCMEDGNEEGAFCaKFADBNJGCNSFLNiS",
+  "loves": ["rosehiptea", "macaroons", "bottle", "tulipbulb"],
+  "flower": "black",
+  "nocturnal": true,
+  "habits": [
+    {
+      "id": "stars",
+      "when": ["evening", "night"]
+    },
+    {
+      "id": "guard",
+      "when": ["day"]
+    },
+    {
+      "id": "snow",
+      "when": ["day", "evening"],
+      "weathers": ["snow"]
+    }
+  ],
+  "talks": {
+    "inside": {
+      "tired": {
+        "begin": {
+          "who": "luna",
+          "ask": ["never", "bed"]
+        },
+        "never": {
+          "who": "luna",
+          "go": "count"
+        },
+        "bed": {
+          "who": "luna",
+          "go": "count"
+        },
+        "count": {
+          "who": "luna",
+          "mood": "thinking",
+          "ask": ["then", "maybe"]
+        },
+        "then": {
+          "who": "luna",
+          "go": "end"
+        },
+        "maybe": {
+          "who": "luna",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "end": {
+          "who": "luna",
+          "mood": "caring"
+        }
+      },
+      "lines": {
+        "begin": {
+          "who": "luna",
+          "ask": ["think", "out"]
+        },
+        "think": {
+          "who": "luna",
+          "mood": "happy",
+          "go": "us"
+        },
+        "out": {
+          "who": "luna",
+          "go": "us"
+        },
+        "us": {
+          "who": "luna",
+          "mood": "thinking",
+          "ask": ["shape", "dragon"]
+        },
+        "shape": {
+          "who": "luna",
+          "go": "end"
+        },
+        "dragon": {
+          "who": "luna",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "end": {
+          "who": "luna"
+        }
+      },
+      "morning": {
+        "begin": {
+          "who": "luna",
+          "mood": "thinking",
+          "ask": ["daily", "sleepy"]
+        },
+        "daily": {
+          "who": "luna",
+          "noted": {
+            "sunrise": "ours"
+          },
+          "mood": "amazed",
+          "go": "how"
+        },
+        "sleepy": {
+          "who": "luna",
+          "noted": {
+            "sunrise": "ours"
+          },
+          "go": "how"
+        },
+        "how": {
+          "who": "luna",
+          "ask": ["side", "sudden"]
+        },
+        "side": {
+          "who": "luna",
+          "mood": "happy",
+          "go": "end"
+        },
+        "sudden": {
+          "who": "luna",
+          "go": "end"
+        },
+        "end": {
+          "who": "luna",
+          "mood": "caring"
+        },
+        "ours": {
+          "who": "luna",
+          "ask": ["nobody", "cock"]
+        },
+        "nobody": {
+          "who": "luna",
+          "mood": "amazed",
+          "go": "missed"
+        },
+        "cock": {
+          "who": "luna",
+          "mood": "thinking",
+          "go": "missed"
+        },
+        "missed": {
+          "who": "luna",
+          "ask": ["well", "noon"]
+        },
+        "well": {
+          "who": "luna",
+          "mood": "happy",
+          "go": "close"
+        },
+        "noon": {
+          "who": "luna",
+          "mood": "amazed",
+          "go": "close"
+        },
+        "close": {
+          "who": "luna",
+          "mood": "caring"
+        }
+      }
+    },
+    "outside": {
+      "dreams": {
+        "begin": {
+          "who": "luna",
+          "ask": ["day", "mice"]
+        },
+        "day": {
+          "who": "luna",
+          "mood": "thinking",
+          "go": "ask"
+        },
+        "mice": {
+          "who": "luna",
+          "mood": "amazed",
+          "go": "ask"
+        },
+        "ask": {
+          "who": "luna",
+          "ask": ["said", "then"]
+        },
+        "said": {
+          "who": "luna",
+          "go": "end"
+        },
+        "then": {
+          "who": "luna",
+          "go": "end"
+        },
+        "end": {
+          "who": "luna",
+          "mood": "caring"
+        }
+      },
+      "tail": {
+        "begin": {
+          "who": "luna",
+          "mood": "thinking",
+          "ask": ["front", "ask"]
+        },
+        "front": {
+          "who": "luna",
+          "mood": "amazed",
+          "go": "tail"
+        },
+        "ask": {
+          "who": "luna",
+          "go": "tail"
+        },
+        "tail": {
+          "who": "luna",
+          "ask": ["pull", "tip"]
+        },
+        "pull": {
+          "who": "luna",
+          "go": "end"
+        },
+        "tip": {
+          "who": "luna",
+          "mood": "happy",
+          "go": "end"
+        },
+        "end": {
+          "who": "luna"
+        }
+      },
+      "light": {
+        "begin": {
+          "who": "luna",
+          "mood": "caring",
+          "ask": ["word", "maybe"]
+        },
+        "word": {
+          "who": "luna",
+          "go": "light"
+        },
+        "maybe": {
+          "who": "luna",
+          "go": "light"
+        },
+        "light": {
+          "who": "luna",
+          "ask": ["me", "dark"]
+        },
+        "me": {
+          "who": "luna",
+          "mood": "happy",
+          "go": "end"
+        },
+        "dark": {
+          "who": "luna",
+          "mood": "thinking",
+          "go": "end"
+        },
+        "end": {
+          "who": "luna"
+        }
+      },
+      "rain": {
+        "begin": {
+          "who": "luna",
+          "ask": ["why", "dry"]
+        },
+        "why": {
+          "who": "luna",
+          "go": "once"
+        },
+        "dry": {
+          "who": "luna",
+          "mood": "happy",
+          "go": "once"
+        },
+        "once": {
+          "who": "luna",
+          "ask": ["word", "smell"]
+        },
+        "word": {
+          "who": "luna",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "smell": {
+          "who": "luna",
+          "mood": "thinking",
+          "go": "end"
+        },
+        "end": {
+          "who": "luna"
+        }
+      },
+      "quiet": {
+        "begin": {
+          "who": "luna",
+          "ask": ["no", "what"]
+        },
+        "no": {
+          "who": "luna",
+          "mood": "happy",
+          "go": "more"
+        },
+        "what": {
+          "who": "luna",
+          "go": "more"
+        },
+        "more": {
+          "who": "luna",
+          "ask": ["last", "grow"]
+        },
+        "last": {
+          "who": "luna",
+          "go": "end"
+        },
+        "grow": {
+          "who": "luna",
+          "mood": "amazed",
+          "go": "end"
+        },
+        "end": {
+          "who": "luna",
+          "mood": "caring"
+        }
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "out": "Bin kurz draußen. Da war eine Sternschnuppe. Ich warte, ob sie noch mal zurückkommt.",
+      "away": "Bin heute auf dem Mond, Staub wischen. Bitte nicht erschrecken, wenn er glänzt.",
+      "habits": {
+        "stars": "Bin am Fernrohr. Einer von den Sternen wollte mir etwas zeigen.",
+        "guard": "Bin an der Mulde. Sie atmet heute so schön.",
+        "snow": "Es schneit. Ich stehe unter einem Pilz und höre zu. Man hört nichts. Sehr schön."
+      },
+      "loved": {
+        "rosehiptea": "Hagebuttentee. Der schmeckt wie ein Abend, der noch bleiben möchte.",
+        "macaroons": "Lauter kleine Monde. … Der hier nimmt gerade ab.",
+        "bottle": "Wenn man hineinpustet, macht sie Uhu. Endlich jemand, mit dem ich reden kann.",
+        "tulipbulb": "Man sieht ihr gar nicht an, dass da ein ganzer Frühling drin ist.",
+        "flower": "Eine schwarze Blume. Nachts sieht man sie nicht. Man muss wissen, dass sie da ist."
+      },
+      "thanks": [
+        "Danke. Ich freue mich ganz langsam. Dann habe ich länger etwas davon.",
+        "Das ist für mich? Ich stelle es ins Regal, gleich neben die Stille."
+      ],
+      "later": "Jetzt bin ich voller Gedanken. Die muss ich erst einmal hinlegen. Kommst du morgen wieder?",
+      "things": {
+        "shelf": "Bücher über Sterne, nach Helligkeit sortiert. Das unterste sieht man gar nicht, man fühlt es.",
+        "sofa": "Zum Nachdenken. In der Ritze steckt noch ein halber Gedanke von gestern.",
+        "rug": "Eine Sternkarte zum Drauflegen. Beim Großen Löffel ist sie schon ganz abgewetzt.",
+        "globe": "Die eine Hälfte ist immer dunkel. Dreht man ihn, ist es die andere.",
+        "clock": "Auf dem Zifferblatt steht nur ein Wort: spät.",
+        "bed": "Seit elf Jahren frisch bezogen. Es wartet sehr geduldig.",
+        "lamp": "Sie ist nie an. Luna möchte sie nicht wecken.",
+        "table": "Zwei Tassen. Eine für Luna, und eine für den Fall, dass die Nacht mal klopft.",
+        "chair": "Er steht am Fenster und guckt hinaus. Luna lässt ihn.",
+        "plant": "Eine Nachtkerze. Sie blüht nur, wenn es dunkel ist. Hier hat sie noch nie freigehabt."
+      },
+      "book": {
+        "title": "Große Fragen, kleine Antworten",
+        "pages": [
+          "Wohin geht das Dunkel am Morgen? Nach Hause. Es hat eine Mulde, und es schnarcht. Damit ist die erste große Frage schon beantwortet. Ich hatte mit mehr Seiten gerechnet.",
+          "Was macht ein Loch, wenn man es zuschüttet? Es zieht um. Im Frühling hat Sputnik fünf Löcher gegraben und wieder zugemacht. Am Abend war eins davon in seiner Socke.",
+          "Wie lang ist ein Augenblick? Ich habe es gemessen. Leider musste ich dabei blinzeln. Nun kenne ich nur die erste Hälfte.",
+          "Hat der Mond eine Rückseite? Ja. Dort liegt alles, was einmal hochgeworfen wurde und nie wieder heruntergekommen ist. Man müsste nur einmal hingehen und aufräumen.",
+          "Warum sind Sterne so klein? Aus Höflichkeit. Stell dir vor, sie würden alle drängeln."
+        ]
+      },
+      "lines": {
+        "tired.begin": "Komm herein. Ich habe gerade mein Bett besucht.",
+        "tired.begin.1": "Schläfst du wirklich nie?",
+        "tired.begin.2": "Und wie geht es ihm?",
+        "tired.never": "Nachts nicht. Da ist immer noch ein Stern, und hinter dem noch einer.",
+        "tired.bed": "Sehr gut. Es ist völlig ausgeruht.",
+        "tired.count": "Ich zähle sie ja. Gestern war ich fast fertig. Da hat einer geblinzelt.",
+        "tired.count.1": "Und dann?",
+        "tired.count.2": "Vielleicht war er müde.",
+        "tired.then": "Dann habe ich von vorn angefangen. Mit dem Blinzler, damit er sich nicht langweilt.",
+        "tired.maybe": "Ein müder Stern. … Den müsste ja mal jemand zudecken. Mit einer Wolke, nehme ich an.",
+        "tired.end": "Möchtest du ein paar haben? Es sind genug für alle da. Sogar, wenn man teilt.",
+        "lines.begin": "Schau, auf meiner Karte sind die Sterne mit Linien verbunden. Am Himmel fehlen die.",
+        "lines.begin.1": "Die denkt man sich dazu.",
+        "lines.begin.2": "Vielleicht sind sie ausgegangen.",
+        "lines.think": "Ja, und jeder denkt sich andere. Sputnik sieht da oben einen Knochen. Überall.",
+        "lines.out": "Das dachte ich auch. Ich habe Sputnik gefragt. Er hat nur noch Schrauben.",
+        "lines.us": "Manchmal überlege ich, ob die Sterne auch Linien zwischen uns ziehen.",
+        "lines.us.1": "Was wären wir dann für ein Bild?",
+        "lines.us.2": "Dann wäre ich gern ein Drache.",
+        "lines.shape": "Du, ich und Sputnik? Ein Dreieck. Mit dem Pilz ein Viereck. Das ist ja schon fast ein Haus.",
+        "lines.dragon": "Dann musst du dich etwas breiter hinstellen. … Ja. So. Jetzt sehen sie es bestimmt.",
+        "lines.end": "Auf die Karte schreibe ich das nicht. Sonst sieht es ja nie wieder jemand anders.",
+        "morning.begin": "Darf ich dich etwas fragen? Du kennst dich doch mit Morgen aus.",
+        "morning.begin.1": "Klar, ich habe jeden Tag einen.",
+        "morning.begin.2": "Morgens bin ich meistens müde.",
+        "morning.daily": "Jeden Tag einen! Und wo tut ihr die alle hin?",
+        "morning.sleepy": "Wie die Nacht. Die kommt morgens auch immer ganz müde nach Hause.",
+        "morning.how": "Wie sieht so ein Morgen denn aus? Kommt er von oben oder von der Seite?",
+        "morning.how.1": "Von der Seite.",
+        "morning.how.2": "Er ist auf einmal da.",
+        "morning.side": "Von der Seite. Dann muss der Tisch andersherum stehen. Das sage ich Sputnik.",
+        "morning.sudden": "Ohne anzuklopfen? Kein Wunder, dass da alle erst einmal gähnen.",
+        "morning.end": "Danke. Einmal möchte ich so etwas sehen. Nur ganz kurz. Und danach wieder in Ruhe die Sterne.",
+        "morning.ours": "Unserer geht an einem Seil hoch. Wer zieht denn bei euch?",
+        "morning.ours.1": "Niemand.",
+        "morning.ours.2": "Ich glaube, der Hahn.",
+        "morning.nobody": "Und er kommt trotzdem, jeden Tag? Das ist aber nett von ihm.",
+        "morning.cock": "Ein einzelner Hahn? Mit den Flügeln? … Dann hat er sich das Schreien verdient.",
+        "morning.missed": "Bei unserem schlafe ich immer am Anfang ein. Wie geht er denn aus?",
+        "morning.missed.1": "Gut. Es gibt Krapfen.",
+        "morning.missed.2": "Er wird zum Mittag.",
+        "morning.well": "Das freut mich. Ich hatte mir ein wenig Sorgen um ihn gemacht.",
+        "morning.noon": "Einfach so? Dann verrate mir nicht, was danach kommt. Das möchte ich selbst herausfinden.",
+        "morning.close": "Beim nächsten Mal bleibe ich wach. Das sage ich immer. Und dann ist es so schön warm.",
+        "dreams.begin": "Weißt du, wovon die Nacht träumt, wenn sie schläft?",
+        "dreams.begin.1": "Vom Tag?",
+        "dreams.begin.2": "Von Mäusen?",
+        "dreams.day": "Das habe ich auch gedacht. Sie hat ja noch nie einen gesehen.",
+        "dreams.mice": "Nein, das wäre mein Traum. Wenn ich schliefe.",
+        "dreams.ask": "Einmal habe ich sie gefragt. Sie hat im Schlaf gebrummt, und weit draußen ging ein Licht aus.",
+        "dreams.ask.1": "Was hat sie gebrummt?",
+        "dreams.ask.2": "Und dann?",
+        "dreams.said": "Noch fünf Minuten.",
+        "dreams.then": "Dann ging es wieder an. Da war wohl jemand mit seinem Buch noch nicht fertig.",
+        "dreams.end": "Ich glaube ja, sie träumt von gar nichts. Stell dir einmal vor, wie schön leise das ist.",
+        "tail.begin": "Sag mal, wo ist bei der Nacht eigentlich vorn und wo ist hinten?",
+        "tail.begin.1": "Vorn ist, wo es dunkel wird.",
+        "tail.begin.2": "Frag sie doch.",
+        "tail.front": "Und hinten ist, wo es hell wird! So einfach ist das.",
+        "tail.ask": "Habe ich. Sie sagt, vorn ist da, wo die ersten Leute gähnen.",
+        "tail.tail": "Dann ist das Morgenrot ihre Schwanzspitze. Man sieht sie gerade noch um die Ecke verschwinden.",
+        "tail.tail.1": "Und wenn man daran zieht?",
+        "tail.tail.2": "Darum ist die Spitze so hell!",
+        "tail.pull": "Dann bleibt es länger dunkel. Das hat einmal jemand gemacht. Im Dezember. Es hält bis heute.",
+        "tail.tip": "Und ich dachte immer, sie wäre in Farbe getreten.",
+        "tail.end": "So viel habe ich sonst im ganzen Jahr nicht herausgefunden. Und wir haben nur dagestanden.",
+        "light.begin": "Kannst du etwas für dich behalten? Es geht um Sputnik.",
+        "light.begin.1": "Großes Ehrenwort.",
+        "light.begin.2": "Bis morgen bestimmt.",
+        "light.word": "Das ist ein schönes Wort. Ich lege es gleich neben das Geheimnis.",
+        "light.maybe": "Das ist lange genug. Morgen wird es hier ja nie.",
+        "light.light": "Er ist Astronaut. Und er schläft mit Licht an.",
+        "light.light.1": "Das mache ich manchmal auch.",
+        "light.light.2": "Hat er Angst im Dunkeln?",
+        "light.me": "Dann seid ihr schon zwei. Sag es ihm ruhig. Er wird sich freuen.",
+        "light.dark": "Er sagt, es ist ein Positionslicht. Damit ihn die Träume finden.",
+        "light.end": "Ich finde das sehr klug. Die Sterne machen es genauso.",
+        "rain.begin": "Hier regnet es nie. Nicht ein Tropfen. Hast du das schon bemerkt?",
+        "rain.begin.1": "Nein. Warum denn nicht?",
+        "rain.begin.2": "Darum bin ich so trocken!",
+        "rain.why": "Das ist wegen ihr. Nasses Fell trocknet langsam. Und sie hat sehr viel davon.",
+        "rain.dry": "Das steht dir gut. … Es ist wegen ihr. Nasses Fell trocknet langsam, und sie hat sehr viel davon.",
+        "rain.once": "Unterwegs hat es sie einmal erwischt. Da hat es bis zum Morgen vom Himmel getropft.",
+        "rain.once.1": "Das nennen wir Regen.",
+        "rain.once.2": "Wie riecht denn nasse Nacht?",
+        "rain.word": "Ihr habt ein eigenes Wort dafür? … Dann passiert ihr das wohl öfter.",
+        "rain.smell": "Wie nasser Hund. Nur viel größer. Sputnik sagt, so gut hat der Himmel nie wieder gerochen.",
+        "rain.end": "Schneien darf es hier. Schnee klopft nicht an. Er legt sich einfach dazu.",
+        "quiet.begin": "Hörst du das?",
+        "quiet.begin.1": "Nein.",
+        "quiet.begin.2": "Was denn?",
+        "quiet.no": "Genau.",
+        "quiet.what": "Nichts. Aber hör mal, wie schön es klingt.",
+        "quiet.more": "Anderswo ist die Stille immer so kurz. Hier kann man sie einmal in Ruhe zu Ende hören.",
+        "quiet.more.1": "Und was kommt am Ende?",
+        "quiet.more.2": "Da knistert doch etwas.",
+        "quiet.last": "Meistens Sputnik.",
+        "quiet.grow": "Das sind die Pilze. Sie wachsen. Dabei geben sie sich solche Mühe, leise zu sein.",
+        "quiet.end": "… Siehst du. Jetzt haben wir zusammen nichts gesagt. Das war richtig gut."
+      }
+    }
+  }
+}

@@ -32,6 +32,8 @@ export const craft = either(WARES, 'is-ware', 'craft');
 export const house = either(SHEETS.bauten, 'is-bauten', 'house');
 /** What has "gone" from an island in a case, or a "suspect", by the island and their name there. */
 export const clue = (kind, island, name) => fresh(shot(kind, `${island}/${name}`).url, 'is-clue');
+/** What hangs at a boat, and does something there. */
+export const gear = (id) => fresh(shot('gear', id).url, 'is-gear');
 /** Something for out of doors, a piece or a path. */
 export const outdoor = either(SHEETS.draussen, 'is-draussen', 'piece');
 /**
@@ -167,6 +169,8 @@ Object.assign(SIGNS, {
   cloth: `<path d="M4 5h16v14H4Z" fill="#D6EEFA" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/><path d="m8 15 8-8m-3.500 8.500 4-4" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/><path d="M3 21c2-2.500 4.500-2.500 6-1.200" ${line}/>`,
   sledge: `<path d="M3 9.500h13.500v3H3Z" fill="#DDA56A" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/><path d="M5.500 12.500v4.500m8-4.500v4.500" ${line}/><path d="M2.500 17.500H17c3 0 4.500-2 4.500-4.300 0-2-1.300-3.200-2.700-3.200" fill="none" stroke="#E0527B" stroke-width="2.600" stroke-linecap="round"/><path d="M2.500 21.500h7m3 0h3" ${line}/><path d="M16.500 9.500 19 5.500" ${line}/>`,
   zip: `<path d="M2.500 4 21.500 8" ${line}/><path d="M11.500 7.500 6 14.500m5.500-7 6.500 7" ${line}/><circle cx="11.500" cy="5.900" r="2" fill="#FFD24A" stroke="currentColor" stroke-width="1.700"/><path d="M4.500 14.500h15c0 4.200-3.200 6.500-7.500 6.500s-7.500-2.300-7.500-6.500Z" fill="#DDA56A" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/><path d="M8 17.500c1.300.8 6.700.8 8 0" ${line}/>`,
+  pet: `<path d="M12 20.500C5.500 16 3 12.700 3 9.200a4.600 4.600 0 0 1 9-1.500 4.600 4.600 0 0 1 9 1.500c0 3.500-2.500 6.800-9 11.300Z" fill="#E0527B" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/><path d="M6.500 9.200c0-1 .7-1.900 1.700-2.100" stroke="#fff" stroke-width="1.800" stroke-linecap="round" fill="none"/>`,
+  feather: `<path d="M20.500 3.500C12 3.500 6.500 8 6.200 16.800 14.500 17.500 20.500 12 20.500 3.500Z" fill="#8FE0D4" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/><path d="M16 8 3.500 20.500M12.500 11.500V8.200m-3 6.300V11.300m3 .2h3.600m-6.600 3h3.800" ${line}/>`,
   swings: `<path d="M3 3.500h18" ${line}/><path d="M8.500 3.500 4 15.500M18.500 3.500 14 15.500" ${line}/><path d="m2.500 14.200 13 2.600-.6 3-13-2.600Z" fill="#DDA56A" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/><path d="M18 19.500c1.800-.9 3.100-2.300 3.900-4.200" ${line}/>`,
   podium: `<path d="M2.500 14.500H9v6H2.500Z" fill="#8C9BF2" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/><path d="M15 16.500h6.500v4H15Z" fill="#E0527B" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/><path d="M9 9.500h6v11H9Z" fill="#FFD24A" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/><path d="m10.700 13.400 1.500-1.200v5.300" ${line}/><path d="M12 2v3.500M6.800 4.200l1.900 2.300m8.500-2.300-1.900 2.300" ${line}/>`,
   cheer: `<circle cx="12" cy="9" r="3.600" fill="#F6C98B" stroke="currentColor" stroke-width="1.900"/><path d="M8.200 21.500v-5.500c0-1.600 1.200-2.600 2.600-2.600h2.400c1.400 0 2.600 1 2.600 2.600v5.500" fill="#27BFB0" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/><path d="M8.400 15.500 4 6.500m11.600 9L20 6.500" ${line}/><path d="M3.200 3.200 3 3m18 0-.200.200M12 2.500v.100" ${line}/>`,
@@ -193,6 +197,8 @@ Object.assign(SIGNS, {
 });
 /** The colour of each season on the calendar. */
 export const SEASON_TONES = { spring: '#F28AAA', summer: '#F2B02A', autumn: '#E2763A', winter: '#5E9FE0' };
+/** The sign for some weather on an island. Where it never gets light, nobody has seen the sun yet. */
+export const skyOf = (island, weather) => (weather === 'sun' && art.islands[island]?.night ? 'moon' : weather);
 /** A leaf of the calendar with the day on it, and the weather in its corner. */
 export const sheetOf = (season, date, weather) =>
   `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z" fill="#fff"/><path d="M3.5 9V6.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2V9Z" fill="${SEASON_TONES[season]}"/><path d="M3.5 6.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2ZM8 2.8V6m8-3.2V6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><text x="12" y="18.3" text-anchor="middle" font-size="9.5" font-weight="800" font-family="var(--display)" fill="currentColor">${date}</text></svg><i class="corner">${sign(weather)}</i>`;

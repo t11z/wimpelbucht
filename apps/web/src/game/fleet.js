@@ -5,7 +5,7 @@
  */
 import * as rules from '@wimpelbucht/rules/play';
 import * as THREE from 'three';
-import { Boat } from '../voyage/boat.js';
+import { Boat, gearOf } from '../voyage/boat.js';
 import { SITES } from '../voyage/chart.js';
 import { pennantOf } from '../voyage/emblems.js';
 import { MOORING } from '../voyage/harbour.js';
@@ -53,7 +53,8 @@ class Hull {
   /** Paints it as its owner says. The own one is painted in the harbour. */
   dress(about) {
     if (this.id === ME || !about) return;
-    const text = JSON.stringify([about.boat, about.flag]);
+    const gear = gearOf(store.world.players[this.id]?.owned ?? []);
+    const text = JSON.stringify([about.boat, about.flag, gear]);
     if (text === this.built) return;
     this.built = text;
     if (!this.boat) {
@@ -61,7 +62,7 @@ class Hull {
       this.boat.group.visible = false;
       this.game.scene.add(this.boat.group);
     }
-    this.boat.set({ ...about.boat });
+    this.boat.set({ ...about.boat }, gear);
     this.boat.hoist(pennantOf(about.flag));
   }
   put({ x, z, turn }) {

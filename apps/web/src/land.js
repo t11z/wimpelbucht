@@ -513,7 +513,19 @@ export const soil = {
   uLitterA: { value: new THREE.Color('#EA8A35') },
   uLitterB: { value: new THREE.Color('#F2B632') },
 };
-const HASH = /* glsl */ `
+/** The colours of a beach: dry sand, the ripples drawn on it, and the wet sand along the water. They stay as they are. */
+const beach = {
+  uSand: { value: new THREE.Color('#F8E6BE') },
+  uSandDark: { value: new THREE.Color('#E0C693') },
+  uRipple: { value: new THREE.Color('#E9D09B') },
+  uRippleDark: { value: new THREE.Color('#CDAF7B') },
+  uWet: { value: new THREE.Color('#E2C690') },
+  uWetDark: { value: new THREE.Color('#C8A973') },
+  /** Something in the grass that glows by itself: how much of it, and its colour. */
+  uGlimmer: { value: 0 },
+  uGlim: { value: new THREE.Color('#FFFFFF') },
+};
+export const HASH = /* glsl */ `
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float edge(float at, float v) { float w = fwidth(v) + 0.004; return smoothstep(at - w, at + w, v); }
 `;
@@ -522,15 +534,15 @@ const MEADOW = /* glsl */ `
     vec2 at = vWorld.xz;
     vec3 zone = texture2D(uField, (at - uFieldAt.xy) / uFieldAt.z).rgb;
     // Dry sand, with a few drawn ripples.
-    lightTone = ${vec('#F8E6BE')}; darkTone = ${vec('#E0C693')};
+    lightTone = uSand; darkTone = uSandDark;
     vec2 cell = floor(at * vec2(0.55, 0.9)); vec2 in1 = fract(at * vec2(0.55, 0.9)) - 0.5;
     float r1 = hash(cell);
     float ripple = step(0.72, r1) * (1.0 - edge(0.030, abs(in1.y + 0.10 * sin(in1.x * 7.0 + r1 * 9.0)))) * (1.0 - edge(0.26, abs(in1.x)));
-    lightTone = mix(lightTone, ${vec('#E9D09B')}, ripple); darkTone = mix(darkTone, ${vec('#CDAF7B')}, ripple);
+    lightTone = mix(lightTone, uRipple, ripple); darkTone = mix(darkTone, uRippleDark, ripple);
     // Wet sand along the water. Its border breathes with the waves.
     float wash = 0.28 * sin(uTime * 0.8 + at.y * 0.35) + 0.12 * sin(at.y * 1.9);
     float wet = 1.0 - edge(1.25 + wash, zone.r);
-    lightTone = mix(lightTone, ${vec('#E2C690')}, wet); darkTone = mix(darkTone, ${vec('#C8A973')}, wet);
+    lightTone = mix(lightTone, uWet, wet); darkTone = mix(darkTone, uWetDark, wet);
     // The foam runs up the sand. It also hides the line where the nets of land and sea meet.
     float foam = 1.0 - edge(0.66 + 0.4 * wash, zone.r);
     lightTone = mix(lightTone, vec3(1.0), foam); darkTone = mix(darkTone, ${vec('#D9DDF0')}, foam);
@@ -556,6 +568,14 @@ const MEADOW = /* glsl */ `
         lightTone = mix(lightTone, tint, leaf); darkTone = mix(darkTone, tint * vec3(0.70, 0.66, 0.74), leaf);
       }
     }
+    // Small lights in the grass, one to a cell of a loose net at most. Each has its own time to breathe.
+    if (uGlimmer > 0.0) {
+      vec2 net = at * 1.3; vec2 c = floor(net); vec2 q = fract(net) - 0.5; float r = hash(c + 17.0);
+      q -= (vec2(hash(c + 3.0), hash(c + 8.0)) - 0.5) * 0.66;
+      float light = (1.0 - edge(0.035 + 0.035 * fract(r * 9.0), length(q))) * step(1.0 - 0.4 * uGlimmer, r) * edge(0.7, zone.b) * edge(1.4, zone.g);
+      lightTone = mix(lightTone, uGlim, light); darkTone = mix(darkTone, uGlim, light);
+      glow = max(glow, light * (0.62 + 0.38 * sin(uTime * (0.5 + fract(r * 23.0)) + r * 40.0)));
+    }
     // Snow comes in patches, stays longest on the meadow, and is trodden down on the paths. The sea licks it off the beach.
     if (uSnow > 0.0) {
       float heap = 0.5 + 0.34 * patchy + 0.10 * sin(at.x * 1.7 + 2.0 * sin(at.y * 0.9)) * sin(at.y * 2.1 + sin(at.x)) + 0.03 * sin(at.x * 5.1) * sin(at.y * 4.7);
@@ -568,19 +588,23 @@ const MEADOW = /* glsl */ `
 `;
 /**
  * What a meadow by the sea is painted with. field: a texture that says for every place how far it is to the shore (r) and to
- * a path (g), and how far one is in the meadow (b). from, size: the square it covers, in metres.
+ * a path (g), and how far one is in the meadow (b). from, size: the square it covers, in metres. own: whatever of "soil" and
+ * "beach" is different there.
  */
-export const meadow = (field, [x, z], size) =>
+export const meadow = (field, [x, z], size, own = {}) =>
   toon({
     uniforms: {
       uField: { value: field },
       uFieldAt: { value: new THREE.Vector3(x, z, size) },
+      ...beach,
       ...soil,
+      ...own,
     },
     tones: {
       key: 'ground',
       head: `uniform sampler2D uField; uniform vec3 uFieldAt; uniform vec3 uGreen; uniform vec3 uGreen2; uniform vec3 uGreenDark; uniform vec3 uGreenDark2; uniform vec3 uHem; uniform vec3 uHemDark;
-        uniform vec3 uPath; uniform vec3 uPathDark; uniform float uLitter; uniform vec3 uLitterA; uniform vec3 uLitterB; ${HASH}`,
+        uniform vec3 uPath; uniform vec3 uPathDark; uniform float uLitter; uniform vec3 uLitterA; uniform vec3 uLitterB;
+        uniform vec3 uSand; uniform vec3 uSandDark; uniform vec3 uRipple; uniform vec3 uRippleDark; uniform vec3 uWet; uniform vec3 uWetDark; uniform float uGlimmer; uniform vec3 uGlim; ${HASH}`,
       body: MEADOW,
     },
   });
@@ -613,6 +637,8 @@ export const sky = {
   uDeep: { value: new THREE.Color('#3F9FD0') },
   uShallow: { value: new THREE.Color('#9BE0EC') },
   uStars: { value: 0 },
+  /** How much there is of the sun, or of the moon. */
+  uDisc: { value: 1 },
   /** Clouds hide the sun and the stars, fog hides everything, and rain draws rings on the water. */
   uCover: { value: 0 },
   uFog: { value: 0 },
@@ -705,14 +731,14 @@ export function sea() {
 /** What one sees above the horizon in a direction. Whoever uses it needs the uniforms of the sky, uTime and uAir. */
 export const HEAVEN = /* glsl */ `
   uniform vec3 uTop; uniform vec3 uBottom; uniform vec3 uSun; uniform vec3 uSunAt; uniform float uStars; uniform float uTime;
-  uniform float uCover; uniform float uFog; uniform vec3 uAir;
+  uniform float uDisc; uniform float uCover; uniform float uFog; uniform vec3 uAir;
   ${HASH}
   vec3 heaven(vec3 d) {
     vec3 color = mix(uBottom, uTop, smoothstep(-0.16, 0.40, d.y));
     float a = acos(clamp(dot(d, uSunAt), -1.0, 1.0));
     float thin = fwidth(a);
-    color = mix(color, mix(color, mix(uSun, vec3(1.0), 0.55), 0.42), (1.0 - smoothstep(-thin, thin, a - 0.092)) * (1.0 - uCover));
-    color = mix(color, uSun, (1.0 - smoothstep(-thin, thin, a - 0.062)) * (1.0 - uCover));
+    color = mix(color, mix(color, mix(uSun, vec3(1.0), 0.55), 0.42), (1.0 - smoothstep(-thin, thin, a - 0.092)) * uDisc * (1.0 - uCover));
+    color = mix(color, uSun, (1.0 - smoothstep(-thin, thin, a - 0.062)) * uDisc * (1.0 - uCover));
     // Stars sit on a rough net of directions.
     vec2 net = vec2(atan(d.x, d.z) * 25.0, d.y * 32.0); vec2 c = floor(net); vec2 q = fract(net) - 0.5;
     float r = hash(c); q += (vec2(hash(c + 5.0), hash(c + 9.0)) - 0.5) * 0.7;

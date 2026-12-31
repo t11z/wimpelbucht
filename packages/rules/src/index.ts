@@ -4,12 +4,13 @@ export { type Additions, additionsIn, type Files, grown, merge, nameOf, Reader }
 export { apply, type Outcome, why } from './apply.ts';
 export { addressOf, contentsOf, movedAlong, roomIn } from './belongings.ts';
 export { type Brought, packsOf, unboxed, worldSchema } from './box.ts';
-export { inSeason, morning, phaseOf, type Sky, skyOver } from './calendar.ts';
+export { inSeason, morning, phaseOf, type Sky, skiesOf, skyOver } from './calendar.ts';
 export { type Case, caseAt, hasSolved, PICTURES, plotsFor, rankOf, TRACES } from './cases.ts';
 export type { Catalogue } from './catalogue.ts';
 export { chance, pick, seedOf } from './chance.ts';
 export { type Edges, far, near } from './chart.ts';
 export { check } from './check.ts';
+export { dawnAt } from './dawn.ts';
 export { farewell } from './farewell.ts';
 export {
   coloursOf,

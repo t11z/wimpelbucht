@@ -1,10 +1,11 @@
 /*
  * How the ground of an island out of a pack is drawn on its map, by its kind. sea: how far out the water changes its
  * colour. land: the shore, and whatever has a line of its own on land. Both are metres from the rim of the ground.
- * reach(ground): corners that have to be on the sheet as well. paint(ctx, land, { ground, year }): in the frame of the
- * island, land are its lines as paths.
+ * hills(ground): how high it is somewhere, and at which heights there is a line: up, and down into a hollow.
+ * reach(ground): corners that have to be on the sheet as well. paint(ctx, land, { ground, year, tone, up, down }): in the
+ * frame of the island, land, up and down are its lines as paths. tone(name) is the colour that something has in daylight.
  */
-import { cornersOf, treadsOf, trunkAt } from '@wimpelbucht/packs/ground';
+import { cornersOf, meadowOf, treadsOf, trunkAt } from '@wimpelbucht/packs/ground';
 import { disc, INK, line, shape } from '../voyage/paper.js';
 
 const RAD = Math.PI / 180;
@@ -52,6 +53,56 @@ function planks(ctx, corners, turn) {
   line(ctx, [...corners, corners[0]], INK, 0.24);
 }
 
+/** What a bridge covers, seen from above, and which way it goes. */
+function bridgeAt({ from, to, wide }) {
+  const [dx, dz] = [to[0] - from[0], to[2] - from[2]];
+  const long = Math.hypot(dx, dz) || 1;
+  const [u, v] = [((dz / long) * wide) / 2, ((-dx / long) * wide) / 2];
+  return {
+    high: Math.min(from[1], to[1]) - 0.01,
+    corners: [
+      [from[0] + u, from[2] + v],
+      [to[0] + u, to[2] + v],
+      [to[0] - u, to[2] - v],
+      [from[0] - u, from[2] - v],
+    ],
+    turn: Math.atan2(dx, dz) / RAD,
+  };
+}
+const deckAt = (deck) => ({ high: deck.high, corners: cornersOf(deck), turn: Math.atan2(...deck.at) / RAD });
+/** The meadow with its beaches and paths. */
+function meadow(ctx, shore, { beach, paths }, { grass, hem, sand, way }, between = () => {}) {
+  lower(ctx, 0.5, () => fill(ctx, shore, hem));
+  fill(ctx, shore, grass);
+  between();
+  ctx.save();
+  ctx.clip(shore);
+  for (const [x, z, r] of beach) disc(ctx, x, z, r - 1, r - 1, sand);
+  ctx.restore();
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 0.24;
+  ctx.stroke(shore);
+  for (const [colour, wide] of [
+    [way[0], 1.9],
+    [way[1], 1.45],
+  ])
+    for (const path of paths) line(ctx, path, colour, wide);
+}
+const shadows = (ctx, pieces) => {
+  ctx.save();
+  ctx.translate(0.7, 0.9);
+  for (const { corners, tread } of pieces) shape(ctx, corners ?? tread, SHADE);
+  ctx.restore();
+};
+/** Corners of whatever hangs over the water. */
+const reach = ({ decks, bridges }) => [
+  ...decks.flatMap(cornersOf),
+  ...bridges.flatMap(({ from, to }) => [
+    [from[0], from[2]],
+    [to[0], to[2]],
+  ]),
+];
+
 export const GROUNDS = {
   floe: {
     sea: [-7, -3],
@@ -67,46 +118,13 @@ export const GROUNDS = {
   tree: {
     sea: [-6, -2.6],
     land: [0],
-    reach: ({ decks, bridges }) => [
-      ...decks.flatMap(cornersOf),
-      ...bridges.flatMap(({ from, to }) => [
-        [from[0], from[2]],
-        [to[0], to[2]],
-      ]),
-    ],
+    reach,
     paint(ctx, [shore], { ground, year }) {
-      const { beach, paths, trunk, stairs, decks, bridges } = ground;
-      lower(ctx, 0.5, () => fill(ctx, shore, year.hem));
-      fill(ctx, shore, year.meadow);
-      ctx.save();
-      ctx.clip(shore);
-      for (const [x, z, r] of beach) disc(ctx, x, z, r - 1, r - 1, SAND);
-      ctx.restore();
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 0.24;
-      ctx.stroke(shore);
-      for (const [colour, wide] of [
-        [year.way[0], 1.9],
-        [year.way[1], 1.45],
-      ])
-        for (const way of paths) line(ctx, way, colour, wide);
+      const { trunk, stairs, decks, bridges } = ground;
+      meadow(ctx, shore, ground, { grass: year.meadow, hem: year.hem, sand: SAND, way: year.way });
       const pieces = [
-        ...bridges.map(({ from, to, wide }) => {
-          const [dx, dz] = [to[0] - from[0], to[2] - from[2]];
-          const long = Math.hypot(dx, dz) || 1;
-          const [u, v] = [((dz / long) * wide) / 2, ((-dx / long) * wide) / 2];
-          return {
-            high: Math.min(from[1], to[1]) - 0.01,
-            corners: [
-              [from[0] + u, from[2] + v],
-              [to[0] + u, to[2] + v],
-              [to[0] - u, to[2] - v],
-              [from[0] - u, from[2] - v],
-            ],
-            turn: Math.atan2(dx, dz) / RAD,
-          };
-        }),
-        ...decks.map((deck) => ({ high: deck.high, corners: cornersOf(deck), turn: Math.atan2(...deck.at) / RAD })),
+        ...bridges.map(bridgeAt),
+        ...decks.map(deckAt),
         ...stairs.flatMap((one) =>
           treadsOf(one).map(({ from, to, high }) => ({
             high,
@@ -114,10 +132,7 @@ export const GROUNDS = {
           })),
         ),
       ].sort((a, b) => a.high - b.high);
-      ctx.save();
-      ctx.translate(0.7, 0.9);
-      for (const { corners, tread } of pieces) shape(ctx, corners ?? tread, SHADE);
-      ctx.restore();
+      shadows(ctx, pieces);
       const foot = trunkAt(trunk, 0);
       for (const [turn, far, thick] of trunk.roots) {
         line(ctx, [around(turn, foot - 0.6), around(turn, far)], INK, thick * 1.1 + 0.4);
@@ -142,6 +157,40 @@ export const GROUNDS = {
           0.24,
         );
       }
+    },
+  },
+  /** Every step uphill is another sheet of paper on top, as on the map of the bay, and a hollow is cut out of it. */
+  land: {
+    sea: [-6.4, -2.8],
+    land: [0],
+    reach,
+    hills(ground) {
+      const { inside, high } = meadowOf(ground);
+      const level = ground.high[1];
+      // Down at the rim it is lower as well, and that is no hollow.
+      const at = (spot) => (inside(spot) > 9 ? high(spot) : Math.max(high(spot), level));
+      return { at, up: [0.8, 1.6, 2.4, 3.2].map((v) => level + v), down: [0.45, 0.9].map((v) => level - v) };
+    },
+    paint(ctx, [shore], { ground, year, tone, up, down }) {
+      const { tones, decks, bridges } = ground;
+      const [grass, hem] = [tones.grass ? tone(tones.grass[0]) : year.meadow, tones.hem ? tone(tones.hem) : year.hem];
+      const way = tones.path ? [hem, tone(tones.path)] : year.way;
+      meadow(ctx, shore, ground, { grass, hem, sand: tones.sand ? tone(tones.sand) : SAND, way }, () => {
+        const next = tones.grass ? tone(tones.grass[1]) : year.rise[0];
+        for (const path of up) {
+          lower(ctx, 0.55, () => fill(ctx, path, hem));
+          fill(ctx, path, next, hem, 0.12);
+        }
+        down.forEach((path, n) => {
+          ctx.save();
+          ctx.globalAlpha = 0.35 + 0.2 * n;
+          fill(ctx, path, hem);
+          ctx.restore();
+        });
+      });
+      const pieces = [...bridges.map(bridgeAt), ...decks.map(deckAt)].sort((a, b) => a.high - b.high);
+      shadows(ctx, pieces);
+      for (const { corners, turn } of pieces) planks(ctx, corners, turn);
     },
   },
 };

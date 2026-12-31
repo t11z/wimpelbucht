@@ -16,6 +16,7 @@ import { art } from './art.js';
 import { cluesOf } from './cases.js';
 import { body, Crowd, isStill, solidOf, toneOf } from './draw.js';
 import { groundOf } from './ground.js';
+import { airy, RISEN } from './leaving.js';
 import { decreed, listed, pinned, proposed } from './papers.js';
 import { holesOf } from './peep.js';
 import { ropeOf } from './rope.js';
@@ -28,9 +29,11 @@ const DEG = Math.PI / 180;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 /** So many seconds a pennant takes to the top. */
 const HOIST = 3;
+/** Whatever wants to leave waits so many seconds for somebody to say goodbye. */
+const WAITS = 5;
 
 /** Has this order been filled, now or on an earlier list? */
-function filled(state, about, list, order) {
+export function filled(state, about, list, order) {
   const n = about.lists.indexOf(list);
   return state.list > n || (state.list === n && rules.missingOf(state, order) <= 0);
 }
@@ -106,14 +109,20 @@ export function landOf(scene, id) {
     ),
   );
 
+  /** The times of day at which a stand is there. Nothing for whatever is there all the time. */
+  const hoursOf = (stand) => stand.when ?? content.homes[who.get(thingOf(stand))?.name]?.there;
+
   /** A thing with a frame of its own, for whatever moves, grows or goes away again. */
   function put(stand) {
     const { x, y, z, turn } = placed(stand);
-    const thing = body({ ...bookOf(stand), ...thingOf(stand) }, made);
+    const drawing = thingOf(stand);
+    const leaves = drawing.moves?.some(({ does }) => does === 'leave');
+    const air = leaves ? airy({ climate, moon: stand.thing === one.night?.moon }) : null;
+    const thing = body({ ...bookOf(stand), ...drawing }, air ? { ...made, material: air.material } : made);
     thing.group.position.set(x, y, z);
     thing.group.rotation.y = turn;
     group.add(thing.group);
-    return thing;
+    return { ...thing, air };
   }
   /** Somebody is there now, and one can talk to them. */
   function moves({ name, head, face }, made, actor) {
@@ -166,7 +175,9 @@ export function landOf(scene, id) {
   /** What one can sit on among all that has always been there, and what one can run through. */
   const seats = [];
   const tapes = [];
+  const always = one.stands.filter((stand) => !hoursOf(stand));
   for (const [n, stand] of one.stands.entries()) {
+    if (hoursOf(stand)) continue;
     const thing = thingOf(stand);
     const person = who.get(thing);
     if (!person && isStill(thing)) {
@@ -204,7 +215,7 @@ export function landOf(scene, id) {
   for (const mesh of crowd.meshes(made)) group.add(mesh);
   scene.add(group, ...steam.map((cloud) => cloud.group));
   group.updateMatrixWorld(true);
-  terrain.put('stands', solids(one.stands));
+  terrain.put('stands', solids(always));
   terrain.put('perches', solids(perches.map(({ stand }) => stand)));
   if (terrain.pivot) {
     /** Thick boughs that things bring along are as much in the way of a view as those that belong to the tree. */
@@ -254,8 +265,9 @@ export function landOf(scene, id) {
     group.add(line);
   }
   /**
-   * What people have brought, what a story has left behind and what the law of the day puts there, by its name:
-   * { actor, made, stand, lamps, steam, seats, tapes, grow }.
+   * What people have brought, what a story has left behind, what the law of the day puts there and what is not there at
+   * every hour, by its name: { actor, made, stand, lamps, steam, seats, tapes, grow, waits }. waits: its time is over, and it
+   * has a way of its own to leave. So many seconds ago, or null.
    */
   const brought = new Map();
   let shown = null;
@@ -263,6 +275,8 @@ export function landOf(scene, id) {
   let fronts = [];
   /** Takes off what everybody wears because of a law. */
   let bare = () => {};
+  /** As long as something goes on there nobody leaves, see dawning.js. */
+  let held = false;
   const now = { t: 0, hoist: null };
   /** All that moves there by now, all that smokes, and all that one can sit on. */
   const living = () => [...actors, ...[...brought.values()].map(({ actor }) => actor)];
@@ -270,7 +284,7 @@ export function landOf(scene, id) {
   const chairs = () => [...seats, ...[...brought.values()].flatMap((thing) => thing.seats)];
 
   /** What there is to be seen by now, by a name that is there only once. */
-  function due(state) {
+  function due(state, phase) {
     const all = about.lists.flatMap((list) =>
       list.orders.flatMap((order) => {
         const stand = one.brought[list.id]?.[order.id];
@@ -293,7 +307,27 @@ export function landOf(scene, id) {
     }
     const law = one.laws[state.law?.id];
     for (const [n, stand] of (law?.stands ?? []).entries()) all.push([`law ${state.law.id} ${n}`, stand]);
-    return new Map(all);
+    for (const [n, stand] of one.stands.entries()) if (hoursOf(stand)) all.push([`stand ${n}`, stand]);
+    return new Map(all.filter(([, stand]) => hoursOf(stand)?.includes(phase) ?? true));
+  }
+  /** Whatever stands there by now and is not on its way: that is what one sees the front of, and what one bumps into. */
+  function settle() {
+    const stands = [...brought.values()].flatMap(({ stand, actor }) => (actor.gone ? [] : [stand]));
+    fronts = [...always, ...stands].flatMap(({ front }) =>
+      front ? [{ ...spot(front.at), reach: front.reach, yaw: front.turn * DEG }] : [],
+    );
+    terrain.put('brought', solids(stands));
+  }
+  function remove(name) {
+    const { actor, made: thing, stand, steam: clouds } = brought.get(name);
+    for (const gone of [actor.group, ...clouds.map((cloud) => cloud.group)]) {
+      gone.removeFromParent();
+      gone.traverse((o) => o.geometry?.dispose());
+    }
+    thing.air?.material.dispose();
+    brought.delete(name);
+    const person = who.get(thingOf(stand));
+    if (person) people.delete(person.name);
   }
 
   return {
@@ -344,21 +378,28 @@ export function landOf(scene, id) {
         nearest,
       };
     },
-    /** Looks at the world again. mail: something waits in the mailbox. */
-    refresh(state, { mail = false } = {}) {
+    /** Looks at the world again. mail: something waits in the mailbox. phase: what time of day it is. */
+    refresh(state, { mail = false, phase = 'day' } = {}) {
       const ticks = rules.listAt(state, about)?.orders.map((order) => rules.missingOf(state, order) <= 0) ?? [];
       fill?.({ title: board.sheet.title.de, ticks });
       const law = about.laws.find((one) => one.id === state.law?.id)?.texts.de;
       hang?.(law ? { above: about.texts.de.laws.today, title: law.title, text: law.text } : null);
       for (const actor of living()) actor.raise(mail);
-      const all = due(state);
+      const all = due(state, phase);
       const sign = [...all.keys()].join();
       if (sign === shown) return;
       for (const [name, stand] of all) {
-        if (brought.has(name)) continue;
+        const there = brought.get(name);
+        if (there?.waits != null) {
+          there.waits = null;
+          there.actor.leave(Number.POSITIVE_INFINITY);
+          if (there.stand.dozes) there.actor.doze(Number.POSITIVE_INFINITY);
+        }
+        if (there) continue;
         const made = put(stand);
         const actor = alive(made, thingOf(stand).moves);
         actor.raise(mail);
+        if (stand.dozes) actor.doze(Number.POSITIVE_INFINITY);
         const glow = glows(stand);
         for (const cloud of glow.steam) {
           cloud.group.visible = group.visible;
@@ -374,22 +415,22 @@ export function landOf(scene, id) {
           ...glow,
           seats: seatsOn(name, stand, made, actor),
           tapes: tapesOn(stand, actor),
-          grow: shown === null ? 1 : 0,
+          grow: shown === null || hoursOf(stand) ? 1 : 0,
+          waits: null,
         });
       }
-      for (const [name, { actor, steam: clouds }] of brought) {
+      for (const [name, thing] of brought) {
         if (all.has(name)) continue;
-        for (const gone of [actor.group, ...clouds.map((cloud) => cloud.group)]) {
-          gone.removeFromParent();
-          gone.traverse((o) => o.geometry?.dispose());
+        // Whoever has a way of leaving takes it, if anybody is there to see that.
+        if (!thing.actor.leaves || !group.visible) {
+          remove(name);
+          continue;
         }
-        brought.delete(name);
+        thing.waits ??= 0;
+        if (thing.stand.dozes) thing.actor.doze(0);
       }
       shown = sign;
-      fronts = [...one.stands, ...[...brought.values()].map(({ stand }) => stand)].flatMap(({ front }) =>
-        front ? [{ ...spot(front.at), reach: front.reach, yaw: front.turn * DEG }] : [],
-      );
-      terrain.put('brought', solids([...brought.values()].map(({ stand }) => stand)));
+      settle();
       bare();
       const { wears } = one.laws[state.law?.id] ?? {};
       const guests = [...brought.values()].map(({ made, stand }) => ({ made, wears: thingOf(stand).wears }));
@@ -400,6 +441,38 @@ export function landOf(scene, id) {
     /** Somebody rings: whatever hangs there and can swing does it. */
     ring() {
       for (const actor of living()) actor.chime();
+    },
+    /** Somebody pulls at a rope, and whatever hangs on it goes up. k: how far, 1 is all the way. */
+    rise(k) {
+      for (const actor of living()) if (actor.rises) actor.rise(k);
+    },
+    /** Whether the moon is there, and not in the sky: 1, and less and less of that while it goes up. */
+    get moored() {
+      const { moon } = one.night ?? {};
+      const [thing] = [...brought.values()].filter(({ stand }) => moon && stand.thing === moon);
+      return thing ? 1 - clamp((thing.actor.gone - RISEN) / (1 - RISEN), 0, 1) : 0;
+    },
+    /** Everybody whose time is over and who waits for a goodbye, and whether somebody is about to say it. */
+    get leaving() {
+      if (held) return [];
+      return [...brought.values()].flatMap(({ stand, waits, actor }) =>
+        waits === null || waits < 0 || actor.gone ? [] : (who.get(thingOf(stand))?.name ?? []),
+      );
+    },
+    stay() {
+      for (const thing of brought.values()) if (thing.waits !== null) thing.waits = Number.NEGATIVE_INFINITY;
+    },
+    /** Whoever is about to leave waits until something is over that goes on there. */
+    set held(on) {
+      held = on;
+    },
+    /** All of them leave together, so many seconds from now. */
+    part(after = 0) {
+      for (const thing of brought.values()) {
+        if (thing.waits === null || thing.actor.gone) continue;
+        thing.waits = Number.NEGATIVE_INFINITY;
+        thing.actor.leave(after);
+      }
     },
     /** What one votes on, and how many are for it: { title, votes } for each of the two sheets. */
     poll: (all) => all.forEach((one, n) => sheets[n](one)),
@@ -431,13 +504,26 @@ export function landOf(scene, id) {
         line.position.y = foot.y + mast.pennant.high * (1 - (1 - up) ** 2);
         line.children[0]?.userData.flutter(now.t * 1.4, wind);
       }
-      for (const thing of brought.values()) {
+      let free = false;
+      for (const [name, thing] of brought) {
+        const { gone } = thing.actor;
         thing.actor.move(dt, look);
+        thing.made.air?.look(thing.actor);
+        if (thing.waits !== null) {
+          if (!held) thing.waits += dt;
+          if (thing.waits > WAITS) this.part();
+          free ||= !gone && thing.actor.gone > 0;
+          // Air has no shadow.
+          if (!gone && thing.actor.gone) thing.actor.group.traverse((o) => Object.assign(o, { castShadow: false }));
+          if (thing.actor.gone >= 1) remove(name);
+          continue;
+        }
         if (thing.grow >= 1) continue;
         thing.grow = Math.min(1, thing.grow + dt * 2.2);
         const k = thing.grow - 1;
         thing.actor.group.scale.setScalar(Math.max(0.01, 1 + 2.6 * k ** 3 + 1.6 * k ** 2));
       }
+      if (free) settle();
     },
     set visible(on) {
       group.visible = on;

@@ -1,0 +1,323 @@
+{
+  "parts": [
+    {
+      "shape": "sweep",
+      "path": [[0, -0.5, 0], [0.01, 3.1, 0]],
+      "r": [0.105, 0.09],
+      "fine": 9,
+      "rows": 2,
+      "open": true,
+      "tone": "beam"
+    },
+    {
+      "shape": "limb",
+      "a": [0.01, 3.08, 0],
+      "b": [0.01, 3.13, 0],
+      "r": [0.09, 0.07],
+      "fine": 9,
+      "tone": "beam"
+    },
+    {
+      "shape": "limb",
+      "a": [0.13, 2.25, 0],
+      "b": [0.07, 5.5, 0],
+      "r": [0.088, 0.07],
+      "fine": 9,
+      "tone": "post"
+    },
+    {
+      "shape": "group",
+      "at": [0.06, 2.45, 0],
+      "scale": [1.62, 1, 1.05],
+      "parts": [
+        {
+          "shape": "ring",
+          "r": 0.108,
+          "thick": 0.024,
+          "fine": 14,
+          "sides": 5,
+          "tone": "rope",
+          "at": [0, -0.05, 0],
+          "turn": [90, 0, 0]
+        },
+        {
+          "shape": "ring",
+          "r": 0.108,
+          "thick": 0.024,
+          "fine": 14,
+          "sides": 5,
+          "tone": "rope",
+          "at": [0, 0, 0],
+          "turn": [90, 0, 0]
+        },
+        {
+          "shape": "ring",
+          "r": 0.108,
+          "thick": 0.024,
+          "fine": 14,
+          "sides": 5,
+          "tone": "rope",
+          "at": [0, 0.05, 0],
+          "turn": [90, 0, 0]
+        }
+      ]
+    },
+    {
+      "shape": "group",
+      "at": [0.06, 2.95, 0],
+      "scale": [1.62, 1, 1.05],
+      "parts": [
+        {
+          "shape": "ring",
+          "r": 0.108,
+          "thick": 0.024,
+          "fine": 14,
+          "sides": 5,
+          "tone": "rope",
+          "at": [0, -0.05, 0],
+          "turn": [90, 0, 0]
+        },
+        {
+          "shape": "ring",
+          "r": 0.108,
+          "thick": 0.024,
+          "fine": 14,
+          "sides": 5,
+          "tone": "rope",
+          "at": [0, 0, 0],
+          "turn": [90, 0, 0]
+        },
+        {
+          "shape": "ring",
+          "r": 0.108,
+          "thick": 0.024,
+          "fine": 14,
+          "sides": 5,
+          "tone": "rope",
+          "at": [0, 0.05, 0],
+          "turn": [90, 0, 0]
+        }
+      ]
+    },
+    {
+      "shape": "limb",
+      "a": [0.34, 5.14, 0],
+      "b": [-1.36, 5.14, 0],
+      "r": [0.056, 0.05],
+      "fine": 8,
+      "tone": "beam"
+    },
+    {
+      "shape": "limb",
+      "a": [0.06, 4.42, 0],
+      "b": [-0.72, 5.1, 0],
+      "r": [0.04, 0.04],
+      "fine": 7,
+      "tone": "post"
+    },
+    {
+      "shape": "group",
+      "at": [0.05, 5.14, 0],
+      "scale": [0.8, 1, 0.8],
+      "parts": [
+        {
+          "shape": "group",
+          "at": [0.06, 0, 0],
+          "scale": [1.62, 1, 1.05],
+          "parts": [
+            {
+              "shape": "ring",
+              "r": 0.108,
+              "thick": 0.024,
+              "fine": 14,
+              "sides": 5,
+              "tone": "rope",
+              "at": [0, -0.05, 0],
+              "turn": [90, 0, 0]
+            },
+            {
+              "shape": "ring",
+              "r": 0.108,
+              "thick": 0.024,
+              "fine": 14,
+              "sides": 5,
+              "tone": "rope",
+              "at": [0, 0, 0],
+              "turn": [90, 0, 0]
+            },
+            {
+              "shape": "ring",
+              "r": 0.108,
+              "thick": 0.024,
+              "fine": 14,
+              "sides": 5,
+              "tone": "rope",
+              "at": [0, 0.05, 0],
+              "turn": [90, 0, 0]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "shape": "group",
+      "at": [-1.25, 4.97, 0],
+      "turn": [0, 0, 0],
+      "parts": [
+        {
+          "shape": "ring",
+          "r": 0.062,
+          "thick": 0.024,
+          "fine": 14,
+          "sides": 6,
+          "tone": "steel"
+        },
+        {
+          "shape": "slab",
+          "size": [0.07, 0.2, 0.012],
+          "round": 0.03,
+          "edge": 0.012,
+          "fine": 1,
+          "bevel": 1,
+          "tone": "beam",
+          "at": [0, 0.045, -0.035]
+        },
+        {
+          "shape": "slab",
+          "size": [0.07, 0.2, 0.012],
+          "round": 0.03,
+          "edge": 0.012,
+          "fine": 1,
+          "bevel": 1,
+          "tone": "beam",
+          "at": [0, 0.045, 0.035]
+        }
+      ]
+    },
+    {
+      "shape": "group",
+      "at": [-0.12, 4.97, 0.1],
+      "turn": [0, 90, 0],
+      "parts": [
+        {
+          "shape": "ring",
+          "r": 0.062,
+          "thick": 0.024,
+          "fine": 14,
+          "sides": 6,
+          "tone": "steel"
+        },
+        {
+          "shape": "slab",
+          "size": [0.07, 0.2, 0.012],
+          "round": 0.03,
+          "edge": 0.012,
+          "fine": 1,
+          "bevel": 1,
+          "tone": "beam",
+          "at": [0, 0.045, -0.035]
+        },
+        {
+          "shape": "slab",
+          "size": [0.07, 0.2, 0.012],
+          "round": 0.03,
+          "edge": 0.012,
+          "fine": 1,
+          "bevel": 1,
+          "tone": "beam",
+          "at": [0, 0.045, 0.035]
+        }
+      ]
+    },
+    {
+      "shape": "ball",
+      "r": [0.24, 0.17, 0.2],
+      "fine": 9,
+      "tone": "stone",
+      "at": [0.24, 0.03, 0.05]
+    },
+    {
+      "shape": "ball",
+      "r": [0.2, 0.14, 0.22],
+      "fine": 9,
+      "tone": "stone-pale",
+      "at": [-0.2, 0.02, 0.1]
+    },
+    {
+      "shape": "ball",
+      "r": [0.22, 0.15, 0.17],
+      "fine": 9,
+      "tone": "stone",
+      "at": [0.02, 0.02, -0.24]
+    },
+    {
+      "shape": "ball",
+      "r": [0.09, 0.07, 0.08],
+      "fine": 7,
+      "tone": "stone-pale",
+      "at": [0.05, 0.03, 0.22]
+    },
+    {
+      "shape": "limb",
+      "a": [0.03, 2.04, 0.05],
+      "b": [0.03, 2.13, 0.42],
+      "r": [0.036, 0.028],
+      "fine": 7,
+      "tone": "beam"
+    },
+    {
+      "shape": "sweep",
+      "path": [[0.03, 1.76, 0.06], [0.03, 2.08, 0.28]],
+      "r": [0.022, 0.022],
+      "fine": 6,
+      "rows": 2,
+      "open": true,
+      "tone": "post"
+    },
+    {
+      "shape": "group",
+      "at": [0.03, 2.14, 0.398],
+      "turn": [0, 90, 0],
+      "parts": [
+        {
+          "shape": "ring",
+          "r": 0.062,
+          "thick": 0.024,
+          "fine": 14,
+          "sides": 6,
+          "tone": "steel"
+        },
+        {
+          "shape": "slab",
+          "size": [0.07, 0.2, 0.012],
+          "round": 0.03,
+          "edge": 0.012,
+          "fine": 1,
+          "bevel": 1,
+          "tone": "beam",
+          "at": [0, 0.045, -0.035]
+        },
+        {
+          "shape": "slab",
+          "size": [0.07, 0.2, 0.012],
+          "round": 0.03,
+          "edge": 0.012,
+          "fine": 1,
+          "bevel": 1,
+          "tone": "beam",
+          "at": [0, 0.045, 0.035]
+        }
+      ]
+    }
+  ],
+  "solid": {
+    "round": [
+      {
+        "x": 0.02,
+        "z": 0,
+        "r": 0.3,
+        "high": 3
+      }
+    ]
+  }
+}

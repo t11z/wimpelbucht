@@ -7,13 +7,15 @@ import { towards } from '../actors.js';
 import { jettyHeight } from '../bay.js';
 import { cargo, cargoBody } from '../game/cargo.js';
 import { Flights } from '../game/flights.js';
+import { sought } from '../game/goals.js';
 import { Hold } from '../game/hold.js';
 import { rowOf, waits } from '../game/party.js';
-import { ME, store } from '../game/store.js';
-import { because, join, nameOf, whose } from '../game/words.js';
+import { gear as gearPic } from '../game/pictures.js';
+import { content, ME, store } from '../game/store.js';
+import { because, callsOf, join, nameOf, text, whose } from '../game/words.js';
 import { PLACES } from '../land.js';
 import { clothes, escaped, STAR, swatches, tile } from './bench.js';
-import { BOWS, Boat, HULLS, PICTURES, PRICES, SAILS, START } from './boat.js';
+import { BOWS, Boat, gearOf, HULLS, PICTURES, PRICES, SAILS, START } from './boat.js';
 import { COLOURS, PRINTS } from './choices.js';
 import { aboardOf, absent, askable, mates, visits } from './crew.js';
 import { pennantOf } from './emblems.js';
@@ -62,8 +64,11 @@ export function harbour(game) {
   game.scene.add(boat.group, tub);
   /** The boat and all who may be on it are shared with the crossing. */
   Object.assign(game, { boat, tub, spots, hold: new Hold(boat) });
+  /** What is being tried on at the bow. What somebody owns for it hangs there anyway, nobody has to choose. */
+  let lent = null;
+  const gear = () => lent ?? gearOf(store.me.owned);
   // Its lamp burns wherever the page opens, and that may be an island, before the boat has been given its berth.
-  boat.set({ ...state.boat });
+  boat.set({ ...state.boat }, gear());
 
   const wooden = (x, z) => () => new THREE.Vector3(x, jettyHeight(PLACES.jetty.x - x), z);
   /** Where those who live here wait on the jetty. */
@@ -86,18 +91,20 @@ export function harbour(game) {
   /** The last part of each kind that belongs to the player. */
   const mine = { hull: START.hull, sail: START.sail, bow: START.bow };
   const fall = { from: -9 };
-  const pop = { rig: -9, prow: -9 };
+  const pop = { rig: -9, prow: -9, fore: -9 };
+  /** Has somebody who has looked for an island in vain been shown already what it takes to find it? */
+  let isShown = false;
 
   /* ---------------------------------------------------------------- Pixel has something to say */
 
   const turns = new Map();
   let lately = '';
-  function tell(key, { free = true } = {}) {
-    const text = BOAT_LINES[key];
-    if (!text || talk.waiting) return null;
+  function tell(key, { free = true, ware = '' } = {}) {
+    const lines = BOAT_LINES[key];
+    if (!lines || talk.waiting) return null;
     const n = turns.get(key) ?? 0;
     turns.set(key, n + 1);
-    const line = Array.isArray(text) ? text[n % text.length] : text;
+    const line = (Array.isArray(lines) ? lines[n % lines.length] : lines).replace('{ware}', ware);
     if (line === lately) return null;
     lately = line;
     return talk.say('pixel', line, { free });
@@ -108,16 +115,24 @@ export function harbour(game) {
   const PARTS = ['hull', 'sail', 'bow'];
   const paid = (part, id) => !PRICES[`${part} ${id}`] || state.owned.includes(`${part} ${id}`);
   const unpaid = () => PARTS.filter((part) => !paid(part, state.boat[part]));
+  /** A part or a piece of gear on the counter: under which name it is owned, what it is called, and what it costs. */
+  function offered(part, id) {
+    if (part === 'gear') return { key: id, name: text(content.shop[id]).name, price: content.shop[id].price };
+    const key = `${part} ${id}`;
+    return { key, name: { hull: HULLS, sail: SAILS, bow: BOWS }[part][id].name, price: PRICES[key] };
+  }
   function dress() {
-    boat.set({ ...state.boat });
+    boat.set({ ...state.boat }, gear());
     game.hold.dress();
     for (const part of PARTS) if (paid(part, state.boat[part])) mine[part] = state.boat[part];
   }
   function giveBack() {
     const back = unpaid();
     for (const part of back) state.boat[part] = mine[part];
-    if (back.length) dress();
-    return back.length > 0;
+    const isBack = back.length > 0 || lent !== null;
+    lent = null;
+    if (isBack) dress();
+    return isBack;
   }
   function flag() {
     boat.flag?.traverse((o) => {
@@ -142,6 +157,23 @@ export function harbour(game) {
   const guests = () => rowOf(ME).slice(1);
   let aboard = 0;
 
+  /** What does more than look good. There is room to say what it is for, and whoever needs it is told. */
+  function gears() {
+    const all = Object.entries(content.shop).filter(([, one]) => one.gear === 'bow');
+    if (!all.length) return '';
+    const isle = sought();
+    const tiles = all.map(([id, ware]) => {
+      const { name, note } = text(ware);
+      const helps = isle && content.islands[isle].needs.gear === id;
+      const more = helps ? `<b>Damit findest du ${escaped(callsOf(isle).to)}.</b>` : '';
+      return tile(`fit:${id}`, gearPic(id), `${escaped(name)}<small>${escaped(note)}</small>${more}`, {
+        on: gear() === id,
+        price: ware.price,
+        own: state.owned.includes(id),
+      });
+    });
+    return `<h3>Ausrüstung</h3><div class="tiles is-gears">${tiles.join('')}</div>`;
+  }
   function draw() {
     if (phase === 'crew') return drawCrew();
     const { part, all } = TABS.find((t) => t.id === tab);
@@ -170,16 +202,19 @@ export function harbour(game) {
       sail: 'Oben am Mast weht dein eigener Wimpel.',
       bow: 'Wer vorn sitzt, guckt für alle.',
     }[part];
-    bench.show({ tabs: TABS, tab, section: 0, body: `<p class="lead">${lead}</p>${tiles}${colours}`, view: tab });
-    const last =
-      tried && !paid(...tried) && now[tried[0]] === tried[1]
-        ? tried
-        : unpaid()
-            .map((p) => [p, now[p]])
-            .at(-1);
-    const price = last && PRICES[last.join(' ')];
+    const more = part === 'bow' ? gears() : '';
+    bench.show({
+      tabs: TABS,
+      tab,
+      section: 0,
+      body: `<p class="lead">${lead}</p>${tiles}${colours}${more}`,
+      view: tab,
+    });
+    const open = [...unpaid().map((p) => [p, now[p]]), ...(lent ? [['gear', lent]] : [])];
+    const last = open.find((one) => tried?.join() === one.join()) ?? open.at(-1);
+    const { name, price } = last ? offered(...last) : {};
     const buy = last
-      ? `<p class="tried">${{ hull: HULLS, sail: SAILS, bow: BOWS }[last[0]][last[1]].name}<button type="button" class="main-button" data-do="buy:${last.join(':')}"${price > state.stars ? ' aria-disabled="true"' : ''}>Kaufen ${price}${STAR}</button></p>`
+      ? `<p class="tried">${escaped(name)}<button type="button" class="main-button" data-do="buy:${last.join(':')}"${price > state.stars ? ' aria-disabled="true"' : ''}>Kaufen ${price}${STAR}</button></p>`
       : '';
     game.deed(`${buy}<button type="button" class="main-button" data-do="ready">Fertig</button>`);
   }
@@ -274,8 +309,13 @@ export function harbour(game) {
   return {
     look,
     enter() {
+      const isle = sought();
+      const missing = isle ? offered('gear', content.islands[isle].needs.gear) : null;
+      // Whoever has looked for an island in vain is shown once what it takes. After that Pixel only says where to find it.
+      const isLed = missing !== null && !isShown && missing.price <= state.stars;
+      if (missing) tab = 'bug';
       // Whoever knows the own boat already chooses somebody to come along.
-      phase = state.seen.boat ? 'crew' : 'build';
+      phase = state.seen.boat && !isLed ? 'crew' : 'build';
       page = 'mannschaft';
       aboard = guests().length;
       // Whoever came along to see the bay takes it for granted that they go back together.
@@ -307,8 +347,13 @@ export function harbour(game) {
       };
       draw();
       look();
-      if (phase === 'crew') {
-        if (!state.crew) tell('crew');
+      if (isLed) {
+        isShown = true;
+        bench.end();
+        game.wait(0.8).then(() => tell('here', { ware: missing.name }));
+      } else if (phase === 'crew') {
+        if (missing) tell('sought', { ware: missing.name });
+        else if (!state.crew) tell('crew');
       } else if (!state.seen.boat) {
         state.seen.boat = true;
         fall.from = game.clock + 0.4;
@@ -443,6 +488,7 @@ export function harbour(game) {
           look();
         } else page = a;
         draw();
+        if (tab === 'bug' && sought()) bench.end();
         sound.tone(660, { to: 760, seconds: 0.07, level: 0.035 });
         return;
       }
@@ -483,13 +529,14 @@ export function harbour(game) {
         return;
       }
       if (verb === 'buy') {
-        const key = `${a} ${b}`;
-        if (!game.pay(-PRICES[key])) {
+        const { key, price } = offered(a, b);
+        if (!game.pay(-price)) {
           tell('poor');
           sound.tone(240, { to: 180, seconds: 0.14, level: 0.05 });
           return;
         }
         state.owned.push(key);
+        if (a === 'gear') lent = null;
         dress();
         game.save();
         [1, 1.25, 1.5].forEach((f, i) => sound.bell(659.3 * f, i * 0.09, 0.05));
@@ -500,6 +547,20 @@ export function harbour(game) {
         return;
       }
       if (phase === 'crew') return;
+      if (verb === 'fit') {
+        // A second tap takes off again what nobody has paid for.
+        lent = state.owned.includes(a) || lent === a ? null : a;
+        if (lent) tried = ['gear', a];
+        pop.fore = game.clock;
+        dress();
+        draw();
+        sound.tone(lent ? 520 : 440, { to: lent ? 780 : 330, seconds: 0.08, level: 0.045 });
+        if (lent) {
+          actors.you.feel('happy', 1.4);
+          tell('fit *');
+        }
+        return;
+      }
       if (!PARTS.includes(verb) && !['paint', 'cloth', 'dice'].includes(verb)) return;
 
       game.remember(live ? `${verb} ${a}` : null);

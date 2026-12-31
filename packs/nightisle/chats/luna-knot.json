@@ -1,0 +1,97 @@
+{
+  "id": "luna-knot",
+  "who": "luna",
+  "talks": {
+    "one": {
+      "begin": {
+        "who": "luna",
+        "ask": ["why", "job"]
+      },
+      "why": {
+        "who": "luna",
+        "go": "evening"
+      },
+      "job": {
+        "who": "luna",
+        "go": "evening"
+      },
+      "evening": {
+        "who": "luna",
+        "mood": "thinking",
+        "ask": ["want", "stuck"]
+      },
+      "want": {
+        "who": "luna",
+        "go": "knot"
+      },
+      "stuck": {
+        "who": "luna",
+        "go": "knot"
+      },
+      "knot": {
+        "who": "luna"
+      }
+    },
+    "two": {
+      "begin": {
+        "who": "luna",
+        "ask": ["people", "open"]
+      },
+      "people": {
+        "who": "luna",
+        "mood": "amazed",
+        "go": "since"
+      },
+      "open": {
+        "who": "luna",
+        "go": "since"
+      },
+      "since": {
+        "who": "luna",
+        "mood": "happy",
+        "ask": ["new", "who"]
+      },
+      "new": {
+        "who": "luna",
+        "go": "end"
+      },
+      "who": {
+        "who": "luna",
+        "mood": "thinking",
+        "go": "end"
+      },
+      "end": {
+        "who": "luna",
+        "mood": "caring"
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "lines": {
+        "one.begin": "Auf dem Wasser ist der Mond immer zweimal da. Das beruhigt mich.",
+        "one.begin.1": "Warum beruhigt dich das?",
+        "one.begin.2": "Du passt auf ihn auf, oder?",
+        "one.why": "Falls einer verloren geht. Beinahe wäre das schon einmal passiert.",
+        "one.job": "Tagsüber hängt er bei uns am Seil. Abends binde ich ihn los. Nur einmal nicht.",
+        "one.evening": "Es war ein Abend wie jeder andere. Die Nacht wollte gehen, und der Mond kam nicht mit.",
+        "one.evening.1": "Wollte er nicht?",
+        "one.evening.2": "Hing er fest?",
+        "one.want": "Doch, er wollte. Er hat gezogen, dass die Insel schief stand.",
+        "one.stuck": "Ja. An einem Knoten. So fest, dass kein Schnabel dazwischenpasste.",
+        "one.knot": "Da ist sie ohne ihn gegangen. Stell dir das vor. Eine ganze Nacht ohne Mond.",
+        "two.begin": "Von der Nacht ohne Mond wollte ich dir noch erzählen. Ich habe mich ja so geschämt.",
+        "two.begin.1": "Haben alle geschimpft?",
+        "two.begin.2": "Ging der Knoten wieder auf?",
+        "two.people": "Nein. Alle haben gesagt: Oh, so viele Sterne! Die sieht man sonst gar nicht so gut.",
+        "two.open": "Gegen Morgen. Da war es zu spät. Der Mond hat sich dann einfach ausgeschlafen.",
+        "two.since": "Das fanden alle so schön, dass wir es jetzt jeden Monat einmal machen. Mit Absicht.",
+        "two.since.1": "Das ist ja der Neumond!",
+        "two.since.2": "Wer hat den Knoten gemacht?",
+        "two.new": "So heißt er dann. Dabei ist es ganz der alte. Er hat nur frei.",
+        "two.who": "Das frage ich mich auch. Ich mache nämlich immer nur Schleifen.",
+        "two.end": "Wer es auch war, ich würde gern Danke sagen. Aber es hat sich nie jemand gemeldet."
+      }
+    }
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "parts": [
+    {
+      "shape": "joint",
+      "id": "line",
+      "at": [-1.25, 4.9, 0],
+      "parts": [
+        {
+          "shape": "sweep",
+          "path": [[0, 0.06, 0], [0, -3.45, 0]],
+          "r": 0.017,
+          "fine": 5,
+          "rows": 2,
+          "open": true,
+          "tone": "rope"
+        }
+      ]
+    },
+    {
+      "shape": "sweep",
+      "path": [[-1.25, 5.04, 0], [-0.12, 5.04, 0.1]],
+      "r": 0.017,
+      "fine": 5,
+      "rows": 2,
+      "open": true,
+      "tone": "rope"
+    },
+    {
+      "shape": "sweep",
+      "path": [[-0.1, 5, 0.17], [0.03, 2.205, 0.38]],
+      "r": 0.017,
+      "fine": 5,
+      "rows": 2,
+      "open": true,
+      "tone": "rope"
+    },
+    {
+      "shape": "sweep",
+      "path": [[0.03, 2.19, 0.44], [0.03, 2.14, 0.46]],
+      "r": 0.024,
+      "fine": 5,
+      "rows": 2,
+      "open": true,
+      "tone": "rope"
+    },
+    {
+      "shape": "sweep",
+      "path": [[0.03, 2.14, 0.46], [0.03, 0.3, 0.46]],
+      "r": 0.024,
+      "fine": 5,
+      "rows": 2,
+      "open": true,
+      "tone": "rope"
+    },
+    {
+      "shape": "ball",
+      "r": [0.058, 0.07, 0.058],
+      "fine": 9,
+      "tone": "rope",
+      "at": [0.03, 0.3, 0.46]
+    },
+    {
+      "shape": "limb",
+      "a": [0.03, 0.26, 0.46],
+      "b": [0.03, 0.12, 0.46],
+      "r": [0.03, 0.062],
+      "tone": "red",
+      "fine": 8
+    },
+    {
+      "shape": "joint",
+      "id": "heap",
+      "at": [0.27, 0.01, 0.52],
+      "parts": [
+        {
+          "shape": "ring",
+          "r": 0.058,
+          "thick": 0.013,
+          "fine": 14,
+          "sides": 5,
+          "tone": "rope",
+          "at": [0, 0.007, 0],
+          "turn": [88, 0, 0]
+        },
+        {
+          "shape": "ring",
+          "r": 0.05,
+          "thick": 0.013,
+          "fine": 14,
+          "sides": 5,
+          "tone": "rope",
+          "at": [0.007, 0.019, -0.005],
+          "turn": [92, 0, 0]
+        },
+        {
+          "shape": "ring",
+          "r": 0.052,
+          "thick": 0.013,
+          "fine": 14,
+          "sides": 5,
+          "tone": "rope",
+          "at": [0, 0.03, -0.01],
+          "turn": [88, 0, 0]
+        },
+        {
+          "shape": "ring",
+          "r": 0.043,
+          "thick": 0.013,
+          "fine": 14,
+          "sides": 5,
+          "tone": "rope",
+          "at": [0.007, 0.041, 0],
+          "turn": [92, 0, 0]
+        }
+      ]
+    },
+    {
+      "shape": "group",
+      "at": [0.02, 1.42, 0.115],
+      "turn": [0, 0, 4],
+      "parts": [
+        {
+          "shape": "slab",
+          "size": [0.44, 0.2, 0.024],
+          "round": 0.03,
+          "edge": 0.006,
+          "fine": 1,
+          "bevel": 1,
+          "tone": "post",
+          "at": [0, 0, 0]
+        },
+        {
+          "shape": "words",
+          "size": [0.38, 0.13],
+          "text": {
+            "de": "MORGEN"
+          },
+          "high": 0.1,
+          "tone": "cream",
+          "at": [0, 0, 0.0135]
+        }
+      ]
+    }
+  ],
+  "moves": [
+    {
+      "joint": "line",
+      "does": "rise",
+      "swell": [0, -0.9, 0]
+    },
+    {
+      "joint": "heap",
+      "does": "rise",
+      "swell": [3, 3, 3]
+    }
+  ]
+}

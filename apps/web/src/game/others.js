@@ -17,6 +17,7 @@ import { recipeOf, voiceOf } from './about.js';
 import { Wicker } from './basket.js';
 import { canMade } from './can.js';
 import { UP } from './crowned.js';
+import { handsOn } from './dawning.js';
 import { Fleet } from './fleet.js';
 import { Flurry } from './flurry.js';
 import { Jobs } from './jobs.js';
@@ -77,6 +78,9 @@ class Friend {
   close = false;
   /** On which slide they ride: { track, seat, worn, far }. */
   ride = null;
+  /** How far up they keep a sun, and where: { where, k }. And whether they are pulling at its rope. */
+  lifts = null;
+  hauls = false;
   swing = null;
 
   constructor(others, id) {
@@ -184,6 +188,7 @@ class Friend {
       face: a.face + wrap(b.face - a.face) * k,
       speed: (Math.hypot(b.x - a.x, b.z - a.z) / (b.at - a.at)) * 1000,
       does: b.does ?? a.does,
+      sees: a.sees && b.sees ? { ...a.sees, x: a.sees.x + (b.sees.x - a.sees.x) * k } : a.sees,
     };
   }
 
@@ -207,6 +212,7 @@ class Friend {
   move(t, dt, now) {
     const { others, actor, game } = this;
     const spot = this.spot(now);
+    this.lifts = spot?.sees?.what === 'sun' ? { where: spot.where, k: spot.sees.x } : null;
     if (!actor) return;
     const place = this.sits(spot, t);
     const seen = Boolean(place) || (Boolean(spot) && spot.does !== 'sleep' && others.sees(spot));
@@ -243,6 +249,7 @@ class Friend {
     this.jobs.move(dt);
     this.pours(dt, does);
     this.picks(dt, does);
+    this.pulls(does);
     actor.update(dt, {
       speed: place ? 0 : speed,
       look:
@@ -401,6 +408,13 @@ class Friend {
     can.position.copy(actor.palm());
     can.rotation.set((does === 'water' ? 0.7 : 0) + 0.06 * actor.stride * Math.sin(actor.phase), actor.turn, 0);
     can.scale.setScalar(Math.max(0.01, back(this.there)));
+  }
+  /** At a rope with a sun on its other end. */
+  pulls(does) {
+    const on = does === 'haul' && Boolean(this.lifts);
+    if (on) this.actor.arms = handsOn(this.lifts.k);
+    else if (this.hauls) this.actor.arms = [null, null];
+    this.hauls = on;
   }
   /** The basket, for as long as they go round with it. They keep it while they pick something by hand. */
   picks(dt, does) {
@@ -690,17 +704,19 @@ export class Others {
                   ? round.tool.shows
                   : game.peeps
                     ? 'peep'
-                    : you.crouch
-                      ? 'crouch'
-                      : walk.chair?.cheers
-                        ? 'cheer'
-                        : you.waveFrom >= 0
-                          ? 'wave'
-                          : you.leap
-                            ? 'leap'
-                            : you.t - you.rollFrom < ROLL
-                              ? 'roll'
-                              : undefined;
+                    : chapter.hauls
+                      ? 'haul'
+                      : you.crouch
+                        ? 'crouch'
+                        : walk.chair?.cheers
+                          ? 'cheer'
+                          : you.waveFrom >= 0
+                            ? 'wave'
+                            : you.leap
+                              ? 'leap'
+                              : you.t - you.rollFrom < ROLL
+                                ? 'roll'
+                                : undefined;
     return {
       where: Boolean(house) === through ? out : (home ?? out),
       x: you.at.x,
@@ -710,6 +726,7 @@ export class Others {
       pace: walk.speed,
       does,
       used: game.hand.used || undefined,
+      sees: chapter.sees,
     };
   }
   /** Says where one is, if that is news. */

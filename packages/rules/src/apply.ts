@@ -3,6 +3,7 @@ import { fetch, flip, stash, tend } from './belongings.ts';
 import { pass, rest } from './calendar.ts';
 import { solve } from './cases.ts';
 import type { Catalogue } from './catalogue.ts';
+import { dawn } from './dawn.ts';
 import { come, leave, sleep, wake } from './day.ts';
 import { celebrate, prepare } from './feasts.ts';
 import { coax, portray } from './gallery.ts';
@@ -24,7 +25,7 @@ import { freeLot, newPlayer, type World } from './world.ts';
 // biome-ignore format: one list
 const IDLE: readonly Deed[] = [
   'come', 'leave', 'sleep', 'wake', 'carry', 'eat', 'stash', 'fetch', 'flip', 'flick', 'tend', 'read', 'slide',
-  'vote', 'board', 'solve',
+  'vote', 'board', 'solve', 'dawn',
 ];
 
 /** Whoever only does this stays where they are in the boat of somebody else, as long as it lies at the jetty. */
@@ -84,6 +85,7 @@ const DEEDS: { [D in Deed]: (turn: Turn, action: ActionOf<D>) => void } = {
   read,
   slide,
   solve,
+  dawn,
   vote,
   load: sea.load,
   unload: sea.unload,

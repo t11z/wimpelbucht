@@ -29,7 +29,7 @@ Nothing spoils. A ripe field waits, a delivery list stays until it is worked off
 
 ## Seasons, weather and the time of day
 
-A season has 14 days of the game. The number stands once in `content/calendar.json`, and everything else follows from it. Spring, summer, autumn and winter come one after the other, for ever. An island can have a climate of its own instead: on Norwegen it is always winter, so whoever cannot wait for a season sails there.
+A season has 14 days of the game. The number stands once in `content/calendar.json`, and everything else follows from it. Spring, summer, autumn and winter come one after the other, for ever. An island can have a climate of its own instead: on Norwegen it is always winter, so whoever cannot wait for a season sails there. And it can be spared some weather: on the Nachtinsel it never rains, so the fields there have to be watered by hand.
 
 The weather is dealt out like a pack of cards. Every spring has its three days of rain, and only their order is a matter of luck. The very first day is sunny. What it will be like tomorrow is no secret, so somebody who sees rain coming can go to sea and leave the fields to the sky.
 
@@ -188,6 +188,8 @@ The boat holds four crates, later up to six. A crate holds one kind of goods, an
 
 All of it is voluntary. The rules do not know where a boat is, only what happened out there and where it lands, so the picture may shorten a way that somebody knows.
 
+What the shop has for a boat is for looks, with two exceptions: room for more crates, and the lantern for the bow. Nobody finds the Nachtinsel without one, because it is dark there at noon. So a boat only lands there if it has a lantern, or if another one does that travels with it (`findsIt`, `sea.ts`). Whoever has none loses nothing but a little time, and may land again where they have just cast off.
+
 ### In one boat
 
 Whoever is ashore may step into the boat of somebody who is on the same island, without asking and without a word of leave (`board`). Whoever owns the boat steers, casts off and lands, and everybody on board goes along.
@@ -213,6 +215,8 @@ Norwegen has a law for every day, and fourteen of them so far. A new one begins 
 Most laws only change how one lives there: everybody walks backwards, or wears a bucket. A few are good for trade: something on top of every swap, more swaps a day, or twice as many icicles. None of them ever takes anything away, so nobody has to be there on a certain day.
 
 On the Baumhausinsel something small has gone every day (`caseAt`, `cases.ts`). Four of those who live in the trunk may have it, three traces lie around on the island, and only one of the four is all that they tell. It is the same case for everybody in the household, and each player solves it for themselves, by asking whoever has it (`solve`). They get something small for it, and now and then a better title and a star. Whoever asks somebody else hears an excuse, and that is all: nothing is lost, and a case that nobody cares about has gone by the next day. What has gone and who has it are dealt out like cards, too, so everything has its turn before anything comes again.
+
+On the Nachtinsel it is always dark, because the Night sleeps there by day. Three delivery lists bring everything for a breakfast, and with the last one comes a sun on a rope. From then on anybody can pull up a morning, as often as they like, as long as it is day everywhere else (`dawn`, `dawn.ts`). That costs nothing, takes no time and gives nothing. Only the first one leaves a trace, so that everybody there can talk about it. Three glowcaps get one four screws, twice a day, so sooner or later whoever builds a second floor comes by.
 
 One more moves in on Norwegen. The aunt of the whale comes on a state visit in the quest there, and writes into the guest book that she will be back. The last delivery list builds an annex on the southern tip of the floe and calls it Denmark. In the night after its last beam she comes to stay (`moveIn`, `people.ts`), but only if somebody has had her there as a visitor before. From then on one can talk to her every day and bring her something, like anybody else.
 

@@ -25,7 +25,7 @@ Goods, islands, characters, quests and stories are JSON files in `content/`. Nor
 
 The number of `spots` of a source and the goes `perDay` of a workshop or a trade are meant for one player. The rules multiply them by the number of those who play that day.
 
-A source or a trade can name its `seasons`, and a source the weather that gives `more`. An island with a `climate` has the same season all year round.
+A source or a trade can name its `seasons`, and a source the weather that gives `more`. An island with a `climate` has the same season all year round, and what stands under `spared` never comes there: on the Nachtinsel it does not rain. Then `skies` in its texts has a `name` for the weather that does come and a sentence about it, if the ones of the game do not fit.
 
 ## The name of a good
 
@@ -91,6 +91,20 @@ Whoever has legs comes running for it. So there have to be words for everything 
 
 `peeps` in the texts of an island has an entry for everything that one can [look into](PACKS.md#a-hole-to-look-into) there: the `name` of whoever lives in it, and all `lines` that are said and told in there, by the names they have in the play. A hole may wait until one has looked into all the others and then have something else in it. In that case its `news` say so, once.
 
+## The morning of an island
+
+Where it is [always dark](PACKS.md#a-night-of-its-own) one may [pull up a morning](PACKS.md#a-morning-to-pull-up) as soon as everything for it has been delivered:
+
+```json
+"dawn": { "after": "morning", "leaves": "sunrise", "pulls": "sputnik", "up": "sputnik", "down": "luna" }
+```
+
+`leaves` is a note that everybody knows once the first one has been up, so any talk can ask for it under `noted`. The talk `dawn` belongs to that first one, and the texts under `dawn` to all others.
+
+## What one needs to find an island
+
+`needs` names something [for the boat](PACKS.md#something-for-the-bow), without which nobody gets to an island, and somebody who `says` so over the radio. The shop at home sells it. Whoever writes the lines for that (`lost`, `again`, `aboard`, `found`) should remember that people are at sea at that moment and in no danger: they come out again on the other side, and nothing is lost but a little time.
+
 ## The cases of an island
 
 `cases` is for an island from which something small goes missing every day. Nobody there has done anything bad, they only had a use for it. The rules make up a new case for each day out of these lists, and everybody in that world has the same one:
@@ -129,6 +143,10 @@ Most people live somewhere from the start (`lives`), and some are looking for a 
 `calls` is for names that change in a sentence: „die Tante“ is there, and something is for „der Tante“. Without it the name stays as it is, like „Norwegen“.
 
 From then on their id is a note that everybody knows. Any talk can ask for it under `noted`, like for whatever a quest leaves behind: Norwegen speaks differently of a state visit once the visitor lives round the corner.
+
+## Whoever is not always there
+
+Somebody without a house may be `there` at some times of the day only. In `homes/*.json` they have a talk `parting` for the first time that somebody sees them leave, and a few words for all other times (`goes`). Under `touches` stands what else one can do with them, what that is called, and what they say to it. The rest is a matter of [what they look like](PACKS.md#somebody-who-is-not-always-there).
 
 ## Whoever comes home
 
@@ -222,12 +240,15 @@ The game does not start with content that does not fit together. Besides the sha
 
 - every name leads somewhere and every line is said by somebody,
 - no talk runs in circles, stops halfway or has a bubble nobody can reach,
-- every good that is asked for can be had, and nothing waits for a season that never comes to its island,
+- every good that is asked for can be had, and nothing waits for a season or for weather that never comes to its island,
 - everybody who is looking for a home likes at least one of the houses to copy,
 - every island where a pennant brings a plot has a list or a quest that earns one,
 - a room says something about all there is to see in it and about nothing else, and what a sight waits for can be brought,
 - a slide has somebody who talks about it, and nobody has been down there faster than one can be,
 - an island with laws has somebody who reads them out and says which one holds, and every trade and every source a law is about is there,
+- whatever one needs to find an island is sold at home, and somebody tells whoever has missed it,
+- a morning waits for a list that is there, and everybody who has something to do with it has something to say,
+- whoever leaves in the evening says goodbye, and has no house and no island of their own, because somebody has to be in when it rings,
 - an island with cases has somebody who looks after them, every suspect lives in a hole there, three traces can tell them from three others, and everything is written that somebody would say about them,
 - every island has enough sea around it, up to the next one and up to the edge of the chart,
 - everybody who can be painted turns up somewhere, sooner or later, brings along what there is, and has a song if one sings there, with a syllable for every note,

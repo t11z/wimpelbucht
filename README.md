@@ -51,7 +51,7 @@ The repository is an npm workspace.
 | `apps/server` | the server of a household: Fastify, SQLite and a WebSocket |
 | `apps/web` | the page: three.js, no framework |
 | `content` | goods, islands, characters and stories as data |
-| `packs` | content packs that ship with the game, islands with everything on them. So far these are Norwegen and the Baumhausinsel |
+| `packs` | content packs that ship with the game, islands with everything on them. So far these are Norwegen, the Baumhausinsel and the Nachtinsel |
 | `deploy` | what goes with the container |
 
 ```sh

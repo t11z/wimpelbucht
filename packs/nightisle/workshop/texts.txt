@@ -1,0 +1,695 @@
+Everything that is said and written on the island, as a draft one can read from top to bottom. texts.mjs of the tree takes
+it apart: node packs/treehouse/workshop/texts.mjs packs/nightisle
+
+@island nightisle by luna
+wants Unter dem goldenen Pilz hängt eine Liste. Ganz oben steht: Frühstück.
+stops shore list hollow screws rocket telescope
+sky sun Sternklar: Alle Sterne sind da. Luna hat nachgezählt.
+sky wind Wind: Es weht. Die Sterne flackern ein bisschen, aber keiner geht aus.
+sky snow Schnee: Es schneit, und man hört es nicht. Genau so mag es die Nacht.
+sign bell Statt einer Klingel gibt es hier eine Lampe, die blinkt.
+sign ring Blinken
+sign called Blinklampe
+sign empty Leer. Nur ein bisschen Sternenstaub. … Nein. Kekskrümel.
+sign swap Schraubentisch
+sign way Zum Schraubentisch
+sign bare Ein Mast ohne Wimpel
+sign how Hier hisst, wer auf der Nachtinsel etwas erlebt hat. Eine Lieferung unterm goldenen Pilz genügt.
+sign plot Der Platz gehört nur dir. Er ist sehr ruhig. Nebenan schläft tagsüber jemand.
+crew bolle sight Stockdunkel, mitten am Tag. Das kenne ich. So sieht mein Ofen von innen aus, wenn er aus ist.
+crew bolle ashore Ich bleibe lieber am Steg. Wenn ich auf Zehenspitzen gehe, wackelt die ganze Insel.
+crew bolle leaving So spät war ich noch nie auf. Und dabei ist noch nicht mal Kaffeezeit.
+crew bolle at.list Frühstück! Da steht es, schwarz auf weiß! Ich helfe sofort. Gegessen habe ich zum Glück schon.
+crew bolle at.hollow Rund, warm, und sie geht ganz langsam auf. Wie mein Hefeteig. Da macht man auch die Tür leise zu.
+crew bolle at.rocket Fliegt die wirklich? Dann brauchen die da oben Brötchen. Und jemanden, der die Krümel einfängt.
+crew bolle at.telescope Ich sehe einen Stern! Ganz nah! … Ach. Da klebt ein Krümel dran.
+crew pixel sight Uhrzeit: Mittag. Helligkeit: null. Einer von uns beiden geht falsch. Ich prüfe mich zuerst.
+crew pixel ashore Ich schalte in den Nachtmodus. … Ich hatte gar keinen. Jetzt habe ich einen.
+crew pixel leaving Sterne gezählt: 6.214. Einer hat mir zugeblinkt. Den habe ich zweimal gezählt, aus Freundschaft.
+crew pixel at.list Drei Stufen zu je vier Punkten. Von oben nach unten sortiert. … Ich möchte hier wohnen.
+crew pixel at.hollow Sehr großes Wesen im Energiesparmodus. Ich gehe leise vorbei. Ich weiß, wie wichtig das ist.
+crew pixel at.screws Vier Schrauben übrig. Ich habe bei mir nachgesehen. Mir fehlt keine. … Ich sehe noch mal nach.
+crew pixel at.rocket Ein Loch, mit einem Keks verklebt. Hält. Ich verstehe nicht, warum. Aber es hält.
+crew flora sight Eine dunkle Stelle im Meer! Die steht auf keiner Karte. Oder meine Karte war da gerade zugeklappt.
+crew flora ashore Herrlich, ich sehe überhaupt nichts! Da kann ich ja alles noch einmal entdecken.
+crew flora leaving Im Dunkeln verlaufe ich mich viel besser als im Hellen. Das muss ich mir merken.
+crew flora at.hollow Die Nacht! Der bin ich schon oft begegnet. Meistens kurz nachdem ich mich verlaufen hatte.
+crew flora at.rocket Zum Mond und zurück. Zurück ist ja immer der schwierige Teil.
+crew flora at.telescope So viel Platz da oben, und kein einziger Wegweiser! … Wo war gleich noch mal unten?
+crew fluffi sight Samt! Ein ganzer Ballen nachtblauer Samt, mitten auf dem Meer ausgerollt!
+crew fluffi ashore Dunkelblau steht einfach jedem, Liebes. Sogar einer Insel.
+crew fluffi leaving Wo es morgens hell wird, ist der Nacht der Saum ausgefranst. Das nähe ich ihr beim nächsten Mal.
+crew fluffi at.hollow So ein Fell! Und lauter Pailletten! Ich wecke sie nicht, ich sehe mir nur die Nähte an.
+crew fluffi at.screws Schrauben, sagt er. Knöpfe, sage ich. Man muss sie nur annähen, Liebes.
+crew fluffi at.telescope Lauter Knöpfe da oben, und kein einziges Knopfloch. Wer macht denn so was?
+crew zipp sight Da ist ja schon Nacht! Wir haben den Tag überholt! Neuer Rekord!
+crew zipp ashore Leise rennen! Das ist eine ganz eigene Sportart! … Au. Das war ein Pilz.
+crew zipp leaving Die schläft den ganzen Tag durch, ohne Pause! Das ist Ausdauer! Da fehlt noch ein Pokal!
+crew zipp at.hollow Stillliegen, und das seit heute früh! Gegen die Nacht trete ich nicht an. Die ist Profi.
+crew zipp at.rocket Einmal zum Mond! Und wer als Erster wieder hier ist … Moment. Fahren wir da zusammen?
+crew zipp at.shore Ein Steg im Dunkeln! Wer bremst, weiß nicht mal, wofür! Ich bremse trotzdem.
+crew suri sight Eine Insel, die im Dunkeln liegt. Mit Absicht, wie ich höre. Das wird ja immer besser.
+crew suri ashore Endlich ein Ort, an dem man meine Taschenlampe ernst nimmt.
+crew suri leaving Jeden Morgen geht das Licht an. Jetzt weiß ich, wer vorher den Raum verlässt. Akte ergänzt.
+crew suri at.hollow Sie schläft. Tagsüber. Ein besseres Alibi habe ich noch nie gesehen.
+crew suri at.screws Übrige Schrauben. Irgendwo wackelt also gerade etwas. Ich setze mich heute nirgends hin.
+crew suri at.telescope Damit sieht man, was die Sterne machen. Sie tun ganz unauffällig. Alle gleichzeitig.
+needs lost Basis an Boot: Ihr seid vorbei. Ich habe gewinkt. Im Dunkeln bringt das wenig.
+needs lost Euch fehlt eine Laterne vorn am Bug. Die am Mast leuchtet nur dem Mast.
+needs lost Buglaternen gibt es bei euch am Steg. Ich bleibe so lange wach. Das ist hier leicht.
+needs again Basis an Boot: Wieder vorbei. Ihr klingt aber nett, so im Vorbeifahren.
+needs again Boot, hier Basis. Ich höre euch. Ich sehe euch nicht. Laterne an den Bug, bitte!
+needs again Wer kein Licht hat, den sehen wir nicht. Und wen wir nicht sehen, dem leuchten wir auch nicht.
+needs aboard Vorbei! Uns fehlt vorn die Laterne. Sonst hätte ich euch jetzt angefunkt. Aber ich sitze ja hier.
+needs found Basis an Boot: Ich sehe euch! Haltet auf die Laterne zu. Auf eure, ihr habt sie ja dabei.
+needs goal Zur Nachtinsel findet nur, wer vorn am Boot eine Laterne hat. Die gibt es am Steg, beim Bug.
+dawn name Die Sonne hochziehen
+dawn wait Abends bleibt sie unten. Sonst wüsste die Nacht nicht, ob sie kommen oder gehen soll.
+dawn pulls Vier!
+dawn pulls Drei!
+dawn pulls Zwei!
+dawn pulls Eins! So weit bin ich noch nie gekommen!
+dawn up Guten Morgen! Ich übe das jetzt jeden Tag.
+dawn up Frühstück an alle! Luna: schläft. Nacht: schläft. Dann bleibt mehr für uns.
+dawn up Kikeriki heißt übrigens Guten Morgen. Auf Schraubisch.
+dawn down … später geworden. … Huch. Habe ich etwas verpasst?
+dawn down Ich habe geträumt, es wäre hell. So ein schöner Unsinn.
+dawn down Elf Jahre wach, und dann das. Jetzt fange ich wieder bei null an.
+dawn down Da fehlt ein Krapfen. Den hat bestimmt der Morgen mitgenommen.
+
+#hello
+begin caring: Leise, bitte. Sie schläft gerade.
+- Wer denn? > who
+- Ich habe doch bloß geblinkt. > blink
+blink: Das war auch richtig so. Einmal hat jemand geklingelt. Da war auf der ganzen Welt mittags Nacht. > who
+who: Die Nacht. Dort hinten in der Mulde. Irgendwo muss sie ja bleiben, wenn bei euch Tag ist. > goes
+goes thinking: Abends steht sie auf und geht hinaus. Morgens kommt sie zurück und ist sehr müde.
+- Und du passt auf sie auf? > watch
+- Darf man sie streicheln? > pet
+watch noted=sunrise:slept: Ja. Seit elf Jahren schon. > awake
+awake: Müde bin ich dabei noch nie geworden. Es wird hier ja nicht später. > food
+pet noted=sunrise:meal caring: Am Rücken ja. Nur nicht an der Nase, da ist sie kitzlig. Und dann niest sie Sterne. > food
+food: Nur eines fehlt uns. Weil es hier nie Morgen wird, hat noch nie jemand gefrühstückt.
+- Noch nie? > never
+- Was esst ihr denn dann? > eat
+never amazed: Kein einziges Mal. Sputnik ist es zuerst aufgefallen. Sein Magen hat es ihm gesagt. > list
+eat: Abendbrot. Dreimal am Tag. > list
+list happy: Er hat eine Liste geschrieben. Sie hängt unter dem goldenen Pilz. Er nennt das eine Mission.
+slept: Einmal bin ich dabei eingeschlafen. Da war hier Morgen. Das war ich nicht gewohnt. > meal
+meal happy: Seitdem gibt es bei uns Frühstück. Der Morgen hängt am Seil, gleich neben dem Tisch.
+- Ein Morgen? An einem Seil? > rope
+- Und was gibt es zu essen? > menu
+rope: Sputnik hat ihn aus Decken genäht. Er ist ein bisschen krumm geworden. Das sind die schönsten. > more
+menu: Krapfen. Danach Krapfen. Sputnik hat die Reihenfolge festgelegt. > more
+more: Seine Liste hängt unter dem goldenen Pilz. Ist sie fertig, fängt er wieder oben an. Zur Sicherheit.
+
+#hello-dark
+begin happy: Du kannst ruhig laut sein. Sie ist gerade bei euch.
+- Wer denn? > who
+- Bei uns? > us
+us: Ja, und überall sonst auch. Erst morgens kommt sie nach Hause und schläft sich aus. > who
+who noted=sunrise:slept: Die Nacht. Tagsüber liegt sie dort hinten in der Mulde. Irgendwo muss sie ja bleiben, wenn Tag ist. > watch
+watch thinking: Seit elf Jahren passe ich auf sie auf. Müde bin ich noch nie geworden. Es wird hier ja nicht später.
+- Gibt es hier denn nie einen Tag? > food
+- Hast du nie geschlafen? > sleep
+sleep: Ich wollte immer noch eben den einen Stern zu Ende ansehen. > food
+food: Es wird hier nie Morgen. Darum hat auch noch nie jemand gefrühstückt.
+- Noch nie? > never
+- Was esst ihr denn dann? > eat
+never amazed: Kein einziges Mal. Sputnik ist es zuerst aufgefallen. Sein Magen hat es ihm gesagt. > list
+eat: Abendbrot. Dreimal am Tag. > list
+list happy: Er hat eine Liste geschrieben. Sie hängt unter dem goldenen Pilz. Er nennt das eine Mission.
+slept: Ich passe dann auf sie auf. Einmal bin ich dabei eingeschlafen. Da war hier Morgen. > meal
+meal happy: Seitdem gibt es bei uns Frühstück. Der Morgen hängt am Seil, gleich neben dem Tisch.
+- Ein Morgen? An einem Seil? > rope
+- Und was gibt es zu essen? > menu
+rope: Sputnik hat ihn aus Decken genäht. Er ist ein bisschen krumm geworden. Das sind die schönsten. > more
+menu: Krapfen. Danach Krapfen. Sputnik hat die Reihenfolge festgelegt. > more
+more: Seine Liste hängt unter dem goldenen Pilz. Ist sie fertig, fängt er wieder oben an. Zur Sicherheit.
+
+#still
+begin happy: Ich habe dich gleich am Blinken erkannt. Niemand sonst winkt dabei mit der anderen Hand.
+- Was fehlt noch fürs Frühstück? > list
+- Schläft sie gut? > sleep
+list: Das steht unterm goldenen Pilz. Sputnik hat vorsichtshalber alles zweimal gezählt.
+sleep caring: Sehr gut. Eben hat sie gelächelt. Da macht bestimmt irgendwo jemand einen Mittagsschlaf.
+
+#still-dark
+begin happy: Du musst gar nicht blinken. Sie ist unterwegs, da darf man hier auch rufen.
+- Was fehlt noch fürs Frühstück? > list
+- Wo ist sie jetzt? > where
+list: Das steht unterm goldenen Pilz. Sputnik hat vorsichtshalber alles zweimal gezählt.
+where thinking: Überall gleichzeitig. Ich weiß nicht, wie sie das macht. Ich bin meistens nur an einer Stelle.
+
+#lived
+begin happy: Jetzt gehörst du ein bisschen dazu. Unten am Ufer steht ein Mast. Er wartet auf etwas, das weht.
+
+#hoisted
+begin amazed: Da weht er. Und der Mond guckt ganz genau hin. Das macht er sonst nur bei Ebbe und Flut. > plots
+plots: Zwei Plätze am Ufer sind noch frei. Einer davon gehört jetzt dir. Man hört dort die Pilze wachsen. > rule
+rule caring: Und wenn du einmal nicht schlafen kannst, dann komm vorbei. Ich bin wach.
+
+#again
+begin happy: Schön, dass du da bist. Ich mache gerade nichts. Zu zweit geht das noch besser.
+- Gibt es etwas Neues? > news
+- Schläft sie noch? > sleep
+news: Ein Pilz ist umgefallen. Ganz langsam. Ich habe den halben Tag dabei zugesehen. > end
+sleep: Sie hat sich vorhin umgedreht. Von der einen Hälfte der Welt auf die andere. > end
+end caring: Bleib, solange du magst. Später als jetzt wird es hier nicht.
+
+#again-dark
+begin happy: Jetzt darfst du laut sein. Sie ist unterwegs, und die Mulde ist noch warm.
+- Darf man sich da reinlegen? > lie
+- Und was machst du so lange? > do
+lie: Aber ja. Alle schlafen darin sofort ein. Nur ich nicht. Ich liege dann da und finde es gemütlich. > end
+do: Ich zähle nach, ob alle Sterne mitgegangen sind. Einer trödelt immer. > end
+end: Sei ruhig ein bisschen laut. Das tut der Insel gut. Tagsüber kommt sie ja nicht dazu.
+
+#dawn
+begin by=sputnik amazed: Null! Basis an alle: Es ist Morgen! Ich wiederhole: Es ist Morgen!
+- Guten Morgen! > good
+- Und jetzt wird gefrühstückt. > eat
+good by=sputnik happy: Das sagt man wirklich? Guten Morgen! Guten Morgen! … Das nutzt sich ja gar nicht ab! > green
+eat by=sputnik happy: Roger! Reihenfolge: Krapfen. Danach Krapfen. Dann sehen wir weiter. > green
+green amazed: Hier ist ja alles grün. Das hat mir in elf Jahren niemand gesagt. > bright
+bright by=night cue=peek: … Was ist denn das Helle da? …
+- Das ist der Morgen. > sees
+- Das Frühstück ist fertig. > ready
+sees by=night: … So sieht der also aus. … Ich habe ihn mir immer kleiner vorgestellt. … > bowl
+ready by=night amazed: … Fertig? … Und ich bin noch da? … Das gab es noch nie. … > bowl
+bowl by=sputnik happy: Das da ist dein Napf! Mit deinem Namen drauf! Eine höhere Auszeichnung kenne ich nicht. > name
+name by=night caring: … Mein Name. … Auf einer Schüssel. … Sonst steht er immer nur in Gedichten. … > later
+later thinking cue=nod: Elf Jahre war ich nicht müde. Es wurde hier ja nie später. Und jetzt ist es auf einmal … > end
+end by=sputnik caring: Sie schläft! … Leise. … Mannschaft vollzählig. Davon eine schnarchend.
+
+@home luna
+voice 262 0.82 round
+nocturnal yes
+does stars evening,night | Bin am Fernrohr. Einer von den Sternen wollte mir etwas zeigen.
+does guard day | Bin an der Mulde. Sie atmet heute so schön.
+does snow day,evening in snow | Es schneit. Ich stehe unter einem Pilz und höre zu. Man hört nichts. Sehr schön.
+out Bin kurz draußen. Da war eine Sternschnuppe. Ich warte, ob sie noch mal zurückkommt.
+away Bin heute auf dem Mond, Staub wischen. Bitte nicht erschrecken, wenn er glänzt.
+aboard why Möchte sehen, was die Wellen machen, wenn keiner hinsieht.
+aboard off Leinen los. Ganz langsam, bitte. Sonst merkt der Steg, dass wir gehen.
+aboard find Das Meer hat uns etwas hingelegt. Und es hat nicht einmal geklopft.
+aboard find Wer hat das wohl zuletzt in der Hand gehabt? Und hat er ihm nachgewinkt?
+aboard find Ich halte es mal ans Ohr. … Es erzählt von unten.
+aboard see Da vorn spielt jemand Klavier. Fahren wir hin? Aus der Nähe ist Musik viel runder.
+aboard after Manche Lieder hören gar nicht auf. Man fährt nur von ihnen weg.
+aboard passed Das Lied ist noch ein Stück neben uns hergeschwommen. Hast du es gesehen?
+aboard around Einmal um die ganze Welt. Und der Mond ist die ganze Zeit mitgekommen. Zu Fuß, glaube ich.
+aboard round Von hinten sieht die Bucht aus, als würde sie schlafen. Ich habe ganz leise geguckt.
+aboard stop Wie still das Meer ist, wenn man gerade nichts von ihm will.
+aboard shore Wir haben die Insel angestupst. Ganz sanft. Ich glaube, sie hat nichts gemerkt.
+aboard there Hier ist nichts, so weit man sieht. Aber ein besonders schönes Nichts.
+aboard lost Wir wissen nicht, wohin. Das wissen die Sterne auch nicht. Und die sind schon viel länger unterwegs.
+aboard whale So groß und so leise. Ob er weiß, dass man ihn vom Mond aus sehen kann?
+aboard haven Da ist die Bucht. Hinter jedem Fenster wohnt jemand, den du kennst.
+aboard home Ich gehe ein bisschen herum. Man kann ja so weit gucken, wenn es hell ist.
+aboard yields Ihr seid zu viele für ein Boot. Fahrt nur. Ich fliege später, dann habe ich den Wind für mich.
+aboard gone Luna ist vor Sonnenaufgang heimgeflogen. Der Mond ist mitgegangen, damit keiner allein war.
+aboard sight Eine Insel, auf der ich noch nie war. Und sie hat die ganze Zeit hier gewartet.
+aboard ashore Geh ruhig vor. Ich höre erst einmal, wie die Insel klingt.
+aboard leaving Auf Wiedersehen, Insel. … Sie sagt nichts. Aber sehr freundlich.
+abroad nightisle sight Siehst du, wie dunkel es da vorn ist? Da bin ich zu Hause.
+abroad nightisle leaving Sputnik passt solange auf sie auf. Er hat versprochen, keinen Countdown zu machen.
+abroad norway sight Der Eisberg leuchtet von innen. Wie ein Kühlschrank, in dem jemand noch etwas sucht.
+abroad norway ashore Hier ist die Stille gefroren. Hörst du? Wenn man drauftritt, knirscht sie.
+abroad norway leaving Das meiste von ihm ist unter Wasser. Ob er dort auch so viel zu sagen hat?
+abroad treehouse sight So viele Blätter, und jedes hält sich nur an einem einzigen Stiel fest. Sehr mutig.
+abroad treehouse ashore Endlich einmal eine Insel, auf der man sitzt, wie es sich gehört: auf einem Ast.
+abroad treehouse leaving Ich habe den Baum gefragt, wie alt er ist. Er überlegt noch.
+abroad bay ashore Ich bleibe bis morgen früh. Dann sehe ich einmal, wie die Nacht nach Hause geht.
+abroad bay at.jetty Unter dem Steg gluckst das Wasser. Als hätte ihm jemand einen Witz erzählt.
+abroad bay at.sign So viele Pfeile, und keiner zeigt nach oben. Dabei ist da der meiste Platz.
+abroad bay at.fire Ein Feuer ist ein kleiner Stern, den man füttern muss.
+abroad bay at.oven Bolle sagt, hier wird es schon um fünf Uhr hell. Im Ofen. Hier riecht es nach morgen.
+abroad bay at.stall Man legt etwas Kleines ins Dunkle und wartet. So mache ich es mit meinen Fragen auch.
+abroad bay at.board Jemand hat die Tafel abgewischt. Wohin die Wörter dann wohl gehen?
+abroad bay at.tent Ein Zelt ist ein Haus, das zuhört.
+abroad bay at.tower Der Leuchtturm ist auch die ganze Nacht wach. Wir haben uns nur kurz zugenickt.
+abroad bay at.house Das ist also dein Haus. Aus dem Fenster dort sieht man bestimmt den Großen Löffel.
+abroad bay at.lime Unter dem Baum liegt mittags ein kleines Stück Nacht. Das hat sie wohl vergessen.
+abroad bay at.gallery Sie sehen mich alle an und sagen nichts. Ich habe mich eine Weile dazugestellt.
+abroad bay at.beach Ich habe angefangen, die Sandkörner zu zählen. Das wird eine gute Nacht.
+loves rosehiptea Hagebuttentee. Der schmeckt wie ein Abend, der noch bleiben möchte.
+loves macaroons Lauter kleine Monde. … Der hier nimmt gerade ab.
+loves bottle Wenn man hineinpustet, macht sie Uhu. Endlich jemand, mit dem ich reden kann.
+loves tulipbulb Man sieht ihr gar nicht an, dass da ein ganzer Frühling drin ist.
+flower black Eine schwarze Blume. Nachts sieht man sie nicht. Man muss wissen, dass sie da ist.
+thanks Danke. Ich freue mich ganz langsam. Dann habe ich länger etwas davon.
+thanks Das ist für mich? Ich stelle es ins Regal, gleich neben die Stille.
+later Jetzt bin ich voller Gedanken. Die muss ich erst einmal hinlegen. Kommst du morgen wieder?
+thing shelf Bücher über Sterne, nach Helligkeit sortiert. Das unterste sieht man gar nicht, man fühlt es.
+thing sofa Zum Nachdenken. In der Ritze steckt noch ein halber Gedanke von gestern.
+thing rug Eine Sternkarte zum Drauflegen. Beim Großen Löffel ist sie schon ganz abgewetzt.
+thing globe Die eine Hälfte ist immer dunkel. Dreht man ihn, ist es die andere.
+thing clock Auf dem Zifferblatt steht nur ein Wort: spät.
+thing bed Seit elf Jahren frisch bezogen. Es wartet sehr geduldig.
+thing lamp Sie ist nie an. Luna möchte sie nicht wecken.
+thing table Zwei Tassen. Eine für Luna, und eine für den Fall, dass die Nacht mal klopft.
+thing chair Er steht am Fenster und guckt hinaus. Luna lässt ihn.
+thing plant Eine Nachtkerze. Sie blüht nur, wenn es dunkel ist. Hier hat sie noch nie freigehabt.
+book Große Fragen, kleine Antworten
+page Wohin geht das Dunkel am Morgen? Nach Hause. Es hat eine Mulde, und es schnarcht. Damit ist die erste große Frage schon beantwortet. Ich hatte mit mehr Seiten gerechnet.
+page Was macht ein Loch, wenn man es zuschüttet? Es zieht um. Im Frühling hat Sputnik fünf Löcher gegraben und wieder zugemacht. Am Abend war eins davon in seiner Socke.
+page Wie lang ist ein Augenblick? Ich habe es gemessen. Leider musste ich dabei blinzeln. Nun kenne ich nur die erste Hälfte.
+page Hat der Mond eine Rückseite? Ja. Dort liegt alles, was einmal hochgeworfen wurde und nie wieder heruntergekommen ist. Man müsste nur einmal hingehen und aufräumen.
+page Warum sind Sterne so klein? Aus Höflichkeit. Stell dir vor, sie würden alle drängeln.
+
+#inside tired
+begin: Komm herein. Ich habe gerade mein Bett besucht.
+- Schläfst du wirklich nie? > never
+- Und wie geht es ihm? > bed
+never: Nachts nicht. Da ist immer noch ein Stern, und hinter dem noch einer. > count
+bed: Sehr gut. Es ist völlig ausgeruht. > count
+count thinking: Ich zähle sie ja. Gestern war ich fast fertig. Da hat einer geblinzelt.
+- Und dann? > then
+- Vielleicht war er müde. > maybe
+then: Dann habe ich von vorn angefangen. Mit dem Blinzler, damit er sich nicht langweilt. > end
+maybe amazed: Ein müder Stern. … Den müsste ja mal jemand zudecken. Mit einer Wolke, nehme ich an. > end
+end caring: Möchtest du ein paar haben? Es sind genug für alle da. Sogar, wenn man teilt.
+
+#inside lines
+begin: Schau, auf meiner Karte sind die Sterne mit Linien verbunden. Am Himmel fehlen die.
+- Die denkt man sich dazu. > think
+- Vielleicht sind sie ausgegangen. > out
+think happy: Ja, und jeder denkt sich andere. Sputnik sieht da oben einen Knochen. Überall. > us
+out: Das dachte ich auch. Ich habe Sputnik gefragt. Er hat nur noch Schrauben. > us
+us thinking: Manchmal überlege ich, ob die Sterne auch Linien zwischen uns ziehen.
+- Was wären wir dann für ein Bild? > shape
+- Dann wäre ich gern ein Drache. > dragon
+shape: Du, ich und Sputnik? Ein Dreieck. Mit dem Pilz ein Viereck. Das ist ja schon fast ein Haus. > end
+dragon amazed: Dann musst du dich etwas breiter hinstellen. … Ja. So. Jetzt sehen sie es bestimmt. > end
+end: Auf die Karte schreibe ich das nicht. Sonst sieht es ja nie wieder jemand anders.
+
+#inside morning
+begin thinking: Darf ich dich etwas fragen? Du kennst dich doch mit Morgen aus.
+- Klar, ich habe jeden Tag einen. > daily
+- Morgens bin ich meistens müde. > sleepy
+daily noted=sunrise:ours amazed: Jeden Tag einen! Und wo tut ihr die alle hin? > how
+sleepy noted=sunrise:ours: Wie die Nacht. Die kommt morgens auch immer ganz müde nach Hause. > how
+how: Wie sieht so ein Morgen denn aus? Kommt er von oben oder von der Seite?
+- Von der Seite. > side
+- Er ist auf einmal da. > sudden
+side happy: Von der Seite. Dann muss der Tisch andersherum stehen. Das sage ich Sputnik. > end
+sudden: Ohne anzuklopfen? Kein Wunder, dass da alle erst einmal gähnen. > end
+end caring: Danke. Einmal möchte ich so etwas sehen. Nur ganz kurz. Und danach wieder in Ruhe die Sterne.
+ours: Unserer geht an einem Seil hoch. Wer zieht denn bei euch?
+- Niemand. > nobody
+- Ich glaube, der Hahn. > cock
+nobody amazed: Und er kommt trotzdem, jeden Tag? Das ist aber nett von ihm. > missed
+cock thinking: Ein einzelner Hahn? Mit den Flügeln? … Dann hat er sich das Schreien verdient. > missed
+missed: Bei unserem schlafe ich immer am Anfang ein. Wie geht er denn aus?
+- Gut. Es gibt Krapfen. > well
+- Er wird zum Mittag. > noon
+well happy: Das freut mich. Ich hatte mir ein wenig Sorgen um ihn gemacht. > close
+noon amazed: Einfach so? Dann verrate mir nicht, was danach kommt. Das möchte ich selbst herausfinden. > close
+close caring: Beim nächsten Mal bleibe ich wach. Das sage ich immer. Und dann ist es so schön warm.
+
+#outside dreams
+begin: Weißt du, wovon die Nacht träumt, wenn sie schläft?
+- Vom Tag? > day
+- Von Mäusen? > mice
+day thinking: Das habe ich auch gedacht. Sie hat ja noch nie einen gesehen. > ask
+mice amazed: Nein, das wäre mein Traum. Wenn ich schliefe. > ask
+ask: Einmal habe ich sie gefragt. Sie hat im Schlaf gebrummt, und weit draußen ging ein Licht aus.
+- Was hat sie gebrummt? > said
+- Und dann? > then
+said: Noch fünf Minuten. > end
+then: Dann ging es wieder an. Da war wohl jemand mit seinem Buch noch nicht fertig. > end
+end caring: Ich glaube ja, sie träumt von gar nichts. Stell dir einmal vor, wie schön leise das ist.
+
+#outside tail
+begin thinking: Sag mal, wo ist bei der Nacht eigentlich vorn und wo ist hinten?
+- Vorn ist, wo es dunkel wird. > front
+- Frag sie doch. > ask
+front amazed: Und hinten ist, wo es hell wird! So einfach ist das. > tail
+ask: Habe ich. Sie sagt, vorn ist da, wo die ersten Leute gähnen. > tail
+tail: Dann ist das Morgenrot ihre Schwanzspitze. Man sieht sie gerade noch um die Ecke verschwinden.
+- Und wenn man daran zieht? > pull
+- Darum ist die Spitze so hell! > tip
+pull: Dann bleibt es länger dunkel. Das hat einmal jemand gemacht. Im Dezember. Es hält bis heute. > end
+tip happy: Und ich dachte immer, sie wäre in Farbe getreten. > end
+end: So viel habe ich sonst im ganzen Jahr nicht herausgefunden. Und wir haben nur dagestanden.
+
+#outside light
+begin caring: Kannst du etwas für dich behalten? Es geht um Sputnik.
+- Großes Ehrenwort. > word
+- Bis morgen bestimmt. > maybe
+word: Das ist ein schönes Wort. Ich lege es gleich neben das Geheimnis. > light
+maybe: Das ist lange genug. Morgen wird es hier ja nie. > light
+light: Er ist Astronaut. Und er schläft mit Licht an.
+- Das mache ich manchmal auch. > me
+- Hat er Angst im Dunkeln? > dark
+me happy: Dann seid ihr schon zwei. Sag es ihm ruhig. Er wird sich freuen. > end
+dark thinking: Er sagt, es ist ein Positionslicht. Damit ihn die Träume finden. > end
+end: Ich finde das sehr klug. Die Sterne machen es genauso.
+
+#outside rain
+begin: Hier regnet es nie. Nicht ein Tropfen. Hast du das schon bemerkt?
+- Nein. Warum denn nicht? > why
+- Darum bin ich so trocken! > dry
+why: Das ist wegen ihr. Nasses Fell trocknet langsam. Und sie hat sehr viel davon. > once
+dry happy: Das steht dir gut. … Es ist wegen ihr. Nasses Fell trocknet langsam, und sie hat sehr viel davon. > once
+once: Unterwegs hat es sie einmal erwischt. Da hat es bis zum Morgen vom Himmel getropft.
+- Das nennen wir Regen. > word
+- Wie riecht denn nasse Nacht? > smell
+word amazed: Ihr habt ein eigenes Wort dafür? … Dann passiert ihr das wohl öfter. > end
+smell thinking: Wie nasser Hund. Nur viel größer. Sputnik sagt, so gut hat der Himmel nie wieder gerochen. > end
+end: Schneien darf es hier. Schnee klopft nicht an. Er legt sich einfach dazu.
+
+#outside quiet
+begin: Hörst du das?
+- Nein. > no
+- Was denn? > what
+no happy: Genau. > more
+what: Nichts. Aber hör mal, wie schön es klingt. > more
+more: Anderswo ist die Stille immer so kurz. Hier kann man sie einmal in Ruhe zu Ende hören.
+- Und was kommt am Ende? > last
+- Da knistert doch etwas. > grow
+last: Meistens Sputnik. > end
+grow amazed: Das sind die Pilze. Sie wachsen. Dabei geben sie sich solche Mühe, leise zu sein. > end
+end caring: … Siehst du. Jetzt haben wir zusammen nichts gesagt. Das war richtig gut.
+
+@home sputnik
+voice 294 1.05 bright
+does check day | Die Rakete wird geprüft. Teil elf von neunhundert. Bitte später noch einmal klopfen.
+does radio evening | Funkdienst am Startplatz. Bisher hat nur das Meer geantwortet. Es sagt: Rauschen.
+does snow day,evening in snow | Schnee! Ich übe Fußspuren. Auf dem Mond sollen sie ordentlich aussehen.
+out Außeneinsatz! Rückkehr: pünktlich. Wann pünktlich ist, gebe ich noch durch.
+away Auf Mission. Zum Abendbrot zurück. Bis dahin hat die Badewanne das Kommando.
+aboard why Testet, ob ein Boot auch eine Rakete ist, nur langsamer.
+aboard off Boot an Basis: Drei, zwei, eins, Leinen los! … Wir schweben! Ach nein. Wir schwimmen.
+aboard find Unbekanntes Objekt geborgen! Es tropft. Aber es ist freundlich.
+aboard find Fundstück an Bord! Schnall dich an, Fundstück.
+aboard find Ich hab’s! Aus der Tiefe! Das ist wie Weltraum, nur andersherum.
+aboard see Funksignal voraus! Es klingt wie … Klavier. Ich wiederhole: Klavier. Das glaubt mir Luna nie.
+aboard after Kontakt zu einer Möwe hergestellt! Sie spricht Musik. Ich habe mit dem Schwanz geantwortet.
+aboard passed Klavier im Rückspiegel! … Wir haben gar keinen Rückspiegel. Notiert für die nächste Mission.
+aboard around Einmal um den ganzen Planeten! Damit sind wir ganz offiziell ein Satellit!
+aboard round Umlaufbahn um die Bucht geschafft! Mir ist auch nur ein kleines bisschen schwindlig.
+aboard stop Triebwerk aus. Jetzt könnte ich mich endlich mal kratzen. … Der Anzug ist im Weg.
+aboard shore Wir haben aufgesetzt! Etwas unsanft. Auf dem Mond wäre das eine sehr gute Landung.
+aboard there Zielpunkt erreicht. Hier ist nichts. So viel Nichts gibt es sonst nur im All.
+aboard lost Kein Ziel an Bord. Das nennt man Forschungsreise. Da darf man überall ankommen.
+aboard whale Ein Planet taucht auf! … Er hat Augen. Er blinzelt! Basis, der Planet blinzelt!
+aboard haven Heimatbasis in Sicht! Alle noch da? Du: da. Ich: da. Mannschaft vollzählig!
+aboard home Gelandet, alle heil! Ich erkunde jetzt die Umgebung. Zuerst alles, was gut riecht.
+aboard yields Roger, zu wenig Sitze. Ich halte Funkkontakt vom Land aus. Ohne Funkgerät. Ich belle einfach.
+aboard gone Sputnik ist im Morgengrauen gestartet. Ziel: nach Hause. Treibstoff: ein Stück Kuchen.
+aboard sight Unbekannter Planet voraus! Also, eine Insel. Also, ein Planet mit Wasser drum herum.
+aboard ashore Das ist ein kleiner Schritt für mich. … Ich mache noch einen. Der war wirklich sehr klein.
+aboard leaving Ich habe etwas dagelassen: Pfotenabdrücke. Das macht man so, wenn man irgendwo als Erster war.
+abroad nightisle sight Da ist die Basis! Mein Positionslicht brennt noch. Darum findet man auch immer heim.
+abroad nightisle leaving Luna hat das Kommando. Sie hat schon angefangen zu nicken. Gleich ist sie damit fertig.
+abroad norway sight Ein eiskalter Planet mit Haustür! Außentemperatur: gemein. Anzug: hält!
+abroad norway ashore Boden: glatt. Luft: kalt. Bewohner: sehr höflich. Wie auf dem Mond, nur mit Hering.
+abroad norway leaving Mein Schwanz ist zwischendurch eingefroren. Mitten im Wedeln. Sah sehr freundlich aus.
+abroad treehouse sight Ein Startturm! Aus Holz! Mit Blättern! Da fehlt oben nur noch die Rakete.
+abroad treehouse ashore Zipp hat eine eigene Seilbahn. Warum habe ich keine Seilbahn? Wird notiert.
+abroad treehouse leaving Da liegen überall Stöckchen herum. Ich habe mich zusammengerissen. Außer zweimal.
+abroad bay ashore Ich bleibe bis morgen früh. Mission: Sonnenaufgang ansehen! Zu Hause haben wir ja keinen echten.
+abroad bay at.jetty Eine Andockstation, ganz aus Holz! Klug. Im All ist Holz sehr schwer zu bekommen.
+abroad bay at.sign Endlich schildert mal jemand die Ziele aus. Im All muss man sich immer durchfragen.
+abroad bay at.fire Ein Triebwerk, das nach oben zeigt! So kommt ihr nie los. … Ach so. Ihr wollt gar nicht weg.
+abroad bay at.oven Die Luke geht auf, und alles wird warm und riecht gut. So muss sich Landen anfühlen.
+abroad bay at.stall Ich habe Gigi gefragt, was auf dem Mond wächst. Geduld, sagt Gigi. Davon nehme ich zwei Tüten.
+abroad bay at.board Eine Kommandotafel! Und die Kreide liegt auch schon da. Ich fasse nichts an. … Einen Punkt.
+abroad bay at.tent Eine Kapsel für eine Person! Und man stolpert über die Schnüre. Genau wie bei mir.
+abroad bay at.tower Das größte Positionslicht, das ich je gesehen habe. Und keiner sagt Nachtlicht dazu.
+abroad bay at.house Dein Haus! Fenster: dicht. Tür: dicht. Startklar ist es. Es müsste nur wollen.
+abroad bay at.lime Ich habe den Schatten vom Baum untersucht. Er ist kühl und geht nicht ab.
+abroad bay at.gallery Lauter Leute an der Wand, und alle vollzählig! Ich habe zweimal durchgezählt.
+abroad bay at.beach Sand! Wie auf dem Mond, nur nass. Ich habe einen Abdruck gemacht. Für die Geschichtsbücher.
+loves cookies Kekse! Mission erfüllt! Welche Mission? Ganz egal!
+loves friedpotatoes Bratkartoffeln! Und warm! Im All kommt das alles aus der Tube.
+loves coconut Ein fremder Himmelskörper! Behaart! Er gluckert! Ich taufe ihn … Gluckert.
+loves umbrella Ein Fallschirm! Für sehr kurze Fälle!
+flower blue Blau! So sieht die Erde von oben aus. Habe ich gelesen. Nachsehen steht noch auf der Liste.
+thanks Für die Mannschaft? … Nur für mich? Mein Schwanz freut sich schon. Ich komme gleich nach.
+thanks Lieferung eingegangen! Sie bekommt einen Platz im Regal. Mit Gurt!
+later Funkpause. Meine Ohren sind voll. Morgen wieder auf dieser Frequenz?
+thing shelf Schrauben, nach Missionen sortiert. Alle sind übrig geblieben. Geflogen ist es trotzdem.
+thing chest Ausrüstung für draußen. Obendrauf liegt ein Quietscheball. Der ist auch Ausrüstung.
+thing lamp Auf dem Schild steht: Positionslicht. Und darunter, ganz klein: Bitte nachts anlassen.
+thing stove Triebwerk zwei. Es zündet nur, wenn es Suppe gibt.
+thing table Das Kommandopult. Drei Knöpfe und ein Kekskrümel. Am Krümel steht: Nicht drücken.
+thing chair Der Pilotensitz. Angeschnallt ist eine Stoffente.
+thing clock Sie zählt rückwärts. Bei null gibt es Abendbrot.
+thing bed Schlafkapsel. Vor dem Hinlegen bitte dreimal drehen. Das macht sie nicht selbst.
+thing globe Auf dem Meer klebt ein Zettel: Hier wohnen wir. Und daneben einer: Hier war ich auch schon fast.
+thing tub Landekapsel zum Üben. Sie landet immer auf dem Wasser.
+book Bordbuch der Heimweh
+page Tag eins. Rakete fertig gebaut. Vier Schrauben übrig. Entweder habe ich etwas vergessen, oder ich war sehr gründlich. Ich tippe auf gründlich.
+page Tag zwei. Erster Start! Flughöhe: ein Meter. Flugdauer: ein Hüpfer. Luna hat geklatscht. Danach gab es Abendbrot.
+page Tag neun. Warum die Rakete Heimweh heißt: weil sie dann jedes Mal zurückkommt. Andere Raketen heißen Abenteuer oder Sturmvogel. Von denen hat man nie wieder etwas gehört.
+page Tag zehn. Heute habe ich nichts entdeckt. Dafür hat mich etwas entdeckt: eine Motte. Sie fand das Positionslicht sehr schön. Ich habe ihr nicht widersprochen.
+page Tag elf. Frage an die Basis: Wenn oben im All unten sein kann, wo fällt dann der Keks hin? Selbstversuch läuft. Bisher fällt er immer in mich.
+
+#inside crew
+begin: Halt! Erst die Kontrolle. Mannschaft vollzählig? Du?
+- Da! > here
+- Ich bin doch nur zu Besuch. > guest
+here happy: Roger! Mannschaft vollzählig! Das ist mir das Liebste am ganzen Flug. > once
+guest amazed: Besuch zählt doppelt! Dann sind wir ja schon drei! > once
+once: Einmal hat einer gefehlt. Ich habe eine Stunde lang alles abgesucht. Sogar unter der Rakete.
+- Und wer war es? > who
+- Hattest du dich mitgezählt? > self
+who happy: Ich! Ich hatte vergessen, mich mitzuzählen. Das war vielleicht ein Wiedersehen! > end
+self amazed: Woher weißt du das? Luna hat dafür eine halbe Nacht gebraucht! > end
+end: Seitdem zähle ich immer laut. Eins. … Siehst du? Klappt!
+
+#inside screws
+begin happy: Fertig repariert! Und schau mal: vier Schrauben übrig!
+- Ist das nicht schlimm? > bad
+- Was hast du denn repariert? > what
+bad: Im Gegenteil! Stell dir vor, es hätten vier gefehlt! > proof
+what: Den Stuhl. Er wackelt jetzt nur noch, wenn jemand drauf sitzt. > proof
+proof: Ich baue etwas auseinander und wieder zusammen, und jedes Mal werden es mehr.
+- Dann gehen sie ja nie aus. > more
+- Und wenn mal alles passt? > fits
+more: Darum tausche ich sie ja. Sonst müsste ich anbauen. Und dabei bleiben auch wieder welche übrig! > end
+fits thinking: Das ist einmal passiert. Da habe ich alles wieder aufgemacht. Da stimmte doch was nicht. > end
+end: Pilze gegen Schrauben, draußen am Tisch! Ein Pilz ist nämlich noch nie übrig geblieben.
+
+#inside lamp
+begin: Bitte nicht ausmachen! Das ist kein Nachtlicht. Das ist ein Positionslicht.
+- Wo ist da der Unterschied? > what
+- Ich habe auch so eins. > same
+what: Ein Nachtlicht ist für den, der drinnen liegt. Ein Positionslicht ist für alle, die ihn suchen. > duck
+same amazed: Dann können wir uns ja gar nicht verfehlen! > duck
+duck: Ein Schiff hat drei davon. Ich habe eins und eine Stoffente.
+- Leuchtet die Ente auch? > glow
+- Magst du das Dunkel nicht? > dark
+glow caring: Nein. Aber sie ist da. Das ist fast dasselbe. > end
+dark: Doch! Im Dunkeln kann man bis zu den Sternen gucken. Im Hellen nur bis zum Nachbarn. > end
+end: Sputnik Ende. Und lass die Lampe bitte an, wenn du gehst.
+
+#outside rocket
+begin happy: Das ist die Heimweh! Höhe: fünf Meter. Farbe: weiß. Nase: rot. Laune: ausgezeichnet!
+- Warum heißt sie Heimweh? > why
+- Kann die wirklich fliegen? > fly
+why: Weil sie dann jedes Mal zurückkommt. > others
+fly: Roger! Hoch konnte sie schon immer. Zurück kann sie erst, seit sie so heißt. > others
+others: Vorher hieß sie Abenteuer. Da mussten wir dauernd zu Fuß nach Hause.
+- Vom Mond? > moon
+- Hat sie denn Heimweh? > feels
+moon: Nein, vom Pilz da hinten. Aber im Dunkeln ist das auch weit. > end
+feels caring: Ein bisschen. Das hat jeder, der gern wegfliegt. Sonst wüsste er ja nicht, wohin zurück. > end
+end: Heute bleibt sie am Boden. Der Countdown hört immer bei vier auf. Vier Schrauben, vier … Moment!
+
+#outside holes
+begin thinking: Funkspruch mit Frage: Was wäre, wenn Sterne Löcher sind, und dahinter ist Licht an?
+- Dann wohnt da oben jemand. > lives
+- Dann muss man da durchgucken. > look
+lives amazed: Und lässt nachts das Licht an! Den würde ich gern mal kennenlernen! > luna
+look: Habe ich versucht. Das Loch ist zu klein, und ich bin zu weit weg. Sonst war alles richtig. > luna
+luna: Luna sagt, es sind lauter Sonnen, bloß sehr weit weg. Ganz sicher weiß ich es also nicht.
+- Was gefällt dir besser? > best
+- Dann haben die auch Planeten! > planets
+best: Beides! Ich fliege hin und sehe nach. Irgendein Teil von mir hat dann recht! > end
+planets happy: Und auf jedem steht einer neben seiner Rakete und hat vier Schrauben übrig! > end
+end: Frage gespeichert. Sputnik Ende. Also, die Frage ist zu Ende. Ich bin noch da.
+
+#outside ball
+begin: Suchmeldung! Gesucht wird ein Ball. Rot. Zuletzt gesehen: da oben.
+- Wo da oben? > up
+- Wer hat ihn denn geworfen? > who
+up: Ganz oben. Er ist hochgeflogen und nicht wiedergekommen. Das war vor zwei Jahren. > wait
+who: Ich. Mit der Startrampe. Ich wollte nur sehen, ob sie funktioniert. Sie funktioniert. > wait
+wait: Seitdem stehe ich jeden Tag einmal mit offenen Pfoten hier. Falls er fällt.
+- Vielleicht liegt er auf dem Mond. > moon
+- Und wenn er heute kommt? > today
+moon amazed: Der Mond! Der steht ja die ganze Zeit im Weg! Das ist eine heiße Spur! > end
+today caring: Dann bin ich da. Das ist das Wichtigste, wenn jemand nach Hause kommt. > end
+end: Wenn du etwas Rotes fallen siehst: fangen! Aber vorsichtig. Er war lange weg.
+
+#outside breakfast
+begin noted=sunrise:full: Achtung, Lagebericht! Es geht um das Frühstück. > none
+none: Frühstück: null. Abendbrot: drei. So kann das nicht weitergehen.
+- Was magst du denn am liebsten? > best
+- Frühstückt doch einfach mittags. > noon
+best amazed: Woher soll ich das wissen? Ich hatte ja noch keins! > luna
+noon thinking: Haben wir versucht. Es hat nach Mittag geschmeckt. > luna
+luna: Ich wollte Eier auf die Liste setzen. Da hat Luna sehr lange geguckt.
+- Luna ist ja auch eine Eule. > owl
+- Und woher kommt der Morgen? > morning
+owl: Das hat sie auch gesagt. Und dann hat sie gefragt: Wessen? Da habe ich das Thema gewechselt. > end
+morning: Den bauen wir selbst. Man braucht Stoff, ein Seil und sehr viel Zuversicht. > end
+end: Das Frühstück hat drei Stufen. Wie jede gute Rakete.
+full happy: Frühstück: ja! Abendbrot: auch! Und dazwischen soll noch etwas kommen, habe ich gehört?
+- Das Mittagessen. > lunch
+- Dazwischen kommt der Abwasch. > dishes
+lunch amazed: Noch eins? Da ist doch gar kein Platz! … Also, auf dem Tisch. > late
+dishes thinking: Der war bisher nicht aufgetaucht. … Er steht jetzt in der Badewanne. Er macht das selbst. > late
+late: Die Nacht bekommt ihren Napf voll und wird trotzdem nie rechtzeitig wach. Was macht man da?
+- Man stellt ihn ihr hin. > keep
+- Man isst ihn leer. > empty
+keep happy: Roger! Genau so. Abends war er leer. Und am Mond klebte Zucker. > done
+empty caring: Das habe ich mich noch nie getraut. Sie ist sehr groß. Und abends war er sowieso leer. > done
+done: Morgen gibt es wieder Frühstück! Ich sage das so gern. Morgen. Gibt es wieder. Frühstück.
+
+@home night
+name Die Nacht
+is die Nacht
+to der Nacht
+voice 110 0.6 round
+there day
+loves blanket … Eine Decke? … Ich bin doch die Decke. … Aber für die Füße … Danke. …
+loves doughnut … Ein kleiner Mond. … Mit Füllung! … Das muss ich dem Großen erzählen. …
+loves rosehipjam … Das kenne ich. … So sieht mein Schwanz aus, wenn ich morgens gehe. …
+flower yellow … Eine gelbe. … Wie ein Fenster, hinter dem noch jemand wach ist. …
+thanks … Für mich? … Leg es hin, wo ich es im Dunkeln finde. … Also irgendwo. …
+thanks … Oh. … Ich hab gar nichts für dich. … Nimm dir einen Stern. … Sind genug da. …
+later … Ein Schaf … zwei Schafe … die schlafen ja noch gar nicht. … Chrrr …
+touch stroke Streicheln
+touched stroke … Rrrrr … Etwas weiter links. … Da juckt seit gestern ein Leuchtturm. …
+touched stroke … Rrrrr … Jetzt haben sie in ganz Norwegen warme Füße. …
+touched stroke … Rrrrr … Genau da. … Da ist immer Freitag. …
+touched stroke … Mmmh. … Weiter. … Ich leuchte dir dafür nachher den Heimweg. …
+touch tickle An der Nase kitzeln
+touched tickle … Huch. … Jetzt wünschen sich wieder alle was. …
+touched tickle … Gesundheit. … Danke. … Bitte. … Chrrr …
+touched tickle … Entschuldigung. … War gerade jemand draußen? …
+touched tickle … Hat da jemand das Licht angemacht? …
+goes Uaaah. Ich bin dann mal überall.
+goes Uaaah. Mond? … Mond! Komm, wir sind spät dran.
+goes Uaaah. Wer von euch hat noch nicht Zähne geputzt? Ich sehe das. Ich sage nur nichts.
+goes Uaaah. Ich nehme den Weg übers Meer. Da ist abends weniger los.
+goes Uaaah. Wartet nicht auf mich. Zum Frühstück bin ich sowieso nie da.
+
+#parting
+begin cue=yawn: Uaaah. Ist es schon so weit? > duty
+duty by=luna caring: Es ist Abend. Du hast Dienst. > round
+round thinking: Einmal um die ganze Welt. Jede Nacht. … Und wo habe ich den Mond gelassen? > moon
+moon by=luna happy: Er hängt am Seil. Er ist schon ganz aufgeregt.
+- Gute Nacht! > good
+- Darf ich mitkommen? > along
+good caring: Das sagen immer alle zu mir. Und dann machen sie die Augen zu. > go
+along happy: Bleib einfach, wo du bist. Ich komme überall vorbei. > go
+go: Bis morgen früh! Und macht nichts Helles. > end
+end by=luna cue=leave happy: Siehst du? Jetzt wird es überall dunkel. Ich sage es immer, aber mir glaubt ja keiner.
+
+#outside five
+begin: … Noch fünf Minuten …
+- Schlaf ruhig weiter. > sleep
+- Es ist aber schon Mittag. > noon
+sleep caring: … Mmmh. … Du hast eine Stimme wie ein Kissen. … > end
+noon thinking: … Mittag. … Das ist das Helle, von dem immer alle reden. … Ich habe es noch nie gesehen. … > end
+end: … Weck mich, wenn es dunkel wird. … Nein. Andersrum. …
+
+#outside moon
+begin: … Habe ich den Mond eingepackt? …
+- Er hängt da oben am Seil. > rope
+- Ganz oder nur halb? > half
+rope: … Gut. … Einmal habe ich ihn im Meer liegen lassen. … Ein Fischer hat ihn mir gebracht. … > end
+half thinking: … Halb. … Die andere Hälfte habe ich verlegt. … In einer Woche taucht sie wieder auf. … > end
+end: … Und die Sterne zähle ich unterwegs. … Fünf … sechs … sehr viele …
+
+#outside burglar
+begin thinking: … Einbruch der Nacht … So reden die über mich. … Dabei war überall offen. …
+- Das sagt man nur so. > say
+- Nimmst du denn etwas mit? > take
+say: … Man sagt auch, ich falle. … Ich falle nie. … Ich lege mich hin. … Ganz langsam. … > end
+take: … Nur die Farben. … Morgens bringe ich sie zurück. … Bis auf die von den grauen Katzen. … > end
+end: … Und leise bin ich auch. … Habt ihr mich je kommen hören? …
+
+#outside lamp
+begin: … Manche machen das Licht an, wenn ich komme. …
+- Die lesen dann noch. > read
+- Manche haben Angst im Dunkeln. > fear
+read happy: … Das mag ich. … Dann lese ich durchs Fenster mit. … Immer blättern sie zu schnell um. … > end
+fear caring: … Vor mir? … Und ich vor ihnen. Die sind so hell. … Dann gucken wir beide weg. … > end
+end: … Lass ruhig eine kleine Lampe an. … Dann weiß ich, wo du wohnst. …
+
+#outside rolls
+begin noted=sunrise:mine: … Mmmh. … Hier riecht doch etwas. … > rolls
+rolls amazed: … Ist das … Brötchen? …
+- Noch nicht. Wir arbeiten daran. > work
+- Kennst du Frühstück? > know
+work: … Mmmh. … Hebt mir etwas auf. … Sonst komme ich immer zu spät. … Oder es zu früh. … > end
+know: … Nur vom Hören. … Immer wenn ich gehe, klappert irgendwo Geschirr. … Immer dann. … > end
+end caring: … Einmal möchte ich bleiben, bis der Kaffee fertig ist. … Nur … so … lange … chrrr …
+mine happy: … Krapfen. … In meinem Napf. … Da steht mein Name drauf. … Wusstest du das? …
+- Ja. Er ist sogar richtig geschrieben. > right
+- Wie war denn dein Frühstück? > taste
+right: … Fünf Buchstaben. … Und alle für mich. … Für den Tag haben sie nur drei. … > winter
+taste: … Hell. … Und es krümelt. … So hatte ich mir das nicht vorgestellt. … Schöner auch nicht. … > winter
+winter caring: … Wenn ich im Winter länger bleibe … dann weißt du jetzt, warum. … Nicht weitersagen. … chrrr …
+
+@chat luna-knot by luna
+
+#one
+begin: Auf dem Wasser ist der Mond immer zweimal da. Das beruhigt mich.
+- Warum beruhigt dich das? > why
+- Du passt auf ihn auf, oder? > job
+why: Falls einer verloren geht. Beinahe wäre das schon einmal passiert. > evening
+job: Tagsüber hängt er bei uns am Seil. Abends binde ich ihn los. Nur einmal nicht. > evening
+evening thinking: Es war ein Abend wie jeder andere. Die Nacht wollte gehen, und der Mond kam nicht mit.
+- Wollte er nicht? > want
+- Hing er fest? > stuck
+want: Doch, er wollte. Er hat gezogen, dass die Insel schief stand. > knot
+stuck: Ja. An einem Knoten. So fest, dass kein Schnabel dazwischenpasste. > knot
+knot: Da ist sie ohne ihn gegangen. Stell dir das vor. Eine ganze Nacht ohne Mond.
+
+#two
+begin: Von der Nacht ohne Mond wollte ich dir noch erzählen. Ich habe mich ja so geschämt.
+- Haben alle geschimpft? > people
+- Ging der Knoten wieder auf? > open
+people amazed: Nein. Alle haben gesagt: Oh, so viele Sterne! Die sieht man sonst gar nicht so gut. > since
+open: Gegen Morgen. Da war es zu spät. Der Mond hat sich dann einfach ausgeschlafen. > since
+since happy: Das fanden alle so schön, dass wir es jetzt jeden Monat einmal machen. Mit Absicht.
+- Das ist ja der Neumond! > new
+- Wer hat den Knoten gemacht? > who
+new: So heißt er dann. Dabei ist es ganz der alte. Er hat nur frei. > end
+who thinking: Das frage ich mich auch. Ich mache nämlich immer nur Schleifen. > end
+end caring: Wer es auch war, ich würde gern Danke sagen. Aber es hat sich nie jemand gemeldet.
+
+@chat sputnik-knot by sputnik
+
+#one
+begin: Boot an Mannschaft. Ich muss etwas gestehen. Ist die Leitung sicher?
+- Es hört nur das Meer zu. > sea
+- Roger. > roger
+sea: Gut. Das rauscht sowieso die ganze Zeit. > knot
+roger amazed: Du hast Roger gesagt! Dann kann ich dir alles erzählen. > knot
+knot: Ich habe einmal einen Knoten gemacht. Den besten Knoten der Welt. Nur an der falschen Stelle.
+- Wo denn? > where
+- Was war so gut daran? > good
+good: Er ging nicht auf. Das ist bei Knoten das Wichtigste. Und genau das war dann das Problem. > where
+where thinking: Am Mond. Es war windig, und er hat so gewackelt. Ich wollte ihn nur sichern.
+
+#two
+begin: Noch mal wegen dem Mond. Abends sollte er starten. Und er startete nicht.
+- Dein Knoten! > yes
+- Was hat Luna gesagt? > luna
+yes: Leise! … Drei Stunden hat sie gezogen. Ich stand daneben und habe laut die Sterne gelobt. > new
+luna: Nichts. Sie hat gezogen. Drei Stunden. Ich habe solange laut die Sterne gelobt. > new
+new amazed: Und dann fanden es alle schön! Seitdem hat der Mond einmal im Monat frei. Wegen mir!
+- Hast du es Luna erzählt? > tell
+- Dann war es eine gute Tat. > deed
+tell: Nein. Sie sucht den, der es war. Sie will sich bedanken. Das halte ich nicht aus. > end
+deed thinking: Aber eine aus Versehen. Zählt das? Ganz sicher weiß ich es nicht. > end
+end caring: Den Knoten mache ich immer noch, einmal im Monat. Einer muss es ja tun. Nicht weitersagen. Ende.

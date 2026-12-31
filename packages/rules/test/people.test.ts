@@ -184,6 +184,39 @@ describe('a visit', () => {
   });
 });
 
+describe('somebody who is only there by day', () => {
+  /** The same table at another time of day. */
+  const by = (table: Table, time = 0) => {
+    table.world.time = time;
+    return whereabouts(content, table.world, 'night');
+  };
+
+  it('is gone in the evening and at night, and back in the morning', () => {
+    const table = new Table();
+    for (let day = 0; day < 3; day += 1, table.sleep()) {
+      expect(by(table, DAY)).toMatchObject({ island: 'nightisle', plot: null, place: 'outside', asleep: false });
+      for (const time of [EVENING, NIGHT])
+        expect(by(table, time)).toMatchObject({ island: 'nightisle', place: 'away' });
+    }
+  });
+
+  it('talks and takes presents as long as they are there', () => {
+    const table = new Table();
+    table.equip('nightisle').sail('nightisle');
+    table.give({ blanket: 2 }, 'nightisle');
+    const gift = { do: 'give', who: 'night', good: 'blanket' } as const;
+    for (const time of [EVENING, NIGHT]) {
+      by(table, time);
+      expect(table.why(greeting(table, 'night'))).toBe('away');
+      expect(table.why(gift)).toBe('away');
+    }
+    by(table, DAY);
+    table.do(greeting(table, 'night'));
+    expect(table.who().greeted).toContain('night');
+    expect(table.do(gift)).toContainEqual(expect.objectContaining({ what: 'stars', who: 'mia' }));
+  });
+});
+
 describe('somebody who comes to stay', () => {
   const { stays } = content.cast.aunt ?? {};
   const about = content.islands.norway;

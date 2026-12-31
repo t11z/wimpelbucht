@@ -9,6 +9,7 @@ import {
   renew,
   SEASONS,
   type Source,
+  skiesOf,
   skyOver,
   type Weather,
   whereabouts,
@@ -78,6 +79,18 @@ describe('the weather', () => {
     }
   });
 
+  it('never brings an island what it is spared, and deals out the rest', () => {
+    const { spared = [] } = content.islands.nightisle ?? {};
+    expect(spared).toEqual(['cloud', 'rain', 'fog']);
+    for (const [part, season] of SEASONS.entries()) {
+      const comes = Object.keys(skiesOf(content, 'nightisle', season)).sort();
+      expect(comes).toEqual(season === 'winter' ? ['snow', 'sun', 'wind'] : ['sun', 'wind']);
+      for (let seed = 1; seed <= 10; seed += 1)
+        expect([...new Set(dealt(content, seed, part, 'nightisle'))].sort(), `${season}, ${seed}`).toEqual(comes);
+      expect(skiesOf(content, 'bay', season)).toEqual(content.calendar.weather[season]);
+    }
+  });
+
   it('is sunny on the first day, everywhere and for everybody', () => {
     for (let seed = 1; seed <= 40; seed += 1)
       for (const island of Object.keys(content.islands)) expect(dealt(content, seed, 0, island)[0]).toBe('sun');
@@ -117,9 +130,11 @@ describe('the weather', () => {
     const table = new Table(['mia'], weather('rain'));
     for (let day = 0; day < 20; day += 1) {
       for (const { id, house, habits } of Object.values(content.homes)) {
-        const { place, habit } = whereabouts(table.content, table.world, id) ?? {};
+        const { island = 'bay', place, habit } = whereabouts(table.content, table.world, id) ?? {};
         const rain = habits.find(({ weathers }) => weathers?.includes('rain'))?.id;
-        if (house && place !== 'away') expect([place, habit]).toEqual(rain ? ['outside', rain] : ['inside', null]);
+        // On an island that is spared the rain nobody has to go in.
+        if (content.islands[island]?.spared?.includes('rain')) expect(place).toBeDefined();
+        else if (house && place !== 'away') expect([place, habit]).toEqual(rain ? ['outside', rain] : ['inside', null]);
       }
       table.sleep();
     }

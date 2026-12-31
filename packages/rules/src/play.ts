@@ -4,10 +4,11 @@
  */
 export { apply, why } from './apply.ts';
 export { addressOf, contentsOf, movedAlong, roomIn } from './belongings.ts';
-export { inSeason, morning, phaseOf, skyOver } from './calendar.ts';
+export { inSeason, morning, phaseOf, skiesOf, skyOver } from './calendar.ts';
 export { caseAt, hasSolved, rankOf } from './cases.ts';
 export { chance, pick, seedOf } from './chance.ts';
 export { far, near } from './chart.ts';
+export { dawnAt } from './dawn.ts';
 export { coloursOf, countsFor, DISH, FEAST, feastNow, feastOn, nightsToFeast, stillNeeded } from './feasts.ts';
 export { creatureOf, guestsOn, hauntOf, isKnown } from './gallery.ts';
 export {
@@ -51,7 +52,7 @@ export {
 } from './outdoors.ts';
 export { homeNow, homeOf, homeTalk, movedOf, SHELF, visitorsOf, whereabouts } from './people.ts';
 export { renew } from './renew.ts';
-export { hostOf, partyOf, seaTalk } from './sea.ts';
+export { findsIt, hostOf, partyOf, seaTalk } from './sea.ts';
 export { timesOn } from './slide.ts';
 export * from './stock.ts';
 export { after, freshest, hear, longest, nextOf } from './talk.ts';

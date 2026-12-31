@@ -1,0 +1,263 @@
+{
+  "id": "night",
+  "loves": ["blanket", "doughnut", "rosehipjam"],
+  "flower": "yellow",
+  "there": ["day"],
+  "habits": [],
+  "parting": {
+    "begin": {
+      "who": "night",
+      "cue": "yawn",
+      "go": "duty"
+    },
+    "duty": {
+      "who": "luna",
+      "mood": "caring",
+      "go": "round"
+    },
+    "round": {
+      "who": "night",
+      "mood": "thinking",
+      "go": "moon"
+    },
+    "moon": {
+      "who": "luna",
+      "mood": "happy",
+      "ask": ["good", "along"]
+    },
+    "good": {
+      "who": "night",
+      "mood": "caring",
+      "go": "go"
+    },
+    "along": {
+      "who": "night",
+      "mood": "happy",
+      "go": "go"
+    },
+    "go": {
+      "who": "night",
+      "go": "end"
+    },
+    "end": {
+      "who": "luna",
+      "cue": "leave",
+      "mood": "happy"
+    }
+  },
+  "talks": {
+    "inside": {},
+    "outside": {
+      "five": {
+        "begin": {
+          "who": "night",
+          "ask": ["sleep", "noon"]
+        },
+        "sleep": {
+          "who": "night",
+          "mood": "caring",
+          "go": "end"
+        },
+        "noon": {
+          "who": "night",
+          "mood": "thinking",
+          "go": "end"
+        },
+        "end": {
+          "who": "night"
+        }
+      },
+      "moon": {
+        "begin": {
+          "who": "night",
+          "ask": ["rope", "half"]
+        },
+        "rope": {
+          "who": "night",
+          "go": "end"
+        },
+        "half": {
+          "who": "night",
+          "mood": "thinking",
+          "go": "end"
+        },
+        "end": {
+          "who": "night"
+        }
+      },
+      "burglar": {
+        "begin": {
+          "who": "night",
+          "mood": "thinking",
+          "ask": ["say", "take"]
+        },
+        "say": {
+          "who": "night",
+          "go": "end"
+        },
+        "take": {
+          "who": "night",
+          "go": "end"
+        },
+        "end": {
+          "who": "night"
+        }
+      },
+      "lamp": {
+        "begin": {
+          "who": "night",
+          "ask": ["read", "fear"]
+        },
+        "read": {
+          "who": "night",
+          "mood": "happy",
+          "go": "end"
+        },
+        "fear": {
+          "who": "night",
+          "mood": "caring",
+          "go": "end"
+        },
+        "end": {
+          "who": "night"
+        }
+      },
+      "rolls": {
+        "begin": {
+          "who": "night",
+          "noted": {
+            "sunrise": "mine"
+          },
+          "go": "rolls"
+        },
+        "rolls": {
+          "who": "night",
+          "mood": "amazed",
+          "ask": ["work", "know"]
+        },
+        "work": {
+          "who": "night",
+          "go": "end"
+        },
+        "know": {
+          "who": "night",
+          "go": "end"
+        },
+        "end": {
+          "who": "night",
+          "mood": "caring"
+        },
+        "mine": {
+          "who": "night",
+          "mood": "happy",
+          "ask": ["right", "taste"]
+        },
+        "right": {
+          "who": "night",
+          "go": "winter"
+        },
+        "taste": {
+          "who": "night",
+          "go": "winter"
+        },
+        "winter": {
+          "who": "night",
+          "mood": "caring"
+        }
+      }
+    }
+  },
+  "texts": {
+    "de": {
+      "habits": {},
+      "loved": {
+        "blanket": "… Eine Decke? … Ich bin doch die Decke. … Aber für die Füße … Danke. …",
+        "doughnut": "… Ein kleiner Mond. … Mit Füllung! … Das muss ich dem Großen erzählen. …",
+        "rosehipjam": "… Das kenne ich. … So sieht mein Schwanz aus, wenn ich morgens gehe. …",
+        "flower": "… Eine gelbe. … Wie ein Fenster, hinter dem noch jemand wach ist. …"
+      },
+      "thanks": [
+        "… Für mich? … Leg es hin, wo ich es im Dunkeln finde. … Also irgendwo. …",
+        "… Oh. … Ich hab gar nichts für dich. … Nimm dir einen Stern. … Sind genug da. …"
+      ],
+      "later": "… Ein Schaf … zwei Schafe … die schlafen ja noch gar nicht. … Chrrr …",
+      "touches": {
+        "stroke": {
+          "name": "Streicheln",
+          "lines": [
+            "… Rrrrr … Etwas weiter links. … Da juckt seit gestern ein Leuchtturm. …",
+            "… Rrrrr … Jetzt haben sie in ganz Norwegen warme Füße. …",
+            "… Rrrrr … Genau da. … Da ist immer Freitag. …",
+            "… Mmmh. … Weiter. … Ich leuchte dir dafür nachher den Heimweg. …"
+          ]
+        },
+        "tickle": {
+          "name": "An der Nase kitzeln",
+          "lines": [
+            "… Huch. … Jetzt wünschen sich wieder alle was. …",
+            "… Gesundheit. … Danke. … Bitte. … Chrrr …",
+            "… Entschuldigung. … War gerade jemand draußen? …",
+            "… Hat da jemand das Licht angemacht? …"
+          ]
+        }
+      },
+      "goes": [
+        "Uaaah. Ich bin dann mal überall.",
+        "Uaaah. Mond? … Mond! Komm, wir sind spät dran.",
+        "Uaaah. Wer von euch hat noch nicht Zähne geputzt? Ich sehe das. Ich sage nur nichts.",
+        "Uaaah. Ich nehme den Weg übers Meer. Da ist abends weniger los.",
+        "Uaaah. Wartet nicht auf mich. Zum Frühstück bin ich sowieso nie da."
+      ],
+      "things": {},
+      "lines": {
+        "five.begin": "… Noch fünf Minuten …",
+        "five.begin.1": "Schlaf ruhig weiter.",
+        "five.begin.2": "Es ist aber schon Mittag.",
+        "five.sleep": "… Mmmh. … Du hast eine Stimme wie ein Kissen. …",
+        "five.noon": "… Mittag. … Das ist das Helle, von dem immer alle reden. … Ich habe es noch nie gesehen. …",
+        "five.end": "… Weck mich, wenn es dunkel wird. … Nein. Andersrum. …",
+        "moon.begin": "… Habe ich den Mond eingepackt? …",
+        "moon.begin.1": "Er hängt da oben am Seil.",
+        "moon.begin.2": "Ganz oder nur halb?",
+        "moon.rope": "… Gut. … Einmal habe ich ihn im Meer liegen lassen. … Ein Fischer hat ihn mir gebracht. …",
+        "moon.half": "… Halb. … Die andere Hälfte habe ich verlegt. … In einer Woche taucht sie wieder auf. …",
+        "moon.end": "… Und die Sterne zähle ich unterwegs. … Fünf … sechs … sehr viele …",
+        "burglar.begin": "… Einbruch der Nacht … So reden die über mich. … Dabei war überall offen. …",
+        "burglar.begin.1": "Das sagt man nur so.",
+        "burglar.begin.2": "Nimmst du denn etwas mit?",
+        "burglar.say": "… Man sagt auch, ich falle. … Ich falle nie. … Ich lege mich hin. … Ganz langsam. …",
+        "burglar.take": "… Nur die Farben. … Morgens bringe ich sie zurück. … Bis auf die von den grauen Katzen. …",
+        "burglar.end": "… Und leise bin ich auch. … Habt ihr mich je kommen hören? …",
+        "lamp.begin": "… Manche machen das Licht an, wenn ich komme. …",
+        "lamp.begin.1": "Die lesen dann noch.",
+        "lamp.begin.2": "Manche haben Angst im Dunkeln.",
+        "lamp.read": "… Das mag ich. … Dann lese ich durchs Fenster mit. … Immer blättern sie zu schnell um. …",
+        "lamp.fear": "… Vor mir? … Und ich vor ihnen. Die sind so hell. … Dann gucken wir beide weg. …",
+        "lamp.end": "… Lass ruhig eine kleine Lampe an. … Dann weiß ich, wo du wohnst. …",
+        "rolls.begin": "… Mmmh. … Hier riecht doch etwas. …",
+        "rolls.rolls": "… Ist das … Brötchen? …",
+        "rolls.rolls.1": "Noch nicht. Wir arbeiten daran.",
+        "rolls.rolls.2": "Kennst du Frühstück?",
+        "rolls.work": "… Mmmh. … Hebt mir etwas auf. … Sonst komme ich immer zu spät. … Oder es zu früh. …",
+        "rolls.know": "… Nur vom Hören. … Immer wenn ich gehe, klappert irgendwo Geschirr. … Immer dann. …",
+        "rolls.end": "… Einmal möchte ich bleiben, bis der Kaffee fertig ist. … Nur … so … lange … chrrr …",
+        "rolls.mine": "… Krapfen. … In meinem Napf. … Da steht mein Name drauf. … Wusstest du das? …",
+        "rolls.mine.1": "Ja. Er ist sogar richtig geschrieben.",
+        "rolls.mine.2": "Wie war denn dein Frühstück?",
+        "rolls.right": "… Fünf Buchstaben. … Und alle für mich. … Für den Tag haben sie nur drei. …",
+        "rolls.taste": "… Hell. … Und es krümelt. … So hatte ich mir das nicht vorgestellt. … Schöner auch nicht. …",
+        "rolls.winter": "… Wenn ich im Winter länger bleibe … dann weißt du jetzt, warum. … Nicht weitersagen. … chrrr …",
+        "parting.begin": "Uaaah. Ist es schon so weit?",
+        "parting.duty": "Es ist Abend. Du hast Dienst.",
+        "parting.round": "Einmal um die ganze Welt. Jede Nacht. … Und wo habe ich den Mond gelassen?",
+        "parting.moon": "Er hängt am Seil. Er ist schon ganz aufgeregt.",
+        "parting.moon.1": "Gute Nacht!",
+        "parting.moon.2": "Darf ich mitkommen?",
+        "parting.good": "Das sagen immer alle zu mir. Und dann machen sie die Augen zu.",
+        "parting.along": "Bleib einfach, wo du bist. Ich komme überall vorbei.",
+        "parting.go": "Bis morgen früh! Und macht nichts Helles.",
+        "parting.end": "Siehst du? Jetzt wird es überall dunkel. Ich sage es immer, aber mir glaubt ja keiner."
+      }
+    }
+  }
+}

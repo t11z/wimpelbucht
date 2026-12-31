@@ -11,10 +11,11 @@ import { calledBy, caseOn, notesOn, readsAs, solvedOn } from './cases.js';
 import { fromAbroad } from './goals.js';
 import { swaps } from './offers.js';
 import { rowOf } from './party.js';
-import { clue, house, portrait, row, SEASON_TONES, sign, ware, craft as workshop } from './pictures.js';
+import { clue, house, portrait, row, SEASON_TONES, sign, skyOf, ware, craft as workshop } from './pictures.js';
 import { content, ME, store } from './store.js';
 import { bySelf, toBuild } from './where.js';
 import {
+  callsOf,
   count,
   giverOf,
   hourWords,
@@ -27,7 +28,7 @@ import {
   text,
   titleOf,
   toWhom,
-  WEATHERS,
+  weatherName,
   weatherWords,
 } from './words.js';
 
@@ -354,9 +355,14 @@ export function listPanel() {
     return `<li class="notice">${ware(good)}<span><b>${count(good, all)}${so}</b><span>${text(order).text}</span><span class="settle"><button type="button" class="main-button" data-do="deliver:${id}:${have || left}"${have ? '' : ' aria-disabled="true"'}>${have ? (have < left ? `${have} davon abgeben` : 'Abgeben') : 'Noch nichts dabei'}</button><i class="earns">${stars}${STAR}</i></span></span></li>`;
   });
   const done = open.every(({ left }) => left <= 0);
+  // After the last one the first comes again, and what they asked for then has been standing there for a while.
+  const words =
+    (done && 'Alles da. Morgen fällt bestimmt wieder etwas ein.') ||
+    (isle.list >= about.lists.length && 'Eigentlich steht das alles schon. Aber Vorrat hat noch nie geschadet.') ||
+    'Die Liste hängt, bis alles da ist. Eilig ist nichts.';
   return {
     view: 'list',
-    body: `${head(`Was ${lacksIt(about.id)} fehlt`, done ? 'Alles da. Morgen fällt bestimmt wieder etwas ein.' : 'Die Liste hängt, bis alles da ist. Eilig ist nichts.')}<ul class="notices">${cards.join('')}</ul>`,
+    body: `${head(`Was ${lacksIt(about.id)} fehlt`, words)}<ul class="notices">${cards.join('')}</ul>`,
   };
 }
 
@@ -453,13 +459,10 @@ export function dayPanel() {
   const known = [me.at, ...[home, ...me.routes].filter((id) => id !== me.at && content.islands[id])];
   const when = (id, ahead, label) => {
     const { weather } = rules.skyOver(content, world, id, ahead);
-    return `<div class="sky">${sign(weather)}<span><b>${label}: ${WEATHERS[weather]}</b>${weatherWords(id, weather)}</span></div>`;
+    return `<div class="sky">${sign(skyOf(id, weather))}<span><b>${label}: ${weatherName(id, weather)}</b>${weatherWords(id, weather)}</span></div>`;
   };
   const skies = [...new Set(known)]
-    .map(
-      (id) =>
-        `<h3>${id === home ? 'Wetter in der Bucht' : `Wetter in ${text(content.islands[id]).name}`}</h3>${when(id, 0, 'Heute')}${when(id, 1, 'Morgen')}`,
-    )
+    .map((id) => `<h3>Wetter ${callsOf(id).in}</h3>${when(id, 0, 'Heute')}${when(id, 1, 'Morgen')}`)
     .join('');
   const wild = content.islands[home].sources
     .filter(({ seasons }) => seasons?.includes(season))
@@ -514,7 +517,7 @@ function probeBody() {
     )}
     ${chips(
       'sky',
-      Object.keys(content.calendar.weather[here]).map((id) => [id, id, WEATHERS[id]]),
+      Object.keys(rules.skiesOf(content, me.at, here)).map((id) => [id, skyOf(me.at, id), weatherName(me.at, id)]),
       weather,
     )}
     <div class="acts"><button type="button" class="act-button" data-do="probe:off">Zurück in deine Bucht</button></div>`;

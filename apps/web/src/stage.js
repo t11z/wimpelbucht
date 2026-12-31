@@ -137,23 +137,37 @@ export class Stage {
   room = null;
   /** What the weather makes of the light: clouds before the sun, and fog. season: whose sky it is. */
   weather = { grey: 0, fog: 0, rain: 0, season: 'summer' };
+  /** How much of a morning there is that somebody has pulled up where it is always night, 0 to 1. See packs/dark.js. */
+  morning = 0;
   /** -1 is the early morning, 0 day, 1 dusk, 2 night. */
   daylight(k) {
     this.time = k;
+    const { morning } = this;
     const { grey, fog, rain, season } = this.weather;
     const day = { ...TIMES[0], ...SKIES[season] };
-    const [a, b, t] =
-      k < 0 ? [day, DAWN, Math.min(1, -k)] : k < 1 ? [day, TIMES[1], k] : [TIMES[1], TIMES[2], Math.min(1, k - 1)];
+    const between = (time) =>
+      time < 0
+        ? [day, DAWN, Math.min(1, -time)]
+        : time < 1
+          ? [day, TIMES[1], time]
+          : [TIMES[1], TIMES[2], Math.min(1, time - 1)];
+    // Such a morning first takes away the night, by way of the same colours in which that has come.
+    const night = Math.max(0, k - 1);
+    const early = night / 2;
+    const [a, b, t] = between(night ? k - night * Math.min(1, morning / early) : k);
+    const clear = Math.max(0, (morning - early) / (1 - early));
     const cloud = new THREE.Color();
     const color = (target, key, much = 0) => {
       target.copy(ink(a[key])).lerp(ink(b[key]), t);
+      if (clear) target.lerp(ink(DAWN[key]), clear);
       if (!grey || !much) return;
       // Under clouds a colour keeps how bright it is, and loses most of what it is.
       const light = target.r * 0.2126 + target.g * 0.7152 + target.b * 0.0722;
       target.lerp(cloud.setRGB(light * 0.92, light * 0.99, light * 1.12), grey * much);
     };
-    const number = (key) => a[key] + (b[key] - a[key]) * t;
-    const three = (key) => a[key].map((v, n) => v + (b[key][n] - v) * t);
+    const mix = (v, to, much) => v + (to - v) * much;
+    const number = (key) => mix(mix(a[key], b[key], t), DAWN[key], clear);
+    const three = (key) => a[key].map((v, n) => mix(mix(v, b[key][n], t), DAWN[key][n], clear));
     color(sky.uTop.value, 'top', 0.86);
     color(sky.uBottom.value, 'bottom', 0.8);
     color(sky.uSun.value, 'sun');
@@ -177,8 +191,21 @@ export class Stage {
     sky.uSunAt.value.set(...three('disc')).normalize();
     this.out.copy(world.uLit.value);
     if (this.room) this.close();
-    this.sunFrom.set(...(this.from ?? three('from')));
+    this.sunFrom.set(...(this.from ?? this.shines(between(k))));
     this.shade();
+  }
+  /** Where the light comes from. A morning that is pulled up sends the shadows straight over to the other side. */
+  shines([a, b, t]) {
+    return a.from.map((v, n) => {
+      const own = v + (b.from[n] - v) * t;
+      return own + (DAWN.from[n] - own) * this.morning;
+    });
+  }
+  /** Somebody pulls the morning up, or it goes down again. */
+  rouse(k) {
+    if (k === this.morning) return;
+    this.morning = k;
+    this.shone = null;
   }
   /** Between walls that have a light of their own there are no clouds, and nothing is far away. */
   close() {

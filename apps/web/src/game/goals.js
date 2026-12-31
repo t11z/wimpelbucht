@@ -7,10 +7,10 @@ import { unpack } from '../house/share.js';
 import { art } from '../packs/art.js';
 import { searching } from './cases.js';
 import { noticeOf } from './panels.js';
-import { content, homeNow, store } from './store.js';
+import { content, homeNow, ME, store } from './store.js';
 import { begun } from './tales.js';
 import { toBuild } from './where.js';
-import { callsOf, join, lacksIt, nameOf, text } from './words.js';
+import { callsOf, join, lacksIt, nameOf, signsOf, text } from './words.js';
 
 /** Is the own house still the crate that everybody starts with? Whoever takes a roof off later wants a courtyard. */
 export const roofless = (house = store.me.house) =>
@@ -78,7 +78,10 @@ function away(id) {
     return { text: 'Du hast hier etwas erlebt. Dein Wimpel darf jetzt an den Mast.', at: 'mast' };
   const [story] = begun(id);
   if (story) return { ...called(story), at: art.quests[story.quest.id]?.at ?? 'bell' };
-  if (!store.knows(id)) return { text: 'Hier gibt es eine Klingel.', at: 'bell' };
+  if (!store.knows(id)) return { text: signsOf(id).bell, at: 'bell' };
+  // Nobody has to be told where the sun belongs who has seen it up there.
+  if (rules.dawnAt(content, store.world, id) === 'now' && !store.knows(`${id}.dawn`))
+    return { text: `${text(content.islands[id]).dawn.name}!`, at: 'dawn' };
   const search = searching(id);
   if (search) return search;
   // Whoever is on the way for the own house gets that done first, if there is something to pay with.
@@ -98,10 +101,17 @@ function away(id) {
   return Object.keys(goods).length ? { text: `Was ${lacksIt(id)} noch fehlt:`, goods, at: 'list' } : null;
 }
 
+/** The island that somebody has looked for in vain, and would again: they still lack what it takes to find it. */
+export const sought = () =>
+  content.start.charted.find(
+    (id) => content.islands[id].needs && store.knows(`${id}.lost`) && !rules.findsIt(content, store.world, ME, id),
+  );
+
 /** What there is to be done on an island over there, for somebody who is at home. */
 function across(id) {
   const { me } = store;
   const island = content.islands[id];
+  if (id === sought()) return { text: text(island).needs.goal, at: 'jetty' };
   if (!me.routes.includes(id))
     return {
       text: `Im ${direction(island)} liegt ${callsOf(id).is}. Am Steg wartet dein Boot.`,

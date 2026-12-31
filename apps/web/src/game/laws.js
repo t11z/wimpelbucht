@@ -24,6 +24,8 @@ export class Laws {
   /** How far the light has become that of another hour, and which one that is. */
   late = 0;
   hour = 12;
+  /** Somebody is asleep nearby. Every chapter says so itself as long as it goes on. */
+  hush = false;
   /** How much it snows because of it, and how the snow falls: 1 is down and -1 is up. */
   snow = 0;
   fall = 1;
@@ -49,11 +51,12 @@ export class Laws {
   }
   /** What everybody puts at the end of whatever they say, and whether they whisper it. */
   get manner() {
-    return { ends: this.now?.words.ends ?? null, low: Boolean(this.now?.look.whispers) };
+    return { ends: this.now?.words.ends ?? null, low: this.hush || Boolean(this.now?.look.whispers) };
   }
   /** The light, the snow and the colours follow slowly. */
   move(dt, here) {
     this.mind(here);
+    if (!here) this.hush = false;
     const { hour = null, snow = null, swaps = null } = this.now?.look ?? {};
     if (hour !== null) this.hour = hour;
     this.late = clamp(this.late + (hour === null ? -dt : dt) * 0.7, 0, 1);

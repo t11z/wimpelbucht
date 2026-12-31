@@ -180,6 +180,8 @@ export function furnished(content, me) {
 
   for (const ware of ['drawing-chair', 'drawing-firebowl', 'drawing-birdbath', 'drawing-fountain'])
     act({ do: 'buy', ware });
+  // Every island can be found.
+  for (const { id, gear } of Object.values(content.shop)) if (gear) act({ do: 'buy', ware: id });
   const land = rules.landOf(content, world, 'bay');
   for (const [what, x0, z0, x1, z1, square] of PATHS) {
     const metres = [];

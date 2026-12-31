@@ -48,6 +48,9 @@ describe('the way across an island', () => {
     expect(isFree([low], [0, 0], 0.36, stairs(1.8))).toBe(false);
     expect(isFree([low], [0, 0], 0.36, stairs(1.9))).toBe(true);
     expect(isFree([low], [0, 4], 0.36, stairs(2.3))).toBe(true);
+    // On a hill or on a deck a thing is as high as anywhere else, and in the way of whoever stands beside it up there.
+    expect(isFree([{ ...low, foot: 1.9 }], [0, 0], 0.36, stairs(1.9))).toBe(false);
+    expect(isFree([{ ...low, foot: 1.9 }], [0, 0], 0.36, stairs(3.8))).toBe(true);
     // A wall is as high as the hall.
     expect(isFree([wall(0, 0.5, 6)], [0, 0], 0.36, stairs(2.3))).toBe(false);
     expect(reach({ ...ground, floor: stairs(2.3) }, [wall(0, 0.5, 9)], [-8, 0])([8, 0])).toBe(false);

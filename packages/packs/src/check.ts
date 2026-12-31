@@ -13,8 +13,9 @@ import { type Drawing, type Painted, partsOf, type Solid, type Tones } from './a
 import { checkCases, inTheWay, thingsOf, weightOfCase } from './cases.ts';
 import type { Body } from './cast.ts';
 import { extentOf, fills, type Skin, skinsOf, turnsOver, type Vec } from './extent.ts';
+import { checkGear } from './gear.ts';
 import { checkGrip } from './grip.ts';
-import { beforeSeat, type Footing, footingOf, holds, shoreAt } from './ground.ts';
+import { beforeSeat, drownedAt, type Footing, footingOf, holds, shoreAt } from './ground.ts';
 import { edgesOf, heightIn } from './hall.ts';
 import { besideHaunt } from './haunts.ts';
 import { checkPeeps, checkScene, lookingIn } from './holes.ts';
@@ -133,10 +134,14 @@ function checkNames({ about, ships, content, art }: Pack, finds: readonly string
 const CUES = {
   /** On an island and in its quests: the letter comes out of the box, it rings, somebody sheds a tear, there is a present. */
   island: ['letter', 'bell', 'drip', 'gift'],
+  /** On its first morning: somebody who has been asleep opens one eye, and whoever sits there falls asleep. */
+  dawn: ['peek', 'nod'],
   /** Whoever has a room for a mouth can shut their eyes over it. */
   room: ['dark', 'drip', 'gift'],
   /** Whoever comes to stay is not there before. */
   hello: ['arrive', 'wave'],
+  /** Whoever leaves for some time yawns before that, and then they go. */
+  parting: ['yawn', 'leave'],
 } as const;
 
 /**
@@ -153,16 +158,19 @@ function checkCues({ content, art }: Pack, say: Say): void {
       for (const [bubble, { cue }] of Object.entries(talk ?? {}))
         if (cue && !known.includes(cue)) say(where)(`nobody knows what "${cue}" is, the cue of "${key}.${bubble}"`);
   };
-  for (const { id, talks = {}, rooms } of Object.values(content.islands)) {
-    heard(`island ${id}`, talks, CUES.island);
+  for (const { id, talks, rooms } of Object.values(content.islands)) {
+    const { dawn, ...others } = talks ?? {};
+    heard(`island ${id}`, others, CUES.island);
+    heard(`island ${id}`, { dawn }, CUES.dawn);
     for (const room of rooms) heard(`room ${room.id}`, { hello: room.hello }, CUES.room);
   }
   for (const { id, talks } of Object.values(content.quests)) {
     const show = art.quests[id];
     if (show && !('stage' in show)) heard(`quest ${id}`, talks, CUES.island);
   }
-  for (const { id, hello, talks } of Object.values(content.homes)) {
+  for (const { id, hello, parting, talks } of Object.values(content.homes)) {
     heard(`home of ${id}`, { hello }, CUES.hello);
+    heard(`home of ${id}`, { parting }, CUES.parting);
     for (const some of Object.values(talks)) heard(`home of ${id}`, some, []);
   }
   for (const { id, talks } of Object.values(content.moved))
@@ -199,9 +207,9 @@ function checkGame(base: Catalogue, pack: Pack, say: Say): void {
       say(`dish ${id}`)(
         'asks for nothing of its own, so it would take the place of a dish that somebody cooks already',
       );
-  for (const { id, draws, rows, crates } of Object.values(pack.content.shop)) {
+  for (const { id, draws, gear, rows, crates } of Object.values(pack.content.shop)) {
     if (rows || crates) say(`ware ${id}`)('gives more than looks');
-    if (draws === undefined) say(`ware ${id}`)('sells nothing that a pack could show');
+    if (draws === undefined && !gear) say(`ware ${id}`)('sells nothing that a pack could show');
   }
   const before = new Set(fits(base));
   try {
@@ -213,6 +221,8 @@ function checkGame(base: Catalogue, pack: Pack, say: Say): void {
 
 /* ------------------------------------------------------------------ what it looks like */
 
+/** Whether something can shut its eyes. */
+const lidded = (parts: Drawing['parts']): boolean => [...partsOf(parts)].some(({ shape }) => shape === 'lid');
 /** The names of all tones that a drawing is painted with. */
 function tonesOf({ parts }: Pick<Drawing, 'parts'>): Set<string> {
   const out = new Set<string>();
@@ -280,7 +290,7 @@ const forLaws = ({ laws }: IslandArt): Stand[] => Object.values(laws).flatMap(({
 const worn = ({ laws }: IslandArt): string[] => Object.values(laws).flatMap(({ wears }) => wears?.thing ?? []);
 
 function checkArt({ ships, content, art }: Pack, finds: readonly string[], say: Say): void {
-  const { islands, quests, goods, crops, crafts, cast, homes, outdoors, gallery } = content;
+  const { islands, quests, goods, crops, crafts, cast, homes, outdoors, gallery, shop } = content;
   /** Every one of these needs a picture, and there is no picture of anything else. */
   const both = (what: keyof typeof art, wanted: readonly string[]) => {
     for (const id of wanted) if (!art[what][id]) say(`art/${what}`)(`there is no picture of "${id}"`);
@@ -293,6 +303,10 @@ function checkArt({ ships, content, art }: Pack, finds: readonly string[], say: 
   both(
     'pieces',
     outdoors.pieces.map(({ id }) => id),
+  );
+  both(
+    'gear',
+    Object.values(shop).flatMap(({ id, gear }) => (gear ? [id] : [])),
   );
   both('sources', finds);
   both('islands', Object.keys(islands));
@@ -420,6 +434,10 @@ function checkArt({ ships, content, art }: Pack, finds: readonly string[], say: 
     const about = outdoors.pieces.find((piece) => piece.id === id);
     if (about) for (const problem of checkPiece(one, about)) say(`piece ${id}`)(problem);
   }
+  for (const [id, one] of Object.entries(art.gear)) {
+    look(`gear ${id}`, one, MOST.gear, 'aboard', loose);
+    for (const problem of checkGear(one)) say(`gear ${id}`)(problem);
+  }
   for (const [id, one] of Object.entries(art.crafts)) look(`craft ${id}`, one, MOST.thing, 'craft', aloftAlone);
   const [there, within] = [outside, inside].map((stands) => new Set(stands.map(({ thing }) => thing))) as [
     Set<string>,
@@ -529,6 +547,10 @@ interface Around {
 }
 /** So many people may be on an island at once, and each of them wears what the law wants. */
 const CROWD = 8;
+/** A seat that a pack means is no farther than this from where it says. Metres. */
+const BESIDE = 0.4;
+/** Whoever sits down does not come from farther away than this. Metres. */
+const ASIDE = 1.2;
 /** The ground under a house may go up and down by so much, and under everything else that is put somewhere by so much. */
 const [SLOPE, LEVEL] = [0.4, 0.15];
 /** The pegs of a plot stand so many metres inside of its rim. */
@@ -538,6 +560,8 @@ export function checkIsland(island: IslandContent, art: IslandArt, around: Aroun
   const { content, art: all, people } = around;
   const { places, plots, spots, haunts, brought, stands, sea, paper } = art;
   const ground = footingOf(art.ground);
+  const wet = art.ground.kind === 'land' ? drownedAt(art.ground) : undefined;
+  if (wet) tell(`the ground at ${wet.join(', ')} lies below the water`);
   const dry = (spot: Spot) => ground.inside(spot) >= 0;
   const quests = Object.values(content.quests).filter((quest) => quest.island === island.id);
   const needs = {
@@ -615,6 +639,34 @@ export function checkIsland(island: IslandContent, art: IslandArt, around: Aroun
   }
   for (const id of Object.keys(art.people))
     if (!residents.some((one) => one.id === id)) tell(`one can talk to "${id}", who does not live there`);
+  for (const [id, { parting, touches, dozes }] of Object.entries(art.people)) {
+    const [home, look] = [content.homes[id], all.cast[id]];
+    if (!home) continue;
+    const thing = look && 'thing' in look ? all.things[look.thing] : undefined;
+    const can = (move: string) => Boolean(thing?.moves?.some(({ does }) => does === move));
+    if (Boolean(home.there) !== Boolean(parting))
+      tell(home.there ? `"${id}" leaves, and nobody knows what one sees then` : `"${id}" takes leave and never goes`);
+    if (home.there && look && !can('leave')) tell(`"${id}" leaves, and nothing of them can do that`);
+    if (dozes && look && !lidded(thing?.parts ?? [])) tell(`"${id}" sleeps, and has no eyes that could shut`);
+    for (const { who = id } of Object.values(home.parting ?? {}))
+      if (who !== id && !parting?.comes[who]) tell(`"${who}" has something to say to "${id}", and nobody knows where`);
+    const named = Object.keys(home.texts.de.touches);
+    for (const touch of named) if (!touches[touch]) tell(`nobody knows how one can touch "${id}" for "${touch}"`);
+    for (const touch of Object.keys(touches))
+      if (!named.includes(touch)) tell(`one can touch "${id}" for "${touch}", which has no name`);
+    for (const [touch, { does }] of Object.entries(touches))
+      if (does === 'sneeze' && look && !can(does))
+        tell(`"${touch}" makes "${id}" sneeze, and nothing of them can do that`);
+  }
+  const faces = new Set(Object.values(all.cast).flatMap((one) => ('thing' in one ? [one.thing] : [])));
+  for (const { thing, when, dozes } of stands) {
+    if (when && faces.has(thing)) tell(`"${thing}" is somebody, and they say themselves when they are there`);
+    if (dozes && !when) tell(`"${thing}" sleeps until its time is over, and it is there all the time`);
+    if (dozes && all.things[thing] && !lidded(all.things[thing].parts)) tell(`"${thing}" sleeps, and it has no lids`);
+  }
+  const { moon } = art.night ?? {};
+  if (moon && !stands.some(({ thing, when }) => thing === moon && when))
+    tell(`"${moon}" is the moon, and it does not stand there at some times of the day only`);
   const seen = looking(all.things, ground);
   const houses = housesOn(island, art, around, { ground, seen }, tell);
   const bodies = Object.values(content.cast).flatMap(({ id, lives }) => {
@@ -699,11 +751,12 @@ export function checkIsland(island: IslandContent, art: IslandArt, around: Aroun
   if (traced > MOST.traces)
     tell(`has ${traced} triangles lying about because of a case, and ${MOST.traces} are enough`);
   const lamps = sum(standing, shines) + most((law) => sum(law.stands, shines));
-  if (lamps > LAMPS) tell(`has ${lamps} lamps, and only ${LAMPS} can be lit`);
+  if (lamps > LAMPS) tell(`has ${lamps} lamps, and ${LAMPS} are enough`);
   // Whatever law holds, one gets everywhere. If that is so with all of them at once, it is so with each of them.
   const obstacles = [...standing, ...forLaws(art)].flatMap((stand): Named[] => {
     const solid: Solid | undefined = all.things[stand.thing]?.solid;
-    return solid ? [{ stand, solid, called: `"${stand.thing}"` }] : [];
+    const foot = ground.level(stand.at) + (stand.above ?? 0);
+    return solid ? [{ stand, solid, foot, called: `"${stand.thing}"` }] : [];
   });
   const middle = { at: [0, 0] as Spot };
   obstacles.push({ stand: middle, solid: { round: [...ground.solid], boxes: [] }, called: 'the island itself' });
@@ -712,7 +765,7 @@ export function checkIsland(island: IslandContent, art: IslandArt, around: Aroun
     obstacles.push({ stand: middle, solid: { round, boxes: [] }, called: `"${id}"` });
   }
   const walls = houses.map(({ id, at, turn, solid }): Named => {
-    return { stand: { at, turn }, solid, called: `the house of "${id}"` };
+    return { stand: { at, turn }, solid, foot: ground.level(at), called: `the house of "${id}"` };
   });
   obstacles.push(...walls);
 
@@ -772,6 +825,7 @@ export function checkIsland(island: IslandContent, art: IslandArt, around: Aroun
 
   const goals: [string, Spot][] = [
     ['quay', places.quay.at],
+    ...checkDawn(island, art, around, { ground, seen, standing }, tell),
     ['mate', places.mate.at],
     ...Object.entries(art.stops).map(([stop, place]) => goalAt(`stop ${stop}`, place, stands, { ground, seen }, tell)),
     ...houses.flatMap(({ goals: all }) => all),
@@ -783,7 +837,13 @@ export function checkIsland(island: IslandContent, art: IslandArt, around: Aroun
       return comes ? [[`${host} at the ${role}`, comes]] : [];
     }),
     ...Object.entries(places.mail?.comes ?? {}).map(([who, at]): [string, Spot] => [`${who} at the mailbox`, at]),
-    ...Object.entries(art.people).map(([who, { at }]): [string, Spot] => [who, at]),
+    ...Object.entries(art.people).flatMap(([who, { at, touches, parting }]): [string, Spot][] => [
+      [who, at],
+      ...Object.entries(parting?.comes ?? {}).map(([other, spot]): [string, Spot] => [`${other} beside ${who}`, spot]),
+      ...Object.entries(touches).flatMap(([touch, { place }]): [string, Spot][] =>
+        place ? [[`${who}, ${touch}`, place.at]] : [],
+      ),
+    ]),
     ...Object.entries(art.laws).flatMap(([id, { curio }]): [string, Spot][] =>
       curio ? [[`law ${id}`, curio.at]] : [],
     ),
@@ -845,6 +905,11 @@ export function checkIsland(island: IslandContent, art: IslandArt, around: Aroun
     if (!places[role]) tell(`its map shows "${role}", and there is no such place`);
     if (drawn.indexOf(role) < n) tell(`its map shows "${role}" twice`);
   }
+  for (const { who, brought: after } of paper.land.stands) {
+    if (who !== undefined && !art.people[who]) tell(`its map shows "${who}", who is not always in the same place`);
+    if (after && !brought[after.list]?.[after.order])
+      tell(`its map shows what "${after.order}" of "${after.list}" brings, and that is nothing`);
+  }
   const { map } = island;
   if (map) {
     if (!places.mast || !(island.lists.length || quests.length))
@@ -870,8 +935,57 @@ export function checkIsland(island: IslandContent, art: IslandArt, around: Aroun
   }
   const [bx, bz] = sea.berth.at;
   if (dry(sea.berth.at)) tell('the boat lies on dry land');
+  // Whoever stands at the shore looks out into the dark, not at its rim.
+  if (art.night && art.night.r < sea.r + 12) tell('its night ends over its shore');
   for (const [name, [x, z]] of [['berth', [bx, bz]] as const, ['roads', sea.roads] as const])
     if (sea.solid.some(([sx, sz, r]) => Math.hypot(x - sx, z - sz) < r)) tell(`no boat gets to its ${name}`);
+}
+
+/**
+ * Where one pulls up a morning, there has to be a night to end, something that goes up, and a place for everybody who has
+ * something to say to that. Says where one has to get to for it.
+ */
+function checkDawn(
+  { id: island, dawn, talks }: IslandContent,
+  { dawn: art, night, people, brought }: IslandArt,
+  { content: { cast }, art: all }: Around,
+  { ground, seen, standing }: { ground: Footing; seen: Seen; standing: readonly Stand[] },
+  tell: Tell,
+): [string, Spot][] {
+  const rises = ({ thing }: Stand) => all.things[thing]?.moves?.some(({ does }) => does === 'rise');
+  if (Boolean(dawn) !== Boolean(art)) tell(dawn ? 'nobody knows where its morning goes up' : 'has a morning by itself');
+  if (!dawn || !art) {
+    for (const stand of standing) if (rises(stand)) tell(`"${stand.thing}" waits for somebody to pull it up`);
+    return [];
+  }
+  if (!night) tell('has a morning, and no night before that');
+  if (!Object.values(brought[dawn.after] ?? {}).some(rises)) tell(`nothing goes up that comes with "${dawn.after}"`);
+  for (const who of Object.keys(art.comes)) {
+    const look = all.cast[who];
+    // Whoever is one of its things stays where it stands.
+    if (cast[who]?.lives !== island || !look || 'thing' in look) tell(`"${who}" cannot come to its morning`);
+  }
+  for (const who of [dawn.pulls, dawn.up, dawn.down])
+    if (!art.comes[who]) tell(`"${who}" has something to say about its morning, and does not come to it`);
+  for (const [bubble, { who = dawn.up, cue }] of Object.entries(talks?.dawn ?? {})) {
+    const [place, look] = [art.comes[who], all.cast[who]];
+    if (!place && !people[who]) tell(`"${who}" has something to say to its morning, and is not there`);
+    if (cue === 'nod' && place?.seat === undefined) tell(`"${who}" falls asleep at "dawn.${bubble}", and does not sit`);
+    if (cue === 'peek' && !(people[who]?.dozes && look && 'thing' in look))
+      tell(`"${who}" opens one eye at "dawn.${bubble}", and has not been asleep`);
+  }
+  const { sits } = art;
+  const chairs = standing.flatMap((stand) =>
+    (all.things[stand.thing]?.seats ?? []).map(({ at: [x, , z] }) => onIsland(stand, [x, z])),
+  );
+  if (sits && !chairs.some(([x, z]) => Math.hypot(x - sits[0], z - sits[1]) < BESIDE))
+    tell('one sits down for its morning where there is no seat');
+  return [
+    ['its morning', art.at],
+    ...Object.entries(art.comes).map(([who, place]) =>
+      goalAt(`${who} at its morning`, { ...place, stay: [5, 9] }, standing, { ground, seen }, tell),
+    ),
+  ];
 }
 
 /**
@@ -957,9 +1071,13 @@ function goalAt(
   { ground, seen }: { ground: Footing; seen: Seen },
   tell: Tell,
 ): [string, Spot] {
-  const { at, seat } = place;
-  if (seat === undefined) return [name, at];
+  const { at, seat, from } = place;
+  if (seat === undefined) {
+    if (from) tell(`"${name}" comes from somewhere, and does not sit down`);
+    return [name, at];
+  }
   const front = beforeSeat(place);
+  if (Math.hypot(front[0] - at[0], front[1] - at[1]) > ASIDE) tell(`"${name}" stops too far away from the seat`);
   const high = ground.high(front) + seat;
   if (!seen(stands, at, high - 0.04)) tell(`"${name}" sits down where there is nothing to sit on`);
   const over = seen(stands, at, high + 0.1);
@@ -1184,8 +1302,7 @@ export function checkRoom(room: RoomContent, art: RoomArt, island: IslandArt, ar
   }
   const own = windows?.lids;
   const lids = own === undefined ? null : drawings[people[own]?.thing ?? ''];
-  if (own !== undefined && ![...partsOf(lids?.parts ?? [])].some(({ shape }) => shape === 'lid'))
-    tell(`"${own}" is in there and has no eyes that could shut`);
+  if (own !== undefined && !lidded(lids?.parts ?? [])) tell(`"${own}" is in there and has no eyes that could shut`);
   for (const [id, { swings }] of Object.entries(curios))
     if (swings !== undefined && !alone(swings, id)?.moves?.some(({ does }) => does === 'swing'))
       tell(`"${id}": nothing swings on "${swings}"`);
@@ -1197,7 +1314,7 @@ export function checkRoom(room: RoomContent, art: RoomArt, island: IslandArt, ar
 
   const obstacles: Named[] = stands.flatMap((stand): Named[] => {
     const solid: Solid | undefined = drawings[stand.thing]?.solid;
-    return solid ? [{ stand, solid, called: `"${stand.thing}"` }] : [];
+    return solid ? [{ stand, solid, foot: stand.above ?? 0, called: `"${stand.thing}"` }] : [];
   });
   const round = edgesOf(ground).map(([x, z, r]) => ({ x, z, r }));
   const edge: Named = { stand: { at: [0, 0] }, solid: { round, boxes: [] }, called: 'its walls' };

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "glowcap",
+    "crate": 8,
+    "texts": {
+      "de": {
+        "name": "Leuchtpilze",
+        "one": "Leuchtpilz",
+        "many": "Leuchtpilze",
+        "from": "wachsen auf der Nachtinsel im Kreis"
+      }
+    }
+  }
+]

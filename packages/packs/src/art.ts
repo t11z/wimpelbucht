@@ -384,7 +384,19 @@ export const MOVES = [
   'step',
   /** Is folded as it is drawn, and beats as long as somebody flies, like a wing. */
   'flap',
+  /** In and out, all the time and without any haste, like whoever is asleep. */
+  'breathe',
+  /** Draws a long breath, all the way back, and bursts forwards. Only somebody who lives can do that. */
+  'sneeze',
+  /**
+   * Its time is over, see "when" on whatever stands on an island: it goes there, more and more quickly, and turns to air on
+   * the way. What glows on it can be seen the longest. Whatever has nothing that leaves is simply gone.
+   */
+  'leave',
+  /** Goes there as far as somebody pulls, like whatever hangs on a rope, and comes back when they let go of it. */
+  'rise',
 ] as const;
+const growth = z.number().min(-0.9).max(3);
 const moveSchema = z
   .strictObject({
     joint: wordSchema,
@@ -392,8 +404,10 @@ const moveSchema = z
     /** How far at most: degrees around the axes of the joint, and metres along them. */
     turn: z.tuple([degrees, degrees, degrees]).optional(),
     slide: pointSchema.optional(),
+    /** By how much of its own size it grows along each of them: with 0.1 it is a tenth longer. */
+    swell: z.tuple([growth, growth, growth]).optional(),
   })
-  .refine(({ turn, slide }) => turn || slide, 'goes nowhere');
+  .refine(({ turn, slide, swell }) => turn || slide || swell, 'goes nowhere');
 export type Move = z.infer<typeof moveSchema>;
 export const movesSchema = z.array(moveSchema).max(12);
 
@@ -523,6 +537,17 @@ export const pieceArtSchema = shapesSchema.extend({
 });
 export type PieceArt = z.infer<typeof pieceArtSchema>;
 
+/**
+ * What hangs on a boat because its owner has bought it: a lantern at the bow, for example. Its middle is where it is made
+ * fast on the hull, and its front looks away from the boat.
+ */
+export const gearArtSchema = shapesSchema.extend({
+  moves: movesSchema.optional(),
+  /** Shines instead of the small lamp at the mast, which reaches five and a half metres. */
+  lamps: lampsSchema.max(1).optional(),
+});
+export type GearArt = z.infer<typeof gearArtSchema>;
+
 /** How something is carried: in the fist, on the open hand, in both arms, or hanging from the hand by its handle. */
 export const HOLDS = ['fist', 'palm', 'hug', 'hang'] as const;
 /** What one can do with something in one's hand. The game knows how each of them goes, a pack only picks one. */
@@ -625,14 +650,18 @@ const drawn = { fill: penSchema.optional(), line: penSchema.optional(), wide: lo
  * A small picture with a pen, for the maps. It is made of areas, ovals and lines, one on top of the other. In metres,
  * x to the right and y down, as on paper.
  */
-export const sketchSchema = z
-  .array(
-    z.union([
-      z.strictObject({ area: z.array(dotSchema).min(3).max(60), ...drawn }),
-      z.strictObject({ oval: z.tuple([metres, metres, long, long]), ...drawn }),
-      z.strictObject({ stroke: z.array(dotSchema).min(2).max(60), line: penSchema, wide: long }),
-    ]),
-  )
-  .min(1)
-  .max(60);
+const sketchOf = (most: number) =>
+  z
+    .array(
+      z.union([
+        z.strictObject({ area: z.array(dotSchema).min(3).max(60), ...drawn }),
+        z.strictObject({ oval: z.tuple([metres, metres, long, long]), ...drawn }),
+        z.strictObject({ stroke: z.array(dotSchema).min(2).max(60), line: penSchema, wide: long }),
+      ]),
+    )
+    .min(1)
+    .max(most);
+export const sketchSchema = sketchOf(60);
+/** What lies on the ground everywhere, all in one. */
+export const strewnSchema = sketchOf(240);
 export type Sketch = z.infer<typeof sketchSchema>;

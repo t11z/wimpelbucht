@@ -109,7 +109,8 @@ const MOORED = [
   [jetty.x - jetty.length - 0.2, jetty.z - 2.35, jetty.x - 4.1, jetty.z - 2.35, 1.35],
   [-15.5, -17.5, -15.5, -17.5, 0.45],
 ];
-const toLine = (x, z, [x0, z0, x1, z1, r]) => {
+/** Metres from a place to a line that is so thick. */
+export const toLine = (x, z, [x0, z0, x1, z1, r]) => {
   const l = (x1 - x0) ** 2 + (z1 - z0) ** 2;
   const k = l ? Math.min(1, Math.max(0, ((x - x0) * (x1 - x0) + (z - z0) * (z1 - z0)) / l)) : 0;
   return Math.hypot(x - x0 - (x1 - x0) * k, z - z0 - (z1 - z0) * k) - r;

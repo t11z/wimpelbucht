@@ -1,8 +1,8 @@
 /* What the page shows around the picture: the note with the next idea, the stars, and what has just come in. */
 import { STAR } from '../voyage/bench.js';
-import { row, sheetOf, sign, ware } from './pictures.js';
+import { row, sheetOf, sign, skyOf, ware } from './pictures.js';
 import { content, store } from './store.js';
-import { count, SEASONS, WEATHERS } from './words.js';
+import { count, SEASONS, weatherName } from './words.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -54,11 +54,11 @@ export class Hud {
     const { season, date } = this.game.weather.over(content.start.home);
     const { weather } = this.game.weather.over(store.me.at);
     const box = $('day');
-    const html = sheetOf(season, date, weather);
+    const html = sheetOf(season, date, skyOf(store.me.at, weather));
     if (box.dataset.html === html) return;
     box.dataset.html = html;
     box.innerHTML = html;
-    const words = `Kalender: ${date}. Tag im ${SEASONS[season]}, ${WEATHERS[weather]}`;
+    const words = `Kalender: ${date}. Tag im ${SEASONS[season]}, ${weatherName(store.me.at, weather)}`;
     box.setAttribute('aria-label', words);
     box.title = words;
   }

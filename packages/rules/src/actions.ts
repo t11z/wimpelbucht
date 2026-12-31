@@ -102,6 +102,8 @@ export const actionSchema = z.discriminatedUnion('do', [
   }),
   // what has gone today is found with somebody
   z.strictObject({ do: z.literal('solve'), who: id }),
+  // where it is always night: the sun is up
+  z.strictObject({ do: z.literal('dawn') }),
   // for one of the two laws that may come next
   z.strictObject({ do: z.literal('vote'), law: id }),
   // at sea

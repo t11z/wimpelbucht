@@ -1,4 +1,4 @@
-import type { Circle, Ground, Spot, Tree } from './island.ts';
+import type { Circle, Ground, Land, Meadow, Spot, Tree } from './island.ts';
 
 /*
  * What the ground of an island is like to walk on: where it ends, how high one stands, and along which edges one would
@@ -26,6 +26,8 @@ const BELOW = -0.6;
 const RAD = Math.PI / 180;
 /** Nobody steps up or down farther than this. */
 const STEP = 0.4;
+/** The sea goes on below an island, and its waves are not to come up through the meadow. */
+const DRY = 0.3;
 /** Along an edge there is a post every so many metres, so thick each of them is, and so far to both sides one looks for a step. */
 const [EVERY, POST, BESIDE] = [0.24, 0.1, 0.12];
 /** Whatever leads to something else reaches so far into it. */
@@ -91,13 +93,17 @@ export const around = (degrees: number, far: number): Spot => [
 ];
 /** So far in front of a seat somebody stops, turns around and sits down. */
 export const BEFORE = 0.6;
-/** The place where somebody stands who is about to sit down here. Whoever sits looks in the direction of "turn". */
-export function beforeSeat({ at: [x, z], turn }: { at: Spot; turn: number }): Spot {
+/**
+ * The place where somebody stands who is about to sit down here. Whoever sits looks in the direction of "turn". from: they
+ * come from the side, because there is a table in front of it.
+ */
+export function beforeSeat({ at: [x, z], turn, from }: { at: Spot; turn: number; from?: Spot | undefined }): Spot {
+  if (from) return from;
   const [u, v] = around(turn, BEFORE);
   return [x + u, z + v];
 }
 /** The corners of a deck, one after the other. */
-export function cornersOf({ at: [x, z], r, sides, turn }: Tree['decks'][number]): Spot[] {
+export function cornersOf({ at: [x, z], r, sides, turn }: Meadow['decks'][number]): Spot[] {
   return Array.from({ length: sides }, (_, n): Spot => {
     const [u, v] = around(turn + ((n + 0.5) / sides) * 360, r / Math.cos(Math.PI / sides));
     return [x + u, z + v];
@@ -231,24 +237,28 @@ const allAround = (corners: readonly Spot[]): Side[][] => [
 ];
 
 /** How much of the meadow is sand here: 0 is none of it, and 1 is a beach that runs out into the water. */
-export const sandAt = ({ beach }: Tree, [x, z]: Spot): number =>
+export const sandAt = ({ beach }: Pick<Meadow, 'beach'>, [x, z]: Spot): number =>
   Math.max(0, ...beach.map(([u, v, r]) => smooth(r, r - 3, Math.hypot(x - u, z - v))));
+/** How much higher the hills make a place. In a hollow that is below zero. */
+export const hillsAt = (hills: Land['hills'], [x, z]: Spot): number =>
+  hills.reduce((sum, { at: [u, v], r, flat, high }) => sum + high * smooth(r, flat, Math.hypot(x - u, z - v)), 0);
 /** The meadow by itself, also where stairs lead over it. */
-export function meadowOf(tree: Tree): Floor {
-  const { rim } = tree;
-  const [low, up] = tree.high;
+export function meadowOf(one: Meadow): Floor {
+  const { rim } = one;
+  const [low, up] = one.high;
+  const hills = one.kind === 'land' ? one.hills : [];
   return {
     inside: (spot) => shoreAt({ rim }, spot),
     high(spot) {
       const far = shoreAt({ rim }, spot);
-      const flat = low + (up - low) * smooth(0, 9, far);
-      return flat + (Math.min(flat, far * 0.19 - 0.06) - flat) * sandAt(tree, spot);
+      const flat = low + (up - low) * smooth(0, 9, far) + hillsAt(hills, spot);
+      return flat + (Math.min(flat, far * 0.19 - 0.06) - flat) * sandAt(one, spot);
     },
     hangs: false,
     lines: allAround(rim),
   };
 }
-function deckOf(deck: Tree['decks'][number]): Floor {
+function deckOf(deck: Meadow['decks'][number]): Floor {
   const rim = cornersOf(deck);
   return { inside: (spot) => shoreAt({ rim }, spot), high: () => deck.high, hangs: true, lines: allAround(rim) };
 }
@@ -304,9 +314,9 @@ function stairsOf(stairs: Tree['stairs'][number], trunk: Tree['trunk'], on: read
   };
 }
 /** The middle of a bridge that hangs from its ends: how far below the straight line it is. */
-export const sagOf = ({ sags }: Tree['bridges'][number], k: number): number => sags * 4 * k * (1 - k);
+export const sagOf = ({ sags }: Meadow['bridges'][number], k: number): number => sags * 4 * k * (1 - k);
 /** on: does something else lie beyond its beginning, and beyond its end? */
-function bridgeOf(bridge: Tree['bridges'][number], on: readonly [boolean, boolean]): Floor {
+function bridgeOf(bridge: Meadow['bridges'][number], on: readonly [boolean, boolean]): Floor {
   const { from, to, wide } = bridge;
   const [dx, dz] = [to[0] - from[0], to[2] - from[2]];
   const long = Math.hypot(dx, dz) || 1;
@@ -346,31 +356,38 @@ export function rootsOf({ trunk }: Tree): { x: number; z: number; r: number; hig
   });
 }
 
-/** Everything one can walk on in a tree. */
-function floorsOf(tree: Tree): { floors: Floor[]; upper: (spot: Spot, least: number) => Upper | null } {
-  const wide = [meadowOf(tree), ...tree.decks.map(deckOf)];
+/** Everything one can walk on there. */
+function floorsOf(one: Meadow): { floors: Floor[]; upper: (spot: Spot, least: number) => Upper | null } {
+  const wide = [meadowOf(one), ...one.decks.map(deckOf)];
+  /** Only a tree has something that stairs could wind around. */
+  const winding = one.kind === 'tree' ? one.stairs.map((stairs) => ({ stairs, trunk: one.trunk })) : [];
   const near = ([x, high, z]: readonly [number, number, number], floor: Floor) =>
     floor.inside([x, z]) > -0.5 && Math.abs(floor.high([x, z]) - high) <= STEP;
   const plain = [
     ...wide,
-    ...tree.bridges.map((bridge) => {
+    ...one.bridges.map((bridge) => {
       /** Stairs around the trunk are as good as a deck. */
-      const stairs = tree.stairs.map((one) => stairsOf(one, tree.trunk, [false, false]));
-      const leads = (end: readonly [number, number, number]) => [...wide, ...stairs].some((floor) => near(end, floor));
+      const around = winding.map(({ stairs, trunk }) => stairsOf(stairs, trunk, [false, false]));
+      const leads = (end: readonly [number, number, number]) => [...wide, ...around].some((floor) => near(end, floor));
       return bridgeOf(bridge, [leads(bridge.from), leads(bridge.to)]);
     }),
   ];
   /** Does anything else lie a step beyond an end of these stairs, as high as they are there? */
-  const leads = (stairs: Tree['stairs'][number], [turn, high]: readonly [number, number], other: number) => {
-    const middle = (trunkAt(tree.trunk, high) + stairs.far) / 2;
+  const leads = (
+    { stairs, trunk }: Pick<Tree, 'trunk'> & { stairs: Tree['stairs'][number] },
+    [turn, high]: readonly [number, number],
+    other: number,
+  ) => {
+    const middle = (trunkAt(trunk, high) + stairs.far) / 2;
     const spot = around(turn + (Math.sign(turn - other) * 0.6) / (middle * RAD), middle);
     return plain.some((one) => one.inside(spot) > 0 && Math.abs(one.high(spot) - high) <= STEP);
   };
   const floors = [
     ...plain,
-    ...tree.stairs.map((stairs) => {
+    ...winding.map((way) => {
+      const { stairs, trunk } = way;
       const [first, last] = [stairs.way[0] as [number, number], stairs.way.at(-1) as [number, number]];
-      return stairsOf(stairs, tree.trunk, [leads(stairs, first, last[0]), leads(stairs, last, first[0])]);
+      return stairsOf(stairs, trunk, [leads(way, first, last[0]), leads(way, last, first[0])]);
     }),
   ];
   const upper = (spot: Spot, least: number) => {
@@ -394,8 +411,8 @@ interface Upper {
  * Where a railing runs along what hangs in the air: lines of places, each of them x, metres above the water, z. There is
  * none where one can walk on.
  */
-export function railsOf(tree: Tree): [number, number, number][][] {
-  const { floors, upper } = floorsOf(tree);
+export function railsOf(meadow: Meadow): [number, number, number][][] {
+  const { floors, upper } = floorsOf(meadow);
   return floors
     .filter(({ hangs }) => hangs)
     .flatMap((floor) =>
@@ -409,7 +426,7 @@ export function railsOf(tree: Tree): [number, number, number][][] {
           const goesOn = sides.every((side) => side && Math.abs(side.high - high) <= STEP);
           // What lies below something else needs no railing of its own.
           const covered = sides.some((side) => side && side.high > high + STEP);
-          const open = tree.open.some(([a, b, r]) => Math.hypot(x - a, z - b) < r);
+          const open = meadow.open.some(([a, b, r]) => Math.hypot(x - a, z - b) < r);
           if (goesOn || covered || open) runs.push([]);
           else runs.at(-1)?.push([x, high, z]);
         }
@@ -425,8 +442,22 @@ export function railsOf(tree: Tree): [number, number, number][][] {
     );
 }
 
-function treeFooting(tree: Tree): Footing {
-  const { floors, upper } = floorsOf(tree);
+/** A trunk and its roots, as something one bumps into. */
+function woodOf(tree: Tree): Footing['solid'] {
+  const { trunk } = tree;
+  return [
+    // It is thicker at its foot. Whoever has got higher is not stopped by that, and on the top deck by nothing at all.
+    ...trunk.r.map((r, n) => ({
+      x: 0,
+      z: 0,
+      r,
+      high: Math.min(trunk.high - 0.1, ((n + 1) * trunk.high) / (trunk.r.length - 1)),
+    })),
+    ...rootsOf(tree),
+  ];
+}
+function meadowFooting(one: Meadow): Footing {
+  const { floors, upper } = floorsOf(one);
   const edges = floors
     .flatMap(({ lines }) => lines.flat())
     .filter(({ at: [x, z], out: [u, v] }) => {
@@ -434,10 +465,9 @@ function treeFooting(tree: Tree): Footing {
       return here && there && Math.abs(here.high - there.high) > STEP;
     });
   const inside = (spot: Spot) => Math.max(...floors.map((one) => one.inside(spot)));
-  const { trunk } = tree;
-  const meadow = meadowOf(tree);
-  /** Within the trunk it is firm all the way down. */
-  const core = Math.min(...trunk.r);
+  const meadow = meadowOf(one);
+  /** Within the trunk of a tree it is firm all the way down. */
+  const core = one.kind === 'tree' ? Math.min(...one.trunk.r) : 0;
   return {
     inside,
     high: (spot) => upper(spot, 0)?.high ?? BELOW,
@@ -445,21 +475,21 @@ function treeFooting(tree: Tree): Footing {
     base: (spot) => (meadow.inside(spot) >= 0 ? meadow.high(spot) : 0),
     sole(spot) {
       const top = upper(spot, 0);
-      return top?.one.hangs && Math.hypot(...spot) > core ? top.high - PLANKS : null;
+      return top?.one.hangs && Math.hypot(...spot) >= core ? top.high - PLANKS : null;
     },
     rim: 0.42,
-    solid: [
-      // It is thicker at its foot. Whoever has got higher is not stopped by that, and on the top deck by nothing at all.
-      ...trunk.r.map((r, n) => ({
-        x: 0,
-        z: 0,
-        r,
-        high: Math.min(trunk.high - 0.1, ((n + 1) * trunk.high) / (trunk.r.length - 1)),
-      })),
-      ...rootsOf(tree),
-      ...edges.map(({ at: [x, z] }) => ({ x, z, r: POST })),
-    ],
+    solid: [...(one.kind === 'tree' ? woodOf(one) : []), ...edges.map(({ at: [x, z] }) => ({ x, z, r: POST }))],
   };
+}
+
+/** Where the ground of an island lies below the water without being its shore, if there is such a place. */
+export function drownedAt(land: Land): Spot | undefined {
+  const floor = meadowOf(land);
+  const [xs, zs] = [0, 1].map((axis) => land.rim.map((spot) => spot[axis] as number)) as [number[], number[]];
+  for (let x = Math.floor(Math.min(...xs)); x <= Math.max(...xs); x += 0.5)
+    for (let z = Math.floor(Math.min(...zs)); z <= Math.max(...zs); z += 0.5)
+      if (floor.inside([x, z]) > 0 && sandAt(land, [x, z]) < 0.05 && floor.high([x, z]) < DRY) return [x, z];
+  return undefined;
 }
 
 /* ------------------------------------------------------------------ all kinds */
@@ -468,7 +498,7 @@ function treeFooting(tree: Tree): Footing {
 const FLOE_RIM = 0.7;
 
 export function footingOf(ground: Ground): Footing {
-  if (ground.kind === 'tree') return treeFooting(ground);
+  if (ground.kind !== 'floe') return meadowFooting(ground);
   const inside = (spot: Spot) => shoreAt(ground, spot);
   return {
     inside,
