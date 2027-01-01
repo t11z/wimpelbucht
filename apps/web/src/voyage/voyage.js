@@ -1547,6 +1547,19 @@ export function voyage(game, { home, abroad }) {
       game.go(id, { from: beside(id, trip.n) });
       if (id === 'bay') unload(hold);
     },
+    /** Where the own boat is, for a page that has to load itself again. Whoever travels along is where the others are. */
+    get spot() {
+      if (lead || trip.over) return null;
+      const { chat, parts } = told;
+      return {
+        x: at.x,
+        z: at.z,
+        turn: own.heading,
+        sailed: own.sailed,
+        time: trip.time,
+        told: { chat, parts: [...parts] },
+      };
+    },
     changed(action, news, by) {
       if (action.do === 'catch' && (by === ME || party().includes(by))) caught(action.find, news, by);
     },
@@ -1569,7 +1582,8 @@ export function voyage(game, { home, abroad }) {
     draw(t) {
       atlas.draw(t);
     },
-    enter() {
+    /** spot: where one was when the page had to load itself again. The journey goes on from there. */
+    enter({ from: spot = null } = {}) {
       const { voyage: on, at: from } = store.me;
       lead = steersMe();
       helm = lead ? carried : own;
@@ -1581,8 +1595,8 @@ export function voyage(game, { home, abroad }) {
         found: 0,
         adrift: [...on.finds],
         floated: 0,
-        nextFind: 14,
-        time: 0,
+        nextFind: (spot?.sailed ?? 0) + 14,
+        time: spot?.time ?? 0,
         piano: false,
         seen: new Set(),
         away: from === 'bay' ? 'home' : from,
@@ -1606,8 +1620,12 @@ export function voyage(game, { home, abroad }) {
         const { x, z, turn } = others()?.fleet.where(lead) ?? berth;
         carried.put(x, z, turn);
       } else {
-        own.put(berth.x, berth.z, berth.turn);
-        own.cast();
+        const { x, z, turn } = spot ?? berth;
+        own.put(x, z, turn);
+        if (spot) {
+          own.sailed = spot.sailed;
+          told = { ...spot.told, parts: new Set(spot.told.parts) };
+        } else own.cast();
         boat.group.position.copy(at);
         boat.group.rotation.y = own.heading;
         boat.group.updateMatrixWorld(true);
@@ -1618,7 +1636,8 @@ export function voyage(game, { home, abroad }) {
       company();
       if (on.crew) state.crew = on.crew;
       // Whoever was on the jetty a moment ago stays there and waves.
-      if (from === 'bay' && !lead) trip.behind = [...spots.of.keys()].filter((id) => ![who, 'you'].includes(id));
+      if (from === 'bay' && !lead && !spot)
+        trip.behind = [...spots.of.keys()].filter((id) => ![who, 'you'].includes(id));
       change();
       if (resident()) actors[who].figure.root.visible = true;
       tub.visible = who === 'fluffi' || Boolean(trip.behind?.includes('fluffi'));
@@ -1640,10 +1659,11 @@ export function voyage(game, { home, abroad }) {
       if (sea.flag?.site === trip.away) sea.flag = null;
       setFlag(sea.flag);
       const site = SITES[from === 'bay' ? 'home' : from];
-      if (sea.flag) sailThere([site.roads]);
+      if (sea.flag) sailThere(spot ? [] : [site.roads]);
+      else if (spot) own.steer(spot.turn);
       else own.steer(from === 'bay' ? WEST : Math.atan2(site.roads.x - site.x, site.roads.z - site.z));
       look();
-      tellAll();
+      tellAll(...(spot ? ['out'] : []));
     },
     leave() {
       clear();

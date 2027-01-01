@@ -334,14 +334,10 @@ export function held(id) {
 /* ------------------------------------------------------------------ what moves in the hand */
 
 /**
- * The umbrella, with the hand at its origin. open(k): from 0, folded, to 1. flip(k): from 0 to 1 the wind has turned it
- * inside out. The one that drifts in the sea lies upside down, this one is the right way up.
+ * The roof of an umbrella with its middle at the origin. r: how far it reaches, deep: how much lower its rim is.
+ * at(a, r): a place on it.
  */
-export function umbrella() {
-  // Wide and high enough for a big head with a lot of hair, or a hat, although the hand is beside it.
-  const R = 0.86;
-  const HIGH = 0.97;
-  const DEEP = 0.37;
+export function canopy({ r: R, deep: DEEP, tones, wire = 0.006 }) {
   const RIBS = 8;
   const cloth = new Kit();
   const at = (a, r) => {
@@ -358,8 +354,34 @@ export function umbrella() {
           7,
           12,
         ),
-        k % 2 ? CREAM : BERRY,
+        tones[k % 2],
       );
+  // The ribs, which one only sees from below.
+  const ribs = new Kit();
+  for (let k = 0; k < RIBS; k += 1) {
+    const a = (k / RIBS) * TAU;
+    ribs.add(
+      sweep(
+        [0.07, 0.36, 0.67, 0.97].map((r) => {
+          const p = at(a, r * R);
+          return [p.x, p.y - 0.022, p.z];
+        }),
+        wire,
+        { rows: 8, seg: 5 },
+      ),
+      STEEL,
+    );
+  }
+  return { top: cloth.mesh(), rods: ribs.mesh(), at };
+}
+/**
+ * The umbrella, with the hand at its origin. open(k): from 0, folded, to 1. flip(k): from 0 to 1 the wind has turned it
+ * inside out. The one that drifts in the sea lies upside down, this one is the right way up.
+ */
+export function umbrella() {
+  // Wide and high enough for a big head with a lot of hair, or a hat, although the hand is beside it.
+  const R = 0.86;
+  const HIGH = 0.97;
   const stick = new Kit();
   stick
     .add(limb([0, -HIGH - 0.04, 0], [0, 0.1, 0], 0.017, 0.017, 10), STEEL)
@@ -378,27 +400,10 @@ export function umbrella() {
     ),
     DARK,
   );
-  // The ribs, which one only sees from below.
-  const ribs = new Kit();
-  for (let k = 0; k < RIBS; k += 1) {
-    const a = (k / RIBS) * TAU;
-    ribs.add(
-      sweep(
-        [0.07, 0.36, 0.67, 0.97].map((r) => {
-          const p = at(a, r * R);
-          return [p.x, p.y - 0.022, p.z];
-        }),
-        0.006,
-        { rows: 8, seg: 5 },
-      ),
-      STEEL,
-    );
-  }
   const group = new THREE.Group();
-  const [top, rods] = [cloth.mesh(), ribs.mesh()];
-  const canopy = new THREE.Group();
-  canopy.add(top, rods);
-  group.add(canopy, stick.mesh());
+  const { top, rods, at } = canopy({ r: R, deep: 0.37, tones: [BERRY, CREAM] });
+  const roof = new THREE.Group().add(top, rods);
+  group.add(roof, stick.mesh());
   // The hand is where the wood begins.
   for (const part of group.children) part.position.y = HIGH;
   const state = { open: 0, flip: 0 };
@@ -406,7 +411,7 @@ export function umbrella() {
     const k = state.open;
     const wide = 0.075 + 0.925 * k;
     const tall = (1.95 - 0.95 * k) * (1 - 1.9 * state.flip);
-    canopy.scale.set(wide, Math.abs(tall) < 0.03 ? 0.03 : tall, wide);
+    roof.scale.set(wide, Math.abs(tall) < 0.03 ? 0.03 : tall, wide);
   };
   set();
   return {

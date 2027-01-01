@@ -154,6 +154,19 @@ export const MIGRATIONS: readonly string[] = [
   -- When somebody has shown a passkey on it the last time.
   ALTER TABLE devices ADD COLUMN confirmed_at INTEGER;
   `,
+  `
+  -- Those who hand out packs, and what this server has heard from them.
+  CREATE TABLE publishers (
+    id TEXT PRIMARY KEY,
+    -- The latest notice that counted, with every change of the keys that has led there. An older one never counts
+    -- again, whoever shows it.
+    notice TEXT,
+    -- When each address was asked for the last time, and what it said, as JSON.
+    asked TEXT NOT NULL,
+    -- Packs that did not fit, by the sum of their file, with the game they did not fit and the reasons, as JSON.
+    refused TEXT NOT NULL
+  ) STRICT;
+  `,
 ];
 
 export function schemaVersion(db: Db): number {

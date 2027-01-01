@@ -12,7 +12,7 @@ export const KEPT = 5;
 /** The rules and the content that a household plays with from now on, or null if one of its packs cannot be read. */
 function versionFor(library: Library, db: Db, household: string): string | null {
   try {
-    return library.volumeFor(library.withGifts(store.packsOf(db, household) ?? [])).version;
+    return library.volumeFor(library.packsFor(store.claimsOf(db, household))).version;
   } catch {
     return null;
   }

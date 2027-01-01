@@ -202,7 +202,7 @@ Whoever is ashore may step into the boat of somebody who is on the same island, 
 
 Norwegen trades glass, meltwater and paint for blankets. At its jetty hangs a delivery list, and a quest is waiting there too. Either of them earns the right to hoist the own pennant, and they take about the same time. A pennant brings a plot on that island. On Norwegen it is worth having: frostflowers grow nowhere else and give paint, and the ice saw makes glass from driftwood.
 
-Everybody who brought a part of an order gets all of its stars, and everybody who helped with a list may hoist a pennant. Sharing never makes anything smaller. Stars buy crates for the boat and, later, things to wear. No plot, no island and no quest can be bought with them.
+Everybody who brought a part of an order gets all of its stars, and everybody who helped with a list may hoist a pennant. Sharing never makes anything smaller. Stars buy crates for the boat and, later, things to wear, and [sea charts](#saving-up-for-an-island) to islands that come to the game afterwards. No plot, no quest and none of the islands that have been there from the start can be bought with them.
 
 Norwegen can also be entered, through its mouth. Inside is a hall that is much larger than the iceberg. One looks out through its eyes, and in a corner stands everything it has ever been given, by anybody in the household, with a card each. Nothing in there costs anything or takes any time.
 
@@ -215,6 +215,18 @@ Most laws only change how one lives there: everybody walks backwards, or wears a
 On the Baumhausinsel something small has gone every day (`caseAt`, `cases.ts`). Four of those who live in the trunk may have it, three traces lie around on the island, and only one of the four is all that they tell. It is the same case for everybody in the household, and each player solves it for themselves, by asking whoever has it (`solve`). They get something small for it, and now and then a better title and a star. Whoever asks somebody else hears an excuse, and that is all: nothing is lost, and a case that nobody cares about has gone by the next day. What has gone and who has it are dealt out like cards, too, so everything has its turn before anything comes again.
 
 One more moves in on Norwegen. The aunt of the whale comes on a state visit in the quest there, and writes into the guest book that she will be back. The last delivery list builds an annex on the southern tip of the floe and calls it Denmark. In the night after its last beam she comes to stay (`moveIn`, `people.ts`), but only if somebody has had her there as a visitor before. From then on one can talk to her every day and bring her something, like anybody else.
+
+### Saving up for an island
+
+An island that [comes later](PACKS.md#two-ways-into-a-world) is not on the chart at first. Its sea chart lies on Hugo's table at the jetty and costs stars. Stars belong to each player and an island belongs to everybody, so a jar stands beside every chart (`pool`, `jars.ts`).
+
+- Everybody throws in as many as they like, and nobody has to. Until the jar is full, each of them may take out again what they have thrown in themselves.
+- The price holds from the first star on, whatever a newer version of the pack asks for.
+- With the last star the chart belongs to the whole household for good, and it says who has thrown in how many. If two of them throw in the last one at the same moment, one of them keeps it.
+- A jar that nobody needs any more, because the pack has come in another way, gives everybody back what is theirs.
+- A chart to an island that needs an update of the game lies there as well, but rolled up. Nobody can save up for it before that update.
+
+No chart goes away because somebody has waited for too long.
 
 ## Four at one table
 
@@ -229,7 +241,9 @@ One household shares one world, and there is room in it for four players. The da
 
 The world is plain data. `apply(content, world, by, action)` returns the world after one action, or the reason why nothing happened, and never changes the world it was given. There is no other way to change anything. The browser asks first and shows the answer at once, the server asks again and has the last word.
 
-A world that was saved a while ago goes through `renew()` first, which gives it whatever has been added since.
+A world that was saved a while ago goes through `renew()` first, which gives it whatever has been added since. What was in it stays in it.
+
+`npm run upgrades` sees to that. It takes every version that is out, plays a few worlds with its rules and its islands, brings them up to date and plays on. Then it says what of them is gone or is something else. It also says what is missing that such a world counts on: a name, a step of a story, a place in one of the lists that houses are written down with, or a migration of the database that is not what it was. If something has to go after all, `renew()` says what becomes of it, and the script that it is meant.
 
 Chance only ever comes from seeds. The same world and the same actions lead to the same place, so a list of actions is a logbook, and `without()` can take one of them back and say what no longer works without it.
 

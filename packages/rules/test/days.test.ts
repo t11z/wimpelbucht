@@ -22,6 +22,7 @@ import {
   plantOf,
   replay,
   type Stock,
+  starsIn,
   takenBy,
   unpack,
   type World,
@@ -29,9 +30,11 @@ import {
   without,
   worldSchema,
 } from '../src/index.ts';
-import { content } from './world.ts';
+import { content, withCharts } from './world.ts';
 
 const HOUSES = [content.start.house, ...Object.values(content.houses).map(({ house }) => house)];
+/** With sea charts to save up for, as on a server that packs have come to. */
+const SEA = withCharts(content, { id: 'moss', stars: 9 }, { id: 'fog', stars: 40 }, { id: 'moon', late: true });
 
 /** What has to be true of a world on any day, whatever anybody has done. */
 function expectSound(world: World): void {
@@ -62,6 +65,11 @@ function expectSound(world: World): void {
       const colour = plantOf(content, bed.plant)?.fruit ? null : (colourOf(content, bed.colour ?? '')?.id ?? '?');
       expect(bed.colour).toBe(colour);
     }
+  }
+  for (const [id, { price, stars }] of Object.entries(world.jars)) {
+    expect(Math.min(...Object.values(stars)), id).toBeGreaterThan(0);
+    expect(starsIn({ stars }), id).toBeLessThan(price);
+    expect(world.charts[id]).toBeUndefined();
   }
   // Nobody sits in two boats, or in one that is somewhere else.
   const seated = Object.values(world.players).flatMap(({ guests }) => guests);
@@ -181,7 +189,7 @@ describe('somebody who presses everything', () => {
     const worked = new Set<string>();
     for (const seed of [1, 2, 3, 4, 5, 6]) {
       const roll = chance(seed);
-      const game = new Game(content, 'mia', newWorld(content, seed));
+      const game = new Game(SEA, 'mia', newWorld(SEA, seed));
       // Every other one finds full stores, or nobody would ever get round to the expensive things.
       if (seed % 2)
         for (const { store } of Object.values(game.world.islands))
@@ -212,8 +220,8 @@ describe('somebody who presses everything', () => {
 describe('two at one table', () => {
   it('share a world that stays sound, whoever comes, goes or falls asleep first', { timeout: 30_000 }, () => {
     const roll = chance(26);
-    const mia = new Game(content, 'mia', newWorld(content, 21));
-    const ben = new Game(content, 'ben', mia.world);
+    const mia = new Game(SEA, 'mia', newWorld(SEA, 21));
+    const ben = new Game(SEA, 'ben', mia.world);
     let world = ben.world;
     let woken = 0;
     let together = 0;

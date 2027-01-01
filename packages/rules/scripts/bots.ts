@@ -443,6 +443,11 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     };
   };
   const vote = (): Action => ({ do: 'vote', law: pick(roll, [...(island.law?.next ?? []), '-']) });
+  const pool = (): Action => ({
+    do: 'pool',
+    chart: pick(roll, ['-', ...content.charts.map(({ id }) => id)]),
+    stars: pick(roll, [1, 1, 3, -1]),
+  });
   // Whoever has not read anything asks one after the other.
   const solve = (): Action => ({ do: 'solve', who: pick(roll, [...Object.keys(about.cases?.suspects ?? {}), '-']) });
   const hand = (): Action => {
@@ -501,6 +506,7 @@ export function whim(game: Game, roll: () => number, houses: readonly string[]):
     () => ({ do: 'celebrate' }),
     slide,
     vote,
+    pool,
     solve,
     furniture,
     furniture,

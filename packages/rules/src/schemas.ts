@@ -62,6 +62,21 @@ const perLanguage = <T extends z.ZodType>(texts: T) => z.record(z.enum(LANGUAGES
 /** Seasons in which there is something. Left out if there is all year round. */
 const seasons = z.array(z.enum(SEASONS)).min(1).max(3).optional();
 
+/* ------------------------------------------------------------------ sea charts */
+
+/**
+ * A sea chart that costs stars, and leads to what a pack brings along. There is none in the content of the game: a server
+ * has one for every such pack that has come to it. Which of them a world can still save up for is said in jars.ts.
+ */
+export interface ChartOffer {
+  /** The pack. */
+  readonly id: string;
+  readonly stars: number;
+  /** The game has to be brought up to date before anybody can sail there. */
+  readonly late?: true;
+  readonly texts: Readonly<Record<Language, { name: string; about: string }>>;
+}
+
 /* ------------------------------------------------------------------ the calendar */
 
 const hour = z.int().min(0).max(24);

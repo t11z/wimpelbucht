@@ -4,10 +4,12 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { join, open, type Pack } from '@wimpelbucht/packs';
 import { readShipped } from '@wimpelbucht/packs/files';
-import type { Catalogue } from '@wimpelbucht/rules';
+import type { Publisher } from '@wimpelbucht/packs/post';
+import type { Catalogue, ChartOffer, World } from '@wimpelbucht/rules';
 import { readContent } from '@wimpelbucht/rules/files';
 import type { Folders } from './config.ts';
 import type { Db } from './db.ts';
+import { chartsForLater } from './heard.ts';
 import { sha256 } from './secrets.ts';
 import * as store from './store.ts';
 
@@ -29,16 +31,25 @@ export interface Volume {
   id: string;
   /** The content as it is sent. */
   packed: Buffer;
-  /** The content and the rules. A logbook can only be read with the version it was written with. */
+  /**
+   * The content and the rules. A logbook can only be read with the version it was written with. A sea chart more on the table
+   * makes no other version, because it changes nothing about what anybody has done.
+   */
   version: string;
 }
+
+/** What a world says about packs: those it has, and those whose sea chart it has bought. An older one says nothing. */
+export type Claims = Partial<Pick<World, 'packs' | 'charts'>>;
 
 /** Where the content comes from: the game, and the packs that have come to this server after it. */
 export interface Library {
   /** What a world plays with that has these packs, in the order in which they came. */
   volumeFor(packs: readonly string[]): Volume;
-  /** These packs, and after them those that everybody gets as soon as they are there, because they have no price. */
-  withGifts(packs: readonly string[]): readonly string[];
+  /**
+   * The packs of a world, and after them those that are due to it as soon as they are there: the ones without a price, and
+   * the ones whose chart it has bought.
+   */
+  packsFor(world: Claims | null | undefined): readonly string[];
   /** Has a look at what has come to the server since the last time. */
   look(): void;
 }
@@ -50,7 +61,8 @@ export function bind(content: Catalogue, rules: string, looks: readonly Looks[] 
   const text = JSON.stringify(content);
   const sum = sha256(text).slice(0, 24);
   const id = looks.length ? sha256([sum, ...looks.map((one) => one.sum)].join()).slice(0, 24) : sum;
-  return { content, looks, id, packed: gzipSync(text), version: `${rules}.${sum}` };
+  const lasting = sha256(JSON.stringify({ ...content, charts: [] })).slice(0, 24);
+  return { content, looks, id, packed: gzipSync(text), version: `${rules}.${lasting}` };
 }
 
 function looksOf({ about, art }: Pack): Looks {
@@ -60,6 +72,15 @@ function looksOf({ about, art }: Pack): Looks {
 
 /** A pack that lies in the database, or what is wrong with it if this version of the game cannot read it. */
 export type Kept = store.PackRow & ({ pack: Pack; looks: Looks } | { pack: null; problems: string[] });
+
+/** What a library is made with. */
+interface Outfit {
+  /** The sum of the rules. */
+  rules?: string;
+  /** Reads the packs that ship with the game, with all their pictures. */
+  ships?: () => readonly Pack[];
+  publishers?: readonly Publisher[];
+}
 
 /** The library of a server. The packs that ship with the game are a part of the game. */
 export class Shelves implements Library {
@@ -71,13 +92,17 @@ export class Shelves implements Library {
   #shipped: readonly Pack[] | null = null;
   /** In the order in which they have come to the server. */
   #kept: ReadonlyMap<string, Kept> = new Map();
+  /** Those who hand out packs, and the charts of what they have for a later version of the game. */
+  readonly #publishers: readonly Publisher[];
+  #later: readonly ChartOffer[] = [];
   readonly #volumes = new Map<string, Volume>();
 
-  constructor(db: Db, game: Catalogue, rules = rulesSum(), ships: () => readonly Pack[] = () => []) {
+  constructor(db: Db, game: Catalogue, { rules = rulesSum(), ships = () => [], publishers = [] }: Outfit = {}) {
     this.#db = db;
     this.game = game;
     this.#rules = rules;
     this.#ships = ships;
+    this.#publishers = publishers;
     this.look();
   }
 
@@ -93,7 +118,10 @@ export class Shelves implements Library {
   look(): void {
     const rows = store.listPacks(this.#db);
     const before = this.#kept;
-    if (rows.length === before.size && rows.every(({ id, sum }) => before.get(id)?.sum === sum)) return;
+    const later = chartsForLater(this.#db, this.#publishers);
+    const isSame = rows.length === before.size && rows.every(({ id, sum }) => before.get(id)?.sum === sum);
+    if (isSame && JSON.stringify(later) === JSON.stringify(this.#later)) return;
+    this.#later = later;
     this.#kept = new Map(
       rows.map((row): [string, Kept] => {
         const known = before.get(row.id);
@@ -107,9 +135,20 @@ export class Shelves implements Library {
     return pack ? { ...row, pack, looks: looksOf(pack) } : { ...row, pack, problems };
   }
 
-  withGifts(packs: readonly string[]): readonly string[] {
-    const gifts = this.kept.filter(({ id, pack }) => pack && !pack.about.chart && !packs.includes(id));
-    return gifts.length ? [...packs, ...gifts.map(({ id }) => id)] : packs;
+  packsFor(world: Claims | null | undefined): readonly string[] {
+    const { packs = [], charts = {} } = world ?? {};
+    const isDue = ({ id, pack }: Kept) => pack && (!pack.about.chart || Object.hasOwn(charts, id));
+    const due = this.kept.flatMap((kept) => (isDue(kept) && !packs.includes(kept.id) ? [kept.id] : []));
+    return due.length ? [...packs, ...due] : packs;
+  }
+
+  /** The sea charts of everything there is. The rules know which of them a world can still save up for. */
+  get #charts(): readonly ChartOffer[] {
+    const here = this.kept.flatMap(({ id, pack }): ChartOffer[] => {
+      const { chart, texts } = pack?.about ?? {};
+      return chart && texts ? [{ id, stars: chart.stars, texts }] : [];
+    });
+    return [...here, ...this.#later.filter(({ id }) => !this.#kept.has(id))];
   }
 
   volumeFor(packs: readonly string[]): Volume {
@@ -129,7 +168,7 @@ export class Shelves implements Library {
       all.map(({ pack }) => pack),
     );
     const volume = bind(
-      content,
+      { ...content, charts: this.#charts },
       this.#rules,
       all.map(({ looks }) => looks),
     );
@@ -138,12 +177,15 @@ export class Shelves implements Library {
   }
 }
 
-export const openLibrary = (db: Db, { contentDir, packsDir }: Folders): Shelves =>
-  new Shelves(db, readContent(contentDir, packsDir), rulesSum(), () => readShipped(packsDir));
+/** publishers: those whom the server asks for packs. */
+export const openLibrary = (db: Db, { contentDir, packsDir }: Folders, publishers: readonly Publisher[]): Shelves =>
+  new Shelves(db, readContent(contentDir, packsDir), { ships: () => readShipped(packsDir), publishers });
 
-/** The sum of the rules as they run. Whoever changes a line of them changes it. */
-export function rulesSum(): string {
-  const folder = dirname(fileURLToPath(import.meta.resolve('@wimpelbucht/rules')));
+/** The sum of the rules as they run. */
+export const rulesSum = (): string => programSum('@wimpelbucht/rules');
+/** The sum of a part of the game. Whoever changes a line of it changes it. */
+export function programSum(part: string): string {
+  const folder = dirname(fileURLToPath(import.meta.resolve(part)));
   const files = readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.js'));
   return sha256(
     files

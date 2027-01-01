@@ -51,6 +51,10 @@ export class Tables {
   peek(household: string): Table | undefined {
     return this.#tables.get(household);
   }
+  /** Whether nobody plays, and nobody has left only a moment ago. */
+  get isQuiet(): boolean {
+    return this.#tables.size === 0;
+  }
 
   close(): void {
     this.#ctx.timers.clear(this.#looking);

@@ -1070,6 +1070,75 @@ button.ware:active {
   background: transparent;
   box-shadow: inset 0 0 0 2px var(--line);
 }
+/* At Hugo's table: a jar for each chart one saves up for, and the charts one has got. */
+.jar {
+  width: 78px;
+  height: 78px;
+  border-radius: 15px;
+  background: #d9effc;
+}
+.jar .inside {
+  fill: #f4fcfd;
+}
+.jar .glass {
+  fill: none;
+  stroke: #7db4c8;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+.jar .shine {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.notice:has(> .jar) {
+  align-items: start;
+}
+.notice:has(> .jar) b em {
+  display: inline-block;
+}
+.chart-sheet {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+.thumb {
+  width: 78px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.thumb .chart-sheet {
+  border-radius: 7px;
+}
+/* Where a card is low, all of the chart is to be seen at once. */
+@media (max-width: 900px) and (min-height: 521px) {
+  .card > .chart-sheet {
+    width: auto;
+    max-width: 100%;
+    max-height: 28vh;
+    margin: 0 auto;
+  }
+}
+@media (max-height: 520px) {
+  .notice:has(> .jar) {
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: 9px;
+  }
+  .notice .jar {
+    width: 60px;
+    height: 60px;
+  }
+  .card > .chart-sheet {
+    width: auto;
+    max-width: 100%;
+    max-height: 52vh;
+    margin: 0 auto;
+  }
+}
 .stock {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));

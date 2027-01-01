@@ -5,6 +5,7 @@ import {
   type Action,
   apply,
   type Catalogue,
+  type ChartOffer,
   type News,
   newWorld,
   type Reason,
@@ -24,6 +25,17 @@ export const weather = (kind: 'sun' | 'rain' | 'wind' | 'fog'): Catalogue => ({
   },
 });
 const clear = weather('sun');
+
+/** The same content with sea charts on the table: one to be saved up for, and one that waits for a later game. */
+export const withCharts = (from: Catalogue, ...charts: readonly Partial<ChartOffer>[]): Catalogue => ({
+  ...from,
+  charts: charts.map((one, n) => ({
+    id: `chart${n}`,
+    stars: 15,
+    texts: { de: { name: 'Eine Insel', about: 'Niemand weiß, was es dort gibt.' } },
+    ...one,
+  })),
+});
 
 /** A world and the people in it. Every deed answers with what happened or throws the reason why not. */
 export class Table {

@@ -73,6 +73,8 @@ export type News =
   | { what: 'solved'; who: string; island: string; thing: string; solved: number; rank: number | null }
   /** A new law holds. won: how many were for it and how many against, null if it is the first one there. */
   | { what: 'law'; island: string; id: string; won: [number, number] | null }
+  /** A jar is full, and the sea chart belongs to everybody. id: the pack that it leads to. */
+  | { what: 'chart'; id: string }
   | { what: 'night'; day: number }
   | { what: 'time'; phase: Phase };
 

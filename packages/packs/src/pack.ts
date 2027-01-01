@@ -124,6 +124,8 @@ export function open(files: Files, { ships = false }: Origin = {}): Opened {
   if (!files['LICENSE.md']?.trim()) reader.refuse('LICENSE.md is missing: a pack says what may be done with it');
 
   const content = additionsIn(reader);
+  if (about.chart && !Object.keys(content.islands).length)
+    reader.refuse('pack.json: a sea chart leads to an island, and there is none in this pack');
   const art: Record<string, unknown> = { tones: reader.maybe(tonesSchema, 'art/tones.json') ?? {} };
   for (const [name, schema] of Object.entries(ART)) {
     const by: Record<string, unknown> = {};

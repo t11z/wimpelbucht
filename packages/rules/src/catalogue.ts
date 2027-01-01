@@ -2,6 +2,7 @@ import type { Building } from './house/bill.ts';
 import type {
   Calendar,
   Character,
+  ChartOffer,
   Chat,
   Craft,
   Crop,
@@ -43,5 +44,7 @@ export interface Catalogue {
   outdoors: OutdoorsContent;
   sea: Sea;
   calendar: Calendar;
+  /** All sea charts, also those that a world has paid for already. */
+  charts: readonly ChartOffer[];
   start: Start;
 }

@@ -31,6 +31,22 @@ export function isOld({ build, content }, version) {
   return true;
 }
 
+/** Where somebody stood while their page loaded itself again. */
+const STOOD = 'wimpelbucht.stelle';
+/** spot: { at, x, z, turn, yaw } on an island, or what the voyage says about the boat, and paid, if a new island is due. */
+export const keepPlace = (spot) => sessionStorage.setItem(STOOD, JSON.stringify(spot));
+/** The same, once. Whoever loads the page by themselves begins at their own door. */
+export function placeKept() {
+  try {
+    const spot = sessionStorage.getItem(STOOD);
+    sessionStorage.removeItem(STOOD);
+    return JSON.parse(spot);
+  } catch {
+    // A page inside another one may have no memory.
+    return null;
+  }
+}
+
 /** Back to the title. */
 export function leave() {
   sessionStorage.removeItem(LAST);

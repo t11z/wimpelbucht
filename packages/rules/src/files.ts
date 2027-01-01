@@ -18,7 +18,8 @@ export function filesOf(folder: string, { without = [], most = Number.POSITIVE_I
       if (entry.isSymbolicLink()) throw new Error(`${path} is a link.`);
       if (entry.isDirectory()) walk(file);
       else if (statSync(file).size > most) throw new Error(`${path} is too large.`);
-      else out[path] = readFileSync(file, 'utf8');
+      // Git may have written other line ends on Windows. That does not make it another file.
+      else out[path] = readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
     }
   };
   walk(folder);
@@ -115,6 +116,7 @@ function own(folder: string): Catalogue {
     outdoors: parse(schemas.outdoorsSchema, 'outdoors.json'),
     sea: parse(schemas.seaSchema, 'sea.json'),
     calendar: parse(schemas.calendarSchema, 'calendar.json'),
+    charts: [],
     start: parse(schemas.startSchema, 'start.json'),
   };
 }

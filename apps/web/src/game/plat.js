@@ -23,6 +23,7 @@ import { STUDIO } from './gallery.js';
 import { placeIn } from './garden.js';
 import { FIRE } from './hearth.js';
 import { GARDEN, yardOf } from './mine.js';
+import { isOpen } from './saving.js';
 import { shot } from './shots.js';
 import { TONES } from './sites.js';
 import { content, store } from './store.js';
@@ -913,6 +914,71 @@ function designed(ctx, { pieces = {}, paving = {} }) {
 /* ------------------------------------------------------------------ the bay */
 
 const FLAGS = ['#FFD24A', '#E0527B', '#27BFB0', '#8C9BF2'];
+/** Hugo's table with the sea charts, below its sunshade. */
+function table(ctx) {
+  line(
+    ctx,
+    [
+      [0, -0.9],
+      [0, -3.6],
+    ],
+    '#8A5633',
+    0.3,
+  );
+  for (const x of [-1, 1])
+    shape(
+      ctx,
+      [
+        [x - 0.42, 0],
+        [x - 0.42, -1],
+        [x + 0.42, -1],
+        [x + 0.42, 0],
+      ],
+      '#B5794A',
+      INK,
+      0.22,
+    );
+  shape(
+    ctx,
+    [
+      [-1.75, -0.9],
+      [-1.75, -1.3],
+      [1.75, -1.3],
+      [1.75, -0.9],
+    ],
+    '#DDA56A',
+    INK,
+    0.24,
+  );
+  shape(
+    ctx,
+    [
+      [-1.15, -1.3],
+      [-1.15, -2.2],
+      [-0.1, -2.2],
+      [-0.1, -1.3],
+    ],
+    '#FFF8EC',
+    INK,
+    0.16,
+  );
+  disc(ctx, 0.8, -1.7, 0.34, 0.4, '#FFD24A', INK, 0.16);
+  const rim = [-2.1, -1.05, 0, 1.05, 2.1];
+  for (let n = 0; n < 4; n += 1)
+    shape(
+      ctx,
+      [
+        [0, -4.2],
+        [rim[n] * 0.66, -3.75],
+        [rim[n], -2.75],
+        [rim[n + 1], -2.75],
+        [rim[n + 1] * 0.66, -3.75],
+      ],
+      ['#4F5FCC', '#FFF8EC'][n % 2],
+      INK,
+      0.2,
+    );
+}
 /** What always stands in the bay: where its foot is, and how it is drawn around it. */
 const STANDING = [
   [
@@ -1368,6 +1434,7 @@ const BAY = {
     const fruit = { spring: null, summer: null, autumn: '#E5483F', winter: null }[year.season];
     return [
       ...STANDING,
+      ...(isOpen() ? [[PLACES.charts.x, PLACES.charts.z + 0.4, table]] : []),
       ...trees.map(({ x, z, s, kind }) => [
         x,
         z,
@@ -1393,6 +1460,7 @@ const BAY = {
     { id: 'board', name: 'Schwarzes Brett', ...PLACES.board, up: 3 },
     { id: 'deck', name: 'Nähstube', x: DECK.x, z: DECK.z, up: 3, low: 4 },
     { id: 'jetty', name: 'Boot', x: MOORING.x, z: MOORING.z + 1.6, up: 3, low: 2 },
+    ...(isOpen() ? [{ id: 'charts', name: 'Hugos Tisch', ...PLACES.charts, up: 4.2 }] : []),
     { id: 'person okto', name: 'Oktos Galerie', x: STUDIO.x, z: STUDIO.z, up: 4 },
     { id: 'garden', name: 'Dein Garten', x: GARDEN.x, z: GARDEN.z, up: 2, low: GARDEN.deep + 0.8, minor: true },
     { id: 'tower', name: 'Leuchtturm', ...PLACES.tower, up: 15, minor: true },
@@ -1521,6 +1589,7 @@ export class Plat {
       isle.state.plots,
       isle.state.outdoors,
       mine,
+      isOpen(),
       [...isle.doors].map(([who, { home, awake }]) => [who, home, awake]),
     ]);
     if (stamp === this.#stamp) return;

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { TONES } from './house/looks.ts';
-import { FEATS, idSchema as id, playerIdSchema } from './schemas.ts';
+import { FEATS, idSchema as id, playerIdSchema, wordSchema } from './schemas.ts';
 import { ROWS } from './world.ts';
 
 /*
@@ -99,6 +99,16 @@ export const actionSchema = z.discriminatedUnion('do', [
     slide: id,
     time: z.int().min(1).max(99_999),
     bells: z.int().min(0).max(99),
+  }),
+  // into the jar beside a sea chart, or with less than none out of it again
+  z.strictObject({
+    do: z.literal('pool'),
+    chart: wordSchema,
+    stars: z
+      .int()
+      .min(-99)
+      .max(99)
+      .refine((count) => count !== 0),
   }),
   // what has gone today is found with somebody
   z.strictObject({ do: z.literal('solve'), who: id }),

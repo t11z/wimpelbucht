@@ -97,8 +97,18 @@ const GENERAL = {
   steered: 'Anlegen kann nur, wer am Steuer steht.',
 };
 
+/** The same at the jars beside Hugo's charts. */
+const JARS = {
+  stars: 'Du hast gerade keinen Stern. Auf dem Meer treiben welche, und wer Listen abarbeitet, bekommt auch welche.',
+  owned: 'Das Glas ist schon voll. Dein Stern bleibt bei dir.',
+  empty: 'Von dir ist kein Stern mehr im Glas.',
+  'not-yet': 'Diese Karte klemmt noch. Erst braucht die Bucht ein Update.',
+  unknown: 'Diese Karte liegt nicht mehr hier.',
+};
+
 /** Why something does not work, as a sentence. outcome: {reason, goods} from the rules. */
 export function because({ reason, goods }, action = {}) {
+  if (action.do === 'pool' && JARS[reason]) return JARS[reason];
   if (reason === 'enough' && ['put', 'pave'].includes(action.do))
     return 'Mehr trägt diese Insel nicht. Erst muss etwas anderes weg.';
   if (reason === 'no-room' && action.do === 'stash') return 'Hier ist kein Platz mehr frei.';

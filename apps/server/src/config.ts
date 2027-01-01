@@ -1,6 +1,7 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { isIP, isIPv4 } from 'node:net';
 import { resolve } from 'node:path';
+import { PUBLISHERS, type Publisher, publishersIn } from '@wimpelbucht/packs/post';
 
 export type Config = {
   /** Origin the browser sees, for example https://bucht.example. */
@@ -39,6 +40,32 @@ export function foldersFromEnv(env: Env = process.env): Folders {
     packsDir: resolve(env.PACKS_DIR ?? beside('packs')),
   };
 }
+
+/** Where the server looks for new packs. */
+export interface Post {
+  /** Those whom it believes. If there is nobody, nobody is asked. */
+  publishers: readonly Publisher[];
+  /** Addresses that whoever runs the server has named. They are asked before all others. */
+  own: readonly string[];
+}
+
+export function postFromEnv(env: Env = process.env): Post {
+  const words = (env.PACKS_FROM ?? '').split(/[\s,]+/).filter(Boolean);
+  if (words.join() === 'nowhere') return { publishers: [], own: [] };
+  const own = words.map((word) => {
+    const url = URL.parse(word);
+    if (!url || !mayAsk(url) || url.search || url.hash)
+      throw new Error(`PACKS_FROM: "${word}" has to be "nowhere", or an address that starts with https://`);
+    return url.href.replace(/\/?$/, '/');
+  });
+  // For trying out how packs are handed out, before anybody else gets them.
+  const publishers = env.PACKS_PUBLISHERS ? publishersIn(readFileSync(env.PACKS_PUBLISHERS, 'utf8')) : PUBLISHERS;
+  return { publishers, own };
+}
+
+/** Whether the server may ask there. Without https somebody on the way could read along, except at home. */
+export const mayAsk = ({ protocol, hostname }: URL): boolean =>
+  protocol === 'https:' || (protocol === 'http:' && isAtHome(hostname));
 
 /** An address that only exists in somebody's home. */
 export function isAtHome(hostname: string): boolean {

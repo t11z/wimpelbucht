@@ -254,6 +254,14 @@ export interface Present {
   day: number;
 }
 
+/** What stands beside a sea chart until it is full. */
+export interface Jar {
+  /** What the chart cost when the first star fell in. */
+  price: number;
+  /** Who has thrown in how many. */
+  stars: Record<string, number>;
+}
+
 export interface World {
   format: 1;
   /** Draws the lots, so that no two worlds are alike. */
@@ -266,6 +274,10 @@ export interface World {
    * for good. Those that ship with the game are not among them.
    */
   packs: string[];
+  /** What the household saves up for: a jar for every pack whose chart somebody has thrown a star in for. */
+  jars: Record<string, Jar>;
+  /** The charts it has bought, by the pack, and who has given how much for them. The pack itself may take a moment longer. */
+  charts: Record<string, Record<string, number>>;
   /** Who has done something today. */
   today: string[];
   players: Record<string, Player>;
@@ -283,6 +295,8 @@ export function newWorld(content: Catalogue, seed: number): World {
     day: 1,
     time: morning(content),
     packs: [],
+    jars: {},
+    charts: {},
     today: [],
     players: {},
     islands: Object.fromEntries(

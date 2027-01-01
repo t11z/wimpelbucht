@@ -17,6 +17,7 @@ import { atFeast } from './crowd.js';
 import { STUDIO } from './gallery.js';
 import { FIRE, seatOf } from './hearth.js';
 import { HOME, yardOf } from './mine.js';
+import { isOpen } from './saving.js';
 import { content, store } from './store.js';
 import { bringerOf, visit } from './visitors.js';
 
@@ -99,10 +100,10 @@ const HABITS = {
       ],
     }),
     // Whoever counts waves cannot walk about.
-    waves: () => ({ places: [{ ...beachAt({ z: -11.4 }, 0.75), face: WEST, act: 'count', stay: [1e9, 1e9] }] }),
+    waves: () => ({ places: [{ ...beachAt({ z: -13.2 }, 0.75), face: WEST, act: 'count', stay: [1e9, 1e9] }] }),
     lamps: () => ({
       places: [
-        at(0.6, -10.6, -0.9, 'gaze', [5, 8]),
+        at(0.9, -7.2, -1.77, 'gaze', [5, 8]),
         before(PLACES.gate, -1.2, 2.6, 'gaze', [5, 8]),
         at(12.6, -9.2, NORTH - 0.5, 'gaze', [5, 8]),
         before(PLACES.stall, 0.9, 3.2, 'gaze', [5, 8]),
@@ -130,6 +131,10 @@ const HABITS = {
     collect: () => ({
       places: [
         ...[0.2, -14.3, -20.4].map((z) => ({ ...beachAt({ z }, 2.3), face: WEST, act: 'knead', stay: [4, 7] })),
+        // Every now and then he puts his sea charts straight, from behind the table.
+        ...(isOpen()
+          ? [{ ...turned(PLACES.charts, -0.5, -0.86), face: PLACES.charts.turn, act: 'knead', stay: [9, 14] }]
+          : []),
         at(9.4, -19, 0.3, 'think'),
         ...[12.4, 15].map((z) => ({ ...beachAt({ z }, 0.9), face: WEST, act: 'knead', stay: [4, 7] })),
       ],

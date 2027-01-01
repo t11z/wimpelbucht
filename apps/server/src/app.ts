@@ -188,8 +188,7 @@ export async function buildApp(ctx: Context): Promise<FastifyInstance> {
   }
   /** What a household plays with, whether anybody is playing or not. */
   const volumeOf = (household: string): Volume =>
-    tables.peek(household)?.volume ??
-    volumeFor(library.withGifts(store.packsOf(db, household) ?? []), 'unreadable_pack');
+    tables.peek(household)?.volume ?? volumeFor(library.packsFor(store.claimsOf(db, household)), 'unreadable_pack');
   const roomOf = ({ content: { start, islands } }: Volume): number => islands[start.home]?.map?.lots.length ?? 0;
 
   app.get('/healthz', async () => ({ ok: true }));
