@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/t11z/wimpelbucht/compare/v0.1.0...v0.2.0) (2027-01-01)
+
+
+### Features
+
+* new islands come by themselves, as sea charts to save up for ([#12](https://github.com/t11z/wimpelbucht/issues/12)) ([b607932](https://github.com/t11z/wimpelbucht/commit/b60793240616f2ff3227d0b03b2b429b1f5e63e11d0bb5f065678e76e35d9444))
+
+
+### Bug Fixes
+
+* whoever lives in the bay no longer stops in front of somebody who is looking at a card ([b607932](https://github.com/t11z/wimpelbucht/commit/b60793240616f2ff3227d0b03b2b429b1f5e63e11d0bb5f065678e76e35d9444))
+
 ## 0.1.0 (2026-12-31)
 
 
